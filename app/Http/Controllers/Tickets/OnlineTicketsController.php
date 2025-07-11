@@ -1,0 +1,391 @@
+<?php
+
+namespace App\Http\Controllers\Tickets;
+
+use App\Http\Controllers\Controller;
+use App\Models\settings\events;
+use App\Models\Tickets\OnlineTicket;
+use App\Models\Tickets\VipTicketBenefit;
+use App\Models\Tickets\VipTicketBookings;
+use App\Models\Tickets\VipTicketPackage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use App\Traits\IntergrationTraits;
+use App\Traits\VistorsTrait;
+
+class OnlineTicketsController extends Controller
+{
+    use IntergrationTraits;
+    use VistorsTrait;
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+        try {
+            return back();
+            $tickets = VipTicketPackage::where('packageStatus', 1)->orderBy('package_cost', 'ASC')->where('package_cost', '!=', 4000)->get();
+            $event = events::first();
+            return view('FrontEnd.Public_Pages.VipTickets.VipTicketForm', compact('tickets', 'event'));
+        } catch (\Throwable $th) {
+            return back()->with('fail', config('Messages.500'));
+        }
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        try {
+            if (session('phoneNumber') == null) {
+                return back()->with('fail', 'Please verify your phone number before booking tickets');
+            }
+            $unpaidTickets = VipTicketBookings::where('phone_number', session('phoneNumber'))
+                ->where('ticket_booked_on', 'LIKE', '%' . date('Y') . '%')
+                ->where('amount_paid', 0)->first();
+
+            if ($unpaidTickets) {
+                session(['unPayedTicket' => $unpaidTickets->ticket_booking_id]);
+                return back()->with('fail', 'You have Pending payment of TZS ' . number_format($unpaidTickets->ticket_amount) . ', Control Number: ' . $unpaidTickets->control_number . ' for the previous booking. Please pay before booking new tickets.');
+            }
+            session(['liveEvent' => events::where('event_status', 1)->first()->event_id]);
+            $description = array();
+            $ticketAmount = 0;
+            $requestNo = Str::uuid();
+            foreach ($request['tickets'] as $value) {
+                $ticket = VipTicketPackage::find($value['type']);
+                OnlineTicket::create([
+                    'requestId' => Str::uuid(),
+                    'packageId' => $ticket->vip_package_id,
+                    'requestedBy' => $value['ticketFor'],
+                    'phoneNumber' => session('phoneNumber'),
+                    'requestNo' => $requestNo,
+                    'event' => session('liveEvent'),
+                    'quantity' => $value['quantity'],
+                    'requestStatus' => 1,
+                    'plateNumber' => $value['ticketFor'],
+                ]);
+                #********** CREATE DESCRIPTION **********#
+                $data = $ticket->package_discriptions . ' (' . $ticket->quantity . ' @ ' . number_format($ticket->package_cost) . ' TZS)';
+                array_push($description, $data);
+                $ticketAmount = $ticketAmount +  $ticket->package_cost;
+                $ticketType = 1; # Normal Ticket
+                if ($ticket->package_cost > 10000) {
+                    $ticketType = 2; # VIP Ticket
+                }
+            }
+            $customerId = Str::uuid();
+            VipTicketBookings::create([
+                'ticket_booking_id' => $customerId,
+                'customer_name' => 'Online Ticket',
+                'email_address' => 'noreply@tantrade.go.tz',
+                'phone_number' => session('phoneNumber'),
+                'total_amount' => $ticketAmount,
+                'payment_deadline' => date('2025-07-13'),
+                'booked_package' => $ticket->vip_package_id,
+                'ticket_amount' => $ticketAmount*$value['quantity'],
+                'currency' => 'TZS',
+                'gfs_code_mapping' => $ticket->gfs_code,
+                'ticket_status' => 1,
+                'ticketDescription' => implode(',', $description),
+                'TicketTitle' => 'Online Ticket',
+                'ticketType' => $ticketType,
+                'requestId' => $requestNo,
+                'serviceCode' => 'TANTRADE',
+                'bookingEvent' => session('liveEvent'),
+                'sp_customer_no' => env('TICKET_SP_CUSTOMER_NO'),
+            ]);
+            $this->OrganizeInvoice($customerId);
+            return back()->with('success', 'We have received your request, we will send you control number and payment details to your phone number: ' . session('phoneNumber') . ' shortly.');
+        } catch (\Throwable $th) {
+            return back()->with('fail', config('Messages.500'));
+        }
+    }
+
+    public function edit(Request $request, $id)
+    {
+        return back()->with('fail', 'Booking online ticket is now closed');
+        try {
+            $this->Vistors($ip = $request->ip()); // save new vistor
+
+            if (env('ONLINE_TICKET_BOOKING') == 0) {
+                return back()->with('fail', 'Online Ticket Booking will be opened on 25th June, 2024.');
+            }
+            if (!session('ticketRequest')) {
+                $validator = Validator::make($request->all(), [
+                    'fullName' => 'required',
+                    'phoneNumber' => 'required|digits:12|starts_with:255',
+                    'visitDate' => 'required|date_format:d-m-Y'
+                ]);
+                if ($validator->fails()) {
+                    return back()->with('fail', implode(',', $validator->getMessageBag()->all()));
+                }
+            }
+            $requestNo = $id;
+            $name = $request->fullName;
+            $email = $request->emailAddress;
+            $phone = $request->phoneNumber;
+            $quantity = $request->ticketQuantity;
+            $plateNumber = $request->plateNumber;
+            session(['ticketRequest' => $id]);
+            $ticketRequest = OnlineTicket::where('requestNo', $id)->where('event', session('liveEvent'))->first();
+            if ($ticketRequest) {
+                $name = $ticketRequest->requestedBy;
+                $email = $ticketRequest->email;
+                $phone = $ticketRequest->phoneNumber;
+                $requestNo = $id;
+            }
+
+            $ticketType = $request->ticketType;
+            if (empty($request->ticketType)) {
+                $ticketType = $request->sabaSabaTicket;
+            }
+            session(['requestNo' => $requestNo]);
+
+            if ($request->ticketQuantity > 0) {
+                OnlineTicket::create([
+                    'requestId' => Str::uuid(),
+                    'packageId' => $ticketType,
+                    'requestedBy' => $name,
+                    'email' => $email,
+                    'phoneNumber' => $phone,
+                    'requestNo' => $requestNo,
+                    'event' => session('liveEvent'),
+                    'quantity' => $quantity,
+                    'requestStatus' => 1,
+                    'visitDate' => $request->visitDate,
+                    'plateNumber' => $request->plateNumber,
+                ]);
+                session(['item' => $ticketType]);
+            }
+            $sabasabaTickets = VipTicketPackage::Where('package_cost', '!=', 3000)->get();
+            $packages = VipTicketPackage::orderBy('package_cost', 'ASC')->where('package_cost', '!=', 4000)->get();
+            $carParking = VipTicketPackage::where('package_discriptions', 'LIKE', '%car%')->get();
+            $benefits = VipTicketBenefit::get();
+            $requests = OnlineTicket::leftJoin('vip_ticket_packages', 'online_tickets.packageId', '=', 'vip_ticket_packages.vip_package_id')
+                ->where('event', session('liveEvent'))->where('requestNo', $id)->get();
+            return view('FrontEnd.Public_Pages.VipTickets.VipTickets', compact('packages', 'benefits', 'requests', 'carParking', 'sabasabaTickets'))->with('success', 'Item added successfully!');
+        } catch (\Throwable $th) {
+            return back()->with('fail', 'something went wrong!');
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        return back()->with('fail', 'Booking online ticket is now closed');
+        $packages = VipTicketPackage::where('vip_package_id', $id)->get();
+        $benefits = VipTicketBenefit::get();
+        $allBackages = VipTicketPackage::where('vip_package_id', '!=', $id)->get();
+        return view('FrontEnd.Public_Pages.VipTickets.BookTickets', compact('packages', 'benefits', 'allBackages'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        return back()->with('fail', 'Booking online ticket is now closed');
+        $request->validate([
+            'customer_name' => 'required',
+            'email_address' => 'required|email',
+            'phone_number' => 'required|digits:12|starts_with:255'
+        ]);
+
+        try {
+            $ticket = VipTicketPackage::find($id); // package contents
+            $customerId = Str::uuid();
+            $firstName = $request->customer_name;
+            $phone_number = $request->phone_number;
+            $email = $request->email_address;
+
+            $exist = VipTicketBookings::Orwhere('customer_name', $firstName)->OrWhere('email_address', $email)
+                ->OrWhere('phone_number', $phone_number)->first();
+
+            if ($exist) {
+                return back()->with('success', $exist->customer_name . ' This customer exist with control Number: ' . $exist->control_number);
+            } else {
+                // return $customerId.$firstName.$phone_number.$email;
+                VipTicketBookings::create([
+                    'ticket_booking_id' => $customerId,
+                    'customer_name' => $firstName,
+                    'email_address' => $email,
+                    'phone_number' => $phone_number,
+                    'total_amount' => $request->amount,
+                    'control_number' => $request->control_number,
+                    'payment_deadline' => date('2024-07-13'), // end of event
+                    'booked_package' => $id,
+                    'ticket_amount' => $ticket->package_cost,
+                    'currency' => $ticket->currency,
+                    'gfs_code_mapping' => $ticket->gfs_code,
+                    'ticket_status' => 1,
+                    'visitDate' => $request->visitDate,
+                ]);
+                $booking_id = $customerId;
+                $ticketAmount = Null;
+                $this->VipBookingNotifications($booking_id, $ticketAmount);
+            }
+            return back()->with('success', 'We have sent you verification Link, Kindly click the link to Verify your request to get control number');
+        } catch (\Throwable $th) {
+            return back()->with('fail', 'Something went wrong, please try again' . $th->getMessage());
+        }
+    }
+
+    public function VipBookingNotifications($booking_id, $ticketAmount)
+    {
+        $ticket = VipTicketBookings::find($booking_id);
+
+        # ******************** EMAIL VERIFICATION ************ #
+        $email_data = [
+            'fromName' => config('app.name'),
+            'email' => $ticket->email_address,
+            'name' => $ticket->customer_name,
+            'ticketDescription' => $ticket->ticketDescription,
+            'ticketAmount' => $ticketAmount,
+            'booking_id' => $booking_id,
+            'link' => env('APP_URL') . '/contact_verification/' . $booking_id, // link to be clicked
+            'subject' => $ticket->TicketTitle,
+        ];
+        Mail::send('mails.VipTicketsVerification', $email_data, function ($message) use ($email_data) {
+            $message->to($email_data['email'], $email_data['name'])
+                ->bcc('rkabandwa@gmail.com')
+                ->subject($email_data['subject']);
+        });
+        # ***************** END EMAIL VERIFICATION ************* #
+
+    }
+
+    #********* REMOVE REQUEST**********#
+    public function RemoveRequest($id)
+    {
+        try {
+            $requests = OnlineTicket::where('requestNo', $id)->get();
+            $i = 0;
+            foreach ($requests as  $value) {
+                OnlineTicket::find($value->requestId)->delete();
+                $i++;
+            }
+            if ($i > 0) {
+                return redirect()->route('online_tickets.index')->with('success', 'Items removed successfully!');
+            }
+            $request = OnlineTicket::find($id);
+            $count = OnlineTicket::where('requestNo', $request->requestNo)->count();
+            if ($count == 1) {
+                $request->delete();
+                Session::forget('ticketRequest');
+                Session::forget('item');
+                return redirect()->route('online_tickets.index')->with('success', 'Items removed successfully!');
+            }
+            $request->delete();
+            return back()->with('success', 'Item removed');
+        } catch (\Throwable $th) {
+            return back()->with('fail', 'Something went wrong!!');
+        }
+    } 
+    #*********** End Remove Request ***********# 
+
+    #****************** ORGANIZE INVOICE **************#
+    public function OrganizeInvoice($company_id)
+    {
+        $invoice = VipTicketBookings::find($company_id);
+        $vat = 0;
+        $descriptions = $invoice->ticketDescription;
+        $items[] = ['item_code' => $invoice->gfs_code_mapping, 'amount' => $invoice->ticket_amount];
+        $id = $company_id;
+        $data = array(
+            'customer_no' => $invoice->sp_customer_no,
+            'amount' => $invoice->ticket_amount,
+            'currency' => $invoice->currency,
+            'reference' => $company_id,
+            'withholding_tax' => 0,
+            'taxable' => $vat,
+            'payment_mode' => 1,
+            'expire_date' => date('d-m-Y', strtotime($invoice->payment_deadline)),
+            'items' => $items,
+            'description' => $descriptions
+        );
+        $this->RequestInvoiceToBilling($id, $data); // requesting invoice to billing
+    }
+    #****************** END ORGANIZE INVOICE *********************#
+
+
+    public function ticketMtandao(Request $request)
+    {
+        try {
+            $tickets = VipTicketPackage::where('packageStatus', 1)->orderBy('package_cost', 'ASC')->get();
+            $event = events::first();
+            return view('FrontEnd.Public_Pages.VipTickets.OnlineTickets', compact('tickets', 'event'));
+        } catch (\Throwable $th) {
+            return back()->with('fail', config('Messages.500'));
+        }
+    }
+
+    public function sendVerificationCode(Request $request)
+    {
+        $request->validate([
+            'phoneNumber' => 'required|starts_with:255|digits:12'
+        ]);
+        try {
+            $exist = VipTicketBookings::where('phone_number', $request->phoneNumber)->first();
+            if ($exist) {
+                session(['page' => 'buyTicket']);
+                session(['phoneNumber' => $request->phoneNumber]);
+                return back()->with('success', $request->phoneNumber . ' Is already verified! please continue');
+            }
+            $recipients = $request->phoneNumber;
+            $code = rand(1000, 9999);
+            $sms_content = 'Verification code is: ' . $code;
+            session(['verificationCode' => $code]);
+            $datetime = date('Y-m-d H:i:s');
+            if (env('APP_STATUS') == 1) {
+                $this->Notification($recipients, $sms_content, $datetime);
+            }
+            session(['page' => 'verifyPhone']);
+            session(['phoneNumber' => $request->phoneNumber]);
+            return back()->with('success', 'We sent the verification code to ' . $request->phoneNumber . '. Please check it to proceed.');
+        } catch (\Throwable $th) {
+            return back()->with('fail', config('Messages.500'));
+        }
+    }
+
+    public function verifyCode(Request $request)
+    {
+        $request->validate([
+            'verificationCode' => 'required|digits:4'
+        ]);
+        try {
+            if ($request->verificationCode == session('verificationCode') && $request->phoneNumber == session('phoneNumber')) {
+                session(['page' => 'buyTicket']);
+                return back()->with('success', 'Phone number verified successfully! please continue');
+            }
+            return back()->with('fail', 'Verification code is incorrect, please try again');
+        } catch (\Throwable $th) {
+            return back()->with('fail', config('Messages.500'));
+        }
+    }
+
+
+    public function changePhoneNUmber(Request $request)
+    {
+        session(['page' => null]);
+        return back()->with('success', 'You can change phone number or resend code now!');
+    }
+}

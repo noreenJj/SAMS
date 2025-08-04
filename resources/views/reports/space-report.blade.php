@@ -90,6 +90,8 @@
                                     {{-- <th class=" text-bold text-center">Space Category</th> --}}
                                     <th class=" text-bold text-center">Space Size</th>
                                     <th class=" text-bold text-center">Booked By</th>
+                                    <th class=" text-bold text-center">Company Email</th>
+                                    <th class=" text-bold text-center">Company Phone</th>
                                     <th class=" text-bold text-center">Control Number</th>
                                     <th class=" text-bold text-center">Invoice Amount</th>
                                     <th class=" text-bold text-center">Amount Paid</th>
@@ -103,6 +105,8 @@
                                         {{-- <td>{{ $item->category_name }}</td> --}}
                                         <td>{{ number_format($item->spaceSize, 2) }}</td>
                                         <td>{{ $item->registrationID }} - {{ $item->companyName }}</td>
+                                        <td>{{$item->companyEmail}}</td>
+                                        <td>{{$item->companyPhone}}</td>
                                         <td>{{ $item->control_number }}</td>
                                         <td>{{ number_format($item->total_amount, 2) }} {{ $item->currency }}</td>
                                         <td>{{ number_format($item->amount_paid, 2) }} {{ $item->currency }}</td>

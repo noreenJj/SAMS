@@ -92,7 +92,7 @@ class ViewBadgesController extends Controller
                 $badge_id = $value->member_id;
 
                 #*******SEND NOTIFICATION TO USER WHEN BADGE PRINTED*******#
-                $this->BadgePrintingNotification($badge_id);
+                // $this->BadgePrintingNotification($badge_id);
                 #******* END NOTIFICATION TO USER**************************#
 
                 CompanyMember::find($badge_id)->update(['badge_status' => 'PRINTED']); // set badge as printed

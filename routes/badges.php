@@ -7,7 +7,6 @@ use App\Http\Controllers\Badges\EmergenceBadgesController;
 use App\Http\Controllers\Badges\PrepareBadgeController;
 use App\Http\Controllers\Badges\ReUseBadgesController;
 use App\Http\Controllers\Badges\ViewBadgesController;
-use App\Http\Controllers\Permits\PermitsController;
 use App\Http\Controllers\Printing\facialNameController;
 use App\Http\Controllers\Printing\facialNameGroupController;
 use App\Http\Controllers\Stickers\CarStickerController;

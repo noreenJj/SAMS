@@ -56,6 +56,8 @@ class bookedUnbookedReportController extends Controller
                 ->leftJoin('booked_pavilions', 'booths.boothID', '=', 'booked_pavilions.pavilionID')
                 ->leftJoin('advice_notes', 'booked_pavilions.advice_note_id', '=', 'advice_notes.advice_note_id')
                 ->leftJoin('companies', 'advice_notes.company_id', '=', 'companies.companyID')
+                ->leftJoin('exhibitors','booked_pavilions.companyID','=','exhibitors.exhibitor_id')
+                ->where('exhibitor_event',session('liveEvent'))
                 ->where('advice_note_status', 'APPROVED')
                 ->where('event', $event)
                 ->get([
@@ -71,7 +73,11 @@ class bookedUnbookedReportController extends Controller
                     'currency',
                     'registrationID',
                     'advice_notes.advice_note_id',
-                    'advice_note_deadline'
+                    'advice_note_deadline',
+                    'companyEmail',
+                    'companyPhone',
+                    'companyLocation',
+                    'exhibitedProducts'
                 ]);
         } elseif ($categorySelected) {
             $pavilion = pavilions::where('pavilionCategory', $categorySelected->category_id)
@@ -81,6 +87,8 @@ class bookedUnbookedReportController extends Controller
                 ->leftJoin('booked_pavilions', 'pavilions.pavilionID', '=', 'booked_pavilions.pavilionID')
                 ->leftJoin('advice_notes', 'booked_pavilions.advice_note_id', '=', 'advice_notes.advice_note_id')
                 ->leftJoin('companies', 'advice_notes.company_id', '=', 'companies.companyID')
+                ->leftJoin('exhibitors','booked_pavilions.companyID','=','exhibitors.exhibitor_id')
+                ->where('exhibitor_event',session('liveEvent'))
                 ->where('advice_note_status', 'APPROVED')
                 ->where('event', $event)
                 ->where('pavilions.pavilionCategory', $categorySelected->category_id)
@@ -98,7 +106,11 @@ class bookedUnbookedReportController extends Controller
                     'currency',
                     'registrationID',
                     'advice_notes.advice_note_id',
-                    'advice_note_deadline'
+                    'advice_note_deadline',
+                    'companyEmail',
+                    'companyPhone',
+                    'companyLocation',
+                    'exhibitedProducts'
                 ]);
 
              $withBooths = booths::leftJoin('booth_categories', 'booths.booth_category', '=', 'booth_categories.booth_category_id')
@@ -107,7 +119,9 @@ class bookedUnbookedReportController extends Controller
                 ->leftJoin('booked_pavilions', 'booths.boothID', '=', 'booked_pavilions.pavilionID')
                 ->leftJoin('advice_notes', 'booked_pavilions.advice_note_id', '=', 'advice_notes.advice_note_id')
                 ->leftJoin('companies', 'advice_notes.company_id', '=', 'companies.companyID')
-                ->where('advice_note_status', 'APPROVED')
+               ->leftJoin('exhibitors','booked_pavilions.companyID','=','exhibitors.exhibitor_id')
+               ->where('advice_note_status', 'APPROVED')
+               ->where('exhibitor_event',session('liveEvent'))
                 ->where('event', $event)
                 ->where('pavilions.pavilionCategory', $categorySelected->category_id)
                 ->orderBy('pavilionName')
@@ -125,7 +139,11 @@ class bookedUnbookedReportController extends Controller
                     'currency',
                     'registrationID',
                     'advice_notes.advice_note_id',
-                    'advice_note_deadline'
+                    'advice_note_deadline',
+                    'companyEmail',
+                    'companyPhone',
+                    'companyLocation',
+                    'exhibitedProducts'
                 ]);
 
             foreach ($withBooths as  $value) {
@@ -142,7 +160,11 @@ class bookedUnbookedReportController extends Controller
                     "currency" => $value->currency,
                     "registrationID" => $value->registrationID,
                     "advice_note_id" => $value->advice_note_id,
-                    "advice_note_deadline" => $value->advice_note_deadline
+                    "advice_note_deadline" => $value->advice_note_deadline,
+                    'companyEmail'=>$value->companyEmail,
+                    'companyPhone'=>$value->companyPhone,
+                    'companyLocation'=>$value->companyLocation,
+                    'exhibitedProducts'=>$value->exhibitedProducts
                 ];
             }
             $data=json_decode($pavilion);
@@ -168,10 +190,15 @@ class bookedUnbookedReportController extends Controller
         $sheet->setCellValue('B2', 'SPACE CATEGORY');
         $sheet->setCellValue('C2', 'SPACE SIZE');
         $sheet->setCellValue('D2', 'BOOKED BY');
-        $sheet->setCellValue('E2', 'EXPECTED AMOUNT (TZS)');
-        $sheet->setCellValue('F2', 'AMOUNT PAID (TZS)');
-        $sheet->setCellValue('G2', 'CONTROL NUMBER');
-        $sheet->setCellValue('H2', 'EXPIRE DATE');
+        $sheet->setCellValue('E2', 'COMPANY PHONE');
+        $sheet->setCellValue('F2', 'COMPANY EMAIL');
+        $sheet->setCellValue('G2', 'EXPECTED AMOUNT (TZS)');
+        $sheet->setCellValue('H2', 'AMOUNT PAID (TZS)');
+        $sheet->setCellValue('I2', 'CONTROL NUMBER');
+        $sheet->setCellValue('J2', 'EXPIRE DATE');
+        $sheet->setCellValue('K2', 'COUNTRY');
+        $sheet->setCellValue('L2', 'EXHIBITED PRODUCTS');
+
 
 
 
@@ -182,22 +209,26 @@ class bookedUnbookedReportController extends Controller
             $sheet->setCellValue('B' . $i, $value->category_name);
             $sheet->setCellValue('C' . $i, $value->spaceSize);
             $sheet->setCellValue('D' . $i, $value->companyName);
-
+            $sheet->setCellValue('E' . $i, $value->companyPhone);
+            $sheet->setCellValue('F' . $i, $value->companyEmail);
             if ($value->currency == 'USD') {
-                $sheet->setCellValue('E' . $i, $value->total_amount * $rate);
-                $sheet->setCellValue('F' . $i, $value->amount_paid * $rate);
+                $sheet->setCellValue('G' . $i, $value->total_amount * $rate);
+                $sheet->setCellValue('H' . $i, $value->amount_paid * $rate);
             } else {
-                $sheet->setCellValue('E' . $i, $value->total_amount);
-                $sheet->setCellValue('F' . $i, $value->amount_paid);
+                $sheet->setCellValue('G' . $i, $value->total_amount);
+                $sheet->setCellValue('H' . $i, $value->amount_paid);
             }
 
-            $sheet->setCellValue('G' . $i, $value->control_number);
-            $sheet->setCellValue('H' . $i, $deadline);
+            $sheet->setCellValue('I' . $i, $value->control_number);
+            $sheet->setCellValue('J' . $i, $deadline);
+            $sheet->setCellValue('K' . $i, $value->companyLocation);
+            $sheet->setCellValue('L' . $i, $value->exhibitedProducts);
+            
             if ($value->total_amount <= $value->amount_paid) {
-                $sheet->getStyle('A' . $i . ':H' . $i)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                $sheet->getStyle('A' . $i . ':L' . $i)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('75e897');
             } elseif (date('Ymd') > date('Ymd', strtotime($deadline))) {
-                $sheet->getStyle('A' . $i . ':H' . $i)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                $sheet->getStyle('A' . $i . ':L' . $i)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('f6f63a');
             }
             // elseif (date('Ymd') <= date('Ymd',strtotime($deadline))) {
@@ -209,26 +240,26 @@ class bookedUnbookedReportController extends Controller
 
 
         $lastCell = $i + 1;
-        $sheet->getStyle('A' . $lastCell . ':H' . $lastCell)->getFont()->setBold(true);
-        $sheet->getStyle('A' . $lastCell . ':H' . $lastCell)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+        $sheet->getStyle('A' . $lastCell . ':L' . $lastCell)->getFont()->setBold(true);
+        $sheet->getStyle('A' . $lastCell . ':L' . $lastCell)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
             ->getStartColor()->setARGB('c2c0ef');
-        $sheet->getStyle('A' . $lastCell . ':H' . $lastCell)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
-        $sheet->setCellValue('E' . $lastCell, '=SUM(E3:E' . $i . ')');
-        $sheet->getStyle('E3:E' . $lastCell)->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet->setCellValue('F' . $lastCell, '=SUM(F3:F' . $i . ')');
-        $sheet->getStyle('F3:F' . $lastCell)->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->getStyle('A' . $lastCell . ':L' . $lastCell)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+        $sheet->setCellValue('G' . $lastCell, '=SUM(G3:G' . $i . ')');
+        $sheet->getStyle('G3:G' . $lastCell)->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->setCellValue('H' . $lastCell, '=SUM(H3:H' . $i . ')');
+        $sheet->getStyle('H3:H' . $lastCell)->getNumberFormat()->setFormatCode('#,##0.00');
 
         // Set some data to be displayed in Excel
 
 
-        $sheet->getStyle('A1:H1')->getFont()->setBold(true);
-        $sheet->getStyle('A1:H1')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle('A1:H1')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+        $sheet->getStyle('A1:L1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:L1')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('A1:L1')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
             ->getStartColor()->setARGB('e1faf9');
-        $sheet->getStyle('A1:H' . $i + 1)->getBorders()->getAllBorders()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
-        $sheet->mergeCells('A1:H1');
-        $sheet->getStyle('A1:H1')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle('A2:H2')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('A1:L' . $i + 1)->getBorders()->getAllBorders()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
+        $sheet->mergeCells('A1:L1');
+        $sheet->getStyle('A1:L1')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('A2:L2')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
 
         $sheet->getColumnDimension('A')->setWidth(50);
@@ -241,14 +272,14 @@ class bookedUnbookedReportController extends Controller
         $drawing->setCoordinates('A1'); // Place the image in cell D1
         $drawing->setWorksheet($spreadsheet->getActiveSheet());
 
-        $sheet->getColumnDimension('H')->setWidth(50);
+        $sheet->getColumnDimension('L')->setWidth(50);
         $sheet->getRowDimension(1)->setRowHeight(50);
         $drawing = new Drawing();
         $drawing->setName('Logo');
         $drawing->setDescription('Company Logo');
         $drawing->setPath(public_path('images/Logo.png')); // Path to the image
         $drawing->setHeight(50); // Set image height
-        $drawing->setCoordinates('H1'); // Place the image in cell D1
+        $drawing->setCoordinates('L1'); // Place the image in cell D1
         $drawing->setWorksheet($spreadsheet->getActiveSheet());
 
 
@@ -259,7 +290,7 @@ class bookedUnbookedReportController extends Controller
         for ($col = 1; $col <= $highestColumnIndex; $col++) {
             $sheet->getColumnDimensionByColumn($col)->setAutoSize(true);
         }
-        $sheet->getStyle('A1:H1')->getFont()->setSize(15);
+        $sheet->getStyle('A1:L1')->getFont()->setSize(15);
 
 
         $writer = new Xlsx($spreadsheet);

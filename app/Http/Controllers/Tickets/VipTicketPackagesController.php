@@ -47,7 +47,6 @@ class VipTicketPackagesController extends Controller
             'package_name' => 'required',
             'package_cost' => 'required',
             'package_descriptions' => 'max:200|required',
-            'package_color' => 'required',
             'gfs_code' => 'required'
         ]);
 

@@ -55,7 +55,7 @@ class VipTicketPackagesController extends Controller
             VipTicketPackage::create([
                 'vip_package_id' => Str::uuid(),
                 'package_name' => $request->package_name,
-                'package_color' => $request->package_color ?? #000000,
+                'package_color' => $request->package_color ?? "#FFFFFF",
                 'package_discriptions' => $request->package_descriptions,
                 'package_cost' => $request->package_cost,
                 'currency' => $request->currency,

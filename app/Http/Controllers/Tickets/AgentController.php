@@ -109,7 +109,7 @@ class AgentController extends Controller
                 'asignedEvent' => env('LIVE_EVENT_ID'),
                 'agentPassword' => md5($request->mobileNumber),
                 'agentToken' => Str::random(40),
-                'adminstrativeCompany' => $request->adminstrativeCompany,
+                'adminstrativeCompany' => env('ADMIN_COMPANY_ID'),
                 'agentStatus' => 1,
             ]);
             return back()->with('success', 'Agent added successfully!');

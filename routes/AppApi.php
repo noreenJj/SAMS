@@ -11,3 +11,5 @@ Route::prefix('gateCollection')->group(function () {
     Route::post('transactions',[AppEndPointController::class,'postTickets']);
     Route::get('/exhibitor_lists',[ClientIntergrationController::class,'ExhibitorList']);
 });
+
+//

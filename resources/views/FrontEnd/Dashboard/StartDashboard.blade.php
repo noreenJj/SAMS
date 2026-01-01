@@ -81,7 +81,9 @@
                             <span class="systemName">eTAC</span>
                             <hr>
                             <div style="text-align: left;">
-                                <p class=" text-capitalize text-justify">{{ env('MODULE_TWO_DESCRIPTION') }}</p>
+                                <p class=" text-capitalize text-justify">
+                                    This module provides a comprehensive framework for managing all matters related to the Electronic Ticketing (eTAC) system, including ticket issuance, validation, transactions, system configuration, reporting, and operational support, ensuring secure, efficient, and reliable electronic ticketing services across all supported platforms and stakeholders.
+                                </p>
                             </div>
                         </button>
                     </a>

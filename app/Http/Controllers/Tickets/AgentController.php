@@ -106,7 +106,7 @@ class AgentController extends Controller
                 'mobileNumber' => $request->mobileNumber,
                 'asignedPos' => $request->asignedPos,
                 'asignedLocation' => $request->asignedLocation,
-                'asignedEvent' => $request->asignedEvent,
+                'asignedEvent' => env('LIVE_EVENT_ID'),
                 'agentPassword' => md5($request->mobileNumber),
                 'agentToken' => Str::random(40),
                 'adminstrativeCompany' => $request->adminstrativeCompany,

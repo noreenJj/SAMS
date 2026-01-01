@@ -44,55 +44,38 @@
         <!-- Dashboard content -->
         <div class="row">
 
-           
-                <div class="col-lg-12">
-                    <!-- Quick stats boxes -->
-                    <div class="row">
-                        <a>
-                            <div class="col-lg-4 zoom" onclick=" event.preventDefault();document.getElementById('unsubmited').submit();">
-                                <!-- Members online -->
-                                <div class="panel bg-danger">
-                                    <div class="panel-body">
-                                    
-                                        <h3 class="no-margin">{{ number_format($TotalSales) }} TZS</h3>
-                                        Total Today Gate Entrance Collections
-                                    </div>
-                                </div>
-                                <!-- /members online -->
-                            </div>
-                        </a>
-                        <a class="col-lg-4 zoom" onclick=" event.preventDefault();document.getElementById('submited').submit();">
-                            <!-- Current server load -->
-                            <div class="panel bg-pink-400">
+
+            <div class="col-lg-12">
+                <!-- Quick stats boxes -->
+                <div class="row">
+                    <a>
+                        <div class="col-lg-4 zoom"
+                             onclick=" event.preventDefault();document.getElementById('unsubmited').submit();">
+                            <!-- Members online -->
+                            <div class="panel bg-danger">
                                 <div class="panel-body">
-                                    
-                                    <h3 class="no-margin">{{ number_format($totalOnlineTickets) }}</h3>
-                                    Total Toay Amount Collected for Online Tickets 
+
+                                    <h3 class="no-margin">{{ number_format($TotalSales) }} TZS</h3>
+                                    Total Today Gate Entrance Collections
                                 </div>
                             </div>
-                            <!-- /current server load -->
+                            <!-- /members online -->
+                        </div>
+                    </a>
+                    <a class="col-lg-4 zoom"
+                       onclick=" event.preventDefault();document.getElementById('submited').submit();">
+                        <!-- Current server load -->
+                        <div class="panel bg-pink-400">
+                            <div class="panel-body">
 
-                        </a>
-
-                       
-
-                       
-
-                        
-                    </div>
+                                <h3 class="no-margin">{{ number_format($totalOnlineTickets) }}</h3>
+                                Total Toay Amount Collected for Online Tickets
+                            </div>
+                        </div>
+                        <!-- /current server load -->
+                    </a>
                 </div>
-
-                
-
-                
-                
-                
-
-            
-
-           
-
-           
+            </div>
         </div>
         <!-- /dashboard content -->
     </div>

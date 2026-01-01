@@ -79,7 +79,11 @@ class AppEndPointController extends Controller
                     'locationName',
                     'posName',
                     'agentToken',
-                    'event_name'
+                    'event_name',
+                    'event_start_date',
+                    'event_end_date',
+                    'event_location',
+                    'companyName as adminCompany',
                 ]);
 
             $ticketSecret = date('dm');

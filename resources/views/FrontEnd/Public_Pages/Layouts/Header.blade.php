@@ -2,9 +2,8 @@
 <style>
     :root {
         --blue: #0d6efd;
-        --green: #198754;
-        --black: #0b0f19;
-        --light-blue: #e9f4ff;
+        --blue-light: #e9f4ff;
+        --text-blue: #0d6efd;
         --text-dark: #0b1f33;
     }
 
@@ -18,19 +17,18 @@
         top: 0;
         width: 100%;
         z-index: 3000;
-        background: rgba(11,15,25,.94);
-        backdrop-filter: blur(8px);
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
     }
 
     .header-inner {
         padding: 12px 0;
     }
 
-    /* ===== LOGO (NO DISTORTION) ===== */
+    /* ===== LOGO ===== */
     .logo img {
         max-height: 55px;
         width: auto;
-        object-fit: contain;
         display: block;
     }
 
@@ -55,7 +53,7 @@
     }
 
     .nav-desktop a {
-        color: #fff;
+        color: var(--text-blue);
         font-weight: 600;
         text-decoration: none;
         padding: 6px 0;
@@ -65,10 +63,9 @@
     }
 
     .nav-desktop a:hover {
-        color: #7dd3fc;
+        color: #084298;
     }
 
-    /* ===== ICON ANIMATION ===== */
     .nav-desktop i {
         transition: transform .3s ease;
     }
@@ -77,113 +74,125 @@
         transform: rotate(180deg);
     }
 
-    /* ==========================================================
-       DROPDOWN — STRICT COLUMN (THIS FIXES YOUR ISSUE)
-       ========================================================== */
+    /* ===== DROPDOWN ===== */
     .dropdown {
         position: absolute;
         top: 120%;
         left: 0;
         min-width: 260px;
-        background: var(--light-blue);
-        border-radius: 14px;
-        box-shadow: 0 15px 35px rgba(13,110,253,.25);
-        padding: 8px 0;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(13,110,253,.15);
+        padding: 6px 0;
 
-        /* IMPORTANT: COLUMN SAFE */
-        display: block;
         opacity: 0;
         visibility: hidden;
         transform: translateY(10px);
-        transition: all .3s ease;
+        transition: all .25s ease;
     }
 
-    /* Show dropdown */
     .nav-desktop li:hover > .dropdown {
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
     }
 
-    /* UL RESET (NO FLEX!) */
     .dropdown ul {
         list-style: none;
         margin: 0;
         padding: 0;
-        display: block;   /* CRITICAL */
     }
 
-    /* SUBMENU ITEMS – STACKED */
     .dropdown li {
         width: 100%;
-        display: block;
-        opacity: 0;
-        transform: translateY(-6px);
-        animation: none;
     }
 
-    /* Cascade animation */
-    .nav-desktop li:hover .dropdown li {
-        animation: dropDown .35s ease forwards;
-    }
-
-    .dropdown li:nth-child(1) { animation-delay: .05s; }
-    .dropdown li:nth-child(2) { animation-delay: .1s; }
-    .dropdown li:nth-child(3) { animation-delay: .15s; }
-    .dropdown li:nth-child(4) { animation-delay: .2s; }
-    .dropdown li:nth-child(5) { animation-delay: .25s; }
-
-    @keyframes dropDown {
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    /* SUBMENU LINKS */
     .dropdown a {
         display: block;
-        padding: 14px 22px;
-        width: 100%;
-        color: var(--text-dark);
+        padding: 12px 20px;
+        color: var(--text-blue);
         font-weight: 600;
-        white-space: nowrap;
     }
 
     .dropdown a:hover {
-        background: #d6ecff;
+        background: var(--blue-light);
         color: var(--blue);
     }
 
     /* ===== LOGIN BUTTON ===== */
     .login-btn {
-        padding: 9px 26px;
+        padding: 8px 24px;
         border-radius: 30px;
-        border: 2px solid #7dd3fc;
-        color: #7dd3fc !important;
+        border: 2px solid var(--blue);
+        color: var(--blue) !important;
         background: transparent;
-        transition: all .3s ease;
+        transition: all .25s ease;
     }
 
     .login-btn:hover {
-        background: linear-gradient(135deg, var(--blue), var(--green));
-        border-color: transparent;
+        background: var(--blue);
         color: #fff !important;
     }
 
     /* ===== MOBILE ===== */
     .mobile-toggle {
-        display: none;
         font-size: 26px;
-        color: #fff;
+        color: var(--blue);
         cursor: pointer;
+        display: none;
     }
 
     @media (max-width: 991px) {
-        .nav-desktop { display: none; }
-        .mobile-toggle { display: block; }
+        .mobile-toggle {
+            display: block;
+        }
+
+        .nav-desktop {
+            display: none;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .nav-desktop.active {
+            display: block;
+        }
+
+        .nav-desktop ul {
+            flex-direction: column;
+            gap: 0;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0,0,0,.08);
+            padding: 10px 0;
+        }
+
+        .nav-desktop li {
+            width: 100%;
+        }
+
+        .nav-desktop > ul > li > a {
+            padding: 12px 20px;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        /* Disable hover dropdown on mobile */
+        .dropdown {
+            position: static;
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            box-shadow: none;
+            display: none;
+            padding-left: 10px;
+        }
+
+        .nav-desktop li.open > .dropdown {
+            display: block;
+        }
     }
 </style>
+
 
 <header class="header-modern">
     <div class="container header-inner">
@@ -240,8 +249,8 @@
                     </li>
 
                     <li>
-                        <a href="{{ route('login') }}" class="login-btn">
-                            Login <i class="fa fa-unlock"></i>
+                        <a href="{{ route('login') }}" class="login-btn p-10">
+                            Login<i class="fa fa-unlock"></i>
                         </a>
                     </li>
                 </ul>
@@ -250,3 +259,27 @@
     </div>
 </header>
 <!-- ================= END HEADER ================= -->
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggle = document.querySelector('.mobile-toggle');
+        const nav = document.querySelector('.nav-desktop');
+
+        toggle.addEventListener('click', () => {
+            nav.classList.toggle('active');
+        });
+
+        document.querySelectorAll('.nav-desktop > ul > li > a').forEach(link => {
+            link.addEventListener('click', function (e) {
+                const parent = this.parentElement;
+                const dropdown = parent.querySelector('.dropdown');
+
+                if (dropdown && window.innerWidth < 992) {
+                    e.preventDefault();
+                    parent.classList.toggle('open');
+                }
+            });
+        });
+    });
+</script>
+

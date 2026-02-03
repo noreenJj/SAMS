@@ -27,9 +27,10 @@
                     @csrf
                     <tr>
                         <th colspan="2" class="active">
-                            <input type="hidden" name="TSRN" value="{{ $item->registrationID ?? NULL }}">
-                            <div class="" style="font-size: 1.5vmin">TSRN: <b>{{ $item->registrationID ?? 'UN REGISTERED' }}</b>
-                                @if(session('tinStatus')=='VERIFIED') 
+                            <input type="hidden" name="TSRN" value="{{ $item->registrationID ?? null }}">
+                            <div class="" style="font-size: 1.5vmin">TSRN:
+                                <b>{{ $item->registrationID ?? 'UN REGISTERED' }}</b>
+                                @if (session('tinStatus') == 'VERIFIED')
                                     <b class=" icon-user-check text-success"></b>
                                 @endif
                             </div>
@@ -50,6 +51,18 @@
                         </th>
 
                     </tr>
+                  
+                    <tr>
+                        <td colspan="3">
+                            <div class=" alert alert-info">
+                                <i class=" icon-info22"></i>
+                                Please ensure that the company details you provide are accurate and up-to-date. This
+                                information is crucial for effective communication and compliance with regulatory
+                                requirements.
+                            </div>
+                        </td>
+                    </tr>
+                    
                     <tr>
                         <td colspan="3">
                             <div class=" row form-group">
@@ -57,7 +70,8 @@
                                     <label>Company / Business Name<i class=" text-danger">*</i></label>
                                     <input type="text" name="company_name" class=" form-control"
                                         placeholder="Company Name"
-                                        value="{{ $item->companyName ?? old('company_name') }}" @if(session('tinStatus')=='VERIFIED') readonly @endif required>
+                                        value="{{ $item->companyName ?? old('company_name') }}"
+                                        @if (session('tinStatus') == 'VERIFIED') readonly @endif required>
                                     <span class="text-danger"> @error('company_name')
                                             {{ $message }}
                                         @enderror
@@ -92,7 +106,8 @@
                                     <label>Company Address<i class=" text-danger">*</i></label>
                                     <input type="text" name="company_address" class=" form-control"
                                         placeholder="Company Address"
-                                        value="{{ $item->companyAddress ?? old('company_address') }}" @if(session('tinStatus')=='VERIFIED') readonly @endif required>
+                                        value="{{ $item->companyAddress ?? old('company_address') }}"
+                                        @if (session('tinStatus') == 'VERIFIED') readonly @endif required>
                                     <span class="text-danger"> @error('company_address')
                                             {{ $message }}
                                         @enderror
@@ -167,7 +182,7 @@
                                     <label>Business / Company Registration Number</label>
                                     <input type="text" name="registrationNo" placeholder="Registration No"
                                         value="{{ $item->registrationNo ?? old('registrationNo') }}"
-                                        class=" form-control" @if(session('tinStatus')=='VERIFIED') readonly @endif>
+                                        class=" form-control" @if (session('tinStatus') == 'VERIFIED') readonly @endif>
                                     <span class="text-danger"> @error('registrationNo')
                                             {{ $message }}
                                         @enderror
@@ -177,7 +192,8 @@
                                 <div class="  col-md-6">
                                     <label>Tax Payer Identification Number (TIN)</label>
                                     <input type="text" name="TIN" class=" form-control"
-                                        value="{{ $item->tinNo ?? '' }}" @if(session('tinStatus')=='VERIFIED') readonly @endif>
+                                        value="{{ $item->tinNo ?? '' }}"
+                                        @if (session('tinStatus') == 'VERIFIED') readonly @endif>
                                     <span class="text-danger"> @error('TIN')
                                             {{ $message }}
                                         @enderror
@@ -185,6 +201,87 @@
                                 </div>
 
                             </div>
+
+                            <div class="row form-group">
+
+                                <!-- Originality -->
+                                <div class="col-md-6">
+                                    <label>
+                                        Company Type / Originality
+                                        <i class="text-danger">*</i>
+                                    </label>
+
+                                    <select name="originality" class="form-control" required>
+                                        <option value="">
+                                            {{ $item->originality ?? 'Select Originality' }}
+                                        </option>
+
+                                        <option value="DOMESTIC"
+                                            {{ ($item->originality ?? '') === 'DOMESTIC' ? 'selected' : '' }}>
+                                            DOMESTIC COMPANY
+                                        </option>
+
+                                        <option value="FOREIGN"
+                                            {{ ($item->originality ?? '') === 'FOREIGN' ? 'selected' : '' }}>
+                                            FOREIGN COMPANY
+                                        </option>
+
+                                        <option value="JOINT_VENTURE"
+                                            {{ ($item->originality ?? '') === 'JOINT_VENTURE' ? 'selected' : '' }}>
+                                            JOINT VENTURE COMPANY (DOMESTIC & FOREIGN)
+                                        </option>
+                                    </select>
+
+                                    <small class="form-text text-muted">
+                                        Mandatory for regulatory classification, compliance verification,
+                                        and determination of applicable legal and operational requirements.
+                                    </small>
+
+                                    <span class="text-danger">
+                                        @error('originality')
+                                            {{ $message }}
+                                        @enderror
+                                    </span>
+                                </div>
+
+                                <!-- Has Other Companies -->
+                                <div class="col-md-6">
+                                    <label class="d-block">
+                                        Do you have other companies participating in the exhibition under your profile?
+                                        <i class="text-danger">*</i>
+                                    </label>
+
+                                    <div class="d-flex align-items-center gap-4 mt-1">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="hasOtherCompanies"
+                                                id="other_companies_yes" value="YES"
+                                                {{ ($item->hasOtherCompanies ?? null) === 1 ? 'checked' : '' }}
+                                                required>
+                                            <label class="form-check-label" for="other_companies_yes">
+                                                Yes, I have other companies participating under my profile
+                                            </label>
+                                        </div>
+
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="hasOtherCompanies"
+                                                id="other_companies_no" value="NO"
+                                                {{ ($item->hasOtherCompanies ?? null) === 0 ? 'checked' : '' }}
+                                                required>
+                                            <label class="form-check-label" for="other_companies_no">
+                                                No, I don’t have other companies participating under my profile
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <span class="text-danger">
+                                        @error('hasOtherCompanies')
+                                            {{ $message }}
+                                        @enderror
+                                    </span>
+                                </div>
+
+                            </div>
+                
 
                             <div class=" col-md-12 text-center p-10 text-primary"
                                 style="background-color: rgb(227, 252, 250);">
@@ -265,6 +362,8 @@
 
                         </td>
                     </tr>
+
+                    
                 </form>
 
             </tbody>

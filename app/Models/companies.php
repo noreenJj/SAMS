@@ -14,12 +14,11 @@ class companies extends Model implements Auditable
 
     public $fillable=[
         'companyID','registrationID','companyName','companyEmail',
-        'companyPhone','companyCategory','companyLocation','userID','companySector',
-        'status','sp_customer_no','region','associate_company',
-        'invoice_exist','isAcceptedTerms','companyLogo','status',
+        'companyPhone','companyCategory','companyLocation','companySector',
+        'status','sp_customer_no','region','associate_company','isAcceptedTerms','companyLogo','status',
         'referenceModule','originality','tinNo','companyAddress','website',
         'personalName','personalEmail','personalPhone','personalTitle','tinStatus',
-        'brnStatus','registrationNo'
+        'brnStatus','registrationNo','hasOtherCompanies'
     ];
 
 }

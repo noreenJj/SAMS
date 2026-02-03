@@ -126,7 +126,7 @@ class CompanyRegistrationController extends Controller
                 return back()->with('fail', 'Please, Enter the required number to proceed!');
             } else {
                 session(['tinStatus' => companies::where('registrationID', $companyId)->first()->tinStatus]);
-                $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
+              $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
                     ->where('registrationID', $companyId)->get();
             }
             $sectors = sectors::get(['sectorID', 'sectorName']);
@@ -139,16 +139,23 @@ class CompanyRegistrationController extends Controller
 
     public function registerCompany(Request $request)
     {
-        if ($request->user()->cannot('Company Registration', Role::class)) {
-            return back()->with('fail', config('Messages.401'));
-        }
-        $request->validate([
-            'company_email' => 'required|email',
-            'company_name' => 'required',
-            'company_phone' => 'required|min:12|numeric',
-            'company_address' => 'required',
-        ]);
+
         try {
+            if ($request->user()->cannot('Company Registration', Role::class)) {
+                return back()->with('fail', config('Messages.401'));
+            }
+            $validator = Validator::make($request->all(), [
+                'TIN' => 'nullable|numeric|min:9',
+                'company_email' => 'required|email',
+                'company_name' => 'required',
+                'company_phone' => 'required|min:12|numeric',
+                'company_address' => 'required',
+                'originality' => 'required',
+                'hasOtherCompanies' => 'required|in:YES,NO',
+            ]);
+            if ($validator->fails()) {
+                return back()->with('fail', implode(',', $validator->getMessageBag()->all()));
+            }
             $company = companies::where('registrationID', $request->TSRN)->first();
 
             if ($company) {
@@ -194,6 +201,8 @@ class CompanyRegistrationController extends Controller
                     'tinNo' => $request->TIN,
                     'status' => 1,
                     'referenceModule' => 3,
+                    'originality' => $request->originality,
+                    'hasOtherCompanies' => $request->hasOtherCompanies == 'YES' ? true : false,
                 ]);
                 session(['companyId' => $company->companyID]);
 

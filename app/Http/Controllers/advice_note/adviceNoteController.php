@@ -401,7 +401,7 @@ class adviceNoteController extends Controller
         $exhibitor = exhibitors::leftJoin('advice_notes', 'exhibitors.exhibitor_id', '=', 'advice_notes.company_id')
             ->where('exhibitor_event', session('liveEvent'))->where('advice_notes.advice_note_id', $id)->first();
         $transfer = BankAccount::where('bankAccountStatus','ACTIVE')->inRandomOrder()->get(['account_number', 'account_name', 'swift_code', 'account_currency', 'bank_name','bankAccountStatus']);
-        $rate = ExchangeRate::where('currencyCode', 'USD')->first()->SELLING;
+        $rate = ExchangeRate::where('currencyCode', 'USD')->first()->SELLING ?? 2700;
         return view('advice_note.printable-advice-note', compact(
             'adviceNotes',
             'particulars',

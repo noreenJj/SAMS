@@ -300,7 +300,7 @@
                                             <div class=" form-group">
                                                 <label>What are the products or service you expect to exhibits<i
                                                         class=" text-danger">*</i></label>
-                                                <textarea name="exhibitedProducts" class=" form-control" placeholder=" Product or Servces to be exhibited" required>{{ $item->exhibitedProducts }}</textarea>
+                                                <textarea name="exhibitedProducts" class=" form-control" placeholder=" Product or Servces to be exhibited" required>{{ old('exhibitedProducts') }}</textarea>
                                                 <span class=" text-muted">
                                                     Create a list of the product categories you will showcase along with
                                                     the list of

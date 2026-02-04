@@ -24,6 +24,7 @@ use App\Traits\VistorsTrait;
 use Illuminate\Support\Carbon;
 use Spatie\Permission\Models\Role;
 use App\Traits\BookingTimeController;
+use Illuminate\Support\Facades\DB;
 
 class bookingController extends Controller
 {
@@ -83,6 +84,7 @@ class bookingController extends Controller
      */
     public function store(Request $request)
     {
+       
         if ($request->user()->cannot('Book Space', Role::class)) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -90,7 +92,8 @@ class bookingController extends Controller
             return back()->with('fail', 'Exciting news! Our bookings aren’t open just yet, but stay tuned—reserve your spot soon for an unforgettable experience!');
         }
         #
-
+        DB::beginTransaction();
+        ############ CHECK BALANCE FROM PREVIOUS EVENT ##########
         $balanceAmount = advice_notes::where('advice_note_status', 'APPROVED')
             ->where('company_id', $request->company_name)
             ->where('event', '!=', session('liveEvent'))
@@ -222,11 +225,12 @@ class bookingController extends Controller
                 #end product exhibited
                 $expiresAt = Carbon::now()->addMinutes(env('BOOKING_SESSION_TIME'));
                 session(['expiresAt' => $expiresAt]); // for clearing uncomplished bookings
-
+                DB::commit();
                 return redirect()->route('booking.edit', ['booking'])->with('success', config('Messages.200'));
             } catch (\Throwable $th) {
                 #throw $th;
-                return back()->with('fail', config('Messages.500') . ', Please select atleast one Stand or Booth');
+                DB::rollback();
+                return back()->with('fail', config('Messages.500') . ', Please select atleast one Stand or Booth'. $th->getMessage());
             }
         }
         ############ AND SPACE BOOKING #############

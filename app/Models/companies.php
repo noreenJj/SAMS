@@ -1,5 +1,7 @@
 <?php
 namespace App\Models;
+
+use App\Models\Companies\CompanyAdmin;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Contracts\Auditable;
@@ -20,5 +22,10 @@ class companies extends Model implements Auditable
         'personalName','personalEmail','personalPhone','personalTitle','tinStatus',
         'brnStatus','registrationNo','hasOtherCompanies','lastUpdatedOn'
     ];
+
+    public function companyAdmins()
+    {
+        return $this->hasMany(CompanyAdmin::class, 'companyID', 'companyID');
+    }
 
 }

@@ -195,13 +195,19 @@
         'adminId',
         Auth::user()->user_uuid
     )->count();
+
+    // Check if their is user's unappdated Company by checking lastUpdatedOn field
+    $myUnupdatedCompanies = App\Models\companies::leftJoin('company_admins', 'companies.companyID', '=', 'company_admins.companyId')
+        ->where('company_admins.adminId', Auth::user()->user_uuid)
+        ->where('companies.lastUpdatedOn', '!=', date('Y'))
+        ->count();
 @endphp
+
 
 @if ($myCompanies == 0
     && Auth::user()->account_type == 2
     && Route::currentRouteName() != 'company_profile'
     && Route::currentRouteName() != 'companies.create')
-
 <script>
     $(document).ready(function () {
         $("#NoCompany").modal('show');
@@ -209,6 +215,38 @@
 </script>
 
 @endif
+
+<!-- ===================== UNUPDATED COMPANIES SWEET ALERT ===================== -->
+@if($myUnupdatedCompanies>0
+    && Auth::user()->account_type==2
+    && Route::currentRouteName() != 'companies.index'
+    && Route::currentRouteName() != 'company_profile'
+    && Route::currentRouteName() != 'companies.create'
+    )
+
+    
+<script>
+    $(document).ready(function () {
+        swal({
+            title: "Unupdated Company Profile! {{$myUnupdatedCompanies}}",
+            text: "You have company profiles that have not been updated for the current year. Please update them now.",
+            type: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#EF5350",
+            confirmButtonText: "Update Now",
+            cancelButtonText: "Later",
+            closeOnConfirm: false,
+            closeOnCancel: true
+        },
+        function (isConfirm) {
+            if (isConfirm) {
+                window.location.href = "{{ route('companies.index') }}";
+            }
+        });
+    });
+</script>
+    @endif
+
 
 @if (session('bookedSpaces'))
 <script>

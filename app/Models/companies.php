@@ -18,7 +18,7 @@ class companies extends Model implements Auditable
         'status','sp_customer_no','region','associate_company','isAcceptedTerms','companyLogo','status',
         'referenceModule','originality','tinNo','companyAddress','website',
         'personalName','personalEmail','personalPhone','personalTitle','tinStatus',
-        'brnStatus','registrationNo','hasOtherCompanies'
+        'brnStatus','registrationNo','hasOtherCompanies','lastUpdatedOn'
     ];
 
 }

@@ -46,12 +46,12 @@ class companyController extends Controller
             return back()->with('fail', config('Messages.401'));
         }
         $request->session()->forget('TSRN');
-        $companies = companies::orderBy('registrationDate', 'DESC')->where('status', 1)->paginate(config('global.DATA_LIMIT'), ['companyID', 'companyName', 'companyEmail', 'companyPhone', 'registrationID']);
+        $companies = companies::orderBy('registrationDate', 'DESC')->where('status', 1)->paginate(config('global.DATA_LIMIT'), ['companyID', 'companyName', 'companyEmail', 'companyPhone', 'registrationID', 'lastUpdatedOn']);
         if (Auth::user()->account_type == 2) {
             $companies = companies::orderBy('registrationDate', 'DESC')
                 ->leftJoin('company_admins', 'companies.companyID', '=', 'company_admins.companyId')
                 ->where('adminId', Auth::user()->user_uuid)
-                ->where('status', 1)->paginate(config('global.DATA_LIMIT'), ['companies.companyID', 'companyName', 'companyEmail', 'companyPhone', 'registrationID']);
+                ->where('status', 1)->paginate(config('global.DATA_LIMIT'), ['companies.companyID', 'companyName', 'companyEmail', 'companyPhone', 'registrationID', 'lastUpdatedOn']);
         }
 
         return view('company.company', compact('companies'));

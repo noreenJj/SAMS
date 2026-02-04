@@ -126,7 +126,7 @@ class CompanyRegistrationController extends Controller
                 return back()->with('fail', 'Please, Enter the required number to proceed!');
             } else {
                 session(['tinStatus' => companies::where('registrationID', $companyId)->first()->tinStatus]);
-              $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
+                $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
                     ->where('registrationID', $companyId)->get();
             }
             $sectors = sectors::get(['sectorID', 'sectorName']);
@@ -145,7 +145,7 @@ class CompanyRegistrationController extends Controller
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
-                'TIN' => 'nullable|numeric|min:9',
+                'TIN' => 'nullable',
                 'company_email' => 'required|email',
                 'company_name' => 'required',
                 'company_phone' => 'required|min:12|numeric',
@@ -203,16 +203,19 @@ class CompanyRegistrationController extends Controller
                     'referenceModule' => 3,
                     'originality' => $request->originality,
                     'hasOtherCompanies' => $request->hasOtherCompanies == 'YES' ? true : false,
+                    'lastUpdatedOn' => date('Y')
                 ]);
                 session(['companyId' => $company->companyID]);
 
                 return redirect()->route('companies.index')->with('success', config('Messages.200'));
             }
             # ---- If company Exist -----#
-            $companyName = companies::where('companyName', $request->company_name)->first();
-            if ($request->TIN) {
+            // Checking by Name or Email to avoid Duplicates
+            $companyName = companies::where('companyName', $request->company_name)->orWhere('companyEmail', $request->company_email)->first();
+            if ($request->TIN && !$companyName) {
                 $companyName = companies::where('tinNo', $request->TIN)->first();
             }
+
             if ($companyName) {
                 $admin = CompanyAdmin::where('companyId', $companyName->companyID)->where('adminId', Auth::user()->user_uuid)->first();
                 if (!$admin && Auth::user()->account_type == 2) {
@@ -222,8 +225,46 @@ class CompanyRegistrationController extends Controller
                         'companyId' => $companyName->companyID
                     ]);
                 }
-                return redirect()->route('company_profile', ['companyId' => $companyName->registrationID])->with('success', 'Submited details Exists please proceed with registration');
+                // Update existing company with new details
+                $logoName = $companyName->companyLogo;
+                if ($request->companyLogo) {
+                    $validator = Validator::make($request->all(), [
+                        'companyLogo' => 'file|mimes:png,jpg,pdf,jpeg'
+                    ]);
+                    if ($validator->fails()) {
+                        return back()->with('fail', implode(',', $validator->getMessageBag()->all()));
+                    }
+                    $logoName = str_replace(' ', '', $request->company_name) . date('sihdmY') . '.' . $request->companyLogo->extension();
+                    File::delete(public_path('profile_images/') . $companyName->companyLogo);
+                    $request->companyLogo->move(public_path('profile_images'), $logoName); // Delete Existing File
+                }
+                $companyName->update([
+                    'companyName' => $request->company_name,
+                    'companyEmail' => $request->company_email,
+                    'companyPhone' => $request->company_phone,
+                    'companySector' => $request->company_sector,
+                    'companyCategory' => $request->company_category,
+                    'companyLocation' => $request->companyLocation,
+                    'isAcceptedTerms' => 1,
+                    'companyLogo' => $logoName,
+                    'website' => $request->website,
+                    'personalName' => $request->personalName,
+                    'personalEmail' => $request->personalEmail,
+                    'personalPhone' => $request->personalPhone,
+                    'personalTitle' => $request->personalTitle,
+                    'companyAddress' => $request->company_address,
+                    'registrationNo' => $request->registrationNo,
+                    'tinNo' => $request->TIN,
+                    'status' => 1,
+                    'referenceModule' => 3,
+                    'originality' => $request->originality,
+                    'hasOtherCompanies' => $request->hasOtherCompanies == 'YES' ? true : false,
+                    'lastUpdatedOn' => date('Y')
+                ]);
+                session(['companyId' => $companyName->companyID]);
+                return redirect()->route('companies.index')->with('success', config('Messages.200'));
             }
+
             #------- END ------#
             $TSRN = $this->getTsrn();
             $companyId = Str::uuid();
@@ -252,6 +293,10 @@ class CompanyRegistrationController extends Controller
                 'companyAddress' => $request->company_address,
                 'registrationNo' => $request->registrationNo,
                 'tinNo' => $request->TIN,
+                'lastUpdatedOn' => date('Y'),
+                'referenceModule' => 3,
+                'originality' => $request->originality,
+                'hasOtherCompanies' => $request->hasOtherCompanies == 'YES' ? true : false,
             ]);
             session(['TSRN' => $TSRN]);
             $admin = CompanyAdmin::where('companyId', $companyId)->where('adminId', Auth::user()->user_uuid)->first();

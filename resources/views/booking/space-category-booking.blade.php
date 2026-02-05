@@ -1,23 +1,92 @@
 <x-app-layout>
     <title>{{ env('APP_NAME') }} | Booking</title>
+
     <style>
-        .zoom {
-            padding: 2%;
-            transition: transform .5s;
-            font-size: 20px;
+        .booking-header {
+            margin-bottom: 25px;
         }
 
-        .zoom:hover {
-            -ms-transform: scale(1.2);
-            /* IE 9 */
-            -webkit-transform: scale(1.2);
-            /* Safari 3-8 */
-            transform: scale(1.2);
+        .booking-title {
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #1f2937;
+            text-align: center;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .category-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 6px 18px rgba(0,0,0,.06);
+            border: 1px solid #e5e7eb;
+            transition: all .25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,.08);
+        }
+
+        .category-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #ffffff;
+            margin-bottom: 14px;
+        }
+
+        .category-name {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .category-desc {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .category-action {
+            margin-top: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2563eb;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .empty-state {
+            background: #fff1f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
         }
     </style>
 
-
-    {{-- page header --}}
+    {{-- PAGE HEADER --}}
     <div class="page-header">
         <div class="page-header-content">
             @include('layouts.heading-elements')
@@ -25,119 +94,71 @@
 
         <div class="breadcrumb-line breadcrumb-line-component">
             <ul class="breadcrumb">
-                <li><a href="{{ route('booking.index') }}"><i class="icon-stack-check position-left"></i>BOOKING</a></li>
-                <li class="active">View space available for booking</li>
+                <li>
+                    <a href="{{ route('booking.index') }}">
+                        <i class="icon-stack-check position-left"></i> Booking
+                    </a>
+                </li>
+                <li class="active">Available Spaces</li>
             </ul>
             <ul class="breadcrumb-elements">
                 @include('layouts.help')
             </ul>
         </div>
-
     </div>
-    {{--  <!-- /page header -->  --}}
 
-    {{--  <!-- Content area -->  --}}
+    {{-- CONTENT --}}
     <div class="content">
         <div class="panel panel-white">
+            <div class="panel-body">
 
-
-            <div class=" panel-body">
-
-
-                <div class=" row">
-                    
-                    <div class=" col-md-12 table-header">
-                        <h3 class=" text-uppercase text-center text-bold">
-                            @foreach ($space_categories as $item)
-                            @endforeach
-                            {{ $event->event_name ?? '' }}, REGISTERED SPACE CATEGORIES.
-                        </h3>
+                {{-- HEADER --}}
+                <div class="booking-header">
+                    <div class="booking-title">
+                        {{ $event->event_name ?? '' }} – Registered Space Categories
                     </div>
                 </div>
 
-
-
-                {{--  //end error messages  --}}
+                {{-- CATEGORY GRID --}}
                 <div class="category-content">
-                    <div class="row row-condensed col-md-12">
-                        @php
-                            $i = 0;
-                        @endphp
-                        @foreach ($space_categories as $item)
-                            {{-- Booking --}}
-                            <div class="col-md-4 form-group zoom">
-                                <a
-                                    href="{{ route('event-booking-spaces.show', ['event_booking_space' => $item->category_id]) }}">
-                                    <button type="submit"
-                                        class="btn btn-block btn-float btn-float-lg  text-bold border-primary {{ $item->background_color }}">
-                                        <i class="{{ $item->category_icon }}"></i> <span
-                                            class=" text-uppercase">{{ $item->category_name }}</span>
-                                        <hr>
-                                        <div style="text-align: left; font-size:90%">
-                                            <p class=" text-capitalize">{{ $item->category_descriptions }}</p>
+                    @if ($space_categories->count() > 0)
+                        <div class="category-grid">
+                            @foreach ($space_categories as $item)
+                                <a href="{{ route('event-booking-spaces.show', ['event_booking_space' => $item->category_id]) }}"
+                                   class="text-decoration-none text-dark">
+
+                                    <div class="category-card">
+
+                                        <div>
+                                            <div class="category-icon {{ $item->background_color }}">
+                                                <i class="{{ $item->category_icon }}"></i>
+                                            </div>
+
+                                            <div class="category-name">
+                                                {{ $item->category_name }}
+                                            </div>
+
+                                            <div class="category-desc">
+                                                {{ $item->category_descriptions }}
+                                            </div>
                                         </div>
-                                    </button>
+
+                                        <div class="category-action">
+                                            View & Book →
+                                        </div>
+
+                                    </div>
                                 </a>
-                            </div>
-                            {{-- /Booking --}}
-                            @php
-                                $i++;
-                            @endphp
-                        @endforeach
-
-                        @if ($i == 0)
-                            <div class=" alert alert-danger">
-                                <h5>No space registered under this Event, or Space booking is not yet opened!</h5>
-                            </div>
-                        @endif
-                    </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="empty-state">
+                            No space categories are registered for this event, or booking is not yet open.
+                        </div>
+                    @endif
                 </div>
-
 
             </div>
-            {{-- end booking logics --}}
-
         </div>
-        <!-- /main content -->
-    </div>
     </div>
 </x-app-layout>
-
-
-<script type="text/javascript" src="{{ asset('assets/js/core/libraries/jquery_ui/interactions.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets/js/core/libraries/jquery_ui/widgets.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets/js/core/libraries/jquery_ui/effects.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets/js/plugins/extensions/mousewheel.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets/js/core/libraries/jquery_ui/globalize/globalize.js') }}"></script>
-<script type="text/javascript"
-    src="{{ asset('assets/js/core/libraries/jquery_ui/globalize/cultures/globalize.culture.de-DE.js') }}"></script>
-<script type="text/javascript"
-    src="{{ asset('assets/js/core/libraries/jquery_ui/globalize/cultures/globalize.culture.ja-JP.js') }}"></script>
-
-{{-- <script>
-      var projects = [
-        @foreach ($spaces as $data)
-        {
-         companyID:"{{ $data->pavilionID }}",
-         label: "{{ $data->pavilionName }} - {{ $data->pavilion_size }} unit / Msq - {{ $data->category_name }}",
-         desc: "<i>{{ $data->pavilionDescription }}</i>",
-        },
-        @endforeach
-     ];
-      // Initialize autocomplete
-      $("#search-space").autocomplete({
-         minLength: 0,
-         source: projects,
-         focus: function( event, ui ) {
-             $("#search-space").val(ui.item.label);
-             return false;
-         },
-         a: function( event, ui ) {
-             $("#search-space").val(ui.item.label);
-             return false;
-         }
-     })
-     .autocomplete("instance")._renderItem = function(ul, item) {
-         return $("<li class=' bg-teal-400'>").append('<a href="/booking/'+ item.companyID +'" class="btn border-white" style="text-align:left;">' +  "<span style='font-size:130%' class='text-uppercase text-bold'>"+ item.label+ '</span>' + '<span class="text-size-small"> <br>' + item.desc +'</span></li>' + '</a>').appendTo(ul);
-     };
- </script> --}}

@@ -1,184 +1,246 @@
-<style>
-    table {
-        width: 100%;
-    }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice {{ $item->advice_note_id }}</title>
 
-    .thead {
-        background-color: rgb(231, 229, 240);
-    }
+    <style>
+        @page {
+            margin: 25mm 15mm 18mm 15mm;
+        }
 
-    body {
-        font-family: 'Arial';
-    }
-</style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            color: #111827;
+        }
 
-<div style=" font-family:Arial;font-size:12px">
-    <table style="width: 100%;">
-        @include('reports.reports_layouts.report_header')
-    </table>
-    <br>
-    <div style="width: 100%; border-bottom:10px solid blue;"></div>
-    <div style="width: 100%; border-bottom:10px solid green;"></div>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
 
+        .right { text-align: right; }
+        .center { text-align: center; }
+        .muted { color: #6b7280; font-size: 10px; }
 
-    <br>
-    <table style="width: 100%;font-size:12px">
-        <thead>
+        .header-line-blue { height: 5px; background: #1d4ed8; }
+        .header-line-green { height: 5px; background: #16a34a; margin-bottom: 14px; }
 
-            <tr>
-                <th colspan="2">
-                    <b>CONTROL NO: <b style="color:blue; letter-spacing:3px;">
-                            @if ($item->sp_invoice_no != null && $item->control_number == null)
-                                <a href="{{ route('adviceNotes.show', ['adviceNote' => $item->advice_note_id]) }}"
-                                    class=" text-brown-300"> Refresh <i class=" icon-database-refresh"></i></a>
-                            @elseif ($item->sp_invoice_no == null)
-                                Not Requested
-                                @else{{ $item->control_number }}
-                        </b>
-                        @endif
-                    </b>
-                    @if ($item->advice_note_status == 'CANCELED')
-                        <label style="background-color: red;padding:1%;color:white;border-radius:5%;">
-                            <b style="text-align:center">C A N C E L E D</b>
-                        </label>
-                    @endif
+        .invoice-title {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
 
-                </th>
+        .box {
+            border: 1px solid #e5e7eb;
+            padding: 10px;
+            border-radius: 6px;
+        }
 
-                <th colspan="2">
-                    <b style=" text-align:center; float:right;"> INVOICE # <b>{{ $item->advice_note_id }}</b></b>
-                </th>
-            </tr>
+        .items th {
+            background: #f1f5f9;
+            font-size: 11px;
+            text-transform: uppercase;
+            border: 1px solid #d1d5db;
+            padding: 6px;
+        }
 
-        </thead>
-        <tbody>
-            <tr>
-                <td colspan="2">
-                    <br>
-                    <p><b>Invoiced To:</b></p>
-                    <b>TSRN: </b>{{ $item->registrationID }}<br>
-                    <b>Customer Name:</b> {{ $item->companyName }}<br>
-                    <b>Address:</b> {{ $item->companyAddress ?? '' }} {{ $item->companyLocation }}<br>
-                    <b>Email:</b> {{ $item->companyEmail ?? '-' }}<br>
-                    <b> Tel:</b> {{ $item->companyPhone ?? '-' }}<br>
-                    <b style="margin-left:auto;margin-right:0">TIN NO: <b
-                            style="font-family:Chilanka">{{ $item->tinNo ?? '-' }}</b></b><br>
+        .items td {
+            border: 1px solid #e5e7eb;
+            padding: 6px;
+        }
 
-                </td>
-                <td style="text-align: right;" colspan="2">
-                    <p style="color:rgb(28, 28, 29);"><b>Payment Details:</b></p>
-                    <b>Total Amount: </b> {{ number_format($item->total_amount - $item->discount, 2) }}
-                    {{ $item->currency }}<br>
-                    <b>Date Of Issue:</b> {{ date('M d, Y', strtotime($item->advice_note_created_at)) }}<br>
-                    <b>Deadline Date: </b> {{ date('M d, Y', strtotime($item->advice_note_deadline)) }}<br>
-                    {{-- @if ($item->amount_paid > 0) --}}
-                    <b>Amount Paid: <b style="color: green;">{{ number_format($item->amount_paid, 2) }}
-                            {{ $item->currency }}</b></b><br>
-                    <b>Balance: <b style="color: red;">{{ number_format($item->total_amount - $item->amount_paid, 2) }}
-                            {{ $item->currency }}</b></b><br><br>
-                    {{-- <div style="padding: 1%;background-color:rgb(40, 228, 212);border-radius:4%; color:blue; border:1px solid green;"><b>Status: </b>{{ $item->advice_note_status }}</div> --}}
-                </td>
-            </tr>
-        </tbody>
-    </table>
+        .totals td {
+            padding: 5px;
+            font-size: 12px;
+        }
 
-    <br>
-    <p><b>Descriptions:</b> Being charged for Participating {{ $item->event_name }}.
-    </p>
-    <table border="1" cellpadding="2" style="font-size:12px">
-        <thead>
-            <tr class=" thead">
-                <th style="text-align: center">Particular Name</th>
-                <th style="text-align: center">Qty</th>
-                <th style="text-align: center">Unit Price</th>
-                <th style="text-align: center">Sub Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php $total=0; @endphp
-            @foreach ($particulars as $particular)
-                <tr>
-                    <td>{{ $particular->particular_name }} - <i
-                            style="font-size: 10px;">{{ $description = $particular->particular_description }}
-                            ({{ $particular->particular_category }})
-                        </i></td>
-                    <td style="text-align: center">{{ number_format($particular->particular_quantity, 2) }}</td>
-                    <td style="text-align: right;">{{ number_format($particular->cost_for_one_particular, 2) }}
-                        {{ $particular->type_of_currency }}</td>
-                    <td style="text-align: right;">
-                        {{ number_format($subtotal = $particular->cost_for_one_particular * $particular->particular_quantity) }}
-                        {{ $particular->type_of_currency }}</td>
+        .totals .grand {
+            font-size: 13px;
+            font-weight: bold;
+        }
 
-                </tr>
-                @php $total=$total+$subtotal; @endphp
-            @endforeach
-            <tr>
-                <td colspan="3" style=" text-align:right">Sub Total </td>
-                <td style=" text-align:right">{{ number_format($total, 2) }} {{ $particular->type_of_currency }}
-                </td>
-            </tr>
+        .watermark {
+            position: fixed;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 80px;
+            font-weight: bold;
+            color: rgba(0,0,0,0.07);
+            z-index: -1;
+            pointer-events: none;
+        }
 
-            @if ($item->vat > 0)
-                <tr>
-                    <td colspan="3" style="text-align: right">VAT (18%)</td>
-                    <td style="text-align: right">{{ number_format($vat = $total * 0.18, 2) }}
-                        {{ $particular->type_of_currency }}</td>
-                </tr>
-            @else
-                @php $vat=0; @endphp
-            @endif
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 12mm;
+            font-size: 9px;
+            color: #374151;
+            border-top: 1px solid #e5e7eb;
+        }
 
-            {{-- TOTAL COSTS --}}
-            @php
-                $total = $total + $vat;
-                $grand_total = $total;
-            @endphp
-            {{-- TOTAL COSTS --}}
-            <tr>
-                <td colspan="3" style="text-align:right"> TOTAL COST: </td>
-                <td style="text-align:right"><b>{{ number_format(ceil($grand_total * 100) / 100, 2) }}</b>
-                    {{ $item->currency }}</td>
-            </tr>
+        .footer-table td {
+            padding: 2px 6px;
+            vertical-align: middle;
+        }
 
-            {{-- descriptions  --}}
-            @if ($item->advice_note_description || $item->discount > 0)
-                <tr>
-                    <td colspan="4" style="font-size: 12px;text-align:justify">
-                        @if ($item->discount > 0)
-                            This invoice has been applied with a withholding Tax
-                            {{-- {{ $item->discount }}% of
-                            {{ number_format(ceil(($item->discountAmount + $item->total_amount) * 100) / 100), 2 }}
-                            which is
-                            equal to {{ number_format(ceil($item->discountAmount * 100) / 100, 2) }} --}}
-                        @endif {{ $item->advice_note_description }}
-                    </td>
-                </tr>
-            @endif
-            {{-- end description  --}}
+        .pagenum:before { content: counter(page); }
+        .pagecount:before { content: counter(pages); }
+    </style>
+</head>
 
-        </tbody>
-    </table>
+<body>
 
+{{-- ================= WATERMARK ================= --}}
+@if ($item->advice_note_status === 'CANCELED')
+    <div class="watermark">CANCELLED</div>
+@elseif ($item->amount_paid >= $item->total_amount && $item->total_amount > 0)
+    <div class="watermark">PAID</div>
+@endif
 
-    {{-- ############# --}}
+{{-- ================= HEADER ================= --}}
+<table>
+    @include('reports.reports_layouts.report_header')
+</table>
 
-    @if ($item->control_number != null)
-        {{-- ****** BANK TRANSFER DETAILS ******* --}}
-        @include('advice_note.InvoiceLayouts.BankDetails')
-        {{-- ******** /End Bank TRANSFER DETAILS ****** --}}
-    @endif
+<div class="header-line-blue"></div>
+<div class="header-line-green"></div>
 
-    <br>
-    <table>
+{{-- ================= META ================= --}}
+<table>
+    <tr>
+        <td>
+            <div class="invoice-title">INVOICE</div>
+            <div class="muted">Invoice #: {{ $item->advice_note_id }}</div>
+            <div class="muted">
+                Control No:
+                <strong style="letter-spacing:2px;color:#1d4ed8;">
+                    {{ $item->control_number ?? 'Not Issued' }}
+                </strong>
+            </div>
+        </td>
+        <td class="right">
+            <div class="box">
+                <b>Issue Date:</b> {{ date('M d, Y', strtotime($item->advice_note_created_at)) }}<br>
+                <b>Deadline:</b> {{ date('M d, Y', strtotime($item->advice_note_deadline)) }}<br>
+                <b>Total:</b> {{ number_format($item->total_amount,2) }} {{ $item->currency }}<br>
+                <b>Paid:</b> {{ number_format($item->amount_paid,2) }} {{ $item->currency }}<br>
+                <b>Balance:</b>
+                <span style="color:#dc2626">
+                    {{ number_format($item->total_amount - $item->amount_paid,2) }}
+                    {{ $item->currency }}
+                </span>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<br>
+
+{{-- ================= BILL TO ================= --}}
+<div class="box">
+    <b>Invoiced To</b><br>
+    {{ $item->companyName }}<br>
+    TSRN: {{ $item->registrationID }}<br>
+    {{ $item->companyAddress ?? '' }} {{ $item->companyLocation }}<br>
+    Email: {{ $item->companyEmail ?? '-' }} |
+    Tel: {{ $item->companyPhone ?? '-' }}<br>
+    TIN: {{ $item->tinNo ?? '-' }}
+</div>
+
+<br>
+
+<p><b>Description:</b> Charges for participation in {{ $item->event_name }}.</p>
+
+{{-- ================= ITEMS ================= --}}
+<table class="items">
+    <thead>
         <tr>
-            <td style=" text-align:center;" colspan="4">
-                <img
-                    src="data:images/png;base64, {{ base64_encode(QrCode::size(50)->generate(env('APP_URL') . '/verify/' . $item->advice_note_id)) }} "><br>
-                <b style="font-size:6px; font-famil:cambria; letter-spacing:7px;">{{ $item->advice_note_id }}</b>
+            <th>Particular</th>
+            <th class="center">Qty</th>
+            <th class="right">Unit Price</th>
+            <th class="right">Sub Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @php $total = 0; @endphp
+        @foreach ($particulars as $p)
+            @php
+                $line = $p->particular_quantity * $p->cost_for_one_particular;
+                $total += $line;
+            @endphp
+            <tr>
+                <td>
+                    {{ $p->particular_name }}
+                    <div class="muted">{{ $p->particular_category }}</div>
+                </td>
+                <td class="center">{{ number_format($p->particular_quantity,2) }}</td>
+                <td class="right">{{ number_format($p->cost_for_one_particular,2) }} {{ $p->type_of_currency }}</td>
+                <td class="right">{{ number_format($line,2) }} {{ $p->type_of_currency }}</td>
+            </tr>
+        @endforeach
+    </tbody>
+</table>
+
+<br>
+
+{{-- ================= TOTALS ================= --}}
+@php $vat = $item->vat ? $total * 0.18 : 0; @endphp
+<table class="totals">
+    <tr>
+        <td class="right" width="80%">Sub Total</td>
+        <td class="right">{{ number_format($total,2) }} {{ $item->currency }}</td>
+    </tr>
+    @if ($vat > 0)
+    <tr>
+        <td class="right">VAT (18%)</td>
+        <td class="right">{{ number_format($vat,2) }} {{ $item->currency }}</td>
+    </tr>
+    @endif
+    <tr class="grand">
+        <td class="right">TOTAL</td>
+        <td class="right">{{ number_format($total + $vat,2) }} {{ $item->currency }}</td>
+    </tr>
+</table>
+
+<br>
+
+{{-- ================= PAYMENT CHANNEL (PRESERVED) ================= --}}
+@if ($item->control_number)
+    @include('advice_note.InvoiceLayouts.BankDetails')
+@endif
+
+<br>
+
+{{-- ================= QR ================= --}}
+<div class="center">
+    <img src="data:image/png;base64,{{ base64_encode(
+        QrCode::size(55)->generate(env('APP_URL').'/verify/'.$item->advice_note_id)
+    ) }}">
+    <div class="muted" style="letter-spacing:5px">
+        {{ $item->advice_note_id }}
+    </div>
+</div>
+
+{{-- ================= FOOTER (OWNERSHIP ADDED – SMALL) ================= --}}
+<footer>
+    <table class="footer-table" width="100%">
+        <tr>
+            <td>
+                © {{ date('Y') }} Tanzania Trade Development Authority (TANTRADE) • System Generated
+            </td>
+            <td class="right">
+                Page <span class="pagenum"></span>/<span class="pagecount"></span>
             </td>
         </tr>
     </table>
+</footer>
 
-
-
-</div>
+</body>
+</html>

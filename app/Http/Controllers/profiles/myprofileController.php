@@ -52,7 +52,13 @@ class myprofileController extends Controller
         $associateCompanies = companies::where('associate_company', Auth::user()->myCompany)
             ->count();
 
-        return view('profile.my-profile', compact('role', 'sectors', 'countries', 'regStatus', 'users', 'associateCompanies'));
+        $activities = DB::table('audits')
+            ->where('user_id', Auth::user()->id)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        return view('profile.my-profile', compact('role', 'sectors', 'countries', 'regStatus', 'users', 'associateCompanies', 'activities'));
     }
 
     /**

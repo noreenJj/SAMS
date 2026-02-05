@@ -7,77 +7,96 @@ use App\Models\setting\DefaultSettings;
 use App\Models\settings\events;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 class DefaultSettingsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Display system default settings.
      */
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Default Settings',Role::class))
-        {
-            return back()->with('fail','You do not have permission to perform this Action');
+        if ($request->user()->cannot('View Default Settings', Role::class)) {
+            return back()->with('fail', 'You do not have permission to perform this action.');
         }
-        $settings=DefaultSettings::get();
-        $events=events::orderBy('event_start_date','DESC')->get();
-        return view('settings.defaultSettings',compact('settings','events'));
+
+        $settings = DefaultSettings::limit(1)->get();
+        $events   = events::orderByDesc('event_start_date')->get();
+
+        return view('settings.defaultSettings', compact('settings', 'events'));
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\setting\DefaultSettings  $defaultSettings
-     * @return \Illuminate\Http\Response
+     * Update or create default system settings.
      */
     public function update(Request $request, DefaultSettings $defaultSettings)
     {
-        if($request->user()->cannot('Create Default Settings',User::class))
-        {
-            return back()->with('fail','You do not have permission to perform this Action');
+        if ($request->user()->cannot('Create Default Settings', Role::class)) {
+            return back()->with('fail', 'You do not have permission to perform this action.');
         }
-        //
 
-       try {
-        if ($request->default_setting_id!=0) {
-            DefaultSettings::find($request->default_setting_id)->update([
-                'notification_channel'=>$request->notification_channel,
-                'setting_created_by'=>Auth::user()->user_uuid,
-                'invoice_deadline_date'=>$request->invoice_deadline_date,
-                'invoice_other_information'=>$request->invoice_other_information,
-                'system_title'=>$request->system_title,
-                'system_version'=>$request->system_version,
-                'self_printing'=>$request->self_printing,
-                'badging_event'=>$request->badging_event,
-                'active_event'=>$request->active_event,
-                'print_notification'=>$request->print_notification,
-            ]);
+        
+        $validator=Validator::make($request->all(),[
+            'notification_channel'=>'required',
+            'system_title'=>'required|string|max:150',
+            'system_version'=>'required|string|max:20',
+            'invoice_deadline_date'=>'required',
+            'active_event'=>'required|uuid|exists:events,event_id',
+        ]);
+        if($validator->fails()){
+            return back()->with('fail',$validator->errors()->first());
         }
-        else{
-            DefaultSettings::create([
-                'default_setting_id'=>Str::uuid(),
-                'notification_channel'=>$request->notification_channel,
-                'setting_created_by'=>Auth::user()->user_uuid,
-                'invoice_deadline_date'=>$request->invoice_deadline_date,
-                'invoice_other_information'=>$request->invoice_other_information,
-                'system_title'=>$request->system_title,
-                'system_version'=>$request->system_version,
-                'self_printing'=>$request->self_printing,
-                'badging_event'=>$request->badging_event,
-                'active_event'=>$request->active_event,
-                'print_notification'=>$request->print_notification,
-            ]);
+        DB::beginTransaction();
+
+        try {
+            /**
+             * 1. ENSURE SINGLE ACTIVE EVENT
+             */
+            events::where('event_status', 1)
+                ->where('event_id', '!=', $request->active_event)
+                ->update(['event_status' => 0]);
+
+            events::where('event_id', $request->active_event)
+                ->update(['event_status' => 1]);
+
+            /**
+             * 2. UPSERT SYSTEM SETTINGS
+             */
+            DefaultSettings::updateOrCreate(
+                ['default_setting_id' => $request->default_setting_id ?? null],
+                [
+                    'default_setting_id'    => $request->default_setting_id ?? Str::uuid(),
+                    'setting_created_by'    => Auth::user()->user_uuid,
+                    'system_title'          => $request->system_title,
+                    'system_version'        => $request->system_version,
+                    'invoice_deadline_date' => $request->invoice_deadline_date,
+                    'notification_channel'  => $request->notification_channel,
+                    'active_event'          => $request->active_event,
+                    'system_environment'    => $request->system_environment,
+                    'self_printing'         => $request->boolean('self_printing'),
+                    'print_notification'    => $request->boolean('print_notification'),
+                    'badging_event'         => $request->active_event,
+                    'applicationStatus'     => $request->applicationStatus,
+                ]
+            );
+            DB::commit();
+
+            return back()->with('success', 'System settings updated successfully.');
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return back()->with('fail', 'Failed to update system settings. '.$th->getMessage());
         }
-        return back()->with('success', 'Setting Updated successfully!');
-
-       } catch (\Throwable $th) {
-        return back()->with('fail','Something went wrong!'.$th->getMessage());
-       }
-
     }
 
+    
+    
 }

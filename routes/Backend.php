@@ -101,7 +101,7 @@ Route::group(['middleware' => ['auth']], function() {
     Route::resource('vistors',VistorsController::class);
     Route::resource('virtual_pavilions',VirtualPavilionController::class);
     Route::resource('virtual_services',VirtualServiceController::class);
-    Route::resource('default_settings',DefaultSettingsController::class);
+   
  
     Route::resource('event_programs',EventProgramController::class);
     Route::resource('recoginized_sponsors',EventSponsorController::class);

@@ -58,7 +58,7 @@
                                         <button type="button" class="close"
                                             data-dismiss="alert"><span>&times;</span><span
                                                 class="sr-only">Close</span></button>
-                                        Congratulations for booking space for 49<sup>th</sup> DITF, Please request
+                                        Congratulations for booking space for 50<sup>th</sup> DITF, Please request
                                         control number Now.
                                     </div>
                                 @else
@@ -74,7 +74,7 @@
                                                 <button type="button" class="close"
                                                     data-dismiss="alert"><span>&times;</span><span
                                                         class="sr-only">Close</span></button>
-                                                Congratulations for booking space for 49<sup>th</sup> DITF, Control
+                                                Congratulations for booking space for 50<sup>th</sup> DITF, Control
                                                 number will be given After your Application being reviewed! This may
                                                 take one to two working hours.
                                             </div>

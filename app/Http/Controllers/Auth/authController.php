@@ -118,7 +118,7 @@ class authController extends Controller
                 ]);
                 $user = User::where('user_uuid', $uuid)->first();
                 $user->assignRole('Customer');
-                $this->ActivationLinkEmail($uuid);
+                // $this->ActivationLinkEmail($uuid);
                 return back()->with('success', 'You will receive activation link to your email: ' . $user->email.' in one to two minutes');
             }
         } catch (\Throwable $th) {

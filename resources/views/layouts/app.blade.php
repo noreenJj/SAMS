@@ -32,6 +32,9 @@
     <script src="{{ asset('assets/js/core/libraries/bootstrap.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugins/loaders/blockui.min.js') }}"></script>
 
+    <!-- ===================== SWEETALERT2 (MODERN) ===================== -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <!-- ===================== INLINE STYLES ===================== -->
     <style>
         #logo {
@@ -69,7 +72,6 @@
 
     <!-- ===================== BACKGROUND ===================== -->
     <img src="{{ asset('images/tz-flag.jpg') }}"
-         alt=""
          style="position:absolute;width:100%;height:100%;opacity:10%;z-index:-1;">
 
     <!-- ===================== HEADER ===================== -->
@@ -103,72 +105,85 @@
 
 <!-- ===================== BUTTONS ===================== -->
 <script src="{{ asset('assets/js/plugins/buttons/spin.min.js') }}"></script>
-<script src="{{ asset('assets/js/plugins/buttons/ladda.min.js') }}"></script>
+<script src="{{ asset('assets/js/plugins/buttons/ladda.min.js') }}"></cript>
 <script src="{{ asset('assets/js/pages/components_buttons.js') }}"></script>
 
 <!-- ===================== DATATABLES ===================== -->
 <script src="{{ asset('assets/js/plugins/tables/datatables/datatables.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/forms/selects/select2.min.js') }}"></script>
-<script src="{{ asset('assets/js/plugins/tables/datatables/extensions/jszip/jszip.min.js') }}"></script>
-<script src="{{ asset('assets/js/plugins/tables/datatables/extensions/pdfmake/pdfmake.min.js') }}"></script>
-<script src="{{ asset('assets/js/plugins/tables/datatables/extensions/pdfmake/vfs_fonts.min.js') }}"></script>
-<script src="{{ asset('assets/js/plugins/tables/datatables/extensions/buttons.min.js') }}"></script>
-<script src="{{ asset('assets/js/pages/datatables_extension_buttons_html5.js') }}"></script>
-<script src="{{ asset('assets/js/pages/components_popups.js') }}"></script>
 <script src="{{ asset('assets/js/pages/datatables_basic.js') }}"></script>
-<script src="{{ asset('assets/js/pages/datatables_api.js') }}"></script>
 
 <!-- ===================== FORMS ===================== -->
 <script src="{{ asset('assets/js/plugins/forms/selects/bootstrap_select.min.js') }}"></script>
-<script src="{{ asset('assets/js/pages/form_bootstrap_select.js') }}"></script>
 
 <!-- ===================== UTILITIES ===================== -->
 <script src="{{ asset('assets/js/core/instascan.min.js') }}"></script>
 <script src="{{ asset('assets/js/pages/layout_fixed_native.js') }}"></script>
-<script src="{{ asset('assets/js/plugins/ui/fab.min.js') }}"></script>
-<script src="{{ asset('assets/js/plugins/ui/prism.min.js') }}"></script>
 
-<!-- ===================== NOTIFICATIONS ===================== -->
+<!-- ===================== LEGACY NOTIFICATION LIBS (SAFE TO KEEP) ===================== -->
 <script src="{{ asset('assets/js/plugins/notifications/bootbox.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/notifications/sweet_alert.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/notifications/pnotify.min.js') }}"></script>
-<script src="{{ asset('assets/js/pages/components_notifications_pnotify.js') }}"></script>
 
-<!-- ===================== AUTO HIDE ALERTS ===================== -->
+<!-- ===================== LARGE CENTER SWEET ALERTS ===================== -->
 <script>
-    $(document).ready(function () {
-        setTimeout(function () {
-            $().fadeTo(1000, 0).slideUp(1000, function () {
-                $(this).remove();
-            });
-        }, 6000);
-    });
+document.addEventListener('DOMContentLoaded', function () {
+
+    @if (session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: 'Operation Successful',
+            html: `<p style="font-size:15px;line-height:1.6">{{ session('success') }}</p>`,
+            width: 520,
+            padding: '2em',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#1e88e5',
+            allowOutsideClick: false
+        });
+    @endif
+
+    @if (session('fail'))
+        Swal.fire({
+            icon: 'error',
+            title: 'Operation Failed',
+            html: `<p style="font-size:15px;line-height:1.6">{{ session('fail') }}</p>`,
+            width: 520,
+            padding: '2em',
+            confirmButtonText: 'Close',
+            confirmButtonColor: '#d32f2f',
+            allowOutsideClick: false
+        });
+    @endif
+
+    @if (session('warning'))
+        Swal.fire({
+            icon: 'warning',
+            title: 'Attention Required',
+            html: `<p style="font-size:15px;line-height:1.6">{{ session('warning') }}</p>`,
+            width: 520,
+            padding: '2em',
+            confirmButtonText: 'Understood',
+            confirmButtonColor: '#f9a825',
+            allowOutsideClick: false
+        });
+    @endif
+
+    @if (session('info'))
+        Swal.fire({
+            icon: 'info',
+            title: 'Information',
+            html: `<p style="font-size:15px;line-height:1.6">{{ session('info') }}</p>`,
+            width: 520,
+            padding: '2em',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#0288d1',
+            allowOutsideClick: false
+        });
+    @endif
+
+});
 </script>
 
-<!-- ===================== SESSION NOTIFICATIONS ===================== -->
-<script>
-    $(function () {
-
-        @if (Session::get('success'))
-            new PNotify({
-                title: 'OK',
-                text: '{{ session('success') }}',
-                icon: 'icon-check',
-                type: 'success'
-            });
-        @endif
-
-        @if (Session::get('fail'))
-            new PNotify({
-                title: 'Oops!',
-                text: '{{ session('fail') }}',
-                icon: 'icon-x',
-                type: 'error'
-            });
-        @endif
-
-    });
-</script>
 
 <!-- ===================== COMPANY REGISTRATION MODAL ===================== -->
 <div id="NoCompany" class="modal fade" data-backdrop="static" data-keyboard="false">
@@ -180,11 +195,9 @@
                     <b class="text-danger">Note!</b>
                     If your company participated in Dar es Salaam International Trade Fair
                     between 2022 and {{ date('Y') }},
-                    you are required to register using the <b>TanTrade Service Registration Number (TSRN)</b> issued during that participation.
-                    
+                    register using the <b>TSRN</b> issued.
                 </p>
             </div>
-
             @include('company.NewCompanyRegistration')
         </div>
     </div>
@@ -192,75 +205,37 @@
 
 @php
     $myCompanies = App\Models\Companies\CompanyAdmin::where(
-        'adminId',
-        Auth::user()->user_uuid
+        'adminId', Auth::user()->user_uuid
     )->count();
 
-    // Check if their is user's unappdated Company by checking lastUpdatedOn field
-    $myUnupdatedCompanies = App\Models\companies::leftJoin('company_admins', 'companies.companyID', '=', 'company_admins.companyId')
-        ->where('company_admins.adminId', Auth::user()->user_uuid)
-        ->where('companies.lastUpdatedOn', '!=', date('Y'))
-        ->count();
+    $myUnupdatedCompanies = App\Models\companies::leftJoin(
+        'company_admins','companies.companyID','=','company_admins.companyId'
+    )->where('company_admins.adminId',Auth::user()->user_uuid)
+     ->where('companies.lastUpdatedOn','!=',date('Y'))
+     ->count();
 @endphp
 
-
-@if ($myCompanies == 0
-    && Auth::user()->account_type == 2
-    && Route::currentRouteName() != 'company_profile'
-    && Route::currentRouteName() != 'companies.create')
+@if ($myCompanies == 0 && Auth::user()->account_type == 2)
 <script>
     $(document).ready(function () {
         $("#NoCompany").modal('show');
     });
 </script>
-
 @endif
 
-<!-- ===================== UNUPDATED COMPANIES SWEET ALERT ===================== -->
-@if($myUnupdatedCompanies>0
-    && Auth::user()->account_type==2
-    && Route::currentRouteName() != 'companies.index'
-    && Route::currentRouteName() != 'company_profile'
-    && Route::currentRouteName() != 'companies.create'
-    )
-
-    
+@if ($myUnupdatedCompanies > 0 && Auth::user()->account_type == 2)
 <script>
-    $(document).ready(function () {
-        swal({
-            title: "Unupdated Company Profile! {{$myUnupdatedCompanies}}",
-            text: "You have company profiles that have not been updated for the current year. Please update them now.",
-            type: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#EF5350",
-            confirmButtonText: "Update Now",
-            cancelButtonText: "Later",
-            closeOnConfirm: false,
-            closeOnCancel: true
-        },
-        function (isConfirm) {
-            if (isConfirm) {
-                window.location.href = "{{ route('companies.index') }}";
-            }
-        });
-    });
-</script>
-    @endif
-
-
-@if (session('bookedSpaces'))
-<script>
-    new PNotify({
-        title: 'Space Booking Notice',
-        text: '<a href="{{ route('exhibition_space_booking.update', ['exhibition_space_booking' => date('YML')]) }}" class="btn btn-info btn-block">Click here to book selected spaces</a>',
-        icon: 'icon-info22',
-        type: 'warning'
+    swal({
+        title: "Unupdated Company Profile ({{ $myUnupdatedCompanies }})",
+        text: "Please update your company details for the current year.",
+        type: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Update Now",
+        cancelButtonText: "Later"
+    }, function (isConfirm) {
+        if (isConfirm) {
+            window.location.href = "{{ route('companies.index') }}";
+        }
     });
 </script>
 @endif
-
-<script>
-    function disableSubmitButton() {
-        document.getElementById('submitButton').disabled = true;
-    }
-</script>

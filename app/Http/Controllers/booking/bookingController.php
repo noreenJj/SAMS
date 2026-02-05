@@ -24,6 +24,7 @@ use App\Traits\VistorsTrait;
 use Illuminate\Support\Carbon;
 use Spatie\Permission\Models\Role;
 use App\Traits\BookingTimeController;
+use App\Traits\System;
 use Illuminate\Support\Facades\DB;
 
 class bookingController extends Controller
@@ -31,6 +32,7 @@ class bookingController extends Controller
     use BookingTrait;
     use VistorsTrait;
     use BookingTimeController;
+    use System;
     /**
      * Display a listing of the resource.
      *
@@ -44,6 +46,9 @@ class bookingController extends Controller
 
     public function index(Request $request)
     {
+        if($this->checkApplicationStatus() == false){
+            return back()->with('fail','Application is currently not opened, please stay tuned for updates');
+        }
         if ($request->user()->cannot('Book Space', Role::class)) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -84,12 +89,13 @@ class bookingController extends Controller
      */
     public function store(Request $request)
     {
+        
+        if($this->checkApplicationStatus() == false){
+            return back()->with('fail','Application is currently not opened, please stay tuned for updates');
+        }
        
         if ($request->user()->cannot('Book Space', Role::class)) {
             return back()->with('fail', config('Messages.401'));
-        }
-        if (env('BOOKING_STATUS') == 0) {
-            return back()->with('fail', 'Exciting news! Our bookings aren’t open just yet, but stay tuned—reserve your spot soon for an unforgettable experience!');
         }
         #
         DB::beginTransaction();
@@ -246,6 +252,9 @@ class bookingController extends Controller
      */
     public function show(Request $request, $id)
     {
+        if($this->checkApplicationStatus() == false){
+            return back()->with('fail','Application is currently not opened, please stay tuned for updates');
+        }
         if ($request->user()->cannot('Book Space', Role::class)) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -358,6 +367,9 @@ class bookingController extends Controller
      */
     public function edit(Request $request, $id)
     {
+        if($this->checkApplicationStatus() == false){
+            return back()->with('fail','Application is currently not opened, please stay tuned for updates');
+        }
         if ($request->user()->cannot('Book Space', Role::class)) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -442,6 +454,9 @@ class bookingController extends Controller
      */
     public function destroy(Request $request, $id)
     {
+        if($this->checkApplicationStatus() == false){
+            return back()->with('fail','Application is currently not opened, please stay tuned for updates');
+        }
         try {
             if ($request->user()->cannot('Cancel Booking', Role::class)) {
                 return back()->with('fail', config('Messages.401'));

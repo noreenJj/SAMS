@@ -209,6 +209,7 @@ class adviceNoteController extends Controller
      */
     public function store(Request $request)
     {
+        DB::beginTransaction();
         if ($request->user()->cannot('Manage Invoices', Role::class)) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -216,11 +217,6 @@ class adviceNoteController extends Controller
             'company_id' => 'required',
         ]);
         try {
-            $defaultDeadline = DefaultSettings::first()->invoice_deadline_date;
-            if ($defaultDeadline < date('Y-m-d')) {
-                return back()->with('fail', 'Contact System Administrator, Something went wrong ErroCode: ' . date('M d,Y', strtotime($defaultDeadline)));
-            }
-
             #----- DEADLINE ------#
             $today = Carbon::now();
             $newDate = $today->addDays(3);
@@ -231,7 +227,8 @@ class adviceNoteController extends Controller
             $user_id = Auth::user()->user_uuid;
             $company_id = $request->company_id; // company ID
             # ------ CHECKING CUSTOMER REGISTRATION ---- #
-
+            
+           
             if (env('APP_STATUS') == 1) {
                 $companies = companies::where('companyID', $company_id)
                     ->where('sp_customer_no', Null)->first();
@@ -304,10 +301,12 @@ class adviceNoteController extends Controller
                 $id = $adviceNote;
                 $this->CreateParticulars($id); // this methode help to add particulars to particular table
                 $this->CreateBill($id); // create bill for this particulars with specified Advice note ID
+                DB::commit();
 
                 return redirect()->route('adviceNotes.show', ['adviceNote' => $id])->with('success', 'Invoice generated successfully!');
             }
         } catch (\Throwable $th) {
+            DB::rollback();
             return redirect()->route('booking.index')->with('fail', config('Messages.500') . $th->getMessage());
         }
     }
@@ -461,7 +460,7 @@ class adviceNoteController extends Controller
                     return back()->with('fail', config('Messages.401'));
                 }
                 #------- CHANGING CURRENCY ------#
-                $rate = ExchangeRate::where('currencyCode', 'USD')->first()->SELLING;
+                $rate = ExchangeRate::where('currencyCode', 'USD')->first()->SELLING ?? 2700;
                 if ($request->currency == 'TZS') {
                     
                     $particulars = particulars::where('advice_note_id', $id)->get();
@@ -488,7 +487,7 @@ class adviceNoteController extends Controller
             }
             return back()->with('success', config('Messages.200'));
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500'));
+            return back()->with('fail', config('Messages.500').$th->getMessage());
         }
     }
 

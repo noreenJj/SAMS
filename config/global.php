@@ -7,5 +7,9 @@ return[
     '101'=>'Validation Error',
     '102'=>'Authentication Error',
     '105'=>'OK',
+    'ALLOWED_NETWORKS'=>[
+        env('ALLOWED_NETWORK_1'),
+        env('ALLOWED_NETWORK_2',),
+    ],
 ];
 #

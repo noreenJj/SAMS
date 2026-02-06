@@ -93,13 +93,8 @@ class authController extends Controller
             $exists = User::where('email', $request->userEmail)->first();
             if ($exists) {
                 $uuid = $exists->user_uuid;
-                $exists->update([
-                    'api_token' => Str::random(80),
-                    'password' => Hash::make($request->password),
-                    'account_status' => 1,
-                ]);
-                $this->ActivationLinkEmail($uuid);
-                return back()->with('success', 'We sent to you activation link to your email: ' . $exists->email);
+                // $this->ActivationLinkEmail($uuid);
+                return redirect()->route('login')->with('success', 'Your account already exists, if you have forgot your password, you can reset it and we will send you instructions to your phone number: ' . $exists->phone_number);
             } else {
                 $uuid = Str::uuid();
                 session(['uuid' => $uuid]);
@@ -112,14 +107,14 @@ class authController extends Controller
                     'phone_number' => $request->phoneNumber,
                     'account_type' => 2,
                     'role' => 41,
-                    'account_status' => 2,
+                    'account_status' => 1,
                     'api_token' => Str::random(80), // activation Token
                     'password' => hash::make($request->password)
                 ]);
                 $user = User::where('user_uuid', $uuid)->first();
                 $user->assignRole('Customer');
                 // $this->ActivationLinkEmail($uuid);
-                return back()->with('success', 'You will receive activation link to your email: ' . $user->email.' in one to two minutes');
+                return redirect()->route('login')->with('success', 'Welcome to SAMS, your account has been created successfully! Please Login to access your Account.');
             }
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500').' CONTACT: '.env('CALL_CENTER').' FOR HELP');
@@ -135,16 +130,16 @@ class authController extends Controller
             'email' => 'required|email|exists:users,email'
         ]);
         try {
+            DB::beginTransaction();
             $value = User::where('email', $request->email)->first(['last_name', 'first_name', 'id', 'email', 'phone_number']);
-            $password = strtolower(Str::random(8));
-            $email = $value->email;
-            $first_name = $value->first_name;
-            $last_name = $value->last_name;
-            $this->PasswordResertPasswordMail($email, $first_name, $last_name, $password, $value->id);
+            $password = strtolower($value->last_name); // Defalt password is the user's last name in lowercase
+            // $this->PasswordResertPasswordMail($email, $first_name, $last_name, $password, $value->id);
             $value->update(['password' => hash::make($password)]);
-            return redirect()->route('index')->with('success', "we have sent you instructions to your Email:  $email");
+            DB::commit();
+            return redirect()->route('login')->with('success', "Your password has been reset to defalt Please Login to access your Account and change your password to something more secure.");
         } catch (\Throwable $th) {
-            return back()->with('fail', 'Something went wrong, It might be internet connection problems! Please Try again.' . $th->getMessage());
+            DB::rollback();
+            return back()->with('fail', 'Something went wrong, It might be internet connection problems! Please Try again.');
         }
     }
     #------------- END RESERT PASSWORD FUNCTION--------- #

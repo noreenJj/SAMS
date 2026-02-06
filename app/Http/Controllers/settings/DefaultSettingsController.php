@@ -85,6 +85,7 @@ class DefaultSettingsController extends Controller
                     'print_notification'    => $request->boolean('print_notification'),
                     'badging_event'         => $request->active_event,
                     'applicationStatus'     => $request->applicationStatus,
+                    'exchangeRate'           => $request->exchangeRate,
                 ]
             );
             DB::commit();

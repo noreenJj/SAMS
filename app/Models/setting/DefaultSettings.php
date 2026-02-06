@@ -27,6 +27,7 @@ class DefaultSettings extends Model implements Auditable
     'active_event',
     'print_notification',
     'applicationStatus',
+    'exchangeRate'
 ];
 
 }

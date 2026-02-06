@@ -184,19 +184,25 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
                         <label>System Title <span class="text-danger">*</span></label>
                         <input type="text" name="system_title" class="form-control"
                                value="{{ $item->system_title ?? '' }}" required>
                     </div>
 
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
                         <label>System Version <span class="text-danger">*</span></label>
                         <input type="text" name="system_version" class="form-control"
                                value="{{ $item->system_version ?? '' }}" required>
                     </div>
 
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
+                        <label>Exchange Rate <span class="text-danger">*</span></label>
+                        <input type="number" name="exchangeRate" class="form-control"
+                               value="{{ $item->exchangeRate ?? '' }}" required>
+                    </div>
+
+                    <div class="col-md-3 form-group">
                         <label>Notification Channel <span class="text-danger">*</span></label>
                         <select name="notification_channel" class="form-control" required>
                             <option value="">-- Select Channel --</option>

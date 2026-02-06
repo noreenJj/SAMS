@@ -460,9 +460,8 @@ class adviceNoteController extends Controller
                     return back()->with('fail', config('Messages.401'));
                 }
                 #------- CHANGING CURRENCY ------#
-                $rate = ExchangeRate::where('currencyCode', 'USD')->first()->SELLING ?? 2700;
+                $rate = DefaultSettings::first()->exchangeRate ?? 2700;
                 if ($request->currency == 'TZS') {
-                    
                     $particulars = particulars::where('advice_note_id', $id)->get();
                     foreach ($particulars as $value) {
                         $newAmount = $value->cost_for_one_particular * $rate;

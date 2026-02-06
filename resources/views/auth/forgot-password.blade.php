@@ -3,77 +3,224 @@
 
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Password Recovery | TanTrade</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description"
-        content="Trade Fair is the web application system wich manages and control all largest trade
-        Fair in Tanzania, such as Dar es salaam International Trade Fair (DITF), Tanzania industirial exhibition, e.t.c ">
-    <meta name="keywords"
-        content="trade fair, sabasaba, DITF, maonesho, viwanja vya maonesho, fair grounds, tradefair,tanzania,">
-    <meta name="author" content="Tanzania Trade Development Authority (TanTrade)">
-    <link rel="icon" href="{{ asset('images/nembo.png') }}" type="image/gif" sizes="16x16">
-    <link href="{{ asset('assets/css/icons/icomoon/styles.css') }}" rel="stylesheet" type="text/css">
-    <link href="{{ asset('assets/css/bootstrap.css') }}" rel="stylesheet" type="text/css">
-    <link href="{{ asset('assets/css/core.css') }}" rel="stylesheet" type="text/css">
-    <link href="{{ asset('assets/css/components.css') }}" rel="stylesheet" type="text/css">
-    <link href="{{ asset('assets/css/colors.css') }}" rel="stylesheet" type="text/css">
-    <link rel="icon" href="{{ asset('images/logo.jpg') }}" type="image/gif" sizes="16x16">
-    <!-- Core JS files -->
-    <script type="text/javascript" src="{{ asset('assets/js/plugins/loaders/pace.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/js/core/libraries/jquery.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/js/core/libraries/bootstrap.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('assets/js/plugins/loaders/blockui.min.js') }}"></script>
-    <!-- /core JS files -->
+
+    <link rel="icon" href="{{ asset('images/nembo.png') }}">
+
+    <!-- Core CSS -->
+    <link href="{{ asset('assets/css/bootstrap.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/icons/icomoon/styles.css') }}" rel="stylesheet">
+
+    <!-- Core JS -->
+    <script src="{{ asset('assets/js/core/libraries/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/js/core/libraries/bootstrap.min.js') }}"></script>
+
+    <style>
+        body.login-container {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background: radial-gradient(circle at top, #0a3d62, #043d3a, #021f1f);
+            overflow: hidden;
+        }
+
+        canvas#networkCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .recovery-wrapper {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .recovery-card {
+            background: rgba(255,255,255,0.96);
+            max-width: 420px;
+            width: 100%;
+            border-radius: 16px;
+            padding: 40px 35px;
+            box-shadow: 0 30px 60px rgba(0,0,0,.35);
+        }
+
+        .recovery-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .recovery-header .icon {
+            font-size: 48px;
+            color: #1e90a8;
+            margin-bottom: 10px;
+        }
+
+        .form-floating {
+            position: relative;
+        }
+
+        .form-floating input {
+            height: 50px;
+            padding: 16px 12px 6px;
+            border-radius: 8px;
+        }
+
+        .form-floating label {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            font-size: 14px;
+            color: #777;
+            transform: translateY(-50%);
+            pointer-events: none;
+            transition: .2s ease;
+            background: #fff;
+            padding: 0 4px;
+        }
+
+        .form-floating input:focus + label,
+        .form-floating input:not(:placeholder-shown) + label {
+            top: 6px;
+            font-size: 12px;
+            color: #1e90a8;
+        }
+
+        .btn-primary:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .recovery-actions {
+            margin-top: 20px;
+        }
+    </style>
 </head>
 
 <body class="login-container">
-    <!-- Page container -->
-    <div class="page-container">
 
-        <!-- Page content -->
-        <div class="page-content">
+<canvas id="networkCanvas"></canvas>
 
-            <!-- Main content -->
-            <div class="content-wrapper">
+<div class="recovery-wrapper">
+<form action="{{ route('auth.resertPassword') }}" method="POST" id="recoveryForm" class="recovery-card">
+@csrf
 
-                <!-- Content area -->
-                <div class="content">
-
-                    <!-- Password recovery -->
-					<form action="{{ route('auth.resertPassword') }}" method="POST">
-                        @csrf
-						<div class="panel panel-body login-form">
-							<div class="text-center">
-								<div class="icon-object border-warning text-warning"><a href="{{ route('index') }}"><i class="icon-spinner11"></i></a></div>
-								<h5 class="content-group">Password recovery <small class="display-block">We'll send you instructions in your email if email exist</small></h5>
-							</div>
-
-							<div class="form-group has-feedback">
-								<input type="email" name="email" class="form-control" placeholder="Your email">
-								<div class="form-control-feedback">
-									<i class="icon-mail5 text-muted"></i>
-								</div>
-                                <span class=" text-danger">@error('email'){{ $message }}@enderror</span>
-							</div>
-
-							<button type="submit" class="btn bg-blue btn-block">Reset password <i class="icon-arrow-right14 position-right"></i></button>
-                            <a href="{{ route('login') }}" class="btn badge-default btn-block text-white"> Login <i class=" icon-unlocked position-right"></i></a>
-						</div>
-					</form>
-					<!-- /password recovery -->
-                    <!-- Footer -->
-                    @include('layouts.footer')
-                    <!-- /footer -->
-                </div>
-                <!-- /content area -->
-            </div>
-            <!-- /main content -->
-        </div>
-        <!-- /page content -->
-
+<div class="recovery-header">
+    <div class="icon">
+        <a href="{{ route('index') }}"><i class="icon-lock2"></i></a>
     </div>
-    <!-- /page container -->
+    <h4>Password Recovery</h4>
+    <p class="text-muted">
+        We will send reset instructions to your email if it exists.
+    </p>
+</div>
+
+@if (Session::get('fail'))
+    <div class="alert alert-danger">{{ Session::get('fail') }}</div>
+@endif
+
+@if (Session::get('success'))
+    <div class="alert alert-success">{{ Session::get('success') }}</div>
+@endif
+
+<div class="form-group form-floating">
+    <input type="email"
+           name="email"
+           class="form-control required-field"
+           placeholder=" "
+           value="{{ old('email') }}"
+           required>
+    <label>Email Address *</label>
+    <span class="text-danger">@error('email') {{ $message }} @enderror</span>
+</div>
+
+<div class="recovery-actions">
+    <button type="submit" id="resetBtn" class="btn btn-primary btn-block" disabled>
+        Reset Password <i class="icon-arrow-right14"></i>
+    </button>
+
+    <a href="{{ route('login') }}" class="btn btn-default btn-block" style="margin-top:10px;">
+        Back to Login <i class="icon-unlocked position-right"></i>
+    </a>
+</div>
+
+</form>
+</div>
+
+<script>
+/* ===== NETWORK BACKGROUND ===== */
+const canvas = document.getElementById('networkCanvas');
+const ctx = canvas.getContext('2d');
+let nodes = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+for (let i = 0; i < 60; i++) {
+    nodes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - .5) * 0.6,
+        vy: (Math.random() - .5) * 0.6
+    });
+}
+
+function animateNetwork() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    nodes.forEach(n => {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+    });
+
+    for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].x - nodes[j].x;
+            const dy = nodes[i].y - nodes[j].y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist < 120) {
+                ctx.strokeStyle = 'rgba(0, 200, 180, 0.15)';
+                ctx.beginPath();
+                ctx.moveTo(nodes[i].x, nodes[i].y);
+                ctx.lineTo(nodes[j].x, nodes[j].y);
+                ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(animateNetwork);
+}
+animateNetwork();
+
+/* ===== FRONTEND VALIDATION (UI ONLY) ===== */
+function validateRecovery() {
+    let valid = true;
+    $('.required-field').each(function () {
+        if (!this.value.trim()) valid = false;
+    });
+    $('#resetBtn').prop('disabled', !valid);
+}
+
+$('.required-field').on('input', validateRecovery);
+
+$(document).ready(validateRecovery);
+
+$('#recoveryForm').on('submit', function () {
+    $('#resetBtn').prop('disabled', true);
+});
+</script>
 
 </body>
-
 </html>

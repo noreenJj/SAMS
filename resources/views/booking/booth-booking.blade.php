@@ -238,7 +238,7 @@ $(document).ready(function () {
         if (count > 0) {
             btn.prop('disabled', false)
                .addClass('pulse')
-               .text(`Confirm Booking (${count} Selected)`);
+               .text(`Confirm Booking`);
         } else {
             btn.prop('disabled', true)
                .removeClass('pulse')
@@ -270,7 +270,7 @@ $(document).ready(function () {
         swal({
             title: 'Confirm Booking',
             text: hasBooths
-                ? `You are about to confirm ${selectedCount()} selected booth(s).`
+                ? `You are about to confirm selected booth(s).`
                 : 'You are about to confirm this booking.',
             type: 'warning',
             showCancelButton: true,

@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
-    <title>System Under Maintenance</title>
+    <title>Booking Countdown – 50th Dar es Salaam International Trade Fair</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="icon" href="{{ asset('images/logo.jpg') }}" type="image/png">
@@ -17,91 +16,88 @@
             margin: 0;
             min-height: 100vh;
             font-family: "Segoe UI", Roboto, Arial, sans-serif;
-            background: radial-gradient(circle at top, #0a3d62, #043d3a, #021f1f);
-            color: #333;
+            background: radial-gradient(circle at top, #0b1e3b, #043d3a, #021f1f);
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .maintenance-wrapper {
+        .wrapper {
             width: 100%;
             padding: 20px;
             text-align: center;
         }
 
-        .maintenance-card {
-            background: rgba(255,255,255,0.97);
-            max-width: 840px;
+        .card-box {
+            background: rgba(255, 255, 255, 0.98);
+            max-width: 900px;
             margin: auto;
-            border-radius: 18px;
-            padding: 50px 45px;
-            box-shadow: 0 30px 60px rgba(0,0,0,.35);
-        }
-
-        .logo {
-            margin-bottom: 20px;
+            border-radius: 20px;
+            padding: 55px 50px;
+            box-shadow: 0 30px 65px rgba(0,0,0,.35);
         }
 
         .logo img {
             width: 90px;
             height: 90px;
             border-radius: 50%;
+            margin-bottom: 15px;
         }
 
-        .status-code {
-            font-size: 96px;
+        /* JUBILEE LOGO */
+        .jubilee-logo img {
+            width: 160px;
+            max-width: 100%;
+            margin: 10px auto 25px;
+            display: block;
+        }
+
+        .title {
+            font-size: 30px;
             font-weight: 700;
-            color: #1e90a8;
-            line-height: 1;
+            color: #0b1e3b;
             margin-bottom: 10px;
         }
 
-        .maintenance-title {
-            font-size: 28px;
+        .subtitle {
+            font-size: 20px;
             font-weight: 600;
-            margin-bottom: 10px;
+            color: #b8961e;
+            margin-bottom: 30px;
         }
 
-        .maintenance-subtitle {
-            font-size: 19px;
-            font-weight: 500;
-            color: #1e90a8;
-            margin-bottom: 25px;
-        }
-
-        .maintenance-text {
+        .text {
             font-size: 16px;
             color: #555;
-            margin-bottom: 12px;
+            margin-bottom: 15px;
             line-height: 1.7;
         }
 
         .highlight {
-            color: #1e90a8;
+            color: #b8961e;
             font-weight: 600;
         }
 
-        .reasons-box {
-            text-align: left;
-            margin: 30px 0;
-            padding: 30px;
+        .info-box {
             background: #f6f9fa;
             border-radius: 14px;
+            padding: 30px;
+            margin: 35px 0;
+            text-align: left;
         }
 
-        .reasons-box h5 {
+        .info-box h5 {
             font-weight: 600;
             margin-bottom: 15px;
-            color: #333;
+            color: #0b1e3b;
         }
 
-        .reasons-box ul {
+        .info-box ul {
             padding-left: 20px;
             margin: 0;
         }
 
-        .reasons-box li {
+        .info-box li {
             margin-bottom: 12px;
             font-size: 15px;
             color: #444;
@@ -111,75 +107,64 @@
             display: flex;
             justify-content: center;
             gap: 15px;
-            margin: 30px 0;
+            margin: 35px 0;
+            flex-wrap: wrap;
         }
 
         .countdown-box {
             background: #f4f7f8;
-            border-radius: 10px;
-            padding: 15px 18px;
+            border-radius: 12px;
+            padding: 18px 20px;
             min-width: 90px;
         }
 
         .countdown-value {
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 700;
-            color: #1e90a8;
+            color: #0b1e3b;
         }
 
         .countdown-label {
             font-size: 12px;
             color: #777;
             text-transform: uppercase;
-            margin-top: 4px;
+            margin-top: 5px;
         }
 
-        .contact-box {
+        .contact {
             margin-top: 30px;
             padding-top: 25px;
             border-top: 1px solid #eee;
         }
 
-        .contact-box a {
+        .contact a {
             font-size: 16px;
-            color: #1e90a8;
-            font-weight: 500;
+            color: #0b1e3b;
+            font-weight: 600;
             text-decoration: none;
         }
 
-        .contact-box i {
+        .contact i {
             margin-right: 6px;
         }
 
-        .footer-wrapper {
+        .footer {
             margin-top: 30px;
             color: #777;
         }
 
         @media (max-width: 576px) {
-            .maintenance-card {
+            .card-box {
                 padding: 35px 25px;
             }
-
-            .status-code {
-                font-size: 72px;
+            .title {
+                font-size: 24px;
             }
-
-            .maintenance-title {
-                font-size: 23px;
+            .subtitle {
+                font-size: 17px;
             }
-
-            .maintenance-subtitle {
-                font-size: 16px;
-            }
-
-            .countdown-box {
-                min-width: 70px;
-                padding: 12px;
-            }
-
-            .countdown-value {
-                font-size: 22px;
+            .jubilee-logo img {
+                width: 130px;
             }
         }
     </style>
@@ -187,52 +172,49 @@
 
 <body class="login-container">
 
-<div class="maintenance-wrapper">
-    <div class="maintenance-card">
+<div class="wrapper">
+    <div class="card-box">
 
-        <!-- Logo -->
+        <!-- TANTRADE LOGO -->
         <div class="logo">
             <img src="{{ asset('images/logo.jpg') }}" alt="TanTrade Logo">
         </div>
 
-        <div class="status-code">503</div>
-
-        <div class="maintenance-title">
-            We’re Preparing Something Special
+        <!-- 50TH JUBILEE LOGO -->
+        <div class="jubilee-logo">
+            <img src="{{ asset('images/50.jpeg') }}" alt="50th Sabasaba Golden Jubilee">
         </div>
 
-        <div class="maintenance-subtitle">
-            Opening the System for the 50<sup>th</sup> Dar es Salaam International Trade Fair (DITF)
+        <div class="title">
+            Booking Opens Soon
         </div>
 
-        <p class="maintenance-text">
-            Thank you for your interest and patience. Our system is temporarily unavailable as we
-            prepare for the <span class="highlight">50<sup>th</sup> Dar es Salaam International Trade Fair (DITF)</span>
-            — a historic milestone in Tanzania’s trade and exhibition journey.
+        <div class="subtitle">
+            50<sup>th</sup> Dar es Salaam International Trade Fair – Golden Jubilee of Sabasaba
+        </div>
+
+        <p class="text">
+            Welcome to the official booking portal for the
+            <span class="highlight">50<sup>th</sup> Dar es Salaam International Trade Fair (DITF)</span>,
+            commemorating <strong>50 Years of Sabasaba</strong>.
         </p>
 
-        <p class="maintenance-text">
-            This brief maintenance window allows us to ensure a smooth, secure, and reliable experience
-            for all exhibitors, partners, and stakeholders.
+        <p class="text">
+            The exhibitor booking window will officially open shortly. We are completing final
+            preparations to ensure a seamless, transparent, and reliable booking experience.
         </p>
 
-        <!-- Reasons -->
-        <div class="reasons-box">
-            <h5>What we are preparing for you</h5>
+        <div class="info-box">
+            <h5>What to Expect When Booking Opens</h5>
             <ul>
-                <li>Opening and configuration of exhibitor registration windows for the 50<sup>th</sup> DITF.</li>
-                <li>System enhancements to support higher participation and traffic during the event.</li>
-                <li>Activation of new features tailored for the 50<sup>th</sup> anniversary edition.</li>
-                <li>Improved performance, data accuracy, and security ahead of peak usage.</li>
-                <li>Final preparation of space allocation, billing, and reporting modules.</li>
+                <li>Official opening of exhibitor bookings for the 50<sup>th</sup> DITF.</li>
+                <li>Enhanced space allocation and reservation controls.</li>
+                <li>Improved billing, invoicing, and payment workflows.</li>
+                <li>Optimized performance for high booking demand.</li>
+                <li>Accurate confirmations and reporting for exhibitors.</li>
             </ul>
         </div>
 
-        <p class="maintenance-text">
-            We are working diligently to bring the system back online as soon as possible.
-        </p>
-
-        <!-- Countdown -->
         <div class="countdown">
             <div class="countdown-box">
                 <div class="countdown-value" id="days">0</div>
@@ -252,36 +234,33 @@
             </div>
         </div>
 
-        <p class="maintenance-text">
-            Estimated time remaining
+        <p class="text">
+            Time remaining until <strong>booking officially opens</strong>.
         </p>
 
-        <div class="contact-box">
-            <p class="maintenance-text">
-                Need assistance? Our support team is ready to help:
-            </p>
+        <div class="contact">
+            <p class="text">For enquiries related to booking and registration:</p>
             <a href="mailto:ictsupport@tantrade.go.tz">
                 <i class="icon-envelop"></i> ictsupport@tantrade.go.tz
             </a>
         </div>
-
     </div>
 
-    <div class="footer-wrapper text-center">
+    <div class="footer text-center">
         @include('layouts.footer')
     </div>
 </div>
 
 <script>
-    const maintenanceEndTime = new Date("{{ env('MAINTENANCE_END_TIME') }}").getTime();
+    const bookingOpenTime = new Date("{{ env('MAINTENANCE_END_TIME') }}").getTime();
 
     function updateCountdown() {
         const now = new Date().getTime();
-        const distance = maintenanceEndTime - now;
+        const distance = bookingOpenTime - now;
 
         if (distance <= 0) {
             document.querySelector('.countdown').innerHTML =
-                '<div class="maintenance-text">We are finalizing preparations. Please refresh shortly.</div>';
+                '<p class="text">Booking is now opening. Please refresh the page.</p>';
             return;
         }
 

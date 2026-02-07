@@ -221,7 +221,8 @@
                     Determines who is allowed to apply for exhibitions at this moment.
                 </div>
 
-                <div class="form-group">
+                <div class=" row">
+                    <div class="form-group col-md-8">
                     <label>Application Status</label>
                     <select name="applicationStatus" class="form-control" required>
                         <option value="CLOSED" {{ $status === 'CLOSED' ? 'selected' : '' }}>
@@ -237,6 +238,13 @@
                             OPENED – All exhibitors allowed
                         </option>
                     </select>
+                </div>
+                {{-- Allowed  --}}
+                <div class="form-group col-md-4">
+                    <label>Allowed Networks</label>
+                    <input type="text" name="allowedNetworks" class="form-control"
+                           value="{{ $item->allowedNetworks ?? '154.118.226.150' }}" required>
+                </div>
                 </div>
             </div>
 

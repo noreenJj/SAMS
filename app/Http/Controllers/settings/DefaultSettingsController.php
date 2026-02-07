@@ -86,6 +86,7 @@ class DefaultSettingsController extends Controller
                     'badging_event'         => $request->active_event,
                     'applicationStatus'     => $request->applicationStatus,
                     'exchangeRate'           => $request->exchangeRate,
+                    'allowedNetworks'         => $request->allowedNetworks,
                 ]
             );
             DB::commit();

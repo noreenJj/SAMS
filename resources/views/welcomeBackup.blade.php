@@ -176,7 +176,7 @@
 
     <div class="hero-content">
         <div>
-            <h1>Dar es Salaam International Trade Fair</h1>
+            <h1>50<sup>th</sup> Dar es Salaam International Trade Fair </h1>
             <p>
                 A national digital platform for trade promotion, exhibitions,
                 innovation, and international business engagement.

@@ -109,7 +109,7 @@ trait NotificationTrait
             $registrationID = $invoice->registrationID;
             #------------ MESSAGE -----------#
 
-            $sms_content = "You have been invoiced for participating in 49th DITF,
+            $sms_content = "You have been invoiced for participating in 50th DITF,
 Control No: $control_no,
 Amount: $amount $currency,
 Deadline: $deadline,

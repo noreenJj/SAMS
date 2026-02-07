@@ -93,7 +93,7 @@ class ControlNoApiController extends Controller
            $amount=number_format($invoice->total_amount).$invoice->currency;
            $control_no=$invoice->control_number;
            $deadline=date('d-m-Y 00:00:00',strtotime($invoice->advice_note_deadline));
-           $msg="You have been Charged for Participating in 47 DITF";
+           $msg="You have been Charged for Participating in 50 DITF";
            $invoice_url=env('APP_URL').'/adviceNotes/'.$reference;
 
 

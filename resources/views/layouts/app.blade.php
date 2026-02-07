@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', function () {
      ->count();
 @endphp
 
-@if ($myCompanies == 0 && Auth::user()->account_type == 2)
+@if ($myCompanies == 0 && Auth::user()->account_type == 2 &&  && !request()->is('companies/*'))
 <script>
     $(document).ready(function () {
         $("#NoCompany").modal('show');
@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 @endif
 
-@if ($myUnupdatedCompanies > 0 && Auth::user()->account_type == 2)
+@if ($myUnupdatedCompanies > 0 && Auth::user()->account_type == 2 && !request()->is('companies/*'))
 <script>
     swal({
         title: "Unupdated Company Profile ({{ $myUnupdatedCompanies }})",

@@ -121,7 +121,7 @@
 
     /* ===== LOGIN BUTTON ===== */
     .login-btn {
-        padding: 8px 24px;
+        padding: 10px 22px;
         border-radius: 30px;
         border: 2px solid var(--blue);
         color: var(--blue) !important;
@@ -249,7 +249,7 @@
                     </li>
 
                     <li>
-                        <a href="{{ route('login') }}" class="login-btn p-10">
+                        <a href="{{ route('login') }}" class="p-10">
                             Login<i class="fa fa-unlock"></i>
                         </a>
                     </li>

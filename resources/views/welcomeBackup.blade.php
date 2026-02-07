@@ -197,29 +197,31 @@
         </div>
 
         <div class="row g-4">
-            <div class="col-lg-4">
+            <a href="{{ route('exhibition_space_booking.index') }}" class="col-lg-4 text-decoration-none">
                 <div class="service-card">
                     <i class="fa fa-link"></i>
                     <h4>Online Space Booking</h4>
                     <p>Book exhibition spaces digitally with real-time availability.</p>
                 </div>
-            </div>
-
-            <div class="col-lg-4">
+            </a>
+            {{-- Online Ticket --}}
+            <a href="{{ route('sabasaba_tickets') }}" class="col-lg-4 text-decoration-none">
                 <div class="service-card">
-                    <i class="fa fa-ticket"></i>
+                    <i class="fa fa-link"></i>
                     <h4>Online Ticketing</h4>
-                    <p>Purchase and manage Sabasaba event tickets online.</p>
+                    <p>Purchase and manage event tickets online.</p>
                 </div>
-            </div>
-
-            <div class="col-lg-4">
+            </a>
+            {{-- E-Permit --}}
+            <a href="{{ route('/') }}" class="col-lg-4 text-decoration-none">
                 <div class="service-card">
-                    <i class="fa fa-certificate"></i>
-                    <h4>Trade Event Permits</h4>
-                    <p>Apply and manage permits for trade promotion events.</p>
+                    <i class="fa fa-link"></i>
+                    <h4>E-Permit Application</h4>
+                    <p>Apply for trade permits digitally with streamlined processing.</p>
                 </div>
-            </div>
+            </a>
+            
+            
         </div>
     </div>
 </section>

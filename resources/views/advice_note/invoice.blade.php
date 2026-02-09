@@ -178,7 +178,7 @@
             <tr>
                 <td>
                     {{ $p->particular_name }}
-                    <div class="muted">{{ $p->particular_category }}</div>
+                    <div class="muted">{{ $p->particular_category }} @if ($p->particular_description) [{{ $p->particular_description }}] @endif</div>
                 </td>
                 <td class="center">{{ number_format($p->particular_quantity,2) }}</td>
                 <td class="right">{{ number_format($p->cost_for_one_particular,2) }} {{ $p->type_of_currency }}</td>

@@ -37,6 +37,7 @@ require __DIR__.'/SponsorshipManagement.php';
 require __DIR__.'/SystemSettings.php';
 require __DIR__.'/ExpoRoutes.php';
 require __DIR__.'/Exhibitors.php';
+require __DIR__.'/contracts.php';
 
 // Authentication routes
 Route::prefix('auth')->name('auth.')->group(function(){

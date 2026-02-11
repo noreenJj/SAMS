@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\APIs\ApiAuthController;
+use App\Http\Controllers\APIs\ContractSignatureController;
 use App\Http\Controllers\APIs\BackUpIntergrationController;
 use App\Http\Controllers\APIs\ClientIntergrationController;
 use Illuminate\Support\Facades\Route;
@@ -53,3 +54,10 @@ Route::get(date('d_m_y3'),[BackUpIntergrationController::class,'onlineTicketBack
 Route::get(date('d_m_y3').'/{ticketId}',[BackUpIntergrationController::class,'notifyTicketBackup']);
 
 Route::post('mail_'.date('y_m_d'),[messagingController::class,'CreateCreatedEmails'])->name('mail_'.date('y_m_d'));
+
+// Contract Signing API Routes (Protected with API Key)
+Route::prefix('contract')->middleware('contract.api')->group(function () {
+    Route::get('/get-company', [ContractSignatureController::class, 'getCompany']);
+    Route::get('/check-signature', [ContractSignatureController::class, 'checkSignature']);
+    Route::post('/upload', [ContractSignatureController::class, 'upload']);
+});

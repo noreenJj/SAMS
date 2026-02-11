@@ -25,8 +25,8 @@
 
                 <p class="mb-4 d-flex align-items-start">
                     <i class="bi bi-telephone text-primary me-3 fs-5"></i>
-                    <a href="tel:+255753427137" class="text-light text-decoration-none">
-                        +255 753 427 137
+                    <a href="tel:+255733-002-014" class="text-light text-decoration-none">
+                        +255 733 002 014
                     </a>
                 </p>
 

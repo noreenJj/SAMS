@@ -146,27 +146,12 @@
                                     @endif
                                 </td>
                                 <td class="w3-grid-padding">
-                                    @if($contract->pdf_path)
                                     <a href="/cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81/?registrationID={{ $contract->registration_id }}"
-                                        target="_blank"  style="margin-left: 30% !important;"
+                                        target="_blank" style="margin-left: 30% !important;"
                                         class="w3-button w3-blue w3-tiny w3-round"
-                                        title="View Contract PDF">
+                                        title="Open in signing app (generates PDF on-the-fly)">
                                         <i class="icon-file-pdf"></i> View
                                     </a>
-
-                                    <a href="/cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81/?registrationID={{ $contract->registration_id }}"
-                                        download style="margin-top: 4px !important; margin-left: 30% !important;"
-                                        class="w3-button w3-green w3-tiny w3-round"
-                                        title="Download Contract PDF">
-                                        <i class="icon-download"></i> Download
-                                    </a>
-
-                                    @else
-                                    <span class="w3-tag w3-grey w3-round w3-small">
-                                        <i class="icon-cross2 position-left"></i>
-                                        No PDF
-                                    </span>
-                                    @endif
                                 </td>
                             </tr>
                             @empty

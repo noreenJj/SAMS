@@ -92,16 +92,18 @@ class ContractSignatureController extends Controller
                 'last_name' => $latestSignature->last_name,
                 'qualification' => $latestSignature->qualification,
                 'address' => $latestSignature->address,
-                'signature_path' => $latestSignature->signature_path,
+                'signature_path' => asset('storage/' . $latestSignature->signature_path),
                 'created_at' => $latestSignature->created_at,
             ],
-            'signatures' => $signatures,
-            'pdf_path' => $latestSignature->pdf_path,
+            'signatures' => $signatures->map(function ($sig) {
+                $sig->signature_path = asset('storage/' . $sig->signature_path);
+                return $sig;
+            }),
         ]);
     }
 
     /**
-     * Upload signed contract (PDF + signature image + data)
+     * Upload signature image + signer data (PDF generated on-the-fly by Flutter app)
      * Endpoint: POST /api/contract/upload
      */
     public function upload(Request $request)
@@ -114,7 +116,6 @@ class ContractSignatureController extends Controller
             'qualification' => 'nullable|string|max:200',
             'address' => 'nullable|string',
             'signer_type' => 'required|in:exhibitor,witness',
-            'pdf_file' => 'required|file|mimes:pdf|max:10240',
             'signature_image' => 'required|file|mimes:png,jpg,jpeg|max:2048',
             'existing_signature_id' => 'nullable|integer',
         ]);
@@ -128,12 +129,8 @@ class ContractSignatureController extends Controller
         }
 
         try {
-            $pdfFile = $request->file('pdf_file');
-            $pdfFileName = $request->registration_id . '_' . time() . '.pdf';
-            $pdfPath = $pdfFile->storeAs('signed_contracts', $pdfFileName, 'public');
-
             $signatureFile = $request->file('signature_image');
-            $signatureFileName = 'signature_' . time() . '.png';
+            $signatureFileName = $request->registration_id . '_' . $request->signer_type . '_' . time() . '.png';
             $signaturePath = $signatureFile->storeAs('signatures', $signatureFileName, 'public');
 
             $signatureId = DB::table('signed_contracts')->insertGetId([
@@ -144,7 +141,6 @@ class ContractSignatureController extends Controller
                 'last_name' => $request->last_name,
                 'qualification' => $request->qualification,
                 'address' => $request->address,
-                'pdf_path' => $pdfPath,
                 'signature_path' => $signaturePath,
                 'related_signature_id' => $request->existing_signature_id,
                 'created_at' => now(),
@@ -156,7 +152,6 @@ class ContractSignatureController extends Controller
                     ->where('id', $request->existing_signature_id)
                     ->update([
                         'related_signature_id' => $signatureId,
-                        'pdf_path' => $pdfPath,
                         'updated_at' => now(),
                     ]);
             }
@@ -167,10 +162,9 @@ class ContractSignatureController extends Controller
 
             return response()->json([
                 'status' => 1,
-                'message' => 'Contract uploaded successfully',
+                'message' => 'Signature uploaded successfully',
                 'signature_id' => $signatureId,
                 'both_signatures_complete' => $signatureCount >= 2,
-                'pdf_path' => $pdfPath,
             ]);
 
         } catch (\Exception $e) {

@@ -24,7 +24,6 @@ class ContractsManagementController extends Controller
                     'companies.companyPhone',
                     DB::raw("MAX(CASE WHEN signer_type = 'exhibitor' THEN CONCAT(signed_contracts.first_name, ' ', signed_contracts.middle_name, ' ', signed_contracts.last_name) END) as exhibitor_name"),
                     DB::raw("MAX(CASE WHEN signer_type = 'witness' THEN CONCAT(signed_contracts.first_name, ' ', signed_contracts.middle_name, ' ', signed_contracts.last_name) END) as witness_name"),
-                    DB::raw("MAX(signed_contracts.pdf_path) as pdf_path"),
                     DB::raw("MAX(signed_contracts.updated_at) as last_updated"),
                     DB::raw("COUNT(DISTINCT signed_contracts.signer_type) as signature_count")
                 )

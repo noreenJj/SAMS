@@ -17,7 +17,6 @@ class CreateSignedContractsTable extends Migration
             $table->string('last_name', 100);
             $table->string('qualification', 200)->nullable();
             $table->text('address')->nullable();
-            $table->string('pdf_path', 255);
             $table->string('signature_path', 255);
             $table->unsignedBigInteger('related_signature_id')->nullable();
             $table->timestamps();

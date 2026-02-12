@@ -32,11 +32,17 @@
         display: block;
     }
 
-    /* ===== DESKTOP NAV ===== */
+    /* ===== DESKTOP NAV (only visible on lg+) ===== */
     .nav-desktop {
-        display: flex;
+        display: none;
         justify-content: flex-end;
         align-items: center;
+    }
+
+    @media (min-width: 992px) {
+        .nav-desktop {
+            display: flex;
+        }
     }
 
     .nav-desktop > ul {
@@ -134,7 +140,7 @@
         color: #fff !important;
     }
 
-    /* ===== MOBILE ===== */
+    /* ===== MOBILE TOGGLE (hamburger icon) ===== */
     .mobile-toggle {
         font-size: 26px;
         color: var(--blue);
@@ -146,48 +152,143 @@
         .mobile-toggle {
             display: block;
         }
+    }
 
-        .nav-desktop {
-            display: none;
-            width: 100%;
-            margin-top: 12px;
-        }
+    /* ===== MOBILE SIDEBAR ===== */
+    .mobile-sidebar {
+        display: none;
+    }
 
-        .nav-desktop.active {
+    @media (max-width: 991px) {
+        .mobile-sidebar {
             display: block;
         }
 
-        .nav-desktop ul {
-            flex-direction: column;
-            gap: 0;
+        .mobile-sidebar .sidebar-panel {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
             background: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 12px 30px rgba(0,0,0,.08);
-            padding: 10px 0;
+            z-index: 4000;
+            overflow-y: auto;
+            box-shadow: 2px 0 12px rgba(0,0,0,.15);
+            transition: left .3s ease;
         }
 
-        .nav-desktop li {
-            width: 100%;
+        .mobile-sidebar .sidebar-panel.open {
+            left: 0;
         }
 
-        .nav-desktop > ul > li > a {
-            padding: 12px 20px;
-            width: 100%;
+        .mobile-sidebar .sidebar-header {
+            display: flex;
+            align-items: center;
             justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #ffffff;
         }
 
-        /* Disable hover dropdown on mobile */
-        .dropdown {
-            position: static;
-            opacity: 1;
-            visibility: visible;
-            transform: none;
-            box-shadow: none;
+        .mobile-sidebar .sidebar-header img {
+            max-height: 40px;
+            width: auto;
+        }
+
+        .mobile-sidebar .sidebar-close {
+            font-size: 28px;
+            color: var(--blue);
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+        }
+
+        .mobile-sidebar .sidebar-item {
+            display: block;
+            padding: 14px 20px;
+            color: var(--text-blue);
+            font-weight: 600;
+            font-size: 15px;
+            text-decoration: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .mobile-sidebar .sidebar-item:hover {
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+
+        .mobile-sidebar .sidebar-group-title {
+            padding: 14px 20px;
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .mobile-sidebar .sidebar-group-title:hover {
+            background: var(--blue-light);
+        }
+
+        .mobile-sidebar .sidebar-group-title i {
+            transition: transform .3s ease;
+        }
+
+        .mobile-sidebar .sidebar-group-title.open i {
+            transform: rotate(180deg);
+        }
+
+        .mobile-sidebar .sidebar-submenu {
             display: none;
-            padding-left: 10px;
+            background: #f8fafc;
         }
 
-        .nav-desktop li.open > .dropdown {
+        .mobile-sidebar .sidebar-submenu.open {
+            display: block;
+        }
+
+        .mobile-sidebar .sidebar-submenu .sidebar-item {
+            padding-left: 36px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .mobile-sidebar .sidebar-login {
+            margin: 20px;
+            text-align: center;
+            padding: 12px 22px !important;
+            border-radius: 30px;
+            border: 2px solid var(--blue);
+            color: var(--blue) !important;
+            font-weight: 700;
+            background: transparent;
+            display: block;
+            text-decoration: none;
+            transition: all .25s ease;
+        }
+
+        .mobile-sidebar .sidebar-login:hover {
+            background: var(--blue);
+            color: #fff !important;
+        }
+
+        .mobile-sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,.4);
+            z-index: 3999 !important;
+        }
+
+        .mobile-sidebar-overlay.active {
             display: block;
         }
     }
@@ -205,11 +306,11 @@
                 </div>
             </div>
 
-            <div class="col-6 text-end">
+            <div class="col-6 text-end" style="padding: 8px 16px; right: 21px">
                 <i class="fa fa-bars mobile-toggle"></i>
             </div>
 
-            <!-- DESKTOP NAV -->
+            <!-- DESKTOP NAV (hidden on mobile, sidebar used instead) -->
             <div class="col-12 nav-desktop d-none d-lg-flex">
                 <ul>
                     <li><a href="{{ route('index') }}">Home</a></li>
@@ -260,26 +361,88 @@
 </header>
 <!-- ================= END HEADER ================= -->
 
+<!-- ================= MOBILE SIDEBAR ================= -->
+<div class="mobile-sidebar">
+    <div class="mobile-sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+    <div class="sidebar-panel" id="mobileSidebar">
+        {{-- Sidebar Header --}}
+        <div class="sidebar-header">
+            <a href="{{ route('index') }}">
+                <img src="{{ asset('images/logo.jpg') }}" alt="TanTrade Logo">
+            </a>
+            <button class="sidebar-close" onclick="closeMobileSidebar()">&times;</button>
+        </div>
+
+        {{-- Home --}}
+        <a href="{{ route('index') }}" class="sidebar-item">
+            <i class="fa fa-home" style="margin-right:8px;"></i> Home
+        </a>
+
+        {{-- About SabaSaba --}}
+        <div class="sidebar-group-title" onclick="toggleSubmenu(this)">
+            <span><i class="fa fa-info-circle" style="margin-right:8px;"></i> About SabaSaba</span>
+            <i class="fa fa-angle-down"></i>
+        </div>
+        <div class="sidebar-submenu">
+            <a href="{{ route('About_ditf') }}" class="sidebar-item">Understanding SabaSaba</a>
+            <a href="{{ route('preview_programs.index') }}" class="sidebar-item">Programs</a>
+            <a href="{{ route('ditf_map') }}" class="sidebar-item">Ground Map</a>
+            <a href="{{ route('discover_exhibitor.index') }}" class="sidebar-item">Discover Exhibitors</a>
+            <a href="{{ route('exhibited_products.index') }}" class="sidebar-item">Exhibited Products</a>
+        </div>
+
+        {{-- Trade Promotion Events --}}
+        <div class="sidebar-group-title" onclick="toggleSubmenu(this)">
+            <span><i class="fa fa-calendar" style="margin-right:8px;"></i> Trade Promotion Events</span>
+            <i class="fa fa-angle-down"></i>
+        </div>
+        <div class="sidebar-submenu">
+            <a href="{{ route('/') }}" class="sidebar-item">Apply Event Permit</a>
+            <a href="{{ route('approved_events') }}" class="sidebar-item">Approved Events</a>
+        </div>
+
+        {{-- Online Booking --}}
+        <div class="sidebar-group-title" onclick="toggleSubmenu(this)">
+            <span><i class="fa fa-bookmark" style="margin-right:8px;"></i> Online Booking</span>
+            <i class="fa fa-angle-down"></i>
+        </div>
+        <div class="sidebar-submenu">
+            <a href="{{ route('exhibition_space_booking.index') }}" class="sidebar-item">Exhibition Space</a>
+            <a href="{{ route('sponsorship_package_groups') }}" class="sidebar-item">Sponsorship Packages</a>
+            <a href="{{ route('online_booking.index') }}" class="sidebar-item">Halls & Offices</a>
+        </div>
+
+        {{-- Login --}}
+        <a href="{{ route('login') }}" class="sidebar-login">
+            <i class="fa fa-unlock" style="margin-right:6px;"></i> Login
+        </a>
+    </div>
+</div>
+<!-- ================= END MOBILE SIDEBAR ================= -->
+
 <script>
+    function openMobileSidebar() {
+        document.getElementById('mobileSidebar').classList.add('open');
+        document.getElementById('sidebarOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileSidebar() {
+        document.getElementById('mobileSidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function toggleSubmenu(el) {
+        el.classList.toggle('open');
+        var submenu = el.nextElementSibling;
+        submenu.classList.toggle('open');
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
-        const toggle = document.querySelector('.mobile-toggle');
-        const nav = document.querySelector('.nav-desktop');
-
-        toggle.addEventListener('click', () => {
-            nav.classList.toggle('active');
-        });
-
-        document.querySelectorAll('.nav-desktop > ul > li > a').forEach(link => {
-            link.addEventListener('click', function (e) {
-                const parent = this.parentElement;
-                const dropdown = parent.querySelector('.dropdown');
-
-                if (dropdown && window.innerWidth < 992) {
-                    e.preventDefault();
-                    parent.classList.toggle('open');
-                }
-            });
+        document.querySelector('.mobile-toggle').addEventListener('click', function () {
+            openMobileSidebar();
         });
     });
 </script>
-

@@ -66,7 +66,7 @@ return [
     |
     */
 
-    'timezone' =>env('APP_TIMEZONE'),
+    'timezone' => env('APP_TIMEZONE', 'Africa/Dar_es_Salaam'),
 
     /*
     |--------------------------------------------------------------------------

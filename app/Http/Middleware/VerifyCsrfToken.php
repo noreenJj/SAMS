@@ -12,5 +12,9 @@ class VerifyCsrfToken extends Middleware
      * @var array
      */
     protected $except = [
+        'contract/upload',
+        'contract/get-company',
+        'contract/check-signature',
+        'api/contract/*',
     ];
 }

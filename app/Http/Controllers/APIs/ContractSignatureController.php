@@ -92,11 +92,11 @@ class ContractSignatureController extends Controller
                 'last_name' => $latestSignature->last_name,
                 'qualification' => $latestSignature->qualification,
                 'address' => $latestSignature->address,
-                'signature_path' => asset('storage/' . $latestSignature->signature_path),
+                'signature_path' => asset($latestSignature->signature_path),
                 'created_at' => $latestSignature->created_at,
             ],
             'signatures' => $signatures->map(function ($sig) {
-                $sig->signature_path = asset('storage/' . $sig->signature_path);
+                $sig->signature_path = asset($sig->signature_path);
                 return $sig;
             }),
         ]);
@@ -168,6 +168,10 @@ class ContractSignatureController extends Controller
             ]);
 
         } catch (\Exception $e) {
+            \Log::error('Contract upload failed: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'registration_id' => $request->registration_id,
+            ]);
             return response()->json([
                 'status' => 0,
                 'message' => 'Upload failed: ' . $e->getMessage()

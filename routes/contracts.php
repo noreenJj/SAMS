@@ -7,6 +7,11 @@ Route::prefix('contracts-management')->middleware('auth')->name('contracts.')->g
     Route::get('/', [ContractsManagementController::class, 'index'])->name('index');
 });
 
+// Customer's own contract view - No permission check needed, users can view their own contract
+Route::get('my-contract', [ContractsManagementController::class, 'myContract'])
+    ->middleware('auth')
+    ->name('contracts.my-contract');
+
 // Contract Signing App - Fullpage (DEFAULT - No Laravel UI, just Flutter app)
 Route::get('contract-signing', [ContractsManagementController::class, 'contractSigningFullpage'])
     ->middleware('auth')

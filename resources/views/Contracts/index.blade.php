@@ -147,7 +147,7 @@
                                 </td>
                                 <td class="w3-grid-padding">
                                     <a href="/cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81/?registrationID={{ $contract->registration_id }}"
-                                        target="_blank" style="margin-left: 30% !important;"
+                                        target="_blank" style="margin-left: 5% !important;"
                                         class="w3-button w3-blue w3-tiny w3-round"
                                         title="Open in signing app (generates PDF on-the-fly)">
                                         <i class="icon-file-pdf"></i> View

@@ -10,6 +10,7 @@ class ContractsManagementController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
+        $this->middleware('can:view-contracts')->except(['myContract', 'contractSigning', 'contractSigningFullpage']);
     }
 
     public function index(Request $request)
@@ -52,5 +53,33 @@ class ContractsManagementController extends Controller
     {
         $flutterAppPath = 'cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81';
         return view('Contracts.signing-fullpage', compact('flutterAppPath'));
+    }
+
+    public function myContract(Request $request)
+    {
+        try {
+            $user = auth()->user();
+
+            // Get user's company registration ID (TSRN)
+            if (!$user->myCompany) {
+                return back()->with('fail', 'No company associated with your account. Please contact support.');
+            }
+
+            $company = DB::table('companies')
+                ->where('companyID', $user->myCompany)
+                ->first();
+
+            if (!$company || !$company->registrationID) {
+                return back()->with('fail', 'Company registration ID not found. Please contact support.');
+            }
+
+            // Redirect to the contract signing app with the user's registration ID
+            $flutterAppPath = 'cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81';
+            $registrationID = $company->registrationID;
+
+            return redirect("/{$flutterAppPath}/?registrationID={$registrationID}");
+        } catch (\Throwable $th) {
+            return back()->with('fail', 'Error loading your contract: ' . $th->getMessage());
+        }
     }
 }

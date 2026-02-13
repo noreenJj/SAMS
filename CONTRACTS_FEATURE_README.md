@@ -1252,6 +1252,126 @@ public/cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81/index
 
 ---
 
+## PRE-DEPLOYMENT CHECKLIST
+
+Before deploying the contracts feature to production at https://tradefair.tantrade.go.tz/, complete these steps to avoid failures:
+
+### Step 1: Verify Database Prerequisites
+
+Check that production database has the required structure:
+
+```bash
+# Connect to production database
+mysql -u username -p database_name
+
+# Verify companies table structure
+mysql> DESCRIBE companies;
+# Should have: companyID, registrationID, companyName, companyEmail, companyPhone, companyAddress
+
+# Verify menu tables exist
+mysql> SHOW TABLES LIKE '%menu%';
+# Should show: level_one_menuses, level_two_menuses
+
+# Verify role IDs exist
+mysql> SELECT id, name FROM roles WHERE id IN (20, 21, 34);
+# Should return 3 roles that need access to contracts feature
+```
+
+### Step 2: Deployment Commands (Run IN ORDER)
+
+After deploying code to production, execute these commands:
+
+```bash
+# Navigate to production directory
+cd /path/to/production
+
+# Run database migration to create signed_contracts table
+php artisan migrate --force
+
+# Seed permissions and menu entries
+php artisan db:seed --class=ContractsMenuSeeder --force
+
+# Create storage directory for signatures
+mkdir -p storage/app/public/contract_signatures
+chmod -R 775 storage/app/public/contract_signatures
+chown -R www-data:www-data storage/app/public/contract_signatures
+
+# Clear all caches
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+php artisan permission:cache-reset
+```
+
+### Step 3: Add Environment Variables
+
+Add these to production `.env` file (generate secure random strings):
+
+```bash
+# Contract API Security Configuration
+CONTRACT_API_KEY=<generate-secure-random-key-here>
+CONTRACT_API_SECRET=<generate-secure-random-secret-here>
+```
+
+**Important:** Generate strong random keys. Example:
+```bash
+php -r "echo bin2hex(random_bytes(32)) . PHP_EOL;"
+```
+
+### Step 4: Verify Deployment
+
+Test that the feature is working:
+
+```bash
+# Test 1: Check routes registered
+php artisan route:list | grep contract
+
+# Test 2: Check contracts management page loads (replace with actual admin URL)
+curl -I https://tradefair.tantrade.go.tz/contracts-management
+
+# Test 3: Check API endpoint (with your actual API key)
+curl -H "X-API-Key: YOUR_CONTRACT_API_KEY" \
+  "https://tradefair.tantrade.go.tz/api/contract/get-company?registrationID=TEST_ID"
+
+# Test 4: Verify storage directory exists and is writable
+ls -la storage/app/public/contract_signatures/
+touch storage/app/public/contract_signatures/test.txt && rm storage/app/public/contract_signatures/test.txt
+```
+
+### Step 5: Post-Deployment Verification
+
+- [ ] Login as admin user (roles 20, 21, or 34)
+- [ ] Verify "Manage Contracts" appears in sidebar under Companies menu
+- [ ] Access `/contracts-management` - should show admin table
+- [ ] Login as external user with `myCompany` set
+- [ ] Verify "MY CONTRACT" card appears on dashboard
+- [ ] Click "View & Sign Contract" - should load Flutter signing interface
+- [ ] Test signature upload functionality
+- [ ] Check `storage/app/public/contract_signatures/` for saved files
+
+### Common Deployment Issues
+
+| Issue | Cause | Solution |
+|-------|-------|----------|
+| 💥 500 error on contracts page | Migration not run | Run `php artisan migrate --force` |
+| 🚫 Menu item not visible | Seeder not run | Run `php artisan db:seed --class=ContractsMenuSeeder --force` then `php artisan permission:cache-reset` |
+| 💥 401 on API calls | Missing API keys in .env | Add `CONTRACT_API_KEY` and `CONTRACT_API_SECRET` to .env, then run `php artisan config:clear` |
+| 💥 Signature upload fails | Storage directory missing or not writable | Create directory and set proper permissions (see Step 2) |
+| 🔧 Old config cached | Config not cleared | Run all cache clear commands (see Step 2) |
+| 💥 API returns wrong data | Companies table column mismatch | Verify production `companies` table has exact column names: `companyName`, `companyEmail`, etc. |
+
+### Critical Notes
+
+⚠️ **NEVER commit `.env` file** - API keys must be added manually on production server
+
+⚠️ **Backup database** before running migrations on production
+
+⚠️ **Test on staging first** if available
+
+⚠️ **Flutter web app files** - Ensure all files in `public/cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81/` are deployed (~3.5MB)
+
+---
+
 ## CHANGELOG
 
 ### Version 3.0 (February 13, 2026)

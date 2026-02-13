@@ -26,3 +26,15 @@ Route::get('contract-signing-embedded', [ContractsManagementController::class, '
 Route::get('/contract_signing', function() {
     return redirect()->route('contract.signing');
 })->middleware('auth');
+
+// Protected Flutter App Routes (Serve from resources/flutter, not public)
+Route::middleware('auth')->group(function() {
+    // Serve Flutter app HTML
+    Route::get('contract-signing-app', [ContractsManagementController::class, 'serveFlutterApp'])
+        ->name('contract.signing.app');
+
+    // Serve Flutter app assets (JS, CSS, images, fonts, etc.)
+    Route::get('contract-signing-app/{path}', [ContractsManagementController::class, 'serveFlutterAsset'])
+        ->where('path', '.*')
+        ->name('contract.signing.asset');
+});

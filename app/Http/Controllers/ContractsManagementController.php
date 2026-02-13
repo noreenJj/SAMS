@@ -10,7 +10,7 @@ class ContractsManagementController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('can:view-contracts')->except(['myContract', 'contractSigning', 'contractSigningFullpage']);
+        $this->middleware('can:view-contracts')->except(['myContract', 'contractSigning', 'contractSigningFullpage', 'serveFlutterApp', 'serveFlutterAsset']);
     }
 
     public function index(Request $request)
@@ -45,14 +45,33 @@ class ContractsManagementController extends Controller
 
     public function contractSigning(Request $request)
     {
-        $flutterAppPath = 'cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81';
-        return view('Contracts.signing', compact('flutterAppPath'));
+        return view('Contracts.signing');
     }
 
     public function contractSigningFullpage(Request $request)
     {
-        $flutterAppPath = 'cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81';
-        return view('Contracts.signing-fullpage', compact('flutterAppPath'));
+        // Get registrationID from request
+        $registrationID = $request->query('registrationID');
+
+        // Verify user has access to this contract if registrationID provided
+        if ($registrationID) {
+            $user = auth()->user();
+
+            // Admins with view-contracts permission can view any contract
+            if (!$user->can('view-contracts')) {
+                // Regular users can only view their own company's contract
+                $company = DB::table('companies')
+                    ->where('companyID', $user->myCompany)
+                    ->first();
+
+                // Security check: user can only view their own company's contract
+                if (!$company || $company->registrationID !== $registrationID) {
+                    abort(403, 'Unauthorized access to this contract');
+                }
+            }
+        }
+
+        return view('Contracts.signing-fullpage', compact('registrationID'));
     }
 
     public function myContract(Request $request)
@@ -73,13 +92,66 @@ class ContractsManagementController extends Controller
                 return back()->with('fail', 'Company registration ID not found. Please contact support.');
             }
 
-            // Redirect to the contract signing app with the user's registration ID
-            $flutterAppPath = 'cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81';
+            // Redirect to the protected contract signing route with registration ID
             $registrationID = $company->registrationID;
-
-            return redirect("/{$flutterAppPath}/?registrationID={$registrationID}");
+            return redirect()->route('contract.signing', ['registrationID' => $registrationID]);
         } catch (\Throwable $th) {
             return back()->with('fail', 'Error loading your contract: ' . $th->getMessage());
         }
+    }
+
+    /**
+     * Serve Flutter app HTML (protected by auth middleware in routes)
+     */
+    public function serveFlutterApp(Request $request)
+    {
+        $htmlPath = resource_path('flutter/contract-signing/index.html');
+
+        if (!file_exists($htmlPath)) {
+            abort(404, 'Contract signing app not found');
+        }
+
+        return response()->file($htmlPath);
+    }
+
+    /**
+     * Serve Flutter app assets (JS, CSS, images, etc.)
+     */
+    public function serveFlutterAsset(Request $request, $path)
+    {
+        // Security: prevent directory traversal
+        $path = str_replace(['../', '..\\'], '', $path);
+
+        $assetPath = resource_path('flutter/contract-signing/' . $path);
+
+        if (!file_exists($assetPath) || is_dir($assetPath)) {
+            abort(404);
+        }
+
+        // Determine MIME type
+        $extension = pathinfo($assetPath, PATHINFO_EXTENSION);
+        $mimeTypes = [
+            'js' => 'application/javascript',
+            'json' => 'application/json',
+            'wasm' => 'application/wasm',
+            'png' => 'image/png',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            'css' => 'text/css',
+            'html' => 'text/html',
+            'ttf' => 'font/ttf',
+            'otf' => 'font/otf',
+            'woff' => 'font/woff',
+            'woff2' => 'font/woff2',
+        ];
+
+        $mimeType = $mimeTypes[$extension] ?? 'application/octet-stream';
+
+        return response()->file($assetPath, [
+            'Content-Type' => $mimeType,
+            'Cache-Control' => 'public, max-age=31536000',
+        ]);
     }
 }

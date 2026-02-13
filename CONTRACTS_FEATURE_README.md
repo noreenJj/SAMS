@@ -1,14 +1,33 @@
 # Contracts Management & Digital Signing - Implementation Guide
 
-> **Version:** 3.0 Bkmillanzi
+> **Version:** 4.0 Secure Architecture
 > **Last Updated:** February 13, 2026
 > **Purpose:** Step-by-step instructions to add the Contracts feature to an older copy of this Laravel project
+>
+> **🔒 Security Update:** Flutter app now served through Laravel authentication (not public directory)
 
 ---
 
 ## CONTEXT
 
-This is a **Laravel 8** project (`laravel/framework: ^8.0`, PHP `^8.1.2`) for Tanzania Trade Development Authority (TanTrade). It manages the Dar es Salaam International Trade Fair (DITF). The Contracts feature adds digital contract signing via an embedded Flutter web app, with a REST API backend, admin panel, customer portal, and security middleware.
+This is a **Laravel 8** project (`laravel/framework: ^8.0`, PHP `^8.1.2`) for Tanzania Trade Development Authority (TanTrade). It manages the Dar es Salaam International Trade Fair (DITF).
+
+### Security Architecture
+
+The Contracts feature implements **secure digital contract signing** with the following protections:
+
+- **Authentication Required**: All contract access requires Laravel authentication
+- **Role-Based Access**: Admins can view any contract, customers only their own
+- **Protected Flutter App**: Served from `resources/flutter/` (not public directory)
+- **API Key Protection**: REST API endpoints secured with custom middleware
+- **Directory Traversal Prevention**: Asset serving includes security checks
+
+The system includes:
+- Flutter web app for digital signatures (served securely through Laravel)
+- REST API backend with rate limiting and API key authentication
+- Admin panel for contract management (roles 20, 21, 34)
+- Customer portal with self-service contract access
+- Audit trail and permission-based access control
 
 ### Key Dependencies Already in the Project
 - `spatie/laravel-permission` (role-based access)
@@ -32,6 +51,61 @@ Before starting, verify these exist in the older project:
 7. **Named routes** - `dashboard` and `contracts.index` route names are referenced in views.
 8. **Icon set** - Views use `icon-*` classes (icomoon icon font already in layouts).
 9. **W3CSS** - The admin index view loads W3CSS from CDN inline.
+
+---
+
+## SECURE FLUTTER DEPLOYMENT ARCHITECTURE
+
+### Why Not Public Directory?
+
+**Security Risk** ❌: Placing Flutter app in `public/` allows direct URL access without authentication:
+```
+http://site.com/cs_467.../index.html?registrationID=ANY_ID  ← Anyone can access!
+```
+
+**Secure Approach** ✅: Serve Flutter app through Laravel with authentication:
+```
+http://site.com/contract-signing-app  ← Requires login first
+```
+
+### How It Works
+
+1. **Flutter App Location**: `resources/flutter/contract-signing/` (not accessible directly)
+2. **Laravel Routes**: Protected routes serve HTML and assets after auth check
+3. **Base Href**: `/contract-signing-app/` points to Laravel route, not public path
+4. **Access Control**: Controller validates user permissions before serving
+
+### File Structure
+
+```
+resources/
+  └── flutter/
+      └── contract-signing/     ← Flutter web app (SECURE)
+          ├── index.html
+          ├── main.dart.js
+          ├── assets/
+          ├── canvaskit/
+          └── ...
+
+public/                         ← Old location (REMOVED for security)
+  └── cs_467.../                ← NO LONGER USED
+```
+
+### Request Flow
+
+```
+User → /contract-signing?registrationID=X
+  ↓
+Laravel Auth Middleware (checks login)
+  ↓
+Controller (validates access to contract X)
+  ↓
+Serves Flutter app from resources/flutter/
+  ↓
+Flutter loads assets through /contract-signing-app/{asset}
+  ↓
+Each asset request goes through Laravel auth
+```
 
 ---
 
@@ -1247,7 +1321,7 @@ app/Http/Middleware/VerifyCsrfToken.php      (Step 8 - add 4 exception routes)
 routes/web.php                               (Step 12 - add 1 require line)
 routes/api.php                               (Step 13 - add 1 import + 1 route group)
 resources/views/Dashboards/ExternalUser.blade.php  (Step 15 - add MY CONTRACT card)
-public/cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81/index.html  (Step 17 - add logo preloader)
+resources/flutter/contract-signing/index.html      (Deployed via script - custom preloader auto-injected)
 ```
 
 ---
@@ -1318,36 +1392,93 @@ CONTRACT_API_SECRET=<generate-secure-random-secret-here>
 php -r "echo bin2hex(random_bytes(32)) . PHP_EOL;"
 ```
 
-### Step 4: Verify Deployment
+### Step 4: Deploy Flutter App (Using Secure Script)
+
+If deploying from a development environment with Flutter installed:
+
+```bash
+# Use the updated deployment script
+# Script location: /path/to/deploy.sh
+#
+# The script will:
+# 1. Build Flutter web app with correct base-href
+# 2. Auto-inject custom TanTrade preloader
+# 3. Deploy to resources/flutter/contract-signing/ (secure location)
+# 4. Set proper permissions
+# 5. Create storage directories
+
+./deploy.sh
+```
+
+**Manual deployment (if Flutter not available):**
+```bash
+# Copy pre-built Flutter app to secure location
+cp -r /path/to/flutter/build/web/* resources/flutter/contract-signing/
+
+# Ensure index.html has correct base href:
+# <base href="/contract-signing-app/">
+
+# Set permissions
+chmod -R 755 resources/flutter/contract-signing/
+```
+
+### Step 5: Verify Deployment
 
 Test that the feature is working:
 
 ```bash
-# Test 1: Check routes registered
+# Test 1: Check routes registered (should see contract-signing-app routes)
 php artisan route:list | grep contract
 
-# Test 2: Check contracts management page loads (replace with actual admin URL)
+# Test 2: Verify old public URL returns 404 (security check)
+curl -I https://tradefair.tantrade.go.tz/cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81/
+# Expected: 404 Not Found
+
+# Test 3: Verify new route requires auth (should redirect to login)
+curl -I https://tradefair.tantrade.go.tz/contract-signing-app
+# Expected: 302 redirect to login
+
+# Test 4: Check contracts management page loads
 curl -I https://tradefair.tantrade.go.tz/contracts-management
 
-# Test 3: Check API endpoint (with your actual API key)
+# Test 5: Check API endpoint (with your actual API key)
 curl -H "X-API-Key: YOUR_CONTRACT_API_KEY" \
   "https://tradefair.tantrade.go.tz/api/contract/get-company?registrationID=TEST_ID"
 
-# Test 4: Verify storage directory exists and is writable
+# Test 6: Verify storage directory exists and is writable
 ls -la storage/app/public/contract_signatures/
 touch storage/app/public/contract_signatures/test.txt && rm storage/app/public/contract_signatures/test.txt
+
+# Test 7: Verify Flutter app files deployed correctly
+ls -la resources/flutter/contract-signing/
+# Should contain: index.html, main.dart.js, assets/, canvaskit/, etc.
 ```
 
-### Step 5: Post-Deployment Verification
+### Step 6: Post-Deployment Verification
 
-- [ ] Login as admin user (roles 20, 21, or 34)
+**Security Verification:**
+- [ ] Logout and try accessing `/contract-signing-app` → Should redirect to login ✅
+- [ ] Try accessing old URL `/cs_467.../` → Should return 404 ✅
+- [ ] Login and access contract → Should load successfully ✅
+
+**Admin Testing (roles 20, 21, 34):**
+- [ ] Login as admin user
 - [ ] Verify "Manage Contracts" appears in sidebar under Companies menu
-- [ ] Access `/contracts-management` - should show admin table
+- [ ] Access `/contracts-management` → Should show admin table
+- [ ] Click "View" on any contract → Should open in new tab
+- [ ] Verify back button says "Back to Contracts" and returns to table
+- [ ] Press ESC key → Should return to contracts table
+- [ ] Test that admin can view any contract (not just their own)
+
+**Customer Testing:**
 - [ ] Login as external user with `myCompany` set
 - [ ] Verify "MY CONTRACT" card appears on dashboard
-- [ ] Click "View & Sign Contract" - should load Flutter signing interface
+- [ ] Click "View & Sign Contract" → Should load Flutter signing interface
+- [ ] Verify back button says "Back to Dashboard" and returns to dashboard
 - [ ] Test signature upload functionality
 - [ ] Check `storage/app/public/contract_signatures/` for saved files
+- [ ] Press ESC key → Should return to dashboard
+- [ ] Verify customer CANNOT access other companies' contracts (403 error)
 
 ### Common Deployment Issues
 
@@ -1368,11 +1499,159 @@ touch storage/app/public/contract_signatures/test.txt && rm storage/app/public/c
 
 ⚠️ **Test on staging first** if available
 
-⚠️ **Flutter web app files** - Ensure all files in `public/cs_467807b523254a24356771dd94c810b552de5bacee1ef7ebb27b0de1461d1c81/` are deployed (~3.5MB)
+⚠️ **Flutter web app files** - Must be deployed to `resources/flutter/contract-signing/` (not public directory). Use the deployment script for proper setup (~3.5MB)
+
+⚠️ **Security verification** - After deployment, confirm old public URLs return 404 and new routes require authentication
+
+---
+
+## FLUTTER BUILD & DEPLOYMENT SCRIPT
+
+For development/staging environments where you have Flutter installed, use this automated deployment script.
+
+### Script Purpose
+
+This script automates the secure deployment of the Flutter contract signing app:
+
+1. ✅ Builds Flutter web app with correct base href
+2. ✅ Auto-injects custom TanTrade preloader with logo
+3. ✅ Deploys to secure location (`resources/flutter/`, not `public/`)
+4. ✅ Sets proper file permissions
+5. ✅ Creates required storage directories
+
+### Script Location
+
+Save as: `/path/to/deploy.sh` (or update paths in script)
+
+```bash
+#!/bin/bash
+
+# Configuration - SECURE DEPLOYMENT (resources/flutter, not public)
+FLUTTER_PROJECT="/Users/macbook/Documents/apps/contract_signing_tantrade"
+LARAVEL_PROJECT="/Users/macbook/tradefair.tantrade.go.tz"
+
+# IMPORTANT: Now deploys to resources/flutter (protected by Laravel auth), not public
+TARGET_DIR="$LARAVEL_PROJECT/resources/flutter/contract-signing"
+
+echo "🚀 Starting Flutter deployment..."
+
+# Navigate to Flutter project
+cd "$FLUTTER_PROJECT" || { echo "❌ Could not find Flutter project"; exit 1; }
+
+# Build Flutter web app with correct base href
+echo "📦 Building Flutter app..."
+flutter build web --release --base-href "/contract-signing-app/"
+
+# Inject custom preloader (auto-adds TanTrade logo and loading animation)
+echo "🎨 Injecting custom TanTrade preloader..."
+INDEX_FILE="build/web/index.html"
+
+# [Preloader injection code - see full script for details]
+# This automatically adds:
+# - Custom CSS for preloader styling
+# - HTML for logo, spinner, and loading text
+# - JavaScript to hide preloader when Flutter loads
+
+echo "✨ Custom preloader injected successfully!"
+
+# Deploy to Laravel (secure location)
+echo "📁 Preparing target directory..."
+mkdir -p "$TARGET_DIR"
+
+echo "🗑️  Removing old files..."
+rm -rf "$TARGET_DIR"/*
+
+echo "📋 Copying new build..."
+cp -r build/web/* "$TARGET_DIR/"
+
+echo "🔐 Setting permissions..."
+chmod -R 755 "$TARGET_DIR"
+
+# Create storage directories
+echo "📂 Checking upload directories..."
+mkdir -p "$LARAVEL_PROJECT/storage/app/public/contract_signatures"
+chmod -R 775 "$LARAVEL_PROJECT/storage/app/public/contract_signatures"
+
+echo "✅ Deployment complete!"
+echo ""
+echo "🔒 SECURITY: Flutter app is now protected by Laravel authentication"
+echo "   - App files in resources/flutter (not accessible directly)"
+echo "   - Must login before accessing contract signing"
+echo ""
+echo "📱 Access: http://127.0.0.1:8000/contract-signing?registrationID=TEST"
+```
+
+### Usage
+
+```bash
+# Make executable
+chmod +x /path/to/deploy.sh
+
+# Run deployment
+./deploy.sh
+```
+
+### What It Does
+
+**Before (Insecure):**
+```
+Flutter build → public/cs_467.../ → Directly accessible ❌
+```
+
+**After (Secure):**
+```
+Flutter build → Auto-inject preloader → resources/flutter/ → Laravel auth required ✅
+```
+
+### Notes
+
+- Script uses `sed` to inject preloader HTML/CSS/JS into generated `index.html`
+- Preserves Flutter's original functionality while adding custom branding
+- No manual editing of `index.html` needed after builds
+- Deploy to production by copying `resources/flutter/contract-signing/` directory
 
 ---
 
 ## CHANGELOG
+
+### Version 4.0 - Secure Architecture (February 13, 2026)
+**🔒 MAJOR SECURITY UPDATE**
+
+**Breaking Changes:**
+- ⚠️ Flutter app moved from `public/` to `resources/flutter/contract-signing/`
+- ⚠️ Old public URLs (`/cs_467.../`) no longer work (by design)
+- ⚠️ All contract access now requires authentication
+- ⚠️ Deploy script updated - old script will deploy to wrong location
+
+**Security Improvements:**
+- ✅ Flutter app served through Laravel authentication (not publicly accessible)
+- ✅ Protected routes: `/contract-signing-app` and `/contract-signing-app/{asset}`
+- ✅ Role-aware access control: Admins can view any contract, customers only their own
+- ✅ Directory traversal prevention in asset serving
+- ✅ Role-aware back button: Returns to contracts table (admins) or dashboard (customers)
+- ✅ Removed duplicate preloaders for cleaner UX
+
+**Deployment:**
+- ✅ Updated deploy script with secure paths and auto-preloader injection
+- ✅ Base href changed from `/cs_467.../` to `/contract-signing-app/`
+- ✅ Storage moved to `storage/app/public/contract_signatures/`
+- ✅ Added comprehensive pre-deployment checklist
+
+**Controller Updates:**
+- ✅ Added `serveFlutterApp()` - serves index.html with auth
+- ✅ Added `serveFlutterAsset()` - serves assets with auth and MIME type handling
+- ✅ Updated `contractSigningFullpage()` - validates user access to specific contracts
+- ✅ Fixed `myContract()` - redirects to protected route instead of public URL
+
+**View Updates:**
+- ✅ `signing-fullpage.blade.php` - role-aware back button and navigation
+- ✅ `index.blade.php` - uses protected routes instead of public URLs
+- ✅ ESC key and post-signature redirects are role-aware
+
+**Routes:**
+- ✅ Added protected Flutter app routes with auth middleware
+- ✅ All routes go through Laravel authentication
+- ✅ Asset serving secured with wildcard route matching
 
 ### Version 3.0 (February 13, 2026)
 - ✅ Added "Manage Contracts" sidebar menu for admin users (roles 20, 21, 34)

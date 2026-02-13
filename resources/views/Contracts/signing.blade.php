@@ -58,7 +58,7 @@
 
                     <iframe
                         id="flutter-app-frame"
-                        src="/{{ $flutterAppPath }}/index.html"
+                        src="{{ route('contract.signing.app') }}"
                         style="
                             width: 100%;
                             height: calc(100vh - 200px);

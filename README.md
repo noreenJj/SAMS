@@ -8,6 +8,7 @@ After every deployment, run the following commands in order:
 ```bash
 php artisan migrate
 php artisan config:cache
+php artisan db:seed --class=ContractsMenuSeeder
 php artisan permission:cache-reset
 ```
 

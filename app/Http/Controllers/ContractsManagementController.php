@@ -50,24 +50,23 @@ class ContractsManagementController extends Controller
 
     public function contractSigningFullpage(Request $request)
     {
-        // Get registrationID from request
         $registrationID = $request->query('registrationID');
 
-        // Verify user has access to this contract if registrationID provided
-        if ($registrationID) {
-            $user = auth()->user();
+        if (!$registrationID) {
+            abort(404);
+        }
 
-            // Admins with view-contracts permission can view any contract
-            if (!$user->can('view-contracts')) {
-                // Regular users can only view their own company's contract
-                $company = DB::table('companies')
-                    ->where('companyID', $user->myCompany)
-                    ->first();
+        $user = auth()->user();
 
-                // Security check: user can only view their own company's contract
-                if (!$company || $company->registrationID !== $registrationID) {
-                    abort(403, 'Unauthorized access to this contract');
-                }
+        // Roles 20, 21, 34 (Super Admin, Admin, SAC Officer) can view any contract
+        if (!in_array($user->role, [20, 21, 34])) {
+            // Regular users can only view their own company's contract
+            $company = DB::table('companies')
+                ->where('companyID', $user->myCompany)
+                ->first();
+
+            if (!$company || $company->registrationID !== $registrationID) {
+                abort(403, 'Unauthorized access to this contract');
             }
         }
 

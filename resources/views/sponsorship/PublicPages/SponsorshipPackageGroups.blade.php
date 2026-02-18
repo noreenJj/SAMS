@@ -53,7 +53,7 @@
         <div class=" card-body">
             <div class="row" style="padding: 3%">
                 <div class=" col-md-12">
-                    We are excited to announce that the 49th edition of the Dar es Salaam International Trade Fair is
+                    We are excited to announce that the 50th edition of the Dar es Salaam International Trade Fair is
                     just around the corner, and we are thrilled to welcome our esteemed sponsors. Your support plays a
                     crucial role in making this prestigious event possible.
                     As a sponsor, you will gain unparalleled exposure and the opportunity to connect with industry

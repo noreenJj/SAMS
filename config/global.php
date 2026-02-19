@@ -11,5 +11,6 @@ return[
         env('ALLOWED_NETWORK_1'),
         env('ALLOWED_NETWORK_2',),
     ],
+    'INVOICE_DUE_DAYS'=>env('INVOICE_DUE_DAYS',7)
 ];
 #

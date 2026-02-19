@@ -219,7 +219,7 @@ class adviceNoteController extends Controller
         try {
             #----- DEADLINE ------#
             $today = Carbon::now();
-            $newDate = $today->addDays(3);
+            $newDate = $today->addDays(config('global.INVOICE_DUE_DAYS'));
             $defaultDeadline = $newDate->toDateString(); // Format: YYYY-MM-DD  
             #----- END--- DEADLINE---#
 

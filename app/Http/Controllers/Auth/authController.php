@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\Notifications\CreatedEmails;
 use App\Models\settings\events;
-use Illuminate\Support\Facades\Validator;
+
 use App\Traits\NotificationTrait;
 use App\Traits\VistorsTrait;
 use App\Traits\EmailNotification;
@@ -30,37 +30,19 @@ class authController extends Controller
     public function login(LoginRequest $request)
     {
         // return dd(1);
-        $validator = Validator::make(
-            $request->all(),
-            [
-                'user_name' => 'required',
-                'password' => 'required',
-            ]
-        );
+        $request->ensureIsNotRateLimited();
+        $request->authenticate();
 
-        if ($validator->fails()) {
-            return response(['status' => 0, 'error' => $validator->errors()]);
-        }
+        logins::create([
+            'user_email' => $request->user_name,
+            'status' => 1,
+            'login_at' => date('Y-m-d h:i:s'),
+        ]);
 
-        $credit = $request->only('email', 'password');
-        if (Auth::attempt($credit)) {
-            $status = 1;
-            logins::create([
-                'user_email' => $request->email,
-                'status' => $status,
-                'login_at' => date('Y-m-d h:i:s'),
-            ]);
-            if ($credit) {
-                $request->authenticate();
-                $request->session()->regenerate();
-                $ip_address = request()->ip(); // get ip address
-                DB::update("update users set user_ip_address='$ip_address' where email='$request->email'");
-                return redirect()->route('startApp');
-            }
-        } else {
-            return back()->with('fail', 'Oops! incorrect username or password.');
-        }
-        Auth::login();
+        $request->session()->regenerate();
+        $ip_address = request()->ip();
+        DB::update("update users set user_ip_address=? where email=?", [$ip_address, $request->user_name]);
+        return redirect()->route('startApp');
     }
 
     //logout
@@ -68,8 +50,8 @@ class authController extends Controller
     public function logout(Request $request)
     {
         $email = Auth::user()->email;
-        DB::update("update users set user_ip_address=Null where email='$email'");
-        $update = DB::delete("delete from logins where user_email='$email'");
+        DB::update("update users set user_ip_address=NULL where email=?", [$email]);
+        $update = DB::delete("delete from logins where user_email=?", [$email]);
         if ($update) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();

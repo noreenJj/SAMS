@@ -15,6 +15,7 @@ class User extends Authenticatable implements Auditable
     use \OwenIt\Auditing\Auditable;
     use  HasApiTokens, HasFactory, Notifiable, HasRoles;
 
+    protected $connection = 'mysql';
     public $timestamps = false;
     /**
      * The attributes that are mass assignable.

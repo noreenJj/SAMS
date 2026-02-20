@@ -57,7 +57,9 @@ class LoginRequest extends FormRequest
         }
 
         $logins=logins::where('requesting_ip',$this->ip())->where('user_email',$this->user_name)->first();
-        logins::find($logins->id)->delete();
+        if($logins) {
+            logins::find($logins->id)->delete();
+        }
 
         Auth::login($user,$this->boolean('remember'));
         RateLimiter::clear($this->throttleKey());

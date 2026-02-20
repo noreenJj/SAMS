@@ -5,7 +5,6 @@ namespace App\Http\Controllers\APIs;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class ContractSignatureController extends Controller
@@ -92,11 +91,11 @@ class ContractSignatureController extends Controller
                 'last_name' => $latestSignature->last_name,
                 'qualification' => $latestSignature->qualification,
                 'address' => $latestSignature->address,
-                'signature_path' => asset($latestSignature->signature_path),
+                'signature_path' => asset('storage/' . $latestSignature->signature_path),
                 'created_at' => $latestSignature->created_at,
             ],
             'signatures' => $signatures->map(function ($sig) {
-                $sig->signature_path = asset($sig->signature_path);
+                $sig->signature_path = asset('storage/' . $sig->signature_path);
                 return $sig;
             }),
         ]);

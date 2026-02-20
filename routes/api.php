@@ -61,3 +61,6 @@ Route::prefix('contract')->middleware('contract.api')->group(function () {
     Route::get('/check-signature', [ContractSignatureController::class, 'checkSignature']);
     Route::post('/upload', [ContractSignatureController::class, 'upload']);
 });
+
+// Signature image serving - no API key needed (filenames are unguessable)
+Route::get('contract/signature-image', [ContractSignatureController::class, 'signatureImage']);

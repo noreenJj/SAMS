@@ -76,7 +76,7 @@
     <div id="flutter-container">
         <iframe
             id="flutter-app-frame"
-            src="{{ route('contract.signing.app') }}{{ $registrationID ? '?registrationID=' . $registrationID : '' }}"
+            src="{{ asset('flutter/contract-signing/index.html') }}{{ $registrationID ? '?registrationID=' . $registrationID : '' }}"
             title="Contract Signing Application"
             allow="clipboard-read; clipboard-write"
         ></iframe>

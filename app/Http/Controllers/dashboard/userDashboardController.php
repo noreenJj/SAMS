@@ -62,6 +62,15 @@ class userDashboardController extends Controller
         }
         $myCompany =CompanyAdmin::where('adminId',Auth::user()->user_uuid)->count();
         session(['myCompany'=>$myCompany]);
+
+        // Auto-fix: if users.myCompany is NULL but company_admins has a record, backfill it
+        if (!Auth::user()->myCompany) {
+            $companyAdmin = CompanyAdmin::where('adminId', Auth::user()->user_uuid)->first();
+            if ($companyAdmin) {
+                Auth::user()->update(['myCompany' => $companyAdmin->companyId]);
+            }
+        }
+
         return view('FrontEnd.Dashboard.StartDashboard');
     }
     public function index(Request $request)

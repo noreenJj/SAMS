@@ -72,6 +72,13 @@
         {{ $backText }}
     </a>
 
+    <!-- Server-side payment banner (visible when Flutter doesn't show payment status) -->
+    <div id="payment-banner" style="display:none; width:100%; box-sizing:border-box; padding:12px 16px; font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif; font-size:14px;">
+        <strong id="payment-banner-title" style="margin-right:8px"></strong>
+        <span id="payment-banner-msg"></span>
+        <a id="payment-banner-action" style="margin-left:12px; display:inline-block; text-decoration:underline; color:#0366d6"></a>
+    </div>
+
     <!-- Flutter App Container -->
     <div id="flutter-container">
         @php
@@ -93,6 +100,51 @@
     </div>
 
     <script>
+        // Fetch payment status for the current registration and show a banner
+        (function(){
+            try{
+                var regId = "<?php echo e($registrationID ?? ''); ?>";
+                if(!regId) return;
+                var banner = document.getElementById('payment-banner');
+                var title = document.getElementById('payment-banner-title');
+                var msg = document.getElementById('payment-banner-msg');
+                var action = document.getElementById('payment-banner-action');
+                fetch('<?php echo e(url('/api/contract/get-company')); ?>?registrationID='+encodeURIComponent(regId), {
+                    headers: {
+                        'X-API-Key': '<?php echo e(env('CONTRACT_API_KEY')); ?>',
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'same-origin'
+                }).then(function(r){ return r.json(); }).then(function(json){
+                    if(!json || json.status !== 1) return;
+                    var data = json.data || {};
+                    if(data.latest_invoice){
+                        var inv = data.latest_invoice;
+                        if(data.is_paid === true || (inv.balance !== undefined && Number(inv.balance) === 0)){
+                            title.textContent = 'Payment: PAID';
+                            banner.style.background = '#e6ffed'; banner.style.border = '1px solid #b7f5c6';
+                            msg.textContent = 'Control No: ' + (inv.control_number || 'N/A') + ' — Balance: ' + (inv.balance || 0);
+                            action.style.display = 'none';
+                        } else {
+                            title.textContent = 'Payment: OUTSTANDING';
+                            banner.style.background = '#fff4f4'; banner.style.border = '1px solid #f5c6c6';
+                            msg.textContent = 'Control No: ' + (inv.control_number || 'N/A') + ' — Balance: ' + (inv.balance || 0) + '. Payment must be cleared before signing.';
+                            action.textContent = 'View invoice';
+                            action.href = '/contract-invoices?registrationID='+encodeURIComponent(regId);
+                            action.style.display = 'inline-block';
+                        }
+                    } else {
+                        title.textContent = 'Payment: Unknown';
+                        banner.style.background = '#fff8e6'; banner.style.border = '1px solid #f5e7c6';
+                        msg.textContent = 'No recent invoice found for this registration. If you have paid, wait a few minutes and reload or contact support.';
+                        action.textContent = 'Contact support';
+                        action.href = '/support';
+                        action.style.display = 'inline-block';
+                    }
+                    banner.style.display = 'block';
+                }).catch(function(){ /* ignore */ });
+            }catch(e){/* ignore */}
+        })();
         const iframe = document.getElementById('flutter-app-frame');
         const backButton = document.getElementById('back-button');
 

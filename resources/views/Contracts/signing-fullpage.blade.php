@@ -74,9 +74,19 @@
 
     <!-- Flutter App Container -->
     <div id="flutter-container">
+        @php
+            $appHost = parse_url(config('app.url') ?? '', PHP_URL_HOST) ?: null;
+            $requestHost = request()->getHost();
+            // If configured app URL host differs from current request host (e.g. localhost vs 127.0.0.1),
+            // use a same-origin relative path to avoid X-Frame-Options / SAMEORIGIN issues when testing locally.
+            $iframeBase = ($appHost && $appHost !== $requestHost)
+                ? '/flutter/contract-signing/index.html'
+                : asset('flutter/contract-signing/index.html');
+        @endphp
+
         <iframe
             id="flutter-app-frame"
-            src="{{ asset('flutter/contract-signing/index.html') }}{{ $registrationID ? '?registrationID=' . $registrationID : '' }}"
+            src="{{ $iframeBase }}{{ $registrationID ? '?registrationID=' . $registrationID : '' }}"
             title="Contract Signing Application"
             allow="clipboard-read; clipboard-write"
         ></iframe>

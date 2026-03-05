@@ -37,8 +37,11 @@ if (!window._flutter) {
 _flutter.buildConfig = {"engineRevision":"dd93de6fb1776398bf586cbd477deade1391c7e4","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"}]};
 
 
-_flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: "3601993284"
-  }
-});
+// Disable service worker in local development hosts to avoid stale cached
+// Flutter assets when testing locally. Production still registers the SW.
+(function(){
+  var isLocal = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  _flutter.loader.load({
+    serviceWorkerSettings: isLocal ? null : { serviceWorkerVersion: "3824368450" }
+  });
+})();

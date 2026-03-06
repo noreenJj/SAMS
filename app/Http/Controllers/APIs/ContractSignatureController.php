@@ -36,6 +36,36 @@ class ContractSignatureController extends Controller
             ], 404);
         }
 
+        // Find latest related invoice/advice_note (if any) to determine payment status
+        $currentYear = date('Y');
+        $previousYear = $currentYear - 1;
+
+        $latestInvoice = DB::table('advice_notes')
+            ->where('company_id', $company->companyID)
+            ->whereNotNull('control_number')
+            ->where(function ($q) use ($currentYear, $previousYear) {
+                $q->whereYear('updated_at', $currentYear)
+                  ->orWhereYear('updated_at', $previousYear);
+            })
+            ->orderBy('updated_at', 'desc')
+            ->first();
+
+        $isPaid = false;
+        $invoiceData = null;
+        if ($latestInvoice) {
+            $balance = is_null($latestInvoice->balance) ? 0 : (float) $latestInvoice->balance;
+            $amountPaid = is_null($latestInvoice->amount_paid) ? 0 : (float) $latestInvoice->amount_paid;
+            $total = is_null($latestInvoice->total_amount) ? 0 : (float) $latestInvoice->total_amount;
+            $isPaid = ($balance == 0) || ($total > 0 && $amountPaid >= $total);
+            $invoiceData = [
+                'advice_note_id' => $latestInvoice->advice_note_id ?? null,
+                'control_number' => $latestInvoice->control_number ?? null,
+                'balance' => $balance,
+                'amount_paid' => $amountPaid,
+                'total_amount' => $total,
+            ];
+        }
+
         return response()->json([
             'status' => 1,
             'message' => 'Company found',
@@ -44,6 +74,8 @@ class ContractSignatureController extends Controller
                 'address' => $company->companyAddress ?? '',
                 'email' => $company->companyEmail ?? '',
                 'phone' => $company->companyPhone ?? $company->companyTel ?? '',
+                'latest_invoice' => $invoiceData,
+                'is_paid' => $isPaid,
             ]
         ]);
     }
@@ -80,10 +112,43 @@ class ContractSignatureController extends Controller
         $isComplete = $signatures->count() >= 2;
         $latestSignature = $signatures->first();
 
+        // Also include invoice/payment status for this registration's company (if any)
+        $company = DB::table('companies')->where('registrationID', $registrationID)->first();
+        $isPaid = false;
+        $invoiceData = null;
+        if ($company) {
+            $currentYear = date('Y');
+            $previousYear = $currentYear - 1;
+            $latestInvoice = DB::table('advice_notes')
+                ->where('company_id', $company->companyID)
+                ->whereNotNull('control_number')
+                ->where(function ($q) use ($currentYear, $previousYear) {
+                    $q->whereYear('updated_at', $currentYear)
+                      ->orWhereYear('updated_at', $previousYear);
+                })
+                ->orderBy('updated_at', 'desc')
+                ->first();
+            if ($latestInvoice) {
+                $balance = is_null($latestInvoice->balance) ? 0 : (float) $latestInvoice->balance;
+                $amountPaid = is_null($latestInvoice->amount_paid) ? 0 : (float) $latestInvoice->amount_paid;
+                $total = is_null($latestInvoice->total_amount) ? 0 : (float) $latestInvoice->total_amount;
+                $isPaid = ($balance == 0) || ($total > 0 && $amountPaid >= $total);
+                $invoiceData = [
+                    'advice_note_id' => $latestInvoice->advice_note_id ?? null,
+                    'control_number' => $latestInvoice->control_number ?? null,
+                    'balance' => $balance,
+                    'amount_paid' => $amountPaid,
+                    'total_amount' => $total,
+                ];
+            }
+        }
+
         return response()->json([
             'status' => 1,
             'has_signature' => true,
             'is_complete' => $isComplete,
+            'is_paid' => $isPaid,
+            'latest_invoice' => $invoiceData,
             'data' => [
                 'id' => $latestSignature->id,
                 'signer_type' => $latestSignature->signer_type,

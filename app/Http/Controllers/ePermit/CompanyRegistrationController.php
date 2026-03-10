@@ -58,46 +58,17 @@ class CompanyRegistrationController extends Controller
             if ($request->TSRN) {
                 $localCompany = companies::where('registrationID', $request->TSRN)->first();
                 if (!$localCompany) {
-                    $response = Http::withToken(config('global.MARKET_INFO_TOKEN'))->post(config('global.MARKET_INFO_BASE_URL') . 'tra_info', [
-                        'TSRN' => $request->TSRN,
+                    return back()->with('fail', 'TSRN not found. If your TSRN was recently issued, please register using your TIN number instead.');
+                }
+                session(['tinStatus' => $localCompany->tinStatus]);
+                $exists = CompanyAdmin::where('companyId', $localCompany->companyID)
+                    ->where('adminId', Auth::user()->user_uuid)->first();
+                if (!$exists && Auth::user()->account_type == 2) {
+                    CompanyAdmin::create([
+                        'referenceId' => Str::uuid(),
+                        'adminId' => Auth::user()->user_uuid,
+                        'companyId' => $localCompany->companyID,
                     ]);
-                    foreach ($response['data'] as $value) {
-                        $companyID = Str::uuid();
-                        companies::create([
-                            'companyID' => $companyID,
-                            'registrationID' => $value['TSRN'],
-                            'companyName' => $value['traderName'],
-                            'companyEmail' => $value['traderEmail'],
-                            'companyPhone' => $value['traderPhone'],
-                            'companyAddress' => $value['traderAddress'] . ', ' . $value['traderStreet'],
-                            'tinNo' => $value['TIN'],
-                            'tinStatus' => 'VERIFIED',
-                            'status' => 1,
-                            'registrationNo' => $value['BRN'],
-                            'companyCategory' => $value['businessType'],
-                            'brnStatus' => 'VERIFIED'
-                        ]);
-                        $localCompany = companies::where('registrationID', $request->TSRN)->first();
-                        session(['tinStatus' => 'VERIFIED']);
-                        if (Auth::user()->account_type == 2) {
-                            CompanyAdmin::create([
-                                'referenceId' => Str::uuid(),
-                                'adminId' => Auth::user()->user_uuid,
-                                'companyId' => $companyID,
-                            ]);
-                        }
-                    }
-                } else {
-                    session(['tinStatus' => $localCompany->tinStatus]);
-                    $exists = CompanyAdmin::where('companyId', $localCompany->companyID)
-                        ->where('adminId', Auth::user()->user_uuid)->first();
-                    if (!$exists && Auth::user()->account_type == 2) {
-                        CompanyAdmin::create([
-                            'referenceId' => Str::uuid(),
-                            'adminId' => Auth::user()->user_uuid,
-                            'companyId' => $localCompany->companyID,
-                        ]);
-                    }
                 }
                 $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
                     ->where('registrationID', $request->TSRN)->get();

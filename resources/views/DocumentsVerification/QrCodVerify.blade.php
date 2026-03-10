@@ -34,7 +34,7 @@
             <br><br><br>
             <p style="font-size: 0.8vmax; ">If you have any inquiries regarding this Document , please
                 contact The Tanzania Trade Development Authority at the contact us via <a
-                    href="tel:{{ env('CALL_CENTER') }}">{{ env('CALL_CENTER') }}</a> or <a href="mailto:sac@tantrade.go.tz">sac@tantrade.go.tz</a> regarding the information provided above.</p>
+                    href="tel:{{ config('global.CALL_CENTER') }}">{{ config('global.CALL_CENTER') }}</a> or <a href="mailto:sac@tantrade.go.tz">sac@tantrade.go.tz</a> regarding the information provided above.</p>
 
         </body>
 
@@ -45,7 +45,7 @@
         <br><br>
         <h2 style=" color:red;">
             This Document  is not recoginized by TanTrade, Please contact Us via <a
-                href="tel:{{ env('CALL_CENTER') }}">{{ env('CALL_CENTER') }}</a>  For help and Advice before Making any decision regading this document.
+                href="tel:{{ config('global.CALL_CENTER') }}">{{ config('global.CALL_CENTER') }}</a>  For help and Advice before Making any decision regading this document.
         </h2>
     @endif
 </div>

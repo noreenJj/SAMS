@@ -43,8 +43,8 @@
                             </div>
 
                             <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('dashboard') }}">{{ env('MODULE_ONE') }}
-                                <div class="media-annotation"> {{ env('MODULE_ONE_DESCRIPTION') }}</div>
+                                 <a href="{{ route('dashboard') }}">{{ config('global.MODULE_ONE') }}
+                                <div class="media-annotation"> {{ config('global.MODULE_ONE_DESCRIPTION') }}</div>
                             </a>
                             </div>
                         </li>
@@ -55,8 +55,8 @@
                             </div>
 
                             <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('permitDashboard') }}">{{ env('MODULE_TWO') }}
-                                <div class="media-annotation"> {{ env('MODULE_TWO_DESCRIPTION') }}</div>
+                                 <a href="{{ route('permitDashboard') }}">{{ config('global.MODULE_TWO') }}
+                                <div class="media-annotation"> {{ config('global.MODULE_TWO_DESCRIPTION') }}</div>
                             </a>
                             </div>
                         </li>

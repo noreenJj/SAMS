@@ -10,7 +10,7 @@
 
         <div class="navbar-right">
             <ul class="nav navbar-nav">
-                <li><a class=" text-bold text-muted"> {{ env('APP_VERSION') }}</a></li>
+                <li><a class=" text-bold text-muted"> {{ config('global.APP_VERSION') }}</a></li>
             </ul>
         </div>
     </div>

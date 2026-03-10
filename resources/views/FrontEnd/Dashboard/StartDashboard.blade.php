@@ -92,7 +92,7 @@
         @endif
         {{-- END ETAC --}}
 
-        @if (env('PERMIT_STATUS') == 1)
+        @if (config('global.PERMIT_STATUS') == 1)
             <div class="col-md-4 form-group zoom">
                 <a href="{{ route('permitDashboard') }}">
                     <button type="submit"
@@ -102,7 +102,7 @@
                         <span class="systemName">e-Permit</span>
                         <hr>
                         <div style="text-align: left;">
-                            <p class=" text-capitalize text-justify">{{ env('MODULE_TWO_DESCRIPTION') }}</p>
+                            <p class=" text-capitalize text-justify">{{ config('global.MODULE_TWO_DESCRIPTION') }}</p>
                         </div>
                     </button>
                 </a>

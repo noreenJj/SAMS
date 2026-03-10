@@ -1,5 +1,5 @@
 <x-app-layout>
-    <title>{{ env('MODULE_TWO') }} | Application</title>
+    <title>{{ config('global.MODULE_TWO') }} | Application</title>
     <style>
         .checkBox {
             width: 20px;

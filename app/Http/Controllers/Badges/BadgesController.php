@@ -107,7 +107,7 @@ class BadgesController extends Controller
             ############### CHECK BADGE AVAILABILITY ###############
             $availabeBadges = $this->BadgeChecking($company_id, session('liveEvent')); // Checking Company badge Availability.
             session(['availabeBadges' => $availabeBadges]);
-            if ($company_id != env('COMPANY_EXCEPTION')) {
+            if ($company_id != config('global.COMPANY_EXCEPTION')) {
                 if ($availabeBadges <= 0) {
                     return back()->with('fail', 'All badges have been used up!!');
                 }

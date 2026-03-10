@@ -106,7 +106,7 @@ class off_fair_advice_noteController extends Controller
                 if (empty($email)) {
                     $email = 'tantrade@gmail.com';
                 }
-                if (env('APP_STATUS') == 1 && $customer->sp_customer_no == null) {
+                if (config('global.APP_STATUS') == 1 && $customer->sp_customer_no == null) {
                      $this->customer_registration_api($company_id, $firstName, $phone_number, $email);
                 }
             }
@@ -236,7 +236,7 @@ class off_fair_advice_noteController extends Controller
             $adviceNote = off_fair_advice_notes::find($id);
 
             #****************CHECK IF CONTROL NUMBER EXIST OR NOT*********#
-            if ($adviceNote->control_number != null and env('APP_STATUS') == 1) {
+            if ($adviceNote->control_number != null and config('global.APP_STATUS') == 1) {
                 $reasons = $request->reasons;
                 $status = $this->CancelOffFairInvoiceFromBilling($id, $reasons);
                 if ($status == 0) {

@@ -229,7 +229,7 @@ class adviceNoteController extends Controller
             # ------ CHECKING CUSTOMER REGISTRATION ---- #
             
            
-            if (env('APP_STATUS') == 1) {
+            if (config('global.APP_STATUS') == 1) {
                 $companies = companies::where('companyID', $company_id)
                     ->where('sp_customer_no', Null)->first();
                 if ($companies) {
@@ -524,7 +524,7 @@ class adviceNoteController extends Controller
             #************** END**********#
             #*********** INVOICE HAS CONTROL NUMBER ***********#
             if ($value->control_number != Null) {
-                if (env('APP_STATUS') == 1) {
+                if (config('global.APP_STATUS') == 1) {
                     $status = $this->CancelInvoiceFromSp($data, $id); // if their is control number in invoice, cancel control number first from billing system.
                 } else {
                     $status = 1;

@@ -179,7 +179,7 @@ class ViewBadgesController extends Controller
     #******************** BADGE PRINT NOTIFICATION *****************#
     function BadgePrintingNotification($badge_id)
     {
-        if (env('APP_STATUS') == 1) {
+        if (config('global.APP_STATUS') == 1) {
             $badge = CompanyMember::where('badge_status', 'UNPRINTED')->where('member_id', $badge_id)->first();
             if ($badge && Str::length($badge->phone_number) == 12) {
                 $sms_content = "Your badge is ready for collection!

@@ -44,7 +44,7 @@ class userDashboardController extends Controller
        
         $request->session()->forget('moduleNo');
         // $ExchangeRate = ExchangeRate::where('lastUpdatedAt','LIKE','%'.date('Y-m-d ').'%')->first();
-        // if (!$ExchangeRate && env('APP_STATUS')==1) {
+        // if (!$ExchangeRate && config('global.APP_STATUS')==1) {
         //     $this->getAllExchageRate();
         // }
 

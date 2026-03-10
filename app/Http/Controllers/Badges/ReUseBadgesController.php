@@ -121,7 +121,7 @@ class ReUseBadgesController extends Controller
     public function edit($id)
     {
         try {
-            $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y') . '/' . $id);
+            $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y') . '/' . $id);
             if ($response['status'] == 1) {
                 return back()->with('success', $response['message']);
             }
@@ -152,7 +152,7 @@ class ReUseBadgesController extends Controller
         try {
             $member = CompanyMember::find($id);
             $id = $member->company_id;
-            if ($id != env('COMPANY_EXCEPTION')) {
+            if ($id != config('global.COMPANY_EXCEPTION')) {
                 $availableBadges = $this->CheckBadgeAvailability($id);
                 if ($availableBadges < 1) {
                     return back()->with('fail', $availableBadges . ' Number of slotes available, Please request new badges to proceed!');

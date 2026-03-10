@@ -47,7 +47,7 @@ class AutomaticActionCommand extends Command
             ->where('balance', '>', 1)->where('amount_paid', Null)
             ->get();
         foreach ($ExpiredInvoices as  $value) {
-            if (env('APP_STATUS') == 1) {
+            if (config('global.APP_STATUS') == 1) {
                 $id = $value->advice_note_id;
                 $status = $this->AutocancelationOfExpiredInvoices($id);
                 if ($status == 0) {

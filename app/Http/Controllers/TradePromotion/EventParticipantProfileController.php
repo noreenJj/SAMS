@@ -148,14 +148,14 @@ class EventParticipantProfileController extends Controller
             $event = PromotionEvent::where('eventNumber', $event)->first();
             if ($event) {
                 if ($event->eventStatus == 0) {
-                    return back()->with('fail', 'Registration for ' . $event->eventTitle . 'Link Not yet, Opened for Registration Call: ' . env('CALL_CENTER') . ' For Help');
+                    return back()->with('fail', 'Registration for ' . $event->eventTitle . 'Link Not yet, Opened for Registration Call: ' . config('global.CALL_CENTER') . ' For Help');
                 }
                 $sectors = sectors::orderBy('sectorName', 'ASC')->get(['sectorID', 'sectorName']);
                 return view('TradePromotion.ParticipantsRegistration', compact('event', 'sectors'));
             }
             return redirect()->route('index')->with('fail', 'Promotion Event Not Found!');
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500') . ' Please Contact: ' . env('CALL_CENTER') . ' For help');
+            return back()->with('fail', config('Messages.500') . ' Please Contact: ' . config('global.CALL_CENTER') . ' For help');
         }
     }
 }

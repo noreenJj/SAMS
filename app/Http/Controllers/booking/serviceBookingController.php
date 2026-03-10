@@ -119,7 +119,7 @@ class serviceBookingController extends Controller
             if ($request->user()->cannot('Book Services', Role::class)) {
                 return back()->with('fail', config('Messages.401'));
             }
-            if (env('BOOKING_STATUS') == 0) {
+            if (config('global.BOOKING_STATUS') == 0) {
                 return back()->with('fail', 'Exciting news! Our bookings aren’t open just yet, but stay tuned—reserve your spot soon for an unforgettable experience!');
             }
             $validator = Validator::make($request->all(), [

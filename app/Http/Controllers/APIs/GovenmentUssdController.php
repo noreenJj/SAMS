@@ -142,7 +142,7 @@ class GovenmentUssdController extends Controller
             ]);
 
             ##### CHANGES STATUS FROM HERE ###### 
-            if (env('APP_VASSION') == 1) {
+            if (config('global.APP_VASSION') == 1) {
                 $this->generateTickets($customerId); // C3
                 // $this->sendTicketMsg($customerId);
                 $tickets = env('APP_URL') . '/myTicket/' . $customerId;
@@ -156,7 +156,7 @@ class GovenmentUssdController extends Controller
             ####### END CHANGES ########
             else {
                 $company_id = $customerId;
-                if (!$exist && env('APP_STATUS') == 1) {
+                if (!$exist && config('global.APP_STATUS') == 1) {
                     $status = $this->customer_registration_api($company_id, $firstName, $phone_number, $email); // register user as customer in billing.
                 } else {
                     $newBooking = VipTicketBookings::where('ticket_booking_id', $company_id)

@@ -102,7 +102,7 @@ class OnlineTicketsController extends Controller
                 'requestId' => $requestNo,
                 'serviceCode' => 'TANTRADE',
                 'bookingEvent' => session('liveEvent'),
-                'sp_customer_no' => env('TICKET_SP_CUSTOMER_NO'),
+                'sp_customer_no' => config('global.TICKET_SP_CUSTOMER_NO'),
             ]);
             $this->OrganizeInvoice($customerId);
             return back()->with('success', 'We have received your request, we will send you control number and payment details to your phone number: ' . session('phoneNumber') . ' shortly.');
@@ -117,7 +117,7 @@ class OnlineTicketsController extends Controller
         try {
             $this->Vistors($ip = $request->ip()); // save new vistor
 
-            if (env('ONLINE_TICKET_BOOKING') == 0) {
+            if (config('global.ONLINE_TICKET_BOOKING') == 0) {
                 return back()->with('fail', 'Online Ticket Booking will be opened on 25th June, 2024.');
             }
             if (!session('ticketRequest')) {
@@ -355,7 +355,7 @@ class OnlineTicketsController extends Controller
             $sms_content = 'Verification code is: ' . $code;
             session(['verificationCode' => $code]);
             $datetime = date('Y-m-d H:i:s');
-            if (env('APP_STATUS') == 1) {
+            if (config('global.APP_STATUS') == 1) {
                 $this->Notification($recipients, $sms_content, $datetime);
             }
             session(['page' => 'verifyPhone']);

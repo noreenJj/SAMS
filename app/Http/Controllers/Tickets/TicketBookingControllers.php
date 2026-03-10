@@ -164,7 +164,7 @@ Do not share this link with anybody!';
                 return back()->with('fail', 'This control Number has tickets');
             }
             #************ if has control number *********#
-            if ($bookings->control_number != null && env('APP_STATUS') == 1) {
+            if ($bookings->control_number != null && config('global.APP_STATUS') == 1) {
                 $data = array('customer_no' => $customer_no, 'invoice_no' => $invoice_no, 'reference' => $reference, 'cancelledby' => $canceledby, 'reason' => $reasons); // data array
                 $status = $this->CancelInvoiceFromSp($data, $id); // if their is control number in invoice, cancel control number first from billing sy
                 if ($status == 1) {

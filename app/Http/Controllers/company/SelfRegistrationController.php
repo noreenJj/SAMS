@@ -127,7 +127,7 @@ class SelfRegistrationController extends Controller
             }
 
             #Update Billing Too
-               if (env('APP_STATUS')==1) {
+               if (config('global.APP_STATUS')==1) {
                 $this->customer_registration_api($company_id,$firstName,$phone_number,$email); // register customer to billing
                }
             #Updating Billing with new information account for this company

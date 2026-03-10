@@ -88,7 +88,7 @@ class CompanyRegistrationController extends Controller
                         ]);
                     }
                 } else {
-                    $response = Http::withToken(env('MARKET_INFO_TOKEN'))->post(env('MARKET_INFO_BASE_URL') . 'tra_info', [
+                    $response = Http::withToken(config('global.MARKET_INFO_TOKEN'))->post(config('global.MARKET_INFO_BASE_URL') . 'tra_info', [
                         'tinNo' => $request->TIN,
                     ]);
                     foreach ($response['data'] as  $value) {
@@ -319,7 +319,7 @@ class CompanyRegistrationController extends Controller
     {
         try {
             $company = companies::where('tinNo', $request->TIN)->where('status', 1)->first();
-            $response = Http::withToken(env('MARKET_INFO_TOKEN'))->post(env('MARKET_INFO_BASE_URL') . 'tra_info', [
+            $response = Http::withToken(config('global.MARKET_INFO_TOKEN'))->post(config('global.MARKET_INFO_BASE_URL') . 'tra_info', [
                 'tinNo' => $request->TIN,
                 'TSRN' => $company->registrationID,
             ]);

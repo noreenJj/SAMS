@@ -96,7 +96,7 @@ class offFaircustomerController extends Controller
                 'customer_home_location'=>$request->customer_home_location,
                 'customer_registered_by'=>Auth::user()->user_uuid,
             ]);
-            if (env('APP_STATUS')==1) {
+            if (config('global.APP_STATUS')==1) {
                 $this->customer_registration_api($company_id,$firstName,$phone_number,$email); // register customer to billing system
             }
             return back()->with('success','Customer registered successfully!');

@@ -191,7 +191,7 @@ class ApplicationInvoiceController extends Controller
             if ($invoice) {
                $company=companies::where('companyID',$invoice->customerId)->first();
                 $data=array('customer_no' => $company->sp_customer_no, 'invoice_no' => $invoice->spInvoiceNo, 'reference' => $invoice->invoiceNo, 'cancelledby' =>Auth::user()->first_name, 'reason' => $request->cancelReasons);
-                if (env('APP_STATUS') == 1 && $invoice->controlNumber!=null) {
+                if (config('global.APP_STATUS') == 1 && $invoice->controlNumber!=null) {
                     $status = $this->CancelInvoiceFromSp($data, $id); // if their is control number in invoice, cancel control number first from billing system.
                 } else {
                     $status = 1;

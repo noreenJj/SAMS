@@ -331,7 +331,7 @@ class bookedUnbookedReportController extends Controller
     public function testFunction()
     {
         // try {
-        //     $url = env('BACKUP_BASE_URL') . date('d_m_y2');
+        //     $url = config('global.BACKUP_BASE_URL') . date('d_m_y2');
         //     $response = Http::get($url);
         //     $stickers = $response['stickers'];
 
@@ -376,7 +376,7 @@ class bookedUnbookedReportController extends Controller
         //     $id = $value['sticker_id'];
 
         //     #--------------- END BACK UP ------ #
-        //     $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y2') . '/' . $id);
+        //     $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y2') . '/' . $id);
         //     if ($response['status'] == 1) {
         //         return back()->with('success', $response['message']);
         //     }

@@ -17,7 +17,7 @@ class VerifyQrCodeController extends Controller
             'data'=>'string|max:50'
         ]);
         if ($validator->fails()) {
-            return back()->with('fail','Data or Document you are Verifying is not recorginazed by Tanzania Trade Development Authority (TanTrade) For more help Contact: '.env('CALL_CENTER'));
+            return back()->with('fail','Data or Document you are Verifying is not recorginazed by Tanzania Trade Development Authority (TanTrade) For more help Contact: '.config('global.CALL_CENTER'));
         }
         $search=$request->data;
         $data=null;

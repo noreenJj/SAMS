@@ -99,7 +99,7 @@ class authController extends Controller
                 return redirect()->route('login')->with('success', 'Welcome to SAMS, your account has been created successfully! Please Login to access your Account.');
             }
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500').' CONTACT: '.env('CALL_CENTER').' FOR HELP');
+            return back()->with('fail', config('Messages.500').' CONTACT: '.config('global.CALL_CENTER').' FOR HELP');
         }
     }
 

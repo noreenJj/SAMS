@@ -46523,7 +46523,7 @@ Uf(){var s=B.h6().gl0(),r=this.z,q=this.c
 q.toString
 B.ayd(!0,new B.auL(s+"/contract-signing?registrationID="+B.m(r)),q,t.z)},
 V(a){var s=null,r=B.bX(a,s,t.w).w,q=B.aEv("assets/logo.png",new B.auX(),A.r8,40),p=B.a([],t.D)
-if(r.a.a>600)p.push(B.vd(s,s,A.u7,s,s,this.galb(),s,s,"Scan to open on phone"))
+if(r.a.a>600&&!this.CW)p.push(B.vd(s,s,A.u7,s,s,this.galb(),s,s,"Scan to open on phone"))
 return new B.DL(B.aCT(p,A.M,!0,0,s,s,q),B.DJ(!0,this.a7H(),A.bg,!0),s)},
 a7H(){var s,r,q,p,o,n,m,l,k,j=this,i=null
 if(j.e)return A.Oe
@@ -46667,7 +46667,7 @@ $0(){return this.a.e=!1},
 $S:0}
 B.auE.prototype={
 $1(a){var s=this.a,r=s.c
-if(r!=null&&B.bX(r,null,t.w).w.a.a>600)s.Uf()},
+if(r!=null&&B.bX(r,null,t.w).w.a.a>600&&!s.CW)s.Uf()},
 $S:6}
 B.auF.prototype={
 $0(){var s=this.a

@@ -40,9 +40,11 @@ class RouteServiceProvider extends ServiceProvider
             // Projects Portal Vue SPA — isolated from api.php
             // Uses 'api' middleware group (which includes Sanctum's
             // EnsureFrontendRequestsAreStateful for cookie auth)
-            Route::prefix('projects-api')
-                ->middleware('api')
-                ->group(base_path('routes/projectsPortal.php'));
+            if (file_exists(base_path('routes/projectsPortal.php'))) {
+                Route::prefix('projects-api')
+                    ->middleware('api')
+                    ->group(base_path('routes/projectsPortal.php'));
+            }
         });
     }
 

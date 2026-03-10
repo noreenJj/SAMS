@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 #----------- PRIVATE ROUTES -------#
 Route::prefix('expo2025')->middleware('auth')->group(function() {
-    Route::get('confirm_participation/{participationId}',[ExpoBackEndController::class,'approveConfirmedParticipant'])->name('confirm_participation');
+    Route::get('confirm_participation/{participationId}',[ExpoBackEndController::class,'approveConfirmedParticipant'])->name('expo.confirm_participation');
     Route::get('expo_dashboard',[ExpoBackEndController::class,'ExpoDashboard'])->name('expo_dashboard');
 });
 

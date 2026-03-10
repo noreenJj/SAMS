@@ -11,7 +11,6 @@ use App\Http\Controllers\APIs\JudgingController;
 use App\Http\Controllers\APIs\ThirdPartMessageController;
 use App\Http\Controllers\messaging\messagingController;
 
-require __DIR__.'/Exhibitors.php';
 // auth APIs
 Route::post('/auth/login', [ApiAuthController::class, 'loginUser']);
 Route::post('/auth/register', [ApiAuthController::class, 'createUser']);

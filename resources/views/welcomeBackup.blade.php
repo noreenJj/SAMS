@@ -183,7 +183,14 @@
             </p>
             <a href="{{ route('exhibition_space_booking.index') }}" class="btn-main">
                 Book Exhibition Space
-            </a>
+            </a> 
+
+            <a href="https://www.youtube.com/watch?v=ue9IJAJrBLc" class="btn-main" target="_blank">
+                How to book exhibition space
+            </a> 
+
+            
+          
         </div>
     </div>
 </section>
@@ -231,7 +238,7 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-4 fact">
-                <span>400,000+</span>
+                <span>550,000+</span>
                 <p>Visitors</p>
             </div>
             <div class="col-lg-4 fact">

@@ -252,7 +252,7 @@
 </div>
 
 <script>
-    const bookingOpenTime = new Date("{{ env('MAINTENANCE_END_TIME') }}").getTime();
+    const bookingOpenTime = new Date("{{ config('global.MAINTENANCE_END_TIME') }}").getTime();
 
     function updateCountdown() {
         const now = new Date().getTime();

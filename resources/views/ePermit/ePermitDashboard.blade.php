@@ -20,7 +20,7 @@
 </style>
 
 <x-app-layout>
-    <title>{{ env('MODULE_TWO') }} | Dashboard</title>
+    <title>{{ config('global.MODULE_TWO') }} | Dashboard</title>
     {{-- page header --}}
     <div class="page-header">
         <div class="page-header-content">

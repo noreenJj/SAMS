@@ -29,30 +29,76 @@
             border: none;
             display: block;
         }
-        #back-button {
+        /* Back button — circular animated (Uiverse.io / Creatlydev) */
+        #back-button-wrap {
             position: fixed;
-            top: 10px;
-            left: 10px;
+            top: 16px;
+            right: 0%;
+            top: 7%;
+            transform: translateX(-50%);
             z-index: 1000;
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 8px 16px;
             text-decoration: none;
-            color: #333;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            font-size: 14px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            transition: all 0.2s;
         }
-        #back-button:hover {
-            background: white;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-            transform: translateY(-1px);
+        .button {
+            cursor: pointer;
+            border: none;
+            background: #081fd0;
+            color: #fff;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            overflow: hidden;
+            position: relative;
+            display: grid;
+            place-content: center;
+            transition: background 300ms, transform 200ms;
+            font-weight: 600;
         }
-        #back-button svg {
-            vertical-align: middle;
-            margin-right: 5px;
+        .button__text {
+            position: absolute;
+            inset: 0;
+            animation: text-rotation 8s linear infinite;
+        }
+        .button__text > span {
+            position: absolute;
+            transform: rotate(calc(21.18deg * var(--index)));
+            inset: 6px;
+            font-size: 10px;
+            letter-spacing: 0;
+        }
+        .button__circle {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            overflow: hidden;
+            background: #fff;
+            color: #7808d0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .button__icon--copy {
+            position: absolute;
+            transform: translate(-150%, 150%);
+        }
+        .button:hover {
+            background: #000;
+            transform: scale(1.05);
+        }
+        .button:hover .button__icon {
+            color: #000;
+        }
+        .button:hover .button__icon:first-child {
+            transition: transform 0.3s ease-in-out;
+            transform: translate(150%, -150%);
+        }
+        .button:hover .button__icon--copy {
+            transition: transform 0.3s ease-in-out 0.1s;
+            transform: translate(0);
+        }
+        @keyframes text-rotation {
+            to { rotate: 360deg; }
         }
     </style>
 </head>
@@ -60,83 +106,59 @@
     <!-- Back button (role-aware: admins → contracts table, customers → dashboard) -->
     @php
         $backUrl = auth()->user()->can('view-contracts') ? route('contracts.index') : route('dashboard');
-        $backText = auth()->user()->can('view-contracts') ? 'Back to Contracts' : 'Back to Dashboard';
+        $backText = auth()->user()->can('view-contracts') ? 'Go Back?' : 'Back to Dashboard';
         $backTitle = auth()->user()->can('view-contracts') ? 'Back to Contracts Management' : 'Back to Dashboard';
     @endphp
-    <a href="{{ $backUrl }}"
-       id="back-button"
-       title="{{ $backTitle }}">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
-        </svg>
-        {{ $backText }}
+    @php
+        $chars = str_split(strtoupper($backText));
+    @endphp
+    <a href="{{ $backUrl }}" id="back-button-wrap" title="{{ $backTitle }}">
+        <button class="button">
+            <p class="button__text">
+                @foreach($chars as $i => $char)
+                    <span style="--index: {{ $i }};">{{ $char }}</span>
+                @endforeach
+            </p>
+            <div class="button__circle">
+                {{-- left arrow --}}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="button__icon" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8.354 1.646a.5.5 0 0 1 0 .708L2.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
+                    <path fill-rule="evenodd" d="M12.354 1.646a.5.5 0 0 1 0 .708L6.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="button__icon button__icon--copy" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8.354 1.646a.5.5 0 0 1 0 .708L2.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
+                    <path fill-rule="evenodd" d="M12.354 1.646a.5.5 0 0 1 0 .708L6.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
+                </svg>
+            </div>
+        </button>
     </a>
 
-    <!-- Server-side payment banner (visible when Flutter doesn't show payment status) -->
-    <div id="payment-banner" style="display:none; width:100%; box-sizing:border-box; padding:12px 16px; font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif; font-size:14px;">
-        <strong id="payment-banner-title" style="margin-right:8px"></strong>
-        <span id="payment-banner-msg"></span>
-        <a id="payment-banner-action" style="margin-left:12px; display:inline-block; text-decoration:underline; color:#0366d6"></a>
-    </div>
+    
 
     <!-- Flutter App Container -->
     <div id="flutter-container">
+        @php
+            $appHost = parse_url(config('app.url') ?? '', PHP_URL_HOST) ?: null;
+            $requestHost = request()->getHost();
+            // If configured app URL host differs from current request host (e.g. localhost vs 127.0.0.1),
+            // use a same-origin relative path to avoid X-Frame-Options / SAMEORIGIN issues when testing locally.
+            $iframeBase = ($appHost && $appHost !== $requestHost)
+                ? '/flutter/contract-signing/index.html'
+                : asset('flutter/contract-signing/index.html');
+        @endphp
+
         <iframe
             id="flutter-app-frame"
-            src="{{ asset('flutter/contract-signing/index.html') }}{{ $registrationID ? '?registrationID=' . $registrationID : '' }}"
+            src="{{ $iframeBase }}{{ $registrationID ? '?registrationID=' . $registrationID : '' }}"
             title="Contract Signing Application"
             allow="clipboard-read; clipboard-write"
         ></iframe>
     </div>
 
     <script>
-        // Fetch payment status for the current registration and show a banner
-        (function(){
-            try{
-                var regId = "<?php echo e($registrationID ?? ''); ?>";
-                if(!regId) return;
-                var banner = document.getElementById('payment-banner');
-                var title = document.getElementById('payment-banner-title');
-                var msg = document.getElementById('payment-banner-msg');
-                var action = document.getElementById('payment-banner-action');
-                fetch('<?php echo e(url('/api/contract/get-company')); ?>?registrationID='+encodeURIComponent(regId), {
-                    headers: {
-                        'X-API-Key': '<?php echo e(env('CONTRACT_API_KEY')); ?>',
-                        'Content-Type': 'application/json'
-                    },
-                    credentials: 'same-origin'
-                }).then(function(r){ return r.json(); }).then(function(json){
-                    if(!json || json.status !== 1) return;
-                    var data = json.data || {};
-                    if(data.latest_invoice){
-                        var inv = data.latest_invoice;
-                        if(data.is_paid === true || (inv.balance !== undefined && Number(inv.balance) === 0)){
-                            title.textContent = 'Payment: PAID';
-                            banner.style.background = '#e6ffed'; banner.style.border = '1px solid #b7f5c6';
-                            msg.textContent = 'Control No: ' + (inv.control_number || 'N/A') + ' — Balance: ' + (inv.balance || 0);
-                            action.style.display = 'none';
-                        } else {
-                            title.textContent = 'Payment: OUTSTANDING';
-                            banner.style.background = '#fff4f4'; banner.style.border = '1px solid #f5c6c6';
-                            msg.textContent = 'Control No: ' + (inv.control_number || 'N/A') + ' — Balance: ' + (inv.balance || 0) + '. Payment must be cleared before signing.';
-                            action.textContent = 'View invoice';
-                            action.href = '/contract-invoices?registrationID='+encodeURIComponent(regId);
-                            action.style.display = 'inline-block';
-                        }
-                    } else {
-                        title.textContent = 'Payment: Unknown';
-                        banner.style.background = '#fff8e6'; banner.style.border = '1px solid #f5e7c6';
-                        msg.textContent = 'No recent invoice found for this registration. If you have paid, wait a few minutes and reload or contact support.';
-                        action.textContent = 'Contact support';
-                        action.href = '/support';
-                        action.style.display = 'inline-block';
-                    }
-                    banner.style.display = 'block';
-                }).catch(function(){ /* ignore */ });
-            }catch(e){/* ignore */}
-        })();
+        
         const iframe = document.getElementById('flutter-app-frame');
-        const backButton = document.getElementById('back-button');
+        const backButton = document.getElementById('back-button-wrap');
 
         // Fade out back button after iframe loads
         iframe.addEventListener('load', function() {

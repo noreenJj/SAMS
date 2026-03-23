@@ -99,12 +99,9 @@
 
     <div class="settings-wrapper">
 
-        {{-- LOAD SETTINGS --}}
-        @foreach ($settings as $item) @endforeach
-
         @php
             $activeEvent = $events->firstWhere('event_status', 1);
-            $status = $item->applicationStatus ?? 'CLOSED';
+            $status = $item?->applicationStatus ?? 'CLOSED';
         @endphp
 
         <form action="{{ route('default_settings.update') }}" method="POST">
@@ -260,7 +257,7 @@
                     <input type="date"
                            name="invoice_deadline_date"
                            class="form-control"
-                           value="{{ $item->invoice_deadline_date }}"
+                           value="{{ $item?->invoice_deadline_date ?? '' }}"
                            required>
                 </div>
             </div>

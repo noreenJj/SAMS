@@ -28,16 +28,16 @@ class DefaultSettingsController extends Controller
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 
-        $settings = DefaultSettings::limit(1)->get();
-        $events   = events::orderByDesc('event_start_date')->get();
+        $item   = DefaultSettings::limit(1)->first();
+        $events = events::orderByDesc('event_start_date')->get();
 
-        return view('settings.defaultSettings', compact('settings', 'events'));
+        return view('settings.defaultSettings', compact('item', 'events'));
     }
 
     /**
      * Update or create default system settings.
      */
-    public function update(Request $request, DefaultSettings $defaultSettings)
+    public function update(Request $request)
     {
         if ($request->user()->cannot('Create Default Settings', Role::class)) {
             return back()->with('fail', 'You do not have permission to perform this action.');

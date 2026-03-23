@@ -5,7 +5,8 @@ use Illuminate\Support\Facades\Route;
 
 
 Route::middleware(['auth'])->group(function () {
-    Route::resource('default_settings', DefaultSettingsController::class);
+    Route::get('default_settings', [DefaultSettingsController::class, 'index'])->name('default_settings.index');
+    Route::patch('default_settings', [DefaultSettingsController::class, 'update'])->name('default_settings.update');
 
     // ================= SYSTEM COMMANDS =================
     Route::post(

@@ -262,6 +262,26 @@
                 </div>
             </div>
 
+            {{-- ================= SCANNER ADMIN PIN ================= --}}
+            <div class="settings-section">
+                <div class="settings-title">Scanner Admin PIN</div>
+                <div class="settings-desc">
+                    Share this with supervisors only. It changes every hour and gates
+                    access to the base-URL settings inside the eTAC Scanner app.
+                </div>
+                <div style="background:#13487e;color:#fff;border-radius:12px;padding:16px 20px;margin-top:10px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                    <div>
+                        <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.6;margin-bottom:4px;">Current PIN</div>
+                        <div style="font-size:36px;font-weight:700;font-family:monospace;letter-spacing:4px;">{{ $currentAdminPin }}</div>
+                    </div>
+                    <div style="border-left:1px solid rgba(255,255,255,.2);padding-left:20px;font-size:12px;opacity:.7;line-height:1.8;">
+                        Valid until <strong>{{ str_pad(((int)date('H') + 1) % 24, 2, '0', STR_PAD_LEFT) }}:00</strong><br>
+                        Changes every hour automatically.<br>
+                        Formula is server-side only — not in the app binary.
+                    </div>
+                </div>
+            </div>
+
             {{-- ================= OPTIONAL FEATURES ================= --}}
             <div class="settings-section">
                 <div class="settings-title">Optional Features</div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\settings;
 
+use App\Http\Controllers\APIs\ValidationApiController;
 use App\Http\Controllers\Controller;
 use App\Models\setting\DefaultSettings;
 use App\Models\settings\events;
@@ -31,7 +32,9 @@ class DefaultSettingsController extends Controller
         $item   = DefaultSettings::limit(1)->first();
         $events = events::orderByDesc('event_start_date')->get();
 
-        return view('settings.defaultSettings', compact('item', 'events'));
+        $currentAdminPin = ValidationApiController::adminPin();
+
+        return view('settings.defaultSettings', compact('item', 'events', 'currentAdminPin'));
     }
 
     /**

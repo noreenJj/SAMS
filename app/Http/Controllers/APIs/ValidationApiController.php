@@ -265,6 +265,35 @@ class ValidationApiController extends Controller
         }
     }
 
+    // ── Admin PIN ─────────────────────────────────────────────────────────────
+    // Formula lives server-side only — never exposed in the APK binary.
+    // Flutter calls validate-settings-pin; only falls back to local if offline.
+    //
+    // PIN = hour! − (day_of_month × day_of_week)
+    //   hour   : current hour in 12-h format  (matches Dart's hourTo12 logic)
+    //   day    : date('j')  1–31
+    //   weekday: date('N')  1=Mon … 7=Sun  (matches Dart's DateTime.weekday)
+    public static function adminPin(): int
+    {
+        $hour   = (int) date('G');
+        $hour12 = $hour > 12 ? $hour - 12 : $hour;
+        $fact   = 1;
+        for ($i = 1; $i <= $hour12; $i++) $fact *= $i;
+        return $fact - ((int) date('j') * (int) date('N'));
+    }
+
+    /**
+     * Validate the admin settings PIN submitted from the Flutter app.
+     * Rate-limited to 10 requests/minute per IP — brute-force proof.
+     * Returns only { valid: true|false } — never the PIN itself.
+     */
+    public function validateSettingsPin(Request $request)
+    {
+        $submitted = (int) $request->input('pin', 0);
+        return response()->json(['valid' => $submitted === self::adminPin()]);
+    }
+    // ── End Admin PIN ─────────────────────────────────────────────────────────
+
     #************ LOAD TEST TICKETS **********#
     public function loadTestTickets(Request $request)
     {

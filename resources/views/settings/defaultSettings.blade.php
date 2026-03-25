@@ -266,18 +266,26 @@
             <div class="settings-section">
                 <div class="settings-title">Scanner Admin PIN</div>
                 <div class="settings-desc">
-                    Share this with supervisors only. It changes every hour and gates
-                    access to the base-URL settings inside the eTAC Scanner app.
+                    4-digit PIN that gates access to the base-URL settings in the eTAC Scanner app.
+                    Share with supervisors only. Change it here whenever needed.
                 </div>
-                <div style="background:#13487e;color:#fff;border-radius:12px;padding:16px 20px;margin-top:10px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                <div style="background:#13487e;color:#fff;border-radius:12px;padding:18px 22px;margin-top:10px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
                     <div>
-                        <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.6;margin-bottom:4px;">Current PIN</div>
-                        <div style="font-size:36px;font-weight:700;font-family:monospace;letter-spacing:4px;">{{ $currentAdminPin }}</div>
+                        <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.6;margin-bottom:6px;">Current PIN</div>
+                        <div style="font-size:44px;font-weight:700;font-family:monospace;letter-spacing:8px;">{{ $currentAdminPin }}</div>
                     </div>
-                    <div style="border-left:1px solid rgba(255,255,255,.2);padding-left:20px;font-size:12px;opacity:.7;line-height:1.8;">
-                        Valid until <strong>{{ str_pad(((int)date('H') + 1) % 24, 2, '0', STR_PAD_LEFT) }}:00</strong><br>
-                        Changes every hour automatically.<br>
-                        Formula is server-side only — not in the app binary.
+                    <div style="border-left:1px solid rgba(255,255,255,.25);padding-left:24px;display:flex;flex-direction:column;gap:8px;">
+                        <div style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:1px;">Change PIN</div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <input type="number" name="scanner_pin"
+                                   min="0" max="9999"
+                                   value="{{ $item?->scanner_pin ?? '0000' }}"
+                                   maxlength="4"
+                                   placeholder="0000"
+                                   oninput="this.value=this.value.slice(0,4)"
+                                   style="width:100px;font-size:24px;font-weight:700;font-family:monospace;letter-spacing:6px;text-align:center;padding:6px 8px;border-radius:8px;border:none;outline:none;color:#13487e;background:#fff;">
+                            <span style="font-size:11px;opacity:.6;line-height:1.6;">4 digits<br>saved with the<br>"Save System Settings" button</span>
+                        </div>
                     </div>
                 </div>
             </div>

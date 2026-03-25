@@ -91,6 +91,7 @@ class DefaultSettingsController extends Controller
                     'exchangeRate'           => $request->exchangeRate,
                     'allowedNetworks'         => $request->allowedNetworks,
                     'badge_live_test'         => $request->boolean('badge_live_test'),
+                    'scanner_pin'             => str_pad((string) ((int) $request->input('scanner_pin', '0000')), 4, '0', STR_PAD_LEFT),
                 ]
             );
             DB::commit();

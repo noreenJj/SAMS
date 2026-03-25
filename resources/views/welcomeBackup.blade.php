@@ -184,7 +184,7 @@
             <a href="{{ route('exhibition_space_booking.index') }}" class="btn-main">
                 Book Exhibition Space
             </a> 
-
+    <p> </p> <p> </p> <p> </p><p> </p><p> </p><p> </p><p> </p><p> </p><p> </p><p> </p><p> </p><p> </p><p> </p> 
             <a href="https://www.youtube.com/watch?v=ue9IJAJrBLc" class="btn-main" target="_blank">
                 How to book exhibition space
             </a> 

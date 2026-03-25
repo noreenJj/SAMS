@@ -28,7 +28,8 @@ class DefaultSettings extends Model implements Auditable
     'print_notification',
     'applicationStatus',
     'exchangeRate',
-    'allowedNetworks'
+    'allowedNetworks',
+    'badge_live_test',
 ];
 
 }

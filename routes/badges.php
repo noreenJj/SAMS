@@ -3,6 +3,7 @@ use App\Http\Controllers\Badges\BadgeGroupController;
 use App\Http\Controllers\Badges\BadgesAllocationController;
 use App\Http\Controllers\Badges\badgesBackupController;
 use App\Http\Controllers\Badges\BadgesController;
+use App\Http\Controllers\Badges\BadgePreviewController;
 use App\Http\Controllers\Badges\EmergenceBadgesController;
 use App\Http\Controllers\Badges\PrepareBadgeController;
 use App\Http\Controllers\Badges\ReUseBadgesController;
@@ -15,6 +16,10 @@ use App\Http\Controllers\Stickers\StickerAllocationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('badgesManagement')->middleware('auth')->group(function() {
+
+// ── Badge Preview & PDF (bypasses control number / confirmation steps) ──
+Route::get('badge_preview/{member_id}', [BadgePreviewController::class, 'show'])->name('badge_preview');
+Route::get('badge_pdf/{member_id}',     [BadgePreviewController::class, 'pdf'])->name('badge_pdf');
 Route::resource('exhibitors_list', BadgesController::class);
 Route::resource('prepare_badges',PrepareBadgeController::class);
 Route::resource('badge_groups',BadgeGroupController::class);

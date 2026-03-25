@@ -284,6 +284,47 @@
                         Enable Print Notifications
                     </label>
                 </div>
+
+                <div class="divider"></div>
+
+                {{-- ── Badge Live Test Mode ─────────────────────────────── --}}
+                <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; padding:16px; margin-top:8px;">
+                    <div style="display:flex; align-items:flex-start; gap:14px;">
+                        <div style="padding-top:2px;">
+                            <input type="checkbox"
+                                   id="badge_live_test"
+                                   name="badge_live_test"
+                                   style="width:18px; height:18px; cursor:pointer;"
+                                   {{ ($item->badge_live_test ?? false) ? 'checked' : '' }}>
+                        </div>
+                        <div>
+                            <label for="badge_live_test"
+                                   style="font-weight:800; font-size:14px; color:#92400e; cursor:pointer; margin:0;">
+                                🧪 Badge Live Test Mode
+                            </label>
+                            <p style="font-size:12px; color:#78350f; margin:6px 0 0;">
+                                When <strong>ON</strong> — bypasses all badge preconditions (control number,
+                                confirmation steps, payment status). Use this when testing a new badge design
+                                each year. Any member can be previewed directly via
+                                <code style="background:#fef3c7; padding:1px 5px; border-radius:4px;">
+                                    /badgesManagement/badge_preview/{member_id}
+                                </code>
+                                without completing the allocation workflow.<br><br>
+                                When <strong>OFF</strong> — normal badge workflow is enforced.
+                                <span style="color:#dc2626; font-weight:700;">
+                                    ⚠ Turn this OFF before going live.
+                                </span>
+                            </p>
+                            @if($item->badge_live_test ?? false)
+                                <span style="display:inline-block; margin-top:8px; background:#fef08a;
+                                             color:#854d0e; font-size:11px; font-weight:800;
+                                             padding:3px 10px; border-radius:999px; letter-spacing:.05em;">
+                                    ● LIVE TEST MODE IS CURRENTLY ACTIVE
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {{-- SAVE --}}

@@ -87,6 +87,7 @@ class DefaultSettingsController extends Controller
                     'applicationStatus'     => $request->applicationStatus,
                     'exchangeRate'           => $request->exchangeRate,
                     'allowedNetworks'         => $request->allowedNetworks,
+                    'badge_live_test'         => $request->boolean('badge_live_test'),
                 ]
             );
             DB::commit();

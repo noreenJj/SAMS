@@ -253,6 +253,28 @@ class ValidationApiController extends Controller
         }
     }
 
+    #************ LOAD TEST TICKETS **********#
+    public function loadTestTickets(Request $request)
+    {
+        $page    = max(1, (int) $request->get('page', 1));
+        $perPage = min(100, max(10, (int) $request->get('per_page', 50)));
+
+        $tickets = ProducedTicket::where('customerName', 'LIKE', 'Load Test User %')
+            ->select('ticketId', 'ticketNo', 'ticketName', 'ticketAmount', 'visitDate', 'scanCount')
+            ->orderBy('ticketDate', 'desc')
+            ->forPage($page, $perPage)
+            ->get();
+
+        return response()->json([
+            'status'   => 1,
+            'page'     => $page,
+            'per_page' => $perPage,
+            'has_more' => $tickets->count() === $perPage,
+            'data'     => $tickets,
+        ]);
+    }
+    #******** END LOAD TEST TICKETS ********#
+
     #************ OPEN GET **********#
     public function openGate(Request $request)
     {

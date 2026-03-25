@@ -42,12 +42,24 @@ class ValidationApiController extends Controller
                 ]);
             }
             $qrcode = $request->verifiableData;
-            $id = $qrcode;
-            if (str_contains($qrcode, '|')) {
-                $id = str_replace("|", "", $qrcode,);
-            }
-            if (str_contains($qrcode, 'SAMS|')) {
-                $id = str_replace("SAMS|", "", $qrcode,);
+
+            // ── Parse QR format → extract lookup ID ──────────────────────────
+            // Supported formats (newest to oldest):
+            //   TICKET|YYYYMMDD|<uuid>           regular day-ticket  (new smart)
+            //   TICKET|YYYYMMDD|<uuid>|<secret>  same + agent secret appended
+            //   VIP|YYYYMMDD-YYYYMMDD|<uuid>     VIP season ticket   (new smart)
+            //   SAMS|<member_id>                 exhibition badge    (existing)
+            //   <plain-uuid>                     legacy ticket       (existing)
+            if (str_starts_with($qrcode, 'SAMS|')) {
+                // Exhibition badge: strip prefix, keep member_id
+                $id = substr($qrcode, 5);
+            } elseif (preg_match('/^(TICKET|VIP)\|/', $qrcode)) {
+                // Smart ticket format — keep TYPE|DATE|UUID, strip optional |secret
+                $parts = explode('|', $qrcode);
+                $id    = implode('|', array_slice($parts, 0, 3));
+            } else {
+                // Legacy: plain UUID or ticketNo
+                $id = $qrcode;
             }
 
             #************* EXHIBITION BADGES ************ #

@@ -277,12 +277,13 @@
                     <div style="border-left:1px solid rgba(255,255,255,.25);padding-left:24px;display:flex;flex-direction:column;gap:8px;">
                         <div style="font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:1px;">Change PIN</div>
                         <div style="display:flex;align-items:center;gap:10px;">
-                            <input type="number" name="scanner_pin"
-                                   min="0" max="9999"
+                            <input type="text" name="scanner_pin"
+                                   inputmode="numeric"
+                                   pattern="[0-9]{1,4}"
                                    value="{{ $item?->scanner_pin ?? '0000' }}"
                                    maxlength="4"
                                    placeholder="0000"
-                                   oninput="this.value=this.value.slice(0,4)"
+                                   oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)"
                                    style="width:100px;font-size:24px;font-weight:700;font-family:monospace;letter-spacing:6px;text-align:center;padding:6px 8px;border-radius:8px;border:none;outline:none;color:#13487e;background:#fff;">
                             <span style="font-size:11px;opacity:.6;line-height:1.6;">4 digits<br>saved with the<br>"Save System Settings" button</span>
                         </div>

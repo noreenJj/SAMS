@@ -122,7 +122,8 @@ class ValidationApiController extends Controller
                 } elseif ($ticket->scanCount > 0) {
                     return response()->json([
                         'status' => 0, 'image' => '', 'company' => '',
-                        'name' => '', 'message' => 'Ticket Is already used last scan was: ' . $ticket->lastScanTime,
+                        'name' => '', 'message' => 'Ticket already used',
+                        'last_scan_at' => $this->parseLastScanAt($ticket->lastScanTime),
                     ], 200);
                 } elseif ($ticket->scanCount == 0) {
                     if ($ticket->ticketAmount == 1000) {
@@ -136,7 +137,7 @@ class ValidationApiController extends Controller
                     $newCount = $ticket->scanCount + 1;
                     $ticket->update([
                         'scanCount' => $newCount,
-                        'lastScanTime' => date('d-m-Y h:i:s'),
+                        'lastScanTime' => date('d-m-Y H:i:s'),
                     ]);
                     return response()->json([
                         'status' => 1, 'image' => '', 'company' => '',
@@ -169,7 +170,8 @@ class ValidationApiController extends Controller
                 } else {
                     return response()->json([
                         'status' => 0,
-                        'message' => 'TICKET ALREADY USED ON: ' . $ticket->lastScanTime,
+                        'message' => 'Ticket already used',
+                        'last_scan_at' => $this->parseLastScanAt($ticket->lastScanTime),
                         'image' => '',
                         'company' => '',
                         'name' => '',
@@ -188,7 +190,8 @@ class ValidationApiController extends Controller
                         'image' => '',
                         'company' => '',
                         'name' => '',
-                        'message' => 'ALREADY USED ON: ' . date('d-m-Y h:i:s', strtotime($exist->ticketUpdatedAt))
+                        'message' => 'Ticket already used',
+                        'last_scan_at' => strtotime($exist->ticketUpdatedAt) ?: null,
                     ]);
                 }
 
@@ -294,7 +297,8 @@ class ValidationApiController extends Controller
 
         $tickets = ProducedTicket::where('customerName', 'LIKE', 'Load Test User %')
             ->select('ticketId', 'ticketNo', 'ticketName', 'ticketAmount', 'visitDate', 'scanCount')
-            ->orderBy('ticketDate', 'desc')
+            ->orderBy('scanCount', 'asc')   // unscanned (0) first
+            ->orderBy('ticketDate', 'desc') // newest within same scanCount
             ->forPage($page, $perPage)
             ->get();
 
@@ -425,6 +429,15 @@ class ValidationApiController extends Controller
     }
     # *********** END OPEN GATE ************* #
 
+
+    // Parse lastScanTime stored as 'd-m-Y H:i:s' (or old 'd-m-Y h:i:s') into Unix timestamp
+    private function parseLastScanAt(?string $dateStr): ?int
+    {
+        if (!$dateStr) return null;
+        $dt = \DateTime::createFromFormat('d-m-Y H:i:s', $dateStr)
+            ?: \DateTime::createFromFormat('d-m-Y h:i:s', $dateStr);
+        return $dt ? $dt->getTimestamp() : null;
+    }
 
     #******** SCAN COUNT *********#
     public function CountNoOfEntrance($badge)

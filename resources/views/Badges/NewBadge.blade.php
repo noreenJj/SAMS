@@ -179,7 +179,7 @@
     <div class="badge-area">
         <div class="badge-wrap">
             <img class="badge-bg"
-                 src="/ditf26.png"
+                 src="/ditf26.svg"
                  alt="Badge"/>
             <div id="qr-canvas"></div>
             <div id="badge-strip"></div>

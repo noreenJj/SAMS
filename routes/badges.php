@@ -15,11 +15,11 @@ use App\Http\Controllers\Stickers\PrintStickerController;
 use App\Http\Controllers\Stickers\StickerAllocationController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('badgesManagement')->middleware('auth')->group(function() {
-
-// ── Badge Preview & PDF (bypasses control number / confirmation steps) ──
+// ── Badge Preview & PDF — accessible without login (share/print links) ──
 Route::get('badge_preview/{member_id}', [BadgePreviewController::class, 'show'])->name('badge_preview');
 Route::get('badge_pdf/{member_id}',     [BadgePreviewController::class, 'pdf'])->name('badge_pdf');
+
+Route::prefix('badgesManagement')->middleware('auth')->group(function() {
 Route::resource('exhibitors_list', BadgesController::class);
 Route::resource('prepare_badges',PrepareBadgeController::class);
 Route::resource('badge_groups',BadgeGroupController::class);

@@ -124,8 +124,11 @@ class ViewBadgesController extends Controller
         # QR generated server-side (pure-PHP SVG — no imagick/BaconQrCode
         # dependency) so each badge gets a deterministic, unique QR.
         $payload = $badges->map(function ($b) {
-            $qrSvg = (string) QrCode::format('svg')->size(400)->margin(0)
+            $qrSvg = (string) QrCode::format('svg')
+                                    ->size(400)->margin(0)
                                     ->errorCorrection('M')
+                                    ->style('round')
+                                    ->eye('circle')
                                     ->generate('SAMS|' . $b->member_id);
             return [
                 'id'         => $b->member_id,

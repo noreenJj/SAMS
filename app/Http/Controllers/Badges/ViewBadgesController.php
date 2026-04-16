@@ -10,10 +10,14 @@ use App\Models\companies;
 use App\Models\ExhibitionBadges\BadgeGroup;
 use App\Models\Notifications\BulkSms;
 use App\Models\setting\DefaultSettings;
-use App\Services\BadgeSvgBuilder;
+use BaconQrCode\Renderer\Eye\ModuleEye;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\Module\RoundnessModule;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Spatie\Permission\Models\Role;
 
 class ViewBadgesController extends Controller
@@ -121,15 +125,17 @@ class ViewBadgesController extends Controller
         }
 
         # ── Build payload for the A4 sheet ──────────────────────────────
-        # QR generated server-side (pure-PHP SVG — no imagick/BaconQrCode
-        # dependency) so each badge gets a deterministic, unique QR.
-        $payload = $badges->map(function ($b) {
-            $qrSvg = (string) QrCode::format('svg')
-                                    ->size(400)->margin(0)
-                                    ->errorCorrection('M')
-                                    ->style('round')
-                                    ->eye('circle')
-                                    ->generate('SAMS|' . $b->member_id);
+        # QR rendered as BaconQrCode SVG with RoundnessModule::STRONG —
+        # matches the dev/preview JS style (rounded dots + rounded eyes),
+        # pure PHP so no imagick required on the server.
+        $module   = new RoundnessModule(RoundnessModule::STRONG);
+        $rStyle   = new RendererStyle(400, 0, $module, new ModuleEye($module));
+        $renderer = new ImageRenderer($rStyle, new SvgImageBackEnd());
+        $writer   = new Writer($renderer);
+
+        $payload = $badges->map(function ($b) use ($writer) {
+            $svg = $writer->writeString('SAMS|' . $b->member_id);
+            $svg = preg_replace('/<\?xml[^?]*\?>\s*/', '', $svg);
             return [
                 'id'         => $b->member_id,
                 'name'       => strtoupper(trim(($b->first_name ?? '') . ' ' . ($b->last_name ?? ''))),
@@ -137,7 +143,7 @@ class ViewBadgesController extends Controller
                 'group'      => strtoupper($b->group_name ?? 'EXHIBITOR'),
                 'stripColor' => $b->group_background_color ?? '#13487e',
                 'textColor'  => $b->text_color ?? '#ffffff',
-                'qrSrc'      => 'data:image/svg+xml;base64,' . base64_encode($qrSvg),
+                'qrSrc'      => 'data:image/svg+xml;base64,' . base64_encode($svg),
             ];
         })->values()->all();
 

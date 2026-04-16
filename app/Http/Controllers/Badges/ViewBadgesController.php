@@ -126,16 +126,17 @@ class ViewBadgesController extends Controller
 
         # ── Build payload for the A4 sheet ──────────────────────────────
         # QR rendered as BaconQrCode SVG with RoundnessModule::STRONG —
-        # matches the dev/preview JS style (rounded dots + rounded eyes),
-        # pure PHP so no imagick required on the server.
-        $module   = new RoundnessModule(RoundnessModule::STRONG);
-        $rStyle   = new RendererStyle(400, 0, $module, new ModuleEye($module));
-        $renderer = new ImageRenderer($rStyle, new SvgImageBackEnd());
-        $writer   = new Writer($renderer);
-
-        $payload = $badges->map(function ($b) use ($writer) {
-            $svg = $writer->writeString('SAMS|' . $b->member_id);
-            $svg = preg_replace('/<\?xml[^?]*\?>\s*/', '', $svg);
+        # matches the dev/preview style (rounded dots + rounded eyes).
+        # A fresh Writer is built per badge — SvgImageBackEnd carries
+        # state (xmlWriter, stack) across writeString() calls, so reusing
+        # one instance would hand every badge the first badge's output.
+        $payload = $badges->map(function ($b) {
+            $module   = new RoundnessModule(RoundnessModule::STRONG);
+            $rStyle   = new RendererStyle(400, 0, $module, new ModuleEye($module));
+            $renderer = new ImageRenderer($rStyle, new SvgImageBackEnd());
+            $writer   = new Writer($renderer);
+            $svg      = $writer->writeString('SAMS|' . $b->member_id);
+            $svg      = preg_replace('/<\?xml[^?]*\?>\s*/', '', $svg);
             return [
                 'id'         => $b->member_id,
                 'name'       => strtoupper(trim(($b->first_name ?? '') . ' ' . ($b->last_name ?? ''))),

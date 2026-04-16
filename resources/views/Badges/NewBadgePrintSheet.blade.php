@@ -133,6 +133,14 @@
         }
     </style>
 </head>
+@php
+    // ── Resolve image paths that work in both environments ───────────
+    // Use asset() to honour APP_URL (including /public prefix on the
+    // non-standard production nginx setup), then strip host/scheme so
+    // the browser loads from whatever origin served the page.
+    $bgFront = parse_url(asset('ditf26.png'),      PHP_URL_PATH);
+    $bgBack  = parse_url(asset('ditf26-back.png'), PHP_URL_PATH);
+@endphp
 <body class="layout-{{ $perPage }}">
 
     {{-- ── Sidebar ──────────────────────────────────────────────────── --}}
@@ -174,7 +182,7 @@
                         <div class="badge-wrap front-wrap"
                              data-qr-payload="SAMS|{{ $b['memberId'] }}"
                              data-strip-color="{{ $b['badgeGroupColor'] }}">
-                            <img class="badge-bg" src="/ditf26.png" alt=""/>
+                            <img class="badge-bg" src="{{ $bgFront }}" alt=""/>
                             <div class="qr-canvas"></div>
                             <div class="badge-strip"></div>
                             <div class="badge-text badge-name">{{ strtoupper($b['badgeName']) }}</div>
@@ -196,7 +204,7 @@
                     <div class="cell">
                         @if (($i ^ 1) < count($page))
                             <div class="badge-wrap back-wrap">
-                                <img class="badge-bg" src="/ditf26-back.png" alt=""/>
+                                <img class="badge-bg" src="{{ $bgBack }}" alt=""/>
                             </div>
                         @endif
                     </div>

@@ -13,6 +13,7 @@ use App\Models\setting\DefaultSettings;
 use App\Services\BadgeSvgBuilder;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Spatie\Permission\Models\Role;
 
 class ViewBadgesController extends Controller
@@ -120,11 +121,22 @@ class ViewBadgesController extends Controller
         }
 
         # ── Build payload for the A4 sheet ──────────────────────────────
-        # QR is generated server-side (via BadgeSvgBuilder) so each badge
-        # gets a deterministic, unique QR — avoids JS-library races when
-        # rendering 6+ styled QRs at once on one page.
-        $payload = $badges->map(fn($b) => BadgeSvgBuilder::buildData($b))
-                          ->values()->all();
+        # QR generated server-side (pure-PHP SVG — no imagick/BaconQrCode
+        # dependency) so each badge gets a deterministic, unique QR.
+        $payload = $badges->map(function ($b) {
+            $qrSvg = (string) QrCode::format('svg')->size(400)->margin(0)
+                                    ->errorCorrection('M')
+                                    ->generate('SAMS|' . $b->member_id);
+            return [
+                'id'         => $b->member_id,
+                'name'       => strtoupper(trim(($b->first_name ?? '') . ' ' . ($b->last_name ?? ''))),
+                'company'    => strtoupper(trim($b->associateCompany ?? $b->companyName ?? '')),
+                'group'      => strtoupper($b->group_name ?? 'EXHIBITOR'),
+                'stripColor' => $b->group_background_color ?? '#13487e',
+                'textColor'  => $b->text_color ?? '#ffffff',
+                'qrSrc'      => 'data:image/svg+xml;base64,' . base64_encode($qrSvg),
+            ];
+        })->values()->all();
 
         $layout  = (int) $request->input('layout', 6);
         $perPage = in_array($layout, [4, 6], true) ? $layout : 6;

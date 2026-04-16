@@ -98,7 +98,8 @@
             position: absolute;
             white-space: nowrap;
         }
-        .qr-canvas svg, .qr-canvas canvas { display: block; }
+        .qr-canvas { box-sizing: border-box; background: #fff; border-radius: 6px; padding: 4px; }
+        .qr-img    { display: block; width: 100%; height: 100%; }
 
         .badge-strip { position: absolute; border-radius: 4px; }
 
@@ -180,15 +181,16 @@
                 @foreach ($page as $b)
                     <div class="cell">
                         <div class="badge-wrap front-wrap"
-                             data-qr-payload="SAMS|{{ $b['memberId'] }}"
-                             data-strip-color="{{ $b['badgeGroupColor'] }}">
+                             data-strip-color="{{ $b['stripColor'] }}">
                             <img class="badge-bg" src="{{ $bgFront }}" alt=""/>
-                            <div class="qr-canvas"></div>
+                            <div class="qr-canvas">
+                                <img class="qr-img" src="{{ $b['qrSrc'] }}" alt=""/>
+                            </div>
                             <div class="badge-strip"></div>
-                            <div class="badge-text badge-name">{{ strtoupper($b['badgeName']) }}</div>
-                            <div class="badge-text badge-company">{{ strtoupper($b['badgeCompany']) }}</div>
+                            <div class="badge-text badge-name">{{ $b['name'] }}</div>
+                            <div class="badge-text badge-company">{{ $b['company'] }}</div>
                             <div class="badge-text badge-group"
-                                 style="color: {{ $b['badgeTextColor'] }};">{{ strtoupper($b['badgeGroup']) }}</div>
+                                 style="color: {{ $b['textColor'] }};">{{ $b['group'] }}</div>
                         </div>
                     </div>
                 @endforeach
@@ -213,12 +215,11 @@
         @endforeach
     </div>
 
-    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
     <script>
         // ── SVG coord system (same as /badge_preview) ────────────────────
         const SVG_W = 576, SVG_H = 864.16;
         const QR_X  = 306, QR_Y  = 298.46, QR_SIZE = 156.49;
-        const PADDING = 4, QR_SCALE = 1.3;
+        const QR_SCALE = 1.3;
         const NAME_CX = 379.8,  NAME_BY = 184.31, NAME_FS = 15.65;
         const CO_CX   = 379.8,  CO_BY   = 193.5,  CO_FS   = 8;
         const STRIP_X = 267.89, STRIP_Y = 195.91, STRIP_W = 223.86, STRIP_H = 38.8;
@@ -233,36 +234,15 @@
             const scaleY = bH / SVG_H;
 
             // ── QR box ────────────────────────────────────────────────
-            const baseSize = QR_SIZE * scaleX;
-            const size     = Math.round(baseSize * QR_SCALE);
-            const centerX  = (QR_X + QR_SIZE / 2) * scaleX;
-            const centerY  = (QR_Y + QR_SIZE / 2) * scaleY;
-            const left     = Math.round(centerX - size / 2);
-            const top      = Math.round(centerY - size / 2);
+            const size    = Math.round(QR_SIZE * scaleX * QR_SCALE);
+            const centerX = (QR_X + QR_SIZE / 2) * scaleX;
+            const centerY = (QR_Y + QR_SIZE / 2) * scaleY;
 
             const canvas = wrap.querySelector('.qr-canvas');
-            canvas.style.left         = left + 'px';
-            canvas.style.top          = top  + 'px';
-            canvas.style.width        = size + 'px';
-            canvas.style.height       = size + 'px';
-            canvas.style.padding      = PADDING + 'px';
-            canvas.style.background   = '#ffffff';
-            canvas.style.borderRadius = '6px';
-            canvas.innerHTML = '';
-
-            const qrRenderSize = Math.max(1, size - PADDING * 2);
-            const qr = new QRCodeStyling({
-                width:  qrRenderSize,
-                height: qrRenderSize,
-                type:   "svg",
-                data:   wrap.dataset.qrPayload,
-                dotsOptions:          { color: "#000000", type: "rounded" },
-                cornersSquareOptions: { color: "#000000", type: "extra-rounded" },
-                cornersDotOptions:    { color: "#000000" },
-                backgroundOptions:    { color: "#ffffff" },
-                qrOptions:            { margin: 0 },
-            });
-            qr.append(canvas);
+            canvas.style.left   = Math.round(centerX - size / 2) + 'px';
+            canvas.style.top    = Math.round(centerY - size / 2) + 'px';
+            canvas.style.width  = size + 'px';
+            canvas.style.height = size + 'px';
 
             // ── Group colour strip ────────────────────────────────────
             const strip = wrap.querySelector('.badge-strip');

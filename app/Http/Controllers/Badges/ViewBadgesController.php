@@ -120,14 +120,11 @@ class ViewBadgesController extends Controller
         }
 
         # ── Build payload for the A4 sheet ──────────────────────────────
-        $payload = $badges->map(fn($b) => [
-            'memberId'        => $b->member_id,
-            'badgeName'       => trim(($b->first_name ?? '') . ' ' . ($b->last_name ?? '')),
-            'badgeCompany'    => trim($b->associateCompany ?? $b->companyName ?? ''),
-            'badgeGroup'      => trim($b->group_name ?? 'EXHIBITOR'),
-            'badgeGroupColor' => $b->group_background_color ?? '#13487e',
-            'badgeTextColor'  => $b->text_color ?? '#ffffff',
-        ])->values()->all();
+        # QR is generated server-side (via BadgeSvgBuilder) so each badge
+        # gets a deterministic, unique QR — avoids JS-library races when
+        # rendering 6+ styled QRs at once on one page.
+        $payload = $badges->map(fn($b) => BadgeSvgBuilder::buildData($b))
+                          ->values()->all();
 
         $layout  = (int) $request->input('layout', 6);
         $perPage = in_array($layout, [4, 6], true) ? $layout : 6;

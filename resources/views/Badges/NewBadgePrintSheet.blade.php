@@ -181,8 +181,10 @@
                 @foreach ($page as $b)
                     <div class="cell">
                         <div class="badge-wrap front-wrap"
+                             data-qr-payload="SAMS|{{ $b['id'] }}"
                              data-strip-color="{{ $b['stripColor'] }}">
                             <img class="badge-bg" src="{{ $bgFront }}" alt=""/>
+                            {{-- Server-rendered QR acts as a fallback if JS fails. --}}
                             <div class="qr-canvas">
                                 <img class="qr-img" src="{{ $b['qrSrc'] }}" alt=""/>
                             </div>
@@ -215,11 +217,12 @@
         @endforeach
     </div>
 
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
     <script>
         // ── SVG coord system (same as /badge_preview) ────────────────────
         const SVG_W = 576, SVG_H = 864.16;
         const QR_X  = 306, QR_Y  = 298.46, QR_SIZE = 156.49;
-        const QR_SCALE = 1.3;
+        const QR_SCALE = 1.3, QR_PAD = 4;
         const NAME_CX = 379.8,  NAME_BY = 184.31, NAME_FS = 15.65;
         const CO_CX   = 379.8,  CO_BY   = 193.5,  CO_FS   = 8;
         const STRIP_X = 267.89, STRIP_Y = 195.91, STRIP_W = 223.86, STRIP_H = 38.8;
@@ -227,7 +230,7 @@
         const GRP_CY  = STRIP_Y + STRIP_H / 2;
         const GRP_FS  = 21.44;
 
-        function renderBadge(wrap) {
+        function positionBadge(wrap) {
             const bW = wrap.offsetWidth;
             const bH = wrap.offsetHeight;
             const scaleX = bW / SVG_W;
@@ -239,10 +242,11 @@
             const centerY = (QR_Y + QR_SIZE / 2) * scaleY;
 
             const canvas = wrap.querySelector('.qr-canvas');
-            canvas.style.left   = Math.round(centerX - size / 2) + 'px';
-            canvas.style.top    = Math.round(centerY - size / 2) + 'px';
-            canvas.style.width  = size + 'px';
-            canvas.style.height = size + 'px';
+            canvas.style.left    = Math.round(centerX - size / 2) + 'px';
+            canvas.style.top     = Math.round(centerY - size / 2) + 'px';
+            canvas.style.width   = size + 'px';
+            canvas.style.height  = size + 'px';
+            canvas.style.padding = QR_PAD + 'px';
 
             // ── Group colour strip ────────────────────────────────────
             const strip = wrap.querySelector('.badge-strip');
@@ -256,6 +260,8 @@
             setText(wrap.querySelector('.badge-name'),    NAME_CX, NAME_BY - NAME_FS, NAME_FS, scaleX, scaleY);
             setText(wrap.querySelector('.badge-company'), CO_CX,   CO_BY   - CO_FS,   CO_FS,   scaleX, scaleY);
             setText(wrap.querySelector('.badge-group'),   GRP_CX,  GRP_CY,            GRP_FS,  scaleX, scaleY);
+
+            return size - QR_PAD * 2;
         }
 
         function setText(el, cx, cy, fs, scaleX, scaleY) {
@@ -264,8 +270,37 @@
             el.style.fontSize = (fs * scaleX).toFixed(2) + 'px';
         }
 
-        window.addEventListener('load', () => {
-            document.querySelectorAll('.front-wrap').forEach(renderBadge);
+        // ── Replace fallback <img> QR with the board-approved styled QR ──
+        // Renders are serialised (await per badge) so each instance keeps
+        // its own payload — rapid parallel init races otherwise.
+        async function upgradeQr(wrap, qrRenderSize) {
+            if (typeof QRCodeStyling !== 'function') return; // library didn't load; keep fallback
+            const qr = new QRCodeStyling({
+                width:  qrRenderSize,
+                height: qrRenderSize,
+                type:   "svg",
+                data:   wrap.dataset.qrPayload,
+                dotsOptions:          { color: "#000000", type: "rounded" },
+                cornersSquareOptions: { color: "#000000", type: "extra-rounded" },
+                cornersDotOptions:    { color: "#000000" },
+                backgroundOptions:    { color: "#ffffff" },
+                qrOptions:            { margin: 0 },
+            });
+            const blob = await qr.getRawData('svg');
+            const svg  = await blob.text();
+            const canvas = wrap.querySelector('.qr-canvas');
+            canvas.innerHTML = svg; // replaces the fallback <img>
+        }
+
+        window.addEventListener('load', async () => {
+            const wraps = [...document.querySelectorAll('.front-wrap')];
+            // Position everything first (synchronous).
+            const sizes = wraps.map(positionBadge);
+            // Then render each styled QR in sequence (avoids library race).
+            for (let i = 0; i < wraps.length; i++) {
+                try { await upgradeQr(wraps[i], sizes[i]); }
+                catch (e) { console.error('QR upgrade failed for', wraps[i].dataset.qrPayload, e); }
+            }
         });
     </script>
 

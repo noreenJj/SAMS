@@ -41,7 +41,66 @@
             transition: opacity .2s;
         }
         .btn:hover { opacity: .85; }
-        .btn-print { background: #e9b731; color: #1b1b1b; }
+        /* ── Styled Print button (Uiverse.io by elijahgummer) ─────────── */
+        .styled-button {
+            position: relative;
+            padding: 0.7rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #ffffff;
+            background: linear-gradient(to bottom, #171717, #242424);
+            border-radius: 9999px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,1), 0 10px 20px rgba(0,0,0,0.4);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #292929;
+            width: 100%;
+        }
+        .styled-button::before {
+            content: "";
+            position: absolute;
+            top: -2px; right: -1px; bottom: -1px; left: -1px;
+            background: linear-gradient(to bottom, #292929, #000000);
+            z-index: -1;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+        }
+        .styled-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 2px rgba(0,0,0,1), 0 5px 10px rgba(0,0,0,0.4);
+        }
+        .styled-button .inner-button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, #171717, #242424);
+            width: 30px; height: 30px;
+            margin-left: 8px;
+            border-radius: 50%;
+            box-shadow: 0 0 1px rgba(0,0,0,1);
+            border: 1px solid #252525;
+            transition: all 0.2s ease;
+        }
+        .styled-button .inner-button::before {
+            content: "";
+            position: absolute;
+            top: -2px; right: -1px; bottom: -1px; left: -1px;
+            background: linear-gradient(to bottom, #292929, #000000);
+            z-index: -1;
+            border-radius: 9999px;
+        }
+        .styled-button .inner-button .icon {
+            filter: drop-shadow(0 10px 20px rgba(26,25,25,0.9)) drop-shadow(0 0 4px rgba(0,0,0,1));
+            transition: all 0.4s ease-in-out;
+        }
+        .styled-button:hover .inner-button .icon {
+            filter: drop-shadow(0 10px 20px rgba(50,50,50,1)) drop-shadow(0 0 20px rgba(2,2,2,1));
+            transform: rotate(-35deg);
+        }
         .btn-back  { background: #444;    color: #fff; font-weight: normal; font-size: 12px; }
         .btn-layout        { background: #2a2a2a; color: #bbb; font-weight: normal; font-size: 12px; }
         .btn-layout.active { background: #13487e; color: #fff; font-weight: bold; }
@@ -148,7 +207,22 @@
     {{-- ── Sidebar ──────────────────────────────────────────────────── --}}
     <div class="sidebar">
         <h4>Actions</h4>
-        <button class="btn btn-print" onclick="window.print()">🖨 Print A4</button>
+        <button class="styled-button" onclick="window.print()">
+            Print A4
+            <div class="inner-button">
+                <svg id="Arrow" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"
+                     height="20px" width="20px" class="icon">
+                    <defs>
+                        <linearGradient y2="100%" x2="100%" y1="0%" x1="0%" id="iconGradient">
+                            <stop style="stop-color:#FFFFFF;stop-opacity:1" offset="0%"></stop>
+                            <stop style="stop-color:#AAAAAA;stop-opacity:1" offset="100%"></stop>
+                        </linearGradient>
+                    </defs>
+                    <path fill="url(#iconGradient)"
+                          d="M4 15a1 1 0 0 0 1 1h19.586l-4.292 4.292a1 1 0 0 0 1.414 1.414l6-6a.99.99 0 0 0 .292-.702V15c0-.13-.026-.26-.078-.382a.99.99 0 0 0-.216-.324l-6-6a1 1 0 0 0-1.414 1.414L24.586 14H5a1 1 0 0 0-1 1z"/>
+                </svg>
+            </div>
+        </button>
 
         <form action="{{ url()->current() }}" method="POST" class="layouts-group">
             @csrf

@@ -235,7 +235,7 @@
         // to avoid the qr-code-styling library race that made every
         // client-rendered QR scan to the same value.
         const SVG_W = 576, SVG_H = 864.16;
-        const QR_X  = 304, QR_Y  = 298.46, QR_SIZE = 156.49;
+        const QR_X  = 302, QR_Y  = 298.46, QR_SIZE = 156.49;
         const QR_SCALE = 1.3;
         const NAME_CX = 379.8,  NAME_BY = 184.31, NAME_FS = 15.65;
         const CO_CX   = 379.8,  CO_BY   = 193.5,  CO_FS   = 8;

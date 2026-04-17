@@ -15,37 +15,150 @@
         body.layout-6 { --grid-rows: 3; --badge-w: 63.33mm; --badge-h: 95mm;  }
         body.layout-4 { --grid-rows: 2; --badge-w: 98.65mm; --badge-h: 148mm; }
 
-        /* ── Sidebar (screen only) ─────────────────────────────────────── */
+        /* ── Sidebar — offer-card style (Uiverse.io) ─────────────────── */
+        :root {
+            --sb-bg:          #0b0c10;
+            --sb-bg-light:    #12141a;
+            --sb-bg-hover:    #1a1c23;
+            --sb-border:      rgba(255,255,255,0.05);
+            --sb-border-hover:rgba(255,255,255,0.1);
+            --sb-text:        #ffffff;
+            --sb-text-dim:    #9496a8;
+            --sb-accent:      #8b5cf6;
+            --sb-accent-rgb:  139,92,246;
+            --sb-accent-bg:   #1f143d;
+        }
         .sidebar {
             position: fixed;
             top: 0; left: 0;
-            width: 160px;
+            width: 220px;
             height: 100vh;
-            background: #1b1b1b;
+            background: var(--sb-bg);
+            border-right: 1px solid var(--sb-border);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 14px;
-            padding: 24px 16px;
+            gap: 0;
+            padding: 0;
             z-index: 10;
+            font-family: 'Inter','Segoe UI',Roboto,sans-serif;
+            color: var(--sb-text);
+            overflow: hidden;
         }
-        .sidebar h4 {
-            color: #aaa; font-size: 11px; text-transform: uppercase;
-            letter-spacing: 1px; margin: 0 0 6px; text-align: center;
+        .sidebar::before {
+            content: "";
+            position: absolute;
+            top: 50%; transform: translateY(-50%);
+            left: -40px;
+            width: 60px; height: 50%;
+            background: var(--sb-accent);
+            filter: blur(60px);
+            opacity: 0.12;
+            pointer-events: none;
         }
-        .btn {
-            width: 100%; padding: 12px 10px; border: none; border-radius: 8px;
-            font-size: 13px; font-weight: bold; cursor: pointer;
-            text-decoration: none; display: block; text-align: center;
-            transition: opacity .2s;
+        .sidebar > * { position: relative; z-index: 1; }
+
+        .sidebar-inner {
+            width: 100%;
+            padding: 1.6em 1.2em;
+            display: flex;
+            flex-direction: column;
+            gap: 1.6em;
         }
-        .btn:hover { opacity: .85; }
-        /* ── Styled Print button (Uiverse.io by elijahgummer) ─────────── */
+
+        /* Header */
+        .sb-header { text-align: center; }
+        .sb-title {
+            margin: 0 0 0.25em;
+            font-size: 1.15em;
+            font-weight: 600;
+        }
+        .sb-subtitle {
+            margin: 0;
+            font-size: 0.78em;
+            color: var(--sb-text-dim);
+            line-height: 1.4;
+        }
+
+        /* Progress dots */
+        .sb-progress {
+            display: flex;
+            justify-content: center;
+            gap: 0.4em;
+        }
+        .sb-dot {
+            width: 2em; height: 0.22em;
+            background: rgba(255,255,255,0.12);
+            border-radius: 1em;
+        }
+        .sb-dot--active {
+            background: var(--sb-accent);
+            box-shadow: 0 0 10px rgba(var(--sb-accent-rgb),0.5);
+        }
+
+        /* Layout option cards */
+        .sb-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6em;
+            width: 100%;
+        }
+        .sb-option { cursor: pointer; display: block; user-select: none; position: relative; }
+        .sb-option input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .sb-option-content {
+            display: flex;
+            align-items: center;
+            padding: 0.7em 1em;
+            background: var(--sb-bg-light);
+            border: 1px solid var(--sb-border);
+            border-radius: 16px;
+            transition: all 0.25s ease;
+        }
+        .sb-option input:hover  + .sb-option-content { background: var(--sb-bg-hover); border-color: var(--sb-border-hover); }
+        .sb-option input:active + .sb-option-content { transform: scale(0.98); }
+        .sb-option input:checked + .sb-option-content {
+            border-color: rgba(var(--sb-accent-rgb),0.4);
+            background: rgba(var(--sb-accent-rgb),0.1);
+        }
+        .sb-option-icon {
+            width: 2.4em; height: 2.4em;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--sb-accent-bg);
+            color: var(--sb-accent);
+            margin-right: 0.9em;
+            flex-shrink: 0;
+        }
+        .sb-option-icon svg { width: 1.1em; height: 1.1em; }
+        .sb-option-text { flex-grow: 1; display: flex; flex-direction: column; gap: 0.15em; }
+        .sb-option-title { font-weight: 500; font-size: 0.88em; }
+        .sb-option-desc  { font-size: 0.72em; color: var(--sb-text-dim); }
+        .sb-option-arrow {
+            width: 1.8em; height: 1.8em;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sb-text-dim);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        .sb-option-arrow svg { width: 0.9em; height: 0.9em; }
+        .sb-option input:checked + .sb-option-content .sb-option-arrow,
+        .sb-option input:hover   + .sb-option-content .sb-option-arrow {
+            background: rgba(255,255,255,0.08);
+            color: var(--sb-text);
+        }
+
+        /* Print button (elijahgummer styled-button) */
         .styled-button {
             position: relative;
-            padding: 0.7rem 1.2rem;
-            font-size: 0.85rem;
+            padding: 0.65rem 1.1rem;
+            font-size: 0.82rem;
             font-weight: bold;
             color: #ffffff;
             background: linear-gradient(to bottom, #171717, #242424);
@@ -58,6 +171,7 @@
             justify-content: center;
             border: 1px solid #292929;
             width: 100%;
+            font-family: inherit;
         }
         .styled-button::before {
             content: "";
@@ -66,7 +180,6 @@
             background: linear-gradient(to bottom, #292929, #000000);
             z-index: -1;
             border-radius: 9999px;
-            transition: all 0.2s ease;
         }
         .styled-button:active {
             transform: translateY(2px);
@@ -78,7 +191,7 @@
             align-items: center;
             justify-content: center;
             background: linear-gradient(to bottom, #171717, #242424);
-            width: 30px; height: 30px;
+            width: 28px; height: 28px;
             margin-left: 8px;
             border-radius: 50%;
             box-shadow: 0 0 1px rgba(0,0,0,1);
@@ -101,16 +214,50 @@
             filter: drop-shadow(0 10px 20px rgba(50,50,50,1)) drop-shadow(0 0 20px rgba(2,2,2,1));
             transform: rotate(-35deg);
         }
-        .btn-back  { background: #444;    color: #fff; font-weight: normal; font-size: 12px; }
-        .btn-layout        { background: #2a2a2a; color: #bbb; font-weight: normal; font-size: 12px; }
-        .btn-layout.active { background: #13487e; color: #fff; font-weight: bold; }
-        .layouts-group { display: flex; gap: 6px; width: 100%; }
-        .layouts-group .btn { padding: 10px 6px; }
-        .count     { color: #aaa; font-size: 11px; text-align: center; margin-top: 4px; }
+
+        /* Footer buttons (back) */
+        .sb-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        .sb-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.05);
+            color: var(--sb-text-dim);
+            padding: 0.45em 0.9em 0.45em 0.45em;
+            border-radius: 2em;
+            font-size: 0.78em;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            text-decoration: none;
+        }
+        .sb-btn:hover { background: rgba(255,255,255,0.05); color: var(--sb-text); }
+        .sb-btn:active { transform: scale(0.96); }
+        .sb-btn-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.08);
+            width: 1.8em; height: 1.8em;
+            border-radius: 8px;
+        }
+        .sb-btn-icon svg { width: 0.9em; height: 0.9em; }
+        .sb-count {
+            color: var(--sb-text-dim);
+            font-size: 0.72em;
+            text-align: center;
+        }
 
         /* ── Sheets area ───────────────────────────────────────────────── */
         .sheets-area {
-            margin-left: 160px;
+            margin-left: 220px;
             padding: 20px;
             display: flex;
             flex-direction: column;
@@ -206,46 +353,123 @@
 
     {{-- ── Sidebar ──────────────────────────────────────────────────── --}}
     <div class="sidebar">
-        <h4>Actions</h4>
-        <button class="styled-button" onclick="window.print()">
-            Print A4
-            <div class="inner-button">
-                <svg id="Arrow" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"
-                     height="20px" width="20px" class="icon">
-                    <defs>
-                        <linearGradient y2="100%" x2="100%" y1="0%" x1="0%" id="iconGradient">
-                            <stop style="stop-color:#FFFFFF;stop-opacity:1" offset="0%"></stop>
-                            <stop style="stop-color:#AAAAAA;stop-opacity:1" offset="100%"></stop>
-                        </linearGradient>
-                    </defs>
-                    <path fill="url(#iconGradient)"
-                          d="M4 15a1 1 0 0 0 1 1h19.586l-4.292 4.292a1 1 0 0 0 1.414 1.414l6-6a.99.99 0 0 0 .292-.702V15c0-.13-.026-.26-.078-.382a.99.99 0 0 0-.216-.324l-6-6a1 1 0 0 0-1.414 1.414L24.586 14H5a1 1 0 0 0-1 1z"/>
-                </svg>
+        <div class="sidebar-inner">
+            {{-- Progress dots --}}
+            <div class="sb-progress">
+                <div class="sb-dot sb-dot--active"></div>
+                <div class="sb-dot {{ $perPage === 4 ? 'sb-dot--active' : '' }}"></div>
+                <div class="sb-dot"></div>
             </div>
-        </button>
 
-        <form action="{{ url()->current() }}" method="POST" class="layouts-group">
-            @csrf
-            @method('GET')
-            {{-- Preserve everything the current request carried (badges=..., badge_id[]=..., etc.) --}}
-            @foreach (request()->except(['layout', '_method', '_token']) as $key => $value)
-                @if (is_array($value))
-                    @foreach ($value as $v)
-                        <input type="hidden" name="{{ $key }}[]" value="{{ $v }}"/>
-                    @endforeach
-                @else
-                    <input type="hidden" name="{{ $key }}" value="{{ $value }}"/>
-                @endif
-            @endforeach
+            {{-- Header --}}
+            <div class="sb-header">
+                <div class="sb-title">Print Badges</div>
+                <div class="sb-subtitle">{{ count($badges) }} badge{{ count($badges) === 1 ? '' : 's' }} ready to print on A4</div>
+            </div>
 
-            <button type="submit" name="layout" value="6"
-                    class="btn btn-layout {{ $perPage === 6 ? 'active' : '' }}">6-up</button>
-            <button type="submit" name="layout" value="4"
-                    class="btn btn-layout {{ $perPage === 4 ? 'active' : '' }}">4-up</button>
-        </form>
+            {{-- Layout options --}}
+            <form action="{{ url()->current() }}" method="POST" class="sb-options">
+                @csrf
+                @method('GET')
+                @foreach (request()->except(['layout', '_method', '_token']) as $key => $value)
+                    @if (is_array($value))
+                        @foreach ($value as $v)
+                            <input type="hidden" name="{{ $key }}[]" value="{{ $v }}"/>
+                        @endforeach
+                    @else
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}"/>
+                    @endif
+                @endforeach
 
-        <a class="btn btn-back" href="javascript:history.back()">← Go Back</a>
-        <div class="count">{{ count($badges) }} badge{{ count($badges) === 1 ? '' : 's' }}</div>
+                <label class="sb-option">
+                    <input type="radio" name="layout" value="6"
+                           {{ $perPage === 6 ? 'checked' : '' }}
+                           onchange="this.form.submit()"/>
+                    <div class="sb-option-content">
+                        <div class="sb-option-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                                <rect x="14" y="14" width="7" height="7"></rect>
+                            </svg>
+                        </div>
+                        <div class="sb-option-text">
+                            <span class="sb-option-title">6 per page</span>
+                            <span class="sb-option-desc">2 &times; 3 grid layout</span>
+                        </div>
+                        <div class="sb-option-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="sb-option">
+                    <input type="radio" name="layout" value="4"
+                           {{ $perPage === 4 ? 'checked' : '' }}
+                           onchange="this.form.submit()"/>
+                    <div class="sb-option-content">
+                        <div class="sb-option-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="8" height="8"></rect>
+                                <rect x="13" y="3" width="8" height="8"></rect>
+                                <rect x="3" y="13" width="8" height="8"></rect>
+                                <rect x="13" y="13" width="8" height="8"></rect>
+                            </svg>
+                        </div>
+                        <div class="sb-option-text">
+                            <span class="sb-option-title">4 per page</span>
+                            <span class="sb-option-desc">2 &times; 2 larger badges</span>
+                        </div>
+                        <div class="sb-option-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </label>
+            </form>
+
+            {{-- Print button --}}
+            <button class="styled-button" onclick="window.print()">
+                Print A4
+                <div class="inner-button">
+                    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"
+                         height="18px" width="18px" class="icon">
+                        <defs>
+                            <linearGradient y2="100%" x2="100%" y1="0%" x1="0%" id="iconGradient">
+                                <stop style="stop-color:#FFFFFF;stop-opacity:1" offset="0%"></stop>
+                                <stop style="stop-color:#AAAAAA;stop-opacity:1" offset="100%"></stop>
+                            </linearGradient>
+                        </defs>
+                        <path fill="url(#iconGradient)"
+                              d="M4 15a1 1 0 0 0 1 1h19.586l-4.292 4.292a1 1 0 0 0 1.414 1.414l6-6a.99.99 0 0 0 .292-.702V15c0-.13-.026-.26-.078-.382a.99.99 0 0 0-.216-.324l-6-6a1 1 0 0 0-1.414 1.414L24.586 14H5a1 1 0 0 0-1 1z"/>
+                    </svg>
+                </div>
+            </button>
+
+            {{-- Footer --}}
+            <div class="sb-footer">
+                <a class="sb-btn" href="javascript:history.back()">
+                    <span class="sb-btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6"></path>
+                        </svg>
+                    </span>
+                    Back
+                </a>
+                <div class="sb-count">{{ count($badges) }} badge{{ count($badges) === 1 ? '' : 's' }}</div>
+            </div>
+        </div>
     </div>
 
     {{-- ── Sheets (front + back alternating for duplex) ──────────────── --}}

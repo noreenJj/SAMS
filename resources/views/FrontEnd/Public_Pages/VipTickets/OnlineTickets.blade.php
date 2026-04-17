@@ -58,7 +58,7 @@
                 <div class=" col-md-12 form-group">
                     <h3>Electronic Ticket Access Control System (e-TAC)</h3>
                     <p>
-                        <b>"Secure your Sabasaba ticket effortlessly now! Experience the 49th Dar es Salaam
+                        <b>"Secure your Sabasaba ticket effortlessly now! Experience the 50th Dar es Salaam
                             International Trade Fair with ease."
                         </b>
                     </p>

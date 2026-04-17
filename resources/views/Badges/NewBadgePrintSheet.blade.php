@@ -331,6 +331,10 @@
             transform: translate(-50%, -50%);
         }
 
+        /* ── Print-mode visibility ─────────────────────────────────────── */
+        body.mode-front .sheet-back { display: none !important; }
+        body.mode-back  .sheet-front { display: none !important; }
+
         /* ── Print rules ───────────────────────────────────────────────── */
         @media print {
             html, body { background: white; }
@@ -338,6 +342,8 @@
             .sheets-area { margin: 0; padding: 0; gap: 0; }
             .sheet { box-shadow: none; page-break-after: always; }
             .sheet:last-child { page-break-after: auto; }
+            body.mode-front .sheet-back { display: none !important; }
+            body.mode-back  .sheet-front { display: none !important; }
         }
     </style>
 </head>
@@ -438,6 +444,85 @@
                 </label>
             </form>
 
+            {{-- Print mode (front/back/both) — JS only, no reload --}}
+            <div class="sb-options">
+                <label class="sb-option">
+                    <input type="radio" name="print-mode" value="both" checked
+                           onchange="setPrintMode('both')"/>
+                    <div class="sb-option-content">
+                        <div class="sb-option-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="18" rx="2"></rect>
+                                <line x1="12" y1="3" x2="12" y2="21"></line>
+                            </svg>
+                        </div>
+                        <div class="sb-option-text">
+                            <span class="sb-option-title">Both sides</span>
+                            <span class="sb-option-desc">Front + back (duplex)</span>
+                        </div>
+                        <div class="sb-option-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="sb-option">
+                    <input type="radio" name="print-mode" value="front"
+                           onchange="setPrintMode('front')"/>
+                    <div class="sb-option-content">
+                        <div class="sb-option-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                                <line x1="8" y1="7" x2="16" y2="7"></line>
+                                <line x1="8" y1="11" x2="14" y2="11"></line>
+                            </svg>
+                        </div>
+                        <div class="sb-option-text">
+                            <span class="sb-option-title">Front only</span>
+                            <span class="sb-option-desc">Badge face side</span>
+                        </div>
+                        <div class="sb-option-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="sb-option">
+                    <input type="radio" name="print-mode" value="back"
+                           onchange="setPrintMode('back')"/>
+                    <div class="sb-option-content">
+                        <div class="sb-option-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                                <circle cx="12" cy="12" r="4"></circle>
+                            </svg>
+                        </div>
+                        <div class="sb-option-text">
+                            <span class="sb-option-title">Back only</span>
+                            <span class="sb-option-desc">Logo / info side</span>
+                        </div>
+                        <div class="sb-option-arrow">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </label>
+            </div>
+
             {{-- Print button --}}
             <button class="styled-button" onclick="window.print()">
                 Print A4
@@ -476,7 +561,7 @@
     <div class="sheets-area">
         @foreach (array_chunk($badges, $perPage) as $page)
             {{-- Front sheet --}}
-            <div class="sheet">
+            <div class="sheet sheet-front">
                 @foreach ($page as $idx => $b)
                     <div class="cell">
                         <div class="badge-wrap front-wrap"
@@ -574,6 +659,11 @@
             el.style.left     = (cx * scaleX).toFixed(2) + 'px';
             el.style.top      = (cy * scaleY).toFixed(2) + 'px';
             el.style.fontSize = (fs * scaleX).toFixed(2) + 'px';
+        }
+
+        function setPrintMode(mode) {
+            document.body.classList.remove('mode-front', 'mode-back');
+            if (mode !== 'both') document.body.classList.add('mode-' + mode);
         }
 
         window.addEventListener('load', () => {

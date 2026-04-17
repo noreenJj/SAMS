@@ -4,6 +4,7 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Print Badges</title>
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script>
     <style>
         /* ── A4 page setup ─────────────────────────────────────────────── */
         @page { size: A4 portrait; margin: 0; }
@@ -99,7 +100,7 @@
             white-space: nowrap;
         }
         .qr-canvas { box-sizing: border-box; background: #fff; border-radius: 6px; padding: 4px; }
-        .qr-img    { display: block; width: 100%; height: 100%; }
+        .qr-canvas svg { display: block; width: 100%; height: 100%; }
 
         .badge-strip { position: absolute; border-radius: 4px; }
 
@@ -178,16 +179,12 @@
         @foreach (array_chunk($badges, $perPage) as $page)
             {{-- Front sheet --}}
             <div class="sheet">
-                @foreach ($page as $b)
+                @foreach ($page as $idx => $b)
                     <div class="cell">
                         <div class="badge-wrap front-wrap"
-                             data-qr-payload="SAMS|{{ $b['id'] }}"
                              data-strip-color="{{ $b['stripColor'] }}">
                             <img class="badge-bg" src="{{ $bgFront }}" alt=""/>
-                            {{-- Server-rendered QR acts as a fallback if JS fails. --}}
-                            <div class="qr-canvas">
-                                <img class="qr-img" src="{{ $b['qrSrc'] }}" alt=""/>
-                            </div>
+                            <div class="qr-canvas" id="qr-{{ $loop->parent->index }}-{{ $idx }}"></div>
                             <div class="badge-strip"></div>
                             <div class="badge-text badge-name">{{ $b['name'] }}</div>
                             <div class="badge-text badge-company">{{ $b['company'] }}</div>
@@ -195,6 +192,21 @@
                                  style="color: {{ $b['textColor'] }};">{{ $b['group'] }}</div>
                         </div>
                     </div>
+                    {{-- Inline script per badge — executes synchronously before
+                         the parser reaches the next, so no shared-state race. --}}
+                    <script type="text/javascript">
+                        new QRCodeStyling({
+                            width:  200,
+                            height: 200,
+                            type:   "svg",
+                            data:   "SAMS|{{ $b['id'] }}",
+                            dotsOptions:          { color: "#000000", type: "rounded" },
+                            cornersSquareOptions: { color: "#000000", type: "extra-rounded" },
+                            cornersDotOptions:    { color: "#000000" },
+                            backgroundOptions:    { color: "#ffffff" },
+                            qrOptions:            { margin: 0 },
+                        }).append(document.getElementById("qr-{{ $loop->parent->index }}-{{ $idx }}"));
+                    </script>
                 @endforeach
                 @for ($i = count($page); $i < $perPage; $i++)
                     <div class="cell"></div>

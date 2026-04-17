@@ -10,12 +10,6 @@ use App\Models\companies;
 use App\Models\ExhibitionBadges\BadgeGroup;
 use App\Models\Notifications\BulkSms;
 use App\Models\setting\DefaultSettings;
-use BaconQrCode\Renderer\Eye\ModuleEye;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\Module\RoundnessModule;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-use BaconQrCode\Writer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
@@ -125,28 +119,16 @@ class ViewBadgesController extends Controller
         }
 
         # ── Build payload for the A4 sheet ──────────────────────────────
-        # QR rendered as BaconQrCode SVG with RoundnessModule::STRONG —
-        # matches the dev/preview style (rounded dots + rounded eyes).
-        # A fresh Writer is built per badge — SvgImageBackEnd carries
-        # state (xmlWriter, stack) across writeString() calls, so reusing
-        # one instance would hand every badge the first badge's output.
-        $payload = $badges->map(function ($b) {
-            $module   = new RoundnessModule(RoundnessModule::STRONG);
-            $rStyle   = new RendererStyle(400, 0, $module, new ModuleEye($module));
-            $renderer = new ImageRenderer($rStyle, new SvgImageBackEnd());
-            $writer   = new Writer($renderer);
-            $svg      = $writer->writeString('SAMS|' . $b->member_id);
-            $svg      = preg_replace('/<\?xml[^?]*\?>\s*/', '', $svg);
-            return [
-                'id'         => $b->member_id,
-                'name'       => strtoupper(trim(($b->first_name ?? '') . ' ' . ($b->last_name ?? ''))),
-                'company'    => strtoupper(trim($b->associateCompany ?? $b->companyName ?? '')),
-                'group'      => strtoupper($b->group_name ?? 'EXHIBITOR'),
-                'stripColor' => $b->group_background_color ?? '#13487e',
-                'textColor'  => $b->text_color ?? '#ffffff',
-                'qrSrc'      => 'data:image/svg+xml;base64,' . base64_encode($svg),
-            ];
-        })->values()->all();
+        # QR is rendered client-side by qr-code-styling (inline <script>
+        # per badge — synchronous, no shared-state race).
+        $payload = $badges->map(fn($b) => [
+            'id'         => $b->member_id,
+            'name'       => strtoupper(trim(($b->first_name ?? '') . ' ' . ($b->last_name ?? ''))),
+            'company'    => strtoupper(trim($b->associateCompany ?? $b->companyName ?? '')),
+            'group'      => strtoupper($b->group_name ?? 'EXHIBITOR'),
+            'stripColor' => $b->group_background_color ?? '#13487e',
+            'textColor'  => $b->text_color ?? '#ffffff',
+        ])->values()->all();
 
         $layout  = (int) $request->input('layout', 6);
         $perPage = in_array($layout, [4, 6], true) ? $layout : 6;

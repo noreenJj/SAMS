@@ -106,21 +106,54 @@
         }
         .sb-option { cursor: pointer; display: block; user-select: none; position: relative; }
         .sb-option input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+        /* Uiverse.io purple-gradient-border card style */
         .sb-option-content {
+            position: relative;
             display: flex;
             align-items: center;
             padding: 0.7em 1em;
-            background: var(--sb-bg-light);
-            border: 1px solid var(--sb-border);
-            border-radius: 16px;
+            background: linear-gradient(71deg, #080509, #1a171c, #080509);
+            background-clip: padding-box;
+            border: 3px solid transparent;
+            border-radius: 18px;
             transition: all 0.25s ease;
         }
-        .sb-option input:hover  + .sb-option-content { background: var(--sb-bg-hover); border-color: var(--sb-border-hover); }
-        .sb-option input:active + .sb-option-content { transform: scale(0.98); }
-        .sb-option input:checked + .sb-option-content {
-            border-color: rgba(var(--sb-accent-rgb),0.4);
-            background: rgba(var(--sb-accent-rgb),0.1);
+        .sb-option-content::after {
+            content: "";
+            position: absolute;
+            top: -3px; left: -3px; right: -3px; bottom: -3px;
+            z-index: -1;
+            border-radius: 18px;
+            background: linear-gradient(71deg, #110e20, #2a1f4a, #110e20);
+            transition: background 0.25s ease;
         }
+        .sb-option input:active + .sb-option-content { transform: scale(0.98); }
+
+        /* Hover: subtle violet glow */
+        .sb-option input:hover + .sb-option-content { transform: translateY(-1px); }
+        .sb-option input:hover + .sb-option-content::after {
+            background: linear-gradient(71deg, #110e20, #6b48c7, #110e20);
+        }
+
+        /* Checked: vivid violet border + glow halo + accent icon */
+        .sb-option input:checked + .sb-option-content::after {
+            background: linear-gradient(71deg, #8b5cf6, #a78bfa, #8b5cf6);
+            box-shadow: 0 0 18px rgba(139,92,246,0.35);
+        }
+        .sb-option input:checked + .sb-option-content .sb-option-icon {
+            background: var(--sb-accent);
+            color: #0b0c10;
+        }
+
+        /* Hovering a selected option: fill violet + black text */
+        .sb-option input:checked:hover + .sb-option-content {
+            background: linear-gradient(71deg, #8b5cf6, #a78bfa, #8b5cf6);
+            color: #0b0c10;
+        }
+        .sb-option input:checked:hover + .sb-option-content .sb-option-desc { color: rgba(0,0,0,0.7); }
+        .sb-option input:checked:hover + .sb-option-content .sb-option-icon,
+        .sb-option input:checked:hover + .sb-option-content .sb-option-arrow { background: rgba(0,0,0,0.15); color: #0b0c10; }
         .sb-option-icon {
             width: 2.4em; height: 2.4em;
             border-radius: 10px;
@@ -148,72 +181,189 @@
             flex-shrink: 0;
         }
         .sb-option-arrow svg { width: 0.9em; height: 0.9em; }
-        .sb-option input:checked + .sb-option-content .sb-option-arrow,
-        .sb-option input:hover   + .sb-option-content .sb-option-arrow {
-            background: rgba(255,255,255,0.08);
-            color: var(--sb-text);
+        /* ── Print button (Uiverse.io — animated, purple) ─────────────── */
+        .print-btn-wrap { display: flex; justify-content: center; margin: 0.6em 0 0.4em; }
+        .print-btn {
+            --white:   #f0ebf0;
+            --purple-100: #474547;
+            --purple-200: #111011;
+            --purple-300: #141114;
+            --purple-400: #17101d;
+            --purple-500: #0d0413;
+            --radius: 18px;
+            border-radius: var(--radius);
+            outline: none; cursor: pointer;
+            font-size: 18px; font-family: Arial;
+            background: transparent; letter-spacing: -1px;
+            border: 0; position: relative;
+            width: 180px; height: 60px;
+            transform: rotate(353deg) skewX(4deg);
         }
+        .print-btn .bg { position: absolute; inset: 0; border-radius: inherit; filter: blur(1px); }
+        .print-btn .bg::before,
+        .print-btn .bg::after {
+            content: ""; position: absolute; inset: 0;
+            border-radius: calc(var(--radius) * 1.1);
+            background: var(--purple-500);
+        }
+        .print-btn .bg::before {
+            filter: blur(5px); transition: all 0.3s ease;
+            box-shadow:
+                -6px 5px 0 0 rgb(115 75 155 / 40%),
+                -12px 10px 0 0 rgb(115 75 155 / 30%),
+                -18px 15px 4px 0 rgb(115 75 155 / 25%),
+                -24px 20px 8px 0 rgb(115 75 155 / 15%),
+                -30px 25px 12px 0 rgb(115 75 155 / 10%),
+                -36px 30px 16px 0 rgb(115 75 155 / 6%);
+        }
+        .print-btn .wrap {
+            border-radius: inherit; overflow: hidden; height: 100%;
+            transform: translate(5px, -5px); padding: 3px;
+            background: linear-gradient(to bottom, var(--purple-100) 0%, var(--purple-400) 100%);
+            position: relative; transition: all 0.3s ease;
+        }
+        .print-btn .outline {
+            position: absolute; overflow: hidden; inset: 0;
+            opacity: 0; outline: none; border-radius: inherit;
+            transition: all 0.4s ease;
+        }
+        .print-btn .outline::before {
+            content: ""; position: absolute; inset: 2px;
+            width: 110px; height: 240px; margin: auto;
+            background: linear-gradient(to right, transparent 0%, white 50%, transparent 100%);
+            animation: pb-spin 3s linear infinite; animation-play-state: paused;
+        }
+        .print-btn .content {
+            pointer-events: none; display: flex; align-items: center; justify-content: center;
+            z-index: 1; position: relative; height: 100%; gap: 12px;
+            border-radius: calc(var(--radius) * 0.85);
+            font-weight: 600; transition: all 0.3s ease;
+            background: linear-gradient(to bottom, var(--purple-300) 0%, var(--purple-400) 100%);
+            box-shadow:
+                inset -2px 10px 9px -5px var(--purple-200),
+                inset 1px -3px 9px 0px rgb(0 0 0 / 35%);
+        }
+        .print-btn .content::before {
+            content: ""; inset: 0; position: absolute; z-index: 10;
+            width: 80%; top: 45%; bottom: 35%; opacity: 0.7; margin: auto;
+            background: linear-gradient(to bottom, transparent, var(--purple-400));
+            filter: brightness(1.3) blur(5px);
+        }
+        .print-btn .char {
+            transition: all 0.3s ease;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .print-btn .char span { display: block; color: transparent; position: relative; }
+        .print-btn .char span:nth-child(6) { margin-left: 5px; }
+        .print-btn .char.state-1 span:nth-child(6) { margin-right: -2px; }
+        .print-btn .char.state-1 span {
+            animation: pb-charAppear 1.2s ease backwards calc(var(--i) * 0.03s);
+        }
+        .print-btn .char.state-1 span::before,
+        .print-btn .char span::after {
+            content: attr(data-label); position: absolute;
+            color: var(--white);
+            text-shadow: -1px 1px 2px var(--purple-500);
+            left: 0;
+        }
+        .print-btn .char span::before { opacity: 0; transform: translateY(-100%); }
+        .print-btn .char.state-2 { position: absolute; left: 60px; }
+        .print-btn .char.state-2 span::after { opacity: 1; }
+        .print-btn .icon {
+            animation: pb-resetArrow 0.8s cubic-bezier(0.7, -0.5, 0.3, 1.2) forwards;
+            z-index: 10;
+        }
+        .print-btn .icon div,
+        .print-btn .icon div::before,
+        .print-btn .icon div::after {
+            height: 2.5px; border-radius: 1px; background-color: var(--white);
+        }
+        .print-btn .icon div::before,
+        .print-btn .icon div::after {
+            content: ""; position: absolute; right: 0;
+            transform-origin: center right; width: 11px; border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        .print-btn .icon div {
+            position: relative; width: 20px;
+            box-shadow: -2px 2px 5px var(--purple-400);
+            transform: scale(0.9);
+            background: linear-gradient(to bottom, var(--white), var(--purple-100));
+            animation: pb-swingArrow 1s ease-in-out infinite; animation-play-state: paused;
+        }
+        .print-btn .icon div::before {
+            transform: rotate(44deg); top: 1px;
+            box-shadow: 1px -2px 3px -1px var(--purple-400);
+            animation: pb-rotateArrowLine 1s linear infinite; animation-play-state: paused;
+        }
+        .print-btn .icon div::after {
+            bottom: 1px; transform: rotate(316deg);
+            box-shadow: -2px 2px 3px 0 var(--purple-400);
+            background: linear-gradient(200deg, var(--white), var(--purple-100));
+            animation: pb-rotateArrowLine2 1s linear infinite; animation-play-state: paused;
+        }
+        .print-btn .path {
+            position: absolute; z-index: 12; bottom: 0; left: 0; right: 0;
+            stroke-dasharray: 150 480; stroke-dashoffset: 150; pointer-events: none;
+        }
+        .print-btn .splash {
+            position: absolute; top: 0; left: 0; pointer-events: none;
+            stroke-dasharray: 60 60; stroke-dashoffset: 60;
+            transform: translate(-17%, -31%);
+            stroke: var(--purple-300);
+        }
+        .print-btn:hover .wrap { transform: translate(7px, -7px); }
+        .print-btn:hover .outline { opacity: 1; }
+        .print-btn:hover .outline::before,
+        .print-btn:hover .icon div::before,
+        .print-btn:hover .icon div::after,
+        .print-btn:hover .icon div { animation-play-state: running; }
+        .print-btn:hover .char.state-1 span::before { animation: pb-charAppear 0.7s ease calc(var(--i) * 0.03s); }
+        .print-btn:hover .char.state-1 span::after  { opacity: 1; animation: pb-charDisappear 0.7s ease calc(var(--i) * 0.03s); }
+        .print-btn:active .bg::before {
+            filter: blur(5px); opacity: 0.7;
+            box-shadow:
+                -6px 5px 0 0 rgb(115 75 155 / 40%),
+                -12px 10px 0 0 rgb(115 75 155 / 25%),
+                -18px 15px 4px 0 rgb(115 75 155 / 15%);
+        }
+        .print-btn:active .content {
+            box-shadow:
+                inset -1px 10px 7px -5px rgba(71, 0, 137, 0.4),
+                inset 0px -3px 7px 0px var(--purple-200);
+        }
+        .print-btn:active .outline { opacity: 0; }
+        .print-btn:active .wrap { transform: translate(3px, -3px); }
+        .print-btn:active .splash { animation: pb-splash 0.8s cubic-bezier(0.3, 0, 0, 1) forwards 0.05s; }
+        .print-btn:focus .path { animation: pb-path 1.6s ease forwards 0.2s; }
+        .print-btn:focus .icon { animation: pb-arrow 1s cubic-bezier(0.7, -0.5, 0.3, 1.5) forwards; }
+        .print-btn .char.state-2 span::after,
+        .print-btn:focus .char.state-1 span { animation: pb-charDisappear 0.5s ease forwards calc(var(--i) * 0.03s); }
+        .print-btn:focus .char.state-2 span::after { animation: pb-charAppear 1s ease backwards calc(var(--i) * 0.03s); }
 
-        /* Print button (elijahgummer styled-button) */
-        .styled-button {
-            position: relative;
-            padding: 0.65rem 1.1rem;
-            font-size: 0.82rem;
-            font-weight: bold;
-            color: #ffffff;
-            background: linear-gradient(to bottom, #171717, #242424);
-            border-radius: 9999px;
-            cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,1), 0 10px 20px rgba(0,0,0,0.4);
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid #292929;
-            width: 100%;
-            font-family: inherit;
+        @keyframes pb-spin { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+        @keyframes pb-charAppear {
+            0%   { transform: translateY(50%);  opacity: 0; filter: blur(20px); }
+            20%  { transform: translateY(70%);  opacity: 1; }
+            50%  { transform: translateY(-15%); opacity: 1; filter: blur(0); }
+            100% { transform: translateY(0);    opacity: 1; }
         }
-        .styled-button::before {
-            content: "";
-            position: absolute;
-            top: -2px; right: -1px; bottom: -1px; left: -1px;
-            background: linear-gradient(to bottom, #292929, #000000);
-            z-index: -1;
-            border-radius: 9999px;
+        @keyframes pb-charDisappear {
+            0%   { transform: translateY(0);    opacity: 1; }
+            100% { transform: translateY(-70%); opacity: 0; filter: blur(3px); }
         }
-        .styled-button:active {
-            transform: translateY(2px);
-            box-shadow: 0 1px 2px rgba(0,0,0,1), 0 5px 10px rgba(0,0,0,0.4);
+        @keyframes pb-arrow {
+            0%   { opacity: 1; }
+            50%  { transform: translateX(50px);  opacity: 0; }
+            51%  { transform: translateX(-180px); opacity: 0; }
+            100% { transform: translateX(-108px); opacity: 1; }
         }
-        .styled-button .inner-button {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(to bottom, #171717, #242424);
-            width: 28px; height: 28px;
-            margin-left: 8px;
-            border-radius: 50%;
-            box-shadow: 0 0 1px rgba(0,0,0,1);
-            border: 1px solid #252525;
-            transition: all 0.2s ease;
-        }
-        .styled-button .inner-button::before {
-            content: "";
-            position: absolute;
-            top: -2px; right: -1px; bottom: -1px; left: -1px;
-            background: linear-gradient(to bottom, #292929, #000000);
-            z-index: -1;
-            border-radius: 9999px;
-        }
-        .styled-button .inner-button .icon {
-            filter: drop-shadow(0 10px 20px rgba(26,25,25,0.9)) drop-shadow(0 0 4px rgba(0,0,0,1));
-            transition: all 0.4s ease-in-out;
-        }
-        .styled-button:hover .inner-button .icon {
-            filter: drop-shadow(0 10px 20px rgba(50,50,50,1)) drop-shadow(0 0 20px rgba(2,2,2,1));
-            transform: rotate(-35deg);
-        }
+        @keyframes pb-swingArrow { 50% { transform: translateX(4px) scale(0.9); } }
+        @keyframes pb-rotateArrowLine  { 50% { transform: rotate(30deg); }  80% { transform: rotate(55deg); } }
+        @keyframes pb-rotateArrowLine2 { 50% { transform: rotate(330deg); } 80% { transform: rotate(300deg); } }
+        @keyframes pb-resetArrow { 0% { transform: translateX(-108px); } 100% { transform: translateX(0); } }
+        @keyframes pb-path  { from { stroke: white; } to { stroke-dashoffset: -480; stroke: #121112; } }
+        @keyframes pb-splash { to { stroke-dasharray: 2 60; stroke-dashoffset: -60; } }
 
         /* Footer buttons (back) */
         .sb-footer {
@@ -524,22 +674,53 @@
             </div>
 
             {{-- Print button --}}
-            <button class="styled-button" onclick="window.print()">
-                Print A4
-                <div class="inner-button">
-                    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"
-                         height="18px" width="18px" class="icon">
-                        <defs>
-                            <linearGradient y2="100%" x2="100%" y1="0%" x1="0%" id="iconGradient">
-                                <stop style="stop-color:#FFFFFF;stop-opacity:1" offset="0%"></stop>
-                                <stop style="stop-color:#AAAAAA;stop-opacity:1" offset="100%"></stop>
-                            </linearGradient>
-                        </defs>
-                        <path fill="url(#iconGradient)"
-                              d="M4 15a1 1 0 0 0 1 1h19.586l-4.292 4.292a1 1 0 0 0 1.414 1.414l6-6a.99.99 0 0 0 .292-.702V15c0-.13-.026-.26-.078-.382a.99.99 0 0 0-.216-.324l-6-6a1 1 0 0 0-1.414 1.414L24.586 14H5a1 1 0 0 0-1 1z"/>
+            <div class="print-btn-wrap">
+                <button class="print-btn" onclick="window.print()">
+                    <div class="bg"></div>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                         viewBox="0 0 342 208" height="208" width="342" class="splash">
+                        <path stroke-linecap="round" stroke-width="3" d="M54.1054 99.7837C54.1054 99.7837 40.0984 90.7874 26.6893 97.6362C13.2802 104.485 1.5 97.6362 1.5 97.6362"></path>
+                        <path stroke-linecap="round" stroke-width="3" d="M285.273 99.7841C285.273 99.7841 299.28 90.7879 312.689 97.6367C326.098 104.486 340.105 95.4893 340.105 95.4893"></path>
+                        <path stroke-linecap="round" stroke-width="3" stroke-opacity="0.3" d="M281.133 64.9917C281.133 64.9917 287.96 49.8089 302.934 48.2295C317.908 46.6501 319.712 36.5272 319.712 36.5272"></path>
+                        <path stroke-linecap="round" stroke-width="3" stroke-opacity="0.3" d="M281.133 138.984C281.133 138.984 287.96 154.167 302.934 155.746C317.908 157.326 319.712 167.449 319.712 167.449"></path>
+                        <path stroke-linecap="round" stroke-width="3" d="M230.578 57.4476C230.578 57.4476 225.785 41.5051 236.061 30.4998C246.337 19.4945 244.686 12.9998 244.686 12.9998"></path>
+                        <path stroke-linecap="round" stroke-width="3" d="M230.578 150.528C230.578 150.528 225.785 166.471 236.061 177.476C246.337 188.481 244.686 194.976 244.686 194.976"></path>
+                        <path stroke-linecap="round" stroke-width="3" stroke-opacity="0.3" d="M170.392 57.0278C170.392 57.0278 173.89 42.1322 169.571 29.54C165.252 16.9478 168.751 2.05227 168.751 2.05227"></path>
+                        <path stroke-linecap="round" stroke-width="3" stroke-opacity="0.3" d="M170.392 150.948C170.392 150.948 173.89 165.844 169.571 178.436C165.252 191.028 168.751 205.924 168.751 205.924"></path>
+                        <path stroke-linecap="round" stroke-width="3" d="M112.609 57.4476C112.609 57.4476 117.401 41.5051 107.125 30.4998C96.8492 19.4945 98.5 12.9998 98.5 12.9998"></path>
+                        <path stroke-linecap="round" stroke-width="3" d="M112.609 150.528C112.609 150.528 117.401 166.471 107.125 177.476C96.8492 188.481 98.5 194.976 98.5 194.976"></path>
+                        <path stroke-linecap="round" stroke-width="3" stroke-opacity="0.3" d="M62.2941 64.9917C62.2941 64.9917 55.4671 49.8089 40.4932 48.2295C25.5194 46.6501 23.7159 36.5272 23.7159 36.5272"></path>
+                        <path stroke-linecap="round" stroke-width="3" stroke-opacity="0.3" d="M62.2941 145.984C62.2941 145.984 55.4671 161.167 40.4932 162.746C25.5194 164.326 23.7159 174.449 23.7159 174.449"></path>
                     </svg>
-                </div>
-            </button>
+                    <div class="wrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                             viewBox="0 0 221 42" height="42" width="221" class="path">
+                            <path stroke-linecap="round" stroke-width="3" d="M182.674 2H203C211.837 2 219 9.16344 219 18V24C219 32.8366 211.837 40 203 40H18C9.16345 40 2 32.8366 2 24V18C2 9.16344 9.16344 2 18 2H47.8855"></path>
+                        </svg>
+                        <div class="outline"></div>
+                        <div class="content">
+                            <span class="char state-1">
+                                <span data-label="P" style="--i: 1">P</span>
+                                <span data-label="r" style="--i: 2">r</span>
+                                <span data-label="i" style="--i: 3">i</span>
+                                <span data-label="n" style="--i: 4">n</span>
+                                <span data-label="t" style="--i: 5">t</span>
+                                <span data-label="A" style="--i: 6">A</span>
+                                <span data-label="4" style="--i: 7">4</span>
+                            </span>
+                            <div class="icon"><div></div></div>
+                            <span class="char state-2">
+                                <span data-label="P" style="--i: 1">P</span>
+                                <span data-label="r" style="--i: 2">r</span>
+                                <span data-label="i" style="--i: 3">i</span>
+                                <span data-label="n" style="--i: 4">n</span>
+                                <span data-label="t" style="--i: 5">t</span>
+                                <span data-label="!" style="--i: 6">!</span>
+                            </span>
+                        </div>
+                    </div>
+                </button>
+            </div>
 
             {{-- Footer --}}
             <div class="sb-footer">

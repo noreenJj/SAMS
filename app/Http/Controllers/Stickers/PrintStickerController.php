@@ -143,10 +143,20 @@ class PrintStickerController extends Controller
             ->where('sticker_id',$id)->get();
         }
 
-        #PrintableStickers,DodomaSticker
-        $stickers=Pdf::loadView('Stickers.PrintableStickers',compact('stickers'))->setPaper('A4','portrait');
-        $stickers->render();
-        return $stickers->stream();
+        $layout  = (int) $request->input('layout', 6);
+        $perPage = in_array($layout, [4, 6], true) ? $layout : 6;
+
+        $payload = $stickers->map(fn($s) => [
+            'stickerId'   => $s->sticker_id,
+            'plateNumber' => strtoupper(trim($s->plate_number ?? '')),
+            'stripColor'  => $s->group_background_color ?? '#000000',
+            'textColor'   => $s->text_color ?? '#ffffff',
+        ])->values()->all();
+
+        return view('Stickers.SeasonalStickerPrintSheet', [
+            'stickers' => $payload,
+            'perPage'  => $perPage,
+        ]);
     } catch (\Throwable $th) {
         return redirect()->route('print_stickers.index')->with('fail','No sticker selected!');
     }

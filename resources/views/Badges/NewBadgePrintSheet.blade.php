@@ -13,7 +13,7 @@
         html, body { margin: 0; padding: 0; background: #e8e8e8; font-family: Arial, sans-serif; }
 
         body.layout-6 { --grid-rows: 3; --badge-w: 63.33mm; --badge-h: 95mm;  }
-        body.layout-4 { --grid-rows: 2; --badge-w: 98.65mm; --badge-h: 148mm; }
+        body.layout-4 { --grid-rows: 2; --badge-w: 91mm;    --badge-h: 125mm; }
 
         /* ── Sidebar — offer-card style (Uiverse.io) ─────────────────── */
         :root {

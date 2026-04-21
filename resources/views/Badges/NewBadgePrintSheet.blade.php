@@ -455,7 +455,7 @@
             position: absolute;
             white-space: nowrap;
         }
-        .qr-canvas { box-sizing: border-box; background: #fff; border-radius: 6px; padding: 4px; }
+        .qr-canvas { box-sizing: border-box; background: #fff; border-radius: 12px; padding: 6px; }
         .qr-canvas svg { display: block; width: 100%; height: 100%; }
 
         .badge-strip { position: absolute; border-radius: 4px; }

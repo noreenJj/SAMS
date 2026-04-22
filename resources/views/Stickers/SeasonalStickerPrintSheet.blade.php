@@ -630,7 +630,7 @@
         // ── Sticker image coord system: 1590 × 2786 ─────────────────────
         const IMG_W = 1590, IMG_H = 2786;
         const PLATE_CX = 960,  PLATE_Y = 1380, PLATE_FS = 70;
-        const QR_CX    = 960,  QR_CY   = 2100, QR_SIZE  = 620;
+        const QR_CX    = 960,  QR_CY   = 2050, QR_SIZE  = 540;
 
         function positionSticker(wrap) {
             const bW = wrap.offsetWidth;

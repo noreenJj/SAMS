@@ -13,7 +13,7 @@
         html, body { margin: 0; padding: 0; background: #e8e8e8; font-family: 'Inter','Segoe UI',Roboto,sans-serif; }
 
         body.layout-6 { --grid-rows: 3; --sticker-w: 56.5mm;  --sticker-h: 99mm;  }
-        body.layout-4 { --grid-rows: 2; --sticker-w: 84.8mm;  --sticker-h: 148.5mm; }
+        body.layout-4 { --grid-rows: 2; --sticker-w: 88mm;    --sticker-h: 120mm; }
 
         /* ── Sidebar — offer-card style ────────────────────────────────── */
         :root {

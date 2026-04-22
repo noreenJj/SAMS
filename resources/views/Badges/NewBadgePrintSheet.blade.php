@@ -802,8 +802,8 @@
         const QR_X  = 302.5, QR_Y  = 298.46, QR_SIZE = 156.49;
         const QR_SCALE = 1.3;
         const NAME_CX = 379.8,  NAME_BY = 184.31, NAME_FS = 15.65;
-        const CO_CX   = 379.8,  CO_BY   = 194,    CO_FS   = 10;
-        const STRIP_X = 267.89, STRIP_Y = 195.91, STRIP_W = 223.86, STRIP_H = 38.8;
+        const CO_CX   = 379.8,  CO_BY   = 202,    CO_FS   = 10;
+        const STRIP_X = 267.89, STRIP_Y = 210.91, STRIP_W = 223.86, STRIP_H = 38.8;
         const GRP_CX  = STRIP_X + STRIP_W / 2;
         const GRP_CY  = STRIP_Y + STRIP_H / 2;
         const GRP_FS  = 21.44;

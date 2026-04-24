@@ -12,8 +12,9 @@
         * { box-sizing: border-box; }
         html, body { margin: 0; padding: 0; background: #e8e8e8; font-family: 'Inter','Segoe UI',Roboto,sans-serif; }
 
-        body.layout-6 { --grid-rows: 3; --sticker-w: 56.5mm;  --sticker-h: 99mm;  }
-        body.layout-4 { --grid-rows: 2; --sticker-w: 88mm;    --sticker-h: 120mm; }
+        body.layout-6   { --grid-rows: 3; --sticker-w: 56.5mm; --sticker-h: 99mm;  }
+        body.layout-4   { --grid-rows: 2; --sticker-w: 88mm;   --sticker-h: 120mm; }
+        body.layout-4xl { --grid-rows: 2; --sticker-w: 86mm;   --sticker-h: 127mm; }
 
         /* ── Sidebar — offer-card style ────────────────────────────────── */
         :root {
@@ -412,15 +413,15 @@
     $stickerFront = parse_url(asset('seasonal_car_sticker_front.png'), PHP_URL_PATH);
     $stickerBack  = parse_url(asset('seasonal_car_sticker_back.png'),  PHP_URL_PATH);
 @endphp
-<body class="layout-{{ $perPage }}">
+<body class="layout-{{ $layout }}">
 
     {{-- ── Sidebar ──────────────────────────────────────────────────── --}}
     <div class="sidebar">
         <div class="sidebar-inner">
             <div class="sb-progress">
                 <div class="sb-dot sb-dot--active"></div>
-                <div class="sb-dot {{ $perPage === 4 ? 'sb-dot--active' : '' }}"></div>
-                <div class="sb-dot"></div>
+                <div class="sb-dot {{ in_array($layout, ['4','4xl'], true) ? 'sb-dot--active' : '' }}"></div>
+                <div class="sb-dot {{ $layout === '4xl' ? 'sb-dot--active' : '' }}"></div>
             </div>
 
             <div class="sb-header">
@@ -463,7 +464,7 @@
 
                 <label class="sb-option">
                     <input type="radio" name="layout" value="4"
-                           {{ $perPage === 4 ? 'checked' : '' }}
+                           {{ $layout === '4' ? 'checked' : '' }}
                            onchange="this.form.submit()"/>
                     <div class="sb-option-content">
                         <div class="sb-option-icon">
@@ -473,8 +474,27 @@
                             </svg>
                         </div>
                         <div class="sb-option-text">
-                            <span class="sb-option-title">4 per page</span>
-                            <span class="sb-option-desc">2 &times; 2 larger</span>
+                            <span class="sb-option-title">4 per page (B7)</span>
+                            <span class="sb-option-desc">88 &times; 120 mm</span>
+                        </div>
+                        <div class="sb-option-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div>
+                    </div>
+                </label>
+
+                <label class="sb-option">
+                    <input type="radio" name="layout" value="4xl"
+                           {{ $layout === '4xl' ? 'checked' : '' }}
+                           onchange="this.form.submit()"/>
+                    <div class="sb-option-content">
+                        <div class="sb-option-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="2" width="9" height="9"></rect><rect x="13" y="2" width="9" height="9"></rect>
+                                <rect x="2" y="13" width="9" height="9"></rect><rect x="13" y="13" width="9" height="9"></rect>
+                            </svg>
+                        </div>
+                        <div class="sb-option-text">
+                            <span class="sb-option-title">4 per page (XL)</span>
+                            <span class="sb-option-desc">8.6 &times; 12.7 cm</span>
                         </div>
                         <div class="sb-option-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></div>
                     </div>

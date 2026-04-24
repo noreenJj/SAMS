@@ -130,12 +130,17 @@ class ViewBadgesController extends Controller
             'textColor'  => $b->text_color ?? '#ffffff',
         ])->values()->all();
 
-        $layout  = (int) $request->input('layout', 6);
-        $perPage = in_array($layout, [4, 6], true) ? $layout : 6;
+        # layout supports: '6' (6-up), '4' (4-up 88x120), '4xl' (4-up 86x127)
+        $layout = (string) $request->input('layout', '6');
+        if (!in_array($layout, ['6', '4', '4xl'], true)) {
+            $layout = '6';
+        }
+        $perPage = ($layout === '6') ? 6 : 4;
 
         return view('Badges.NewBadgePrintSheet', [
             'badges'  => $payload,
             'perPage' => $perPage,
+            'layout'  => $layout,
         ]);
     }
 

@@ -312,6 +312,45 @@ class ValidationApiController extends Controller
     }
     #******** END LOAD TEST TICKETS ********#
 
+    #************ LOAD TEST SCAN STATUS (DELTA POLL) **********#
+    /**
+     * Returns the current `scanCount` for a list of load-test ticket IDs.
+     * The scanner app polls this every ~800ms with the IDs near the
+     * visible card so that scans from a second device (e.g. a gun) show
+     * up in near-realtime on the first device.
+     *
+     * Body: { "ticketIds": ["<uuid>", "<uuid>", ...] }
+     * Resp: { "scans": { "<uuid>": <int>, ... }, "serverTime": <unix> }
+     */
+    public function loadTestScanStatus(Request $request)
+    {
+        $ids = $request->input('ticketIds', []);
+        if (!is_array($ids) || count($ids) === 0) {
+            return response()->json([
+                'scans'      => (object) [],
+                'serverTime' => now()->timestamp,
+            ]);
+        }
+
+        // Cap to avoid huge payloads.
+        $ids = array_slice($ids, 0, 500);
+
+        $rows = ProducedTicket::whereIn('ticketId', $ids)
+            ->select('ticketId', 'scanCount')
+            ->get();
+
+        $scans = [];
+        foreach ($rows as $row) {
+            $scans[$row->ticketId] = (int) $row->scanCount;
+        }
+
+        return response()->json([
+            'scans'      => (object) $scans, // force JSON object even when empty
+            'serverTime' => now()->timestamp,
+        ]);
+    }
+    #******** END LOAD TEST SCAN STATUS ********#
+
     #************ OPEN GET **********#
     public function openGate(Request $request)
     {

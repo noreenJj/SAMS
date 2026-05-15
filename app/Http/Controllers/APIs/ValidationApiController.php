@@ -295,23 +295,12 @@ class ValidationApiController extends Controller
         $page    = max(1, (int) $request->get('page', 1));
         $perPage = min(100, max(10, (int) $request->get('per_page', 50)));
 
-        $query = ProducedTicket::where('customerName', 'LIKE', 'Load Test User %')
+        $tickets = ProducedTicket::where('customerName', 'LIKE', 'Load Test User %')
             ->select('ticketId', 'ticketNo', 'ticketName', 'ticketAmount', 'visitDate', 'scanCount')
             ->orderBy('scanCount', 'asc')   // unscanned (0) first
-            ->orderBy('ticketDate', 'desc'); // newest within same scanCount
-
-        // Optional "isolated mode" — each test device asks for its own
-        // disjoint slice of the pool so the visual scanned-state on phone A
-        // never reflects a scan that landed on phone B.  CRC32 hashes the
-        // uuid evenly across the ticket space so a 20-shard split gives
-        // each device ~25k of the 500k tickets, deterministically.
-        $shards = (int) $request->get('shards', 0);
-        $shard  = (int) $request->get('shard', 0);
-        if ($shards > 1 && $shard >= 1 && $shard <= $shards) {
-            $query->whereRaw('MOD(CRC32(ticketId), ?) = ?', [$shards, $shard - 1]);
-        }
-
-        $tickets = $query->forPage($page, $perPage)->get();
+            ->orderBy('ticketDate', 'desc') // newest within same scanCount
+            ->forPage($page, $perPage)
+            ->get();
 
         return response()->json([
             'status'   => 1,

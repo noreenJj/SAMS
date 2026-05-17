@@ -115,7 +115,7 @@ class bookingController extends Controller
         ##### FOR ADDITIONAL SERVICES ####
          
         if ($request->additional_service) {
-            DB::beginTransaction();
+          
             $request->validate([
                 'service_name' => 'required',
                 'quantity' => 'required|numeric',
@@ -131,7 +131,7 @@ class bookingController extends Controller
                 # add service to service charges
                 $this->AdditionalServices($service_charge_id, $service_name, $company_id, $user_id, $exhibition_year, $service_quantity);
                 # end
-                Db::commit();
+     
                 return back()->with('success', config('Messages.200'));
             
         }
@@ -141,7 +141,7 @@ class bookingController extends Controller
         ################ SPACE BOOKING ###########
         else {
             try {
-                DB::beginTransaction();
+               
                 $request->validate([
                     'company_name' => 'required'
                 ]);
@@ -236,7 +236,7 @@ class bookingController extends Controller
                 session(['expiresAt' => $expiresAt]); // for clearing uncomplished bookings
                
                 return redirect()->route('booking.edit', ['booking'])->with('success', config('Messages.200'));
-                 DB::commit();
+                
             } catch (\Throwable $th) {
                 #throw $th;
                 DB::rollback();

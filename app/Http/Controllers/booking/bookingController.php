@@ -98,7 +98,7 @@ class bookingController extends Controller
             return back()->with('fail', config('Messages.401'));
         }
         #
-        DB::beginTransaction();
+       
         ############ CHECK BALANCE FROM PREVIOUS EVENT ##########
         $balanceAmount = advice_notes::where('advice_note_status', 'APPROVED')
             ->where('company_id', $request->company_name)
@@ -113,7 +113,9 @@ class bookingController extends Controller
         #----- END BOOKING SESSION ----#
 
         ##### FOR ADDITIONAL SERVICES ####
+         
         if ($request->additional_service) {
+            DB::beginTransaction();
             $request->validate([
                 'service_name' => 'required',
                 'quantity' => 'required|numeric',
@@ -125,20 +127,21 @@ class bookingController extends Controller
             $user_id = Auth::user()->user_uuid;
             $exhibition_year = $request->exhibition_year;
             $service_quantity = $request->quantity;
-            try {
+                
                 # add service to service charges
                 $this->AdditionalServices($service_charge_id, $service_name, $company_id, $user_id, $exhibition_year, $service_quantity);
                 # end
+                Db::commit();
                 return back()->with('success', config('Messages.200'));
-            } catch (\Throwable $th) {
-                return back()->with('fail', config('Messages.500'));
-            }
+            
         }
+
         ########## END AdditionalServices #######
 
         ################ SPACE BOOKING ###########
         else {
             try {
+                DB::beginTransaction();
                 $request->validate([
                     'company_name' => 'required'
                 ]);
@@ -231,8 +234,9 @@ class bookingController extends Controller
                 #end product exhibited
                 $expiresAt = Carbon::now()->addMinutes(env('BOOKING_SESSION_TIME'));
                 session(['expiresAt' => $expiresAt]); // for clearing uncomplished bookings
-                DB::commit();
+               
                 return redirect()->route('booking.edit', ['booking'])->with('success', config('Messages.200'));
+                 DB::commit();
             } catch (\Throwable $th) {
                 #throw $th;
                 DB::rollback();
@@ -402,9 +406,11 @@ class bookingController extends Controller
             $company_id = $value->companyID;
             session(['currency' => $value->type_of_currency]);
         }
+
         $booked_pavilions = pavilions::leftJoin('booked_pavilions', 'pavilions.pavilionID', '=', 'booked_pavilions.pavilionID')
             ->leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
             ->where('booked_pavilions.userID', Auth::user()->user_uuid)->where('advice_note_id', Null)->get();
+
         foreach ($booked_pavilions as $value) {
             $company_id = $value->companyID;
             session(['currency' => $value->type_of_currency]);
@@ -420,12 +426,14 @@ class bookingController extends Controller
         $services = additional_services::where('service_event', $event_id)
             ->where('gfs_code', '!=', Null)->where('type_of_currency', session('currency'))
             ->where('self_booking', 1)->get(); # services must have gfs code to appear
+
         if (Auth::user()->account_type == 1) {
             $services = additional_services::where('service_event', $event_id)
                 ->where('gfs_code', '!=', Null)->where('type_of_currency', session('currency'))->get(); # services must have gfs code to appear
         }
         $serviceCharges = service_charges::leftJoin('additional_services', 'service_charges.service_id', '=', 'additional_services.serviceID')
             ->where('user_id', Auth::user()->user_uuid)->where('advice_note_id', Null)->get();
+
         $space = booked_pavilions::leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
             ->where('advice_note_id', Null)->where('userID', Auth::user()->user_uuid)->get();
         foreach ($space as $key) {

@@ -127,7 +127,7 @@ class TicketsApiControllerVoda extends Controller
                         'event' => $eventId,
                         'quantity' => $quantity,
                         'requestStatus' => 1,
-                        'visitDate' => $request->visitDate,
+                        'visitDate' => $request->dateOfVisit,
                         'plateNumber' => $request->plateNumber,
                     ]);
                 }

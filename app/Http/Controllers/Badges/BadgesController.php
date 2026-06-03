@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Log;
 
 class BadgesController extends Controller
 {
@@ -112,8 +113,8 @@ class BadgesController extends Controller
                     return back()->with('fail', 'All badges have been used up!!');
                 }
             }
-            $image_name = $badgeId . "_" . date('Y') . "." . $request->member_image->extension(); # if available creates new sign name  
-            $imageLink = env('APP_URL') . '/public/Members/' . $image_name;
+            $image_name = $badgeId . "_" . date('Y') . "." . $request->member_image->extension(); # if available creates new sign name
+            $imageLink = config('app.url') . '/public/Members/' . $image_name;
             CompanyMember::create([
                 'member_id' => $badgeId,
                 'company_id' => $company_id,
@@ -130,12 +131,20 @@ class BadgesController extends Controller
             ]);
 
             #---- RESIZE IMAGE -----#
-            $image = Image::make($request->member_image)->resize(200, 200);
+            @ini_set('memory_limit', '512M'); // large @2x/@4x PNGs need headroom for GD to decode before resize
             $path = public_path('Members/');
+            if (!File::isDirectory($path)) {
+                File::makeDirectory($path, 0755, true);
+            }
+            $image = Image::make($request->member_image)->resize(200, 200);
             $image->save($path . $image_name);
             #---- RESIZE IMAGE -----#
             return back()->with('success', config('Messages.200'));
         } catch (\Throwable $th) {
+            Log::error('Badge image upload (store) failed: ' . $th->getMessage(), [
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
+            ]);
             return back()->with('fail', config('Messages.500'));
         }
     }
@@ -260,15 +269,19 @@ class BadgesController extends Controller
                 $imageLink = $member->member_image;
                 if (!empty($request->member_image)) {
                     $badge = CompanyMember::find($id);
-                    $imageName = str_replace(env('APP_URL') . '/public/', '', $badge->member_image);
+                    $imageName = str_replace(config('app.url') . '/public/', '', $badge->member_image);
                     $path = public_path($imageName);
                     File::delete($path);
-                    $image_name = $id . "." . $request->member_image->extension(); # if available creates new sign name  
-                    $imageLink = env('APP_URL') . '/public/Members/' . $image_name;
+                    $image_name = $id . "." . $request->member_image->extension(); # if available creates new sign name
+                    $imageLink = config('app.url') . '/public/Members/' . $image_name;
 
                     #---- RESIZE IMAGE -----#
-                    $image = Image::make($request->member_image)->resize(200, 200);
+                    @ini_set('memory_limit', '512M'); // large @2x/@4x PNGs need headroom for GD to decode before resize
                     $path = public_path('Members/');
+                    if (!File::isDirectory($path)) {
+                        File::makeDirectory($path, 0755, true);
+                    }
+                    $image = Image::make($request->member_image)->resize(200, 200);
                     $image->save($path . $image_name);
                     #---- RESIZE IMAGE -----#
                 }
@@ -292,7 +305,10 @@ class BadgesController extends Controller
                 ]);
                 return back()->with('success', $request->first_name . ' ' . $request->last_name . ' Details updated successfully!');
             } catch (\Throwable $th) {
-                //throw $th;
+                Log::error('Badge image upload (update) failed: ' . $th->getMessage(), [
+                    'file' => $th->getFile(),
+                    'line' => $th->getLine(),
+                ]);
                 return back()->with('fail', 'Something went wrong!');
             }
         }

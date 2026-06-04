@@ -74,15 +74,13 @@
         <div class="panel panel-white">
             <div class="panel-body">
 
-                @foreach ($pavilions as $item) @endforeach
-
                 <!-- ===================== PAVILION INFO ===================== -->
                 <div class="booking-card text-center">
                     <h2 class="text-uppercase text-muted">
                         SELECTED PAVILION
                     </h2>
                     <h1 class="text-bold">
-                        {{ $item->pavilionName }}
+                        {{ $pavilion->pavilionName }}
                     </h1>
 
                     <div class="legend mt-10">
@@ -109,7 +107,7 @@
                     <div class="collapse" id="allowedCategories">
                         <hr>
                         <div class="text-uppercase">
-                            {{ $item->allowedForBooking }}
+                            {{ $pavilion->allowedForBooking }}
                         </div>
                     </div>
                 </div>
@@ -139,13 +137,13 @@
                             </h4>
 
                             <div class="table-responsive">
-                                @if (strtoupper($item->pavilionName)=='KARUME HALL')
+                                @if (strtoupper($pavilion->pavilionName)=='KARUME HALL')
                                     @include('space.FloorPlans.KarumeHall')
-                                @elseif (strtoupper($item->pavilionName)=='MANYARA PAVILION' || strtoupper($item->pavilionName)=='MIKUMI PAVILION')
+                                @elseif (strtoupper($pavilion->pavilionName)=='MANYARA PAVILION' || strtoupper($pavilion->pavilionName)=='MIKUMI PAVILION')
                                     @include('space.FloorPlans.40StandPavilions')
-                                @elseif (strtoupper($item->pavilionName)=='KILIMANJARO HALL')
+                                @elseif (strtoupper($pavilion->pavilionName)=='KILIMANJARO HALL')
                                     @include('space.FloorPlans.KilimanjaroHall')
-                                @elseif (strtoupper($item->pavilionName)=='KIJIJI CHA WIZARA YA UTAMADUNI SANAA NA MICHEZO')
+                                @elseif (strtoupper($pavilion->pavilionName)=='KIJIJI CHA WIZARA YA UTAMADUNI SANAA NA MICHEZO')
                                     @include('space.FloorPlans.117Booth')
                                 @else
                                     @include('space.FloorPlans.FourTierFloorMap')
@@ -154,11 +152,9 @@
                         </div>
                     @else
                         <!-- ===================== WHOLE PAVILION ===================== -->
-                        @foreach ($pavilions as $space)
-                            <input type="hidden"
-                                   name="spaceName[]"
-                                   value="{{ $id }}">
-                        @endforeach
+                        <input type="hidden"
+                               name="spaceName[]"
+                               value="{{ $id }}">
                     @endif
 
                     <!-- IMPORTANT: ORIGINAL INPUT PRESERVED -->
@@ -223,7 +219,7 @@ $(document).ready(function () {
     const hasBooths = {{ $number_of_booths > 0 ? 'true' : 'false' }};
 
     function selectedCount() {
-        return $('input[type=checkbox]:checked, input[type=radio]:checked').length;
+        return $('.booth-select:checked').length;
     }
 
     function updateButton() {
@@ -246,13 +242,10 @@ $(document).ready(function () {
         }
     }
 
-    $(document).on('change',
-        'input[type=checkbox], input[type=radio]',
-        updateButton
-    );
+    $(document).on('change', '.booth-select', updateButton);
 
     $('#clearSelection').on('click', function () {
-        $('input[type=checkbox], input[type=radio]').prop('checked', false);
+        $('.booth-select:not(:disabled)').prop('checked', false);
         updateButton();
     });
 

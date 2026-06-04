@@ -161,7 +161,7 @@ class bookingController extends Controller
                 $boothCounter = 0;
                 foreach ($request->spaceName as $data) {
                     #----- CHECK IF ALLOWED ---#
-                    $bookedSpaces = booked_pavilions::where('pavilionId', $data)
+                    $bookedSpaces = booked_pavilions::where('pavilionID', $data)
                         ->where('exhibition_year', session('liveEvent'))->first();
                     if ($bookedSpaces) {
                         return back()->with('fail', 'This space has been booked by other customer while you was processing your booking, please select other space.');
@@ -274,85 +274,99 @@ class bookingController extends Controller
         $uid = Auth::user()->user_uuid;
         $booked_pavilion = pavilions::leftJoin('booked_pavilions', 'pavilions.pavilionID', '=', 'booked_pavilions.pavilionID')
             ->where('booked_pavilions.userID', $uid)->where('advice_note_id', Null)->count();
-        $number_of_booths = booths::leftJoin('pavilions', 'booths.pavilionID', '=', 'pavilions.pavilionID')->where('pavilions.pavilionID', $id)
-            ->where('booths.bookingStatus', '!=', 'SUNSPENDED')->count();
+        $number_of_booths = booths::query()
+            ->where('pavilionID', $id)
+            ->where('bookingStatus', '!=', 'SUNSPENDED')
+            ->count();
 
-        $pavilions = pavilions::leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
-            ->leftJoin('booths', 'pavilions.pavilionID', '=', 'booths.pavilionID')
-            ->leftJoin('booth_categories', 'booths.booth_category', '=', 'booth_categories.booth_category_id')
-            ->leftJoin('booked_pavilions', 'booths.boothID', '=', 'booked_pavilions.pavilionID')
-            ->leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
-            ->leftJoin('advice_notes', 'booked_pavilions.advice_note_id', '=', 'advice_notes.advice_note_id')
-            ->where('pavilions.pavilionID', $id)->orderBy('boothNo')->distinct()
-            ->get([
-                'booked_pavilions.pavilionID',
-                'pavilionName',
-                'pavilionCategory',
-                'companyName',
-                'floor_plan',
-                'advice_notes.event',
-                'booth_categories.category_name',
-                'pavilion_size',
-                'cost_one_msq',
-                'booked_pavilions.advice_note_id',
-                'companies.companyID',
-                'booth_categories.type_of_currency',
-                'boothNo',
-                'boothID',
-                'boothSize',
-                'category_cost',
-                'balance',
-                'categoryCode',
-                'currency',
-                'booth_category_id',
-                'booked_pavilions.exhibition_year',
-                'pavilionDescription',
-                'pavilions.allowedForBooking'
+        $pavilion = pavilions::query()
+            ->leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
+            ->where('pavilions.pavilionID', $id)
+            ->first([
+                'pavilions.pavilionID',
+                'pavilions.pavilionName',
+                'pavilions.pavilionCategory',
+                'pavilions.floor_plan',
+                'pavilions.pavilion_size',
+                'pavilions.pavilionDescription',
+                'pavilions.allowedForBooking',
+                'pavilions.space_status',
+                'space_categories.category_name',
+                'space_categories.cost_one_msq',
+                'space_categories.type_of_currency',
             ]);
 
-        $booths = booths::orderBy('boothNo', 'asc')
+        if (! $pavilion) {
+            return back()->with('fail', 'Pavilion not found.');
+        }
+
+        $booths = booths::query()
             ->leftJoin('pavilions', 'booths.pavilionID', '=', 'pavilions.pavilionID')
             ->leftJoin('booth_categories', 'booths.booth_category', '=', 'booth_categories.booth_category_id')
             ->where('booths.bookingStatus', '!=', 'SUNSPENDED')
             ->where('pavilions.space_status', 'UNRESERVED')
             ->where('booths.pavilionID', $id)
+            ->orderByRaw('CASE WHEN booths.location IS NULL OR booths.location = "" THEN 1 ELSE 0 END')
+            ->orderByRaw('CAST(booths.location AS UNSIGNED)')
+            ->orderBy('booths.boothNo')
+            ->orderBy('booths.boothID')
             ->get([
                 'booths.boothID',
-                'pavilionName',
-                'boothNo',
-                'category_name',
-                'boothSize',
+                'booths.pavilionID',
+                'booths.boothNo',
+                'booths.location as boothLocation',
+                'booths.boothSize',
                 'booths.bookingStatus',
-                'floor_plan',
-                'category_name',
-                'category_cost',
-                'type_of_currency',
-                'booth_category_id',
+                'pavilions.pavilionName',
+                'booth_categories.category_name',
+                'booth_categories.category_cost',
+                'booth_categories.type_of_currency',
+                'booth_categories.booth_category_id',
             ]);
 
-        $bookedBooths = booths::leftJoin('booked_pavilions', 'booths.boothID', '=', 'booked_pavilions.pavilionId')
-            ->where('booths.pavilionID', $id)
-            ->where('exhibition_year', session('liveEvent'))->get(['boothID']);
+        $boothIdsInPavilion = $booths->pluck('boothID');
+
+        $bookedBooths = booked_pavilions::query()
+            ->where('exhibition_year', session('liveEvent'))
+            ->whereIn('pavilionID', $boothIdsInPavilion)
+            ->pluck('pavilionID')
+            ->unique()
+            ->values()
+            ->map(fn (string $boothId) => (object) ['boothID' => $boothId]);
 
         $event = events::where('event_status', 1)->first();
-        $activeEvent = array('event_id' => $event->event_id, 'event_name' => $event->event_name);
-        $bookedSpace = booked_pavilions::leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
-            ->where('pavilionID', 'LIKE', '%' . $id . '%')
-            ->where('exhibition_year', $event->event_id)->get(['pavilionID', 'companyName']);
+        $activeEvent = ['event_id' => $event->event_id, 'event_name' => $event->event_name];
 
+        $bookedSpace = booked_pavilions::query()
+            ->leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
+            ->whereIn('booked_pavilions.pavilionID', $boothIdsInPavilion)
+            ->where('booked_pavilions.exhibition_year', $event->event_id)
+            ->get([
+                'booked_pavilions.pavilionID as boothID',
+                'companies.companyName',
+            ]);
 
         $products = Product::get(['product_name', 'product_id']);
 
-        $bookingStatus = booked_pavilions::leftJoin('companies', 'booked_pavilions.companyID', 'companies.companyID')
+        $bookingStatus = booked_pavilions::query()
+            ->leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
             ->leftJoin('advice_notes', 'booked_pavilions.advice_note_id', '=', 'advice_notes.advice_note_id')
-            ->where('pavilionID', $id)
-            ->where('exhibition_year', $event->event_id)
-            ->get(['companyName', 'advice_notes.advice_note_id', 'total_amount', 'balance', 'currency', 'companies.companyID']);
+            ->whereIn('booked_pavilions.pavilionID', $boothIdsInPavilion)
+            ->where('booked_pavilions.exhibition_year', $event->event_id)
+            ->get([
+                'booked_pavilions.pavilionID as boothID',
+                'companies.companyName',
+                'advice_notes.advice_note_id',
+                'advice_notes.total_amount',
+                'advice_notes.balance',
+                'advice_notes.currency',
+                'companies.companyID',
+            ]);
 
         return view('booking.booth-booking', compact(
             'booths',
             'companies',
-            'pavilions',
+            'pavilion',
             'number_of_booths',
             'products',
             'bookedSpace',

@@ -105,11 +105,13 @@ class BookingTransferController extends Controller
                     'transferStatus',
                 ]);
             $booking = $pavilions->merge($booths);
+            // This query return the list of pavilions but must have boots
             $pavilions = pavilions::where('space_status', 'UNRESERVED')
                 ->whereIn('pavilionID', booths::where('bookingStatus', 'UNRESERVED')->get('pavilionID'))->get([
                     'pavilionID',
                     'pavilionName',
                 ]);
+
             $booths = booths::where('bookingStatus', 'UNRESERVED')
                 ->where('pavilionID', session('pavilionId'))
                 ->whereNotIn('boothID', booked_pavilions::where('exhibition_year', session('liveEvent'))->get(['pavilionID']))

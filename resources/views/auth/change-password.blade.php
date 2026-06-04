@@ -52,7 +52,7 @@
                                             <div class="">
                                                 <div class="content-group">
                                                     <div class="form-group">
-                                                        <label>New Password <i class=" text-danger">*</i> <i class=" text-muted">(Password Must be atleast 8 characters containing Numbers and mixedCase)</i></label>
+                                                        <label>New Password <i class=" text-danger">*</i> <i class=" text-muted">(Min. 8 characters with uppercase, lowercase, number, and special character)</i></label>
                                                         <div class="input-group group-indicator">
                                                             <input type="password" name="new_password" class="form-control" placeholder="Enter your New password" value="" required>
                                                             <span class="input-group-addon password-indicator-group">No password</span>
@@ -76,7 +76,7 @@
                                                         {{-- <button type="button" class="btn btn-info generate-group">Generate password</button> --}}
                                                     </div>
                                                     <div class=" text-right col-md-10 form-group">
-                                                        <button class=" btn btn-primary btn-ladda btn-ladda-spinner">Change-Password </button>
+                                                        <button type="submit" id="changePasswordBtn" class=" btn btn-primary btn-ladda btn-ladda-spinner">Change-Password </button>
                                                     </div>
                                                 </div>
 
@@ -97,6 +97,12 @@
 </div>
 <!-- /dashboard content -->
 </x-app-layout>
+<script>
+document.querySelector('form[action="{{ route('profiles.store') }}"]')?.addEventListener('submit', function () {
+    const btn = document.getElementById('changePasswordBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Please wait...'; }
+});
+</script>
 <script type="text/javascript" src="{{ asset('assets/js/pages/form_controls_extended.js') }}"></script>
 <script type="text/javascript" src="{{ asset('assets/js/core/libraries/jasny_bootstrap.min.js') }}"></script>
 <script type="text/javascript" src="{{ asset('assets/js/plugins/forms/inputs/autosize.min.js') }}"></script>

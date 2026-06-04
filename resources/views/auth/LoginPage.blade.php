@@ -149,7 +149,7 @@
            placeholder=" "
            value="{{ old('user_name') }}"
            required>
-    <label>Email / Username *</label>
+    <label>Email or phone number *</label>
     <span class="text-danger">@error('user_name') {{ $message }} @enderror</span>
 </div>
 

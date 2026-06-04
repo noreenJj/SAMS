@@ -11,14 +11,13 @@ use App\Models\User;
 use App\Models\logins;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\RegisterUserRequest;
 use App\Models\Notifications\CreatedEmails;
 use App\Models\settings\events;
 
 use App\Traits\NotificationTrait;
 use App\Traits\VistorsTrait;
 use App\Traits\EmailNotification;
-use Illuminate\Validation\Rules\Password;
-
 
 class authController extends Controller
 {
@@ -49,57 +48,43 @@ class authController extends Controller
 
     public function logout(Request $request)
     {
-        $email = Auth::user()->email;
-        DB::update("update users set user_ip_address=NULL where email=?", [$email]);
-        $update = DB::delete("delete from logins where user_email=?", [$email]);
-        if ($update) {
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            Auth::logoutOtherDevices($request->password);
-            return redirect()->route('/')->with('success', 'Logged out successfully!');
+        if (Auth::check()) {
+            $email = Auth::user()->email;
+            DB::update('update users set user_ip_address=NULL where email=?', [$email]);
+            DB::delete('delete from logins where user_email=?', [$email]);
         }
+
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', 'Logged out successfully!');
     }
 
 
-    public function register(Request $request)
+    public function register(RegisterUserRequest $request)
     {
-        $request->validate([
-            'firstName' => 'required|max:100',
-            'lastName' => 'required|max:100',
-            'phoneNumber' => 'required|max:13',
-            'userEmail' => 'required|email|max:100',
-            'password' =>['required', Password::min(8)->mixedCase()->numbers()->uncompromised()] 
-        ]);
         try {
-            $exists = User::where('email', $request->userEmail)->first();
-            if ($exists) {
-                $uuid = $exists->user_uuid;
-                // $this->ActivationLinkEmail($uuid);
-                return redirect()->route('login')->with('success', 'Your account already exists, if you have forgot your password, you can reset it and we will send you instructions to your phone number: ' . $exists->phone_number);
-            } else {
-                $uuid = Str::uuid();
-                session(['uuid' => $uuid]);
-                User::create([
-                    'user_uuid' => $uuid,
-                    'first_name' => $request->firstName,
-                    'middle_name' => $request->middleName,
-                    'last_name' => $request->lastName,
-                    'email' => $request->userEmail,
-                    'phone_number' => $request->phoneNumber,
-                    'account_type' => 2,
-                    'role' => 41,
-                    'account_status' => 1,
-                    'api_token' => Str::random(80), // activation Token
-                    'password' => hash::make($request->password)
-                ]);
-                $user = User::where('user_uuid', $uuid)->first();
-                $user->assignRole('Customer');
-                // $this->ActivationLinkEmail($uuid);
-                return redirect()->route('login')->with('success', 'Welcome to SAMS, your account has been created successfully! Please Login to access your Account.');
-            }
+            $uuid = Str::uuid();
+            User::create([
+                'user_uuid' => $uuid,
+                'first_name' => $request->firstName,
+                'middle_name' => $request->middleName,
+                'last_name' => $request->lastName,
+                'email' => $request->userEmail,
+                'phone_number' => $request->phoneNumber,
+                'account_type' => 2,
+                'role' => 41,
+                'account_status' => 1,
+                'api_token' => Str::random(80),
+                'password' => Hash::make($request->password),
+            ]);
+            $user = User::where('user_uuid', $uuid)->first();
+            $user->assignRole('Customer');
+
+            return redirect()->route('login')->with('success', 'Welcome to SAMS. Your account has been created successfully. Please sign in to continue.');
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500').' CONTACT: '.config('global.CALL_CENTER').' FOR HELP');
+            return back()->withInput()->with('fail', config('Messages.500').' CONTACT: '.config('global.CALL_CENTER').' FOR HELP');
         }
     }
 
@@ -108,21 +93,9 @@ class authController extends Controller
     #------------- RESERT PASSWORD FUNCTION --------- #
     function resertPassword(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email|exists:users,email'
-        ]);
-        try {
-            DB::beginTransaction();
-            $value = User::where('email', $request->email)->first(['last_name', 'first_name', 'id', 'email', 'phone_number']);
-            $password = strtolower($value->last_name); // Defalt password is the user's last name in lowercase
-            // $this->PasswordResertPasswordMail($email, $first_name, $last_name, $password, $value->id);
-            $value->update(['password' => hash::make($password)]);
-            DB::commit();
-            return redirect()->route('login')->with('success', "Your password has been reset to defalt Please Login to access your Account and change your password to something more secure.");
-        } catch (\Throwable $th) {
-            DB::rollback();
-            return back()->with('fail', 'Something went wrong, It might be internet connection problems! Please Try again.');
-        }
+        return redirect()
+            ->route('password.request')
+            ->with('status', 'Please use the password recovery page to reset your password securely.');
     }
     #------------- END RESERT PASSWORD FUNCTION--------- #
 

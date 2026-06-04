@@ -72,29 +72,12 @@
                                 <div class="modal-content">
                                     <div class=" modal-header text-center">
                                         <b style="font-size:1.2vmax">SAMS RESERT PASSWORD PANEL</b><br>
-                                        <p class=" text-muted">Submit your registered email, we will send you instractions to your email</p>
+                                        <p class=" text-muted">Use the secure password recovery page to verify your identity and set a new password.</p>
                                     </div>
                         
-                                    <div class="modal-body">
-                                        <form action="{{ route('auth.resertPassword') }}" method="POST">
-                                            @csrf
-                                            <div class="form-group has-feedback">
-                                                <label>Enter your registered email<i class=" text-danger">*</i></label>
-                                                <input type="text" name='email' class="form-control" placeholder="example@gmail.com"
-                                                    value="{{ old('email') }}">
-                                                <div class="form-control-feedback">
-                                                    <i class="icon-mail5 text-muted"></i>
-                                                </div>
-                                                <span class=" text-danger"> @error('email')
-                                                        {{ $message }}
-                                                    @enderror
-                                                </span>
-                                            </div>
-                                            <div class=" form-group">
-                                                <button type="submit" class="btn bg-primary btn-block">Resert Password<i
-                                                        class="icon-arrow-right14 position-right"></i></button>
-                                            </div>
-                                        </form>
+                                    <div class="modal-body text-center">
+                                        <a href="{{ route('password.request') }}" class="btn bg-primary btn-block">Go to Password Recovery<i
+                                                class="icon-arrow-right14 position-right"></i></a>
                                     </div>
                                     <div class=" modal-footer">
                                         <p class=" text-left text-small text-muted">Email must be registered company email, during space

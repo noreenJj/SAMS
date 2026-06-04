@@ -15,7 +15,7 @@ class booths extends Model implements Auditable
     public $incrementing=false;
     protected $keyType='string';
     public $fillable=[
-        'boothID','pavilionID','boothNo','boothSize','boothLocation',
+        'boothID','pavilionID','boothNo','boothSize',
         'boothCost','boothDescription','bookingStatus','booth_category','allowedForBooking',
         'latitude','longitude','location'
     ];

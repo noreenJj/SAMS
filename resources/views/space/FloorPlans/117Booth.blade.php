@@ -1,10 +1,18 @@
 <div class=" scrollable-row" style="width:1880px;text-align: center; border:1px solid rgb(196, 193, 193);padding:2%">
-    @php
-        $i = 1;
-    @endphp
 
     <div style="border:3px dashed rgb(70, 69, 69); padding:0.5%;width:1690px; text-align:center">
+        @php $i = 0; @endphp
         @foreach ($booths as $stand)
+            @php
+                $i++;
+                $mapLocation = $stand->boothLocation ?? $stand->location ?? null;
+                if ($mapLocation !== null && $mapLocation !== '' && is_numeric($mapLocation)) {
+                    $mapSlot = (int) $mapLocation;
+                    if ($mapSlot > 0) {
+                        $i = $mapSlot;
+                    }
+                }
+            @endphp
             {{-- First Row --}}
             @if ($i <= 16)
                 @include('space.FloorPlans.BoothFormat')
@@ -84,9 +92,6 @@
 
             
 
-            @php
-                $i++;
-            @endphp
         @endforeach
         </di>
     </div>

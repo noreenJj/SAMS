@@ -356,7 +356,7 @@ $('#password').on('input', function () {
         hint.text('Medium strength');
     } else {
         bar.addClass('pw-strong').css('width','100%');
-        hint.text('Strong password');
+        hint.text('Strong password (uppercase, lowercase, number, symbol)');
     }
 });
 

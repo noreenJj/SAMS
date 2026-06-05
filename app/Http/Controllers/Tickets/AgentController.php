@@ -219,11 +219,31 @@ class AgentController extends Controller
         if ($request->user()->cannot('Manage Agent', Role::class)) {
             return back()->with('fail', config('Messages.401'));
         }
+
+        $agent = PosAgent::find($id);
+        if (!$agent) {
+            return back()->with('fail', 'Agent not found.');
+        }
+
+        // An agent referenced by any transaction (as printer or updater) cannot
+        // be hard-deleted without losing sales history, so deactivate instead.
+        // Deactivated agents (agentStatus = 0) drop off the list, which only
+        // shows active agents.
+        $hasRecords = PosTransaction::where('printedBy', $id)
+            ->orWhere('updatedBy', $id)->exists();
+
+        if ($hasRecords) {
+            $agent->update(['agentStatus' => 0]);
+            return back()->with('success', 'Agent has recorded sales — deactivated and hidden from the list instead of deleted (history preserved).');
+        }
+
         try {
-            PosAgent::find($id)->delete();
+            $agent->delete();
             return back()->with('success', 'Agent deleted successfully!');
         } catch (\Throwable $th) {
-            return back()->with('fail', 'something went wrong!');
+            // Any other constraint: fall back to deactivating rather than failing silently.
+            $agent->update(['agentStatus' => 0]);
+            return back()->with('success', 'Agent could not be fully deleted, so it was deactivated and hidden from the list instead.');
         }
     }
 

@@ -106,10 +106,10 @@ class AgentController extends Controller
                 'mobileNumber' => $request->mobileNumber,
                 'asignedPos' => $request->asignedPos,
                 'asignedLocation' => $request->asignedLocation,
-                'asignedEvent' => config('global.LIVE_EVENT_ID'),
+                'asignedEvent' => session('liveEvent') ?? config('global.LIVE_EVENT_ID'),
                 'agentPassword' => md5($request->mobileNumber),
                 'agentToken' => Str::random(40),
-                'adminstrativeCompany' => config('global.ADMIN_COMPANY_ID'),
+                'adminstrativeCompany' => config('global.ADMIN_COMPANY_ID') ?? optional(PosAgent::first())->adminstrativeCompany,
                 'agentStatus' => 1,
             ]);
             return back()->with('success', 'Agent added successfully!');

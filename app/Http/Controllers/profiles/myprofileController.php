@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use App\Http\Requests\Auth\ChangePasswordRequest;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 use Intervention\Image\Facades\Image;
 
@@ -67,24 +67,34 @@ class myprofileController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ChangePasswordRequest $request)
+    public function store(Request $request)
     {
         if ($request->user()->cannot('Change My Password', Role::class)) {
             return back()->with('fail', config('Messages.401'));
         }
 
-        $user = User::find(Auth::id());
-        $updated = $user->update([
-            'remember_token' => Str::random(60),
-            'password' => Hash::make($request->new_password),
-            'password_updated' => 1,
+        // return $request;
+        $request->validate([
+            'password' => 'required',
+            'new_password' => ['required', Password::min(8)->mixedCase()->numbers()->uncompromised()],
+            'confirmation_password' => 'required|same:new_password'
         ]);
 
-        if ($updated) {
-            return redirect()->back()->with('success', 'Password changed successfully!');
+        $values = $request->only('email', 'password');
+        if (Auth::attempt($values)) {
+            $password1 = Hash::make($request->new_password);
+            $uid = Auth::user()->id;
+            $user = User::find($uid);
+            $updated = $user->update(['remember_token' => Str::random(60), 'password' => $password1, 'password_updated' => 1]);
+            if ($updated) {
+                return redirect()->back()->with('success', 'Password changed successfully!');
+            } else {
+                return redirect()->back()->withErrors('fail', 'Something went wrong!');
+            }
         }
-
-        return redirect()->back()->with('fail', 'Something went wrong. Please try again.');
+        return back()->withErrors([
+            'password' => 'The provided credentials do not match our records.',
+        ]);
     }
 
     /**

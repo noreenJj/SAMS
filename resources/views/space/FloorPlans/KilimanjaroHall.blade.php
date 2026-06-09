@@ -144,16 +144,17 @@
             {{-- Six Row --}}
 
             @if ($i == 35)
-                <b style=" margin-right: 2%">
-                    <i class="icon-home" style="font-size:3vmax" ></i>
+                <b style="margin-right: 2%">
+                    <i class="icon-home" style="font-size:3vmax"></i>
                 </b>
+                <b>@include('space.FloorPlans.BoothFormat')</b>
             @endif
-            @if ($i >= 36 && $i <= 40)
+            @if ($i >= 36 && $i <= 39)
                 <b>@include('space.FloorPlans.BoothFormat')</b>
             @endif
 
-            @if ($i+1 == 41)
-                <b class="mvl text-danger" style="font-size:1vmax"> Exit <i class="  icon-arrow-down16"></i> </b>
+            @if ($i == 40)
+                <b class="mvl text-danger" style="font-size:1vmax"> Exit <i class="icon-arrow-down16"></i> </b>
                 <b class="mvl" style="margin-left:5%">@include('space.FloorPlans.BoothFormat')</b>
             @endif
             {{-- End Fifth Row --}}

@@ -4,8 +4,11 @@ namespace App\Http\Controllers\APIs;
 
 use App\Http\Controllers\Controller;
 use App\Models\settings\events;
+use App\Models\settings\EventSigningKey;
 use App\Models\Tickets\PosAgent;
 use App\Models\Tickets\PosTransaction;
+use App\Models\Tickets\ProducedTicket;
+use App\Models\Tickets\VipTicketBookings;
 use App\Models\Tickets\VipTicketPackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -87,11 +90,17 @@ class AppEndPointController extends Controller
                 ]);
 
             $ticketSecret = date('dm');
+            $signing = $this->activeEventSigningKey();
 
             return response()->json([
                 'status' => 1,
                 'user' => $agentData,
                 'ticketSecret' => $ticketSecret,
+                // NEW (offline LAN validation): per-event HMAC key, shared by
+                // every POS + scanner for this event. Older app builds simply
+                // ignore these extra fields.
+                'signingKey' => $signing['signingKey'],
+                'eventId' => $signing['eventId'],
                 'message' => 'Login Successfully!',
             ]);
         } catch (\Throwable $th) {
@@ -102,6 +111,32 @@ class AppEndPointController extends Controller
         }
     }
     #--------------- END LOGIN ----------#
+
+    /**
+     * Get (or lazily create) the HMAC signing key for the active event.
+     * Same key for every POS + scanner, so a POS-signed ticket verifies
+     * on any device with no internet. Returns nulls if no active event,
+     * in which case clients fall back to the existing online-only flow.
+     */
+    private function activeEventSigningKey(): array
+    {
+        // Never let signing-key issuance break login. If the table is missing
+        // (code deployed before migrate) or anything else fails, fall back to
+        // a null key — clients then use the legacy QR / online-only flow.
+        try {
+            $event = events::where('event_status', 1)->first();
+            if (!$event) {
+                return ['eventId' => null, 'signingKey' => null];
+            }
+            $record = EventSigningKey::firstOrCreate(
+                ['event_id' => $event->event_id],
+                ['signing_key' => bin2hex(random_bytes(32))]
+            );
+            return ['eventId' => $event->event_id, 'signingKey' => $record->signing_key];
+        } catch (\Throwable $e) {
+            return ['eventId' => null, 'signingKey' => null];
+        }
+    }
 
     #------ Resert Password----#
     public function resertPassword(Request $request)
@@ -194,6 +229,36 @@ class AppEndPointController extends Controller
 
     #************** END GET SERVICES ************#
 
+    #*********** GET PUBLIC SERVICES (no auth) ***********#
+    public function GetPublicServices()
+    {
+        try {
+            $services = VipTicketPackage::where('packageStatus', 1)
+                ->where('package_cost', '!=', '4000')
+                ->orderBy('package_cost', 'ASC')
+                ->get([
+                    'vip_package_id',
+                    'package_name',
+                    'package_discriptions',
+                    'package_cost',
+                    'currency',
+                    'pStatus',
+                ]);
+
+            return response()->json([
+                'status'   => 1,
+                'services' => $services,
+                'message'  => 'Data available',
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status'  => 0,
+                'message' => 'ERROR OCCURED!',
+            ]);
+        }
+    }
+    #************** END GET PUBLIC SERVICES ************#
+
     #*********** POST TICKETS **********#
     public function postTickets(Request $request)
     {
@@ -255,4 +320,188 @@ class AppEndPointController extends Controller
         }
         return 0;
     }
+
+    #*********** CREATE CONSUMER TRANSACTION (self-service / tantradebiasharaapp) **********#
+    /**
+     * Public consumer endpoint used by the tantradebiasharaapp Flutter app.
+     * Accepts one or more tickets in a single request, validates each
+     * `ticketAmount` against the canonical `vip_ticket_packages.package_cost`
+     * (anti-tampering), checks for duplicate `ticketId`, then inserts a
+     * `ProducedTicket` row per ticket. The validator at
+     * `ValidationApiController::store` (line 104) matches by
+     * `ProducedTicket.ticketId`, so once a row is written the QR scans as
+     * VALID TICKET.
+     *
+     * Request body (JSON):
+     * {
+     *   "phoneNumber":  "+255712345678",        // from logged-in user
+     *   "customerName": "Jane Doe",              // optional; defaults to phone
+     *   "tickets": [
+     *     {
+     *       "ticketId":     "<uuid v1 from the app>",
+     *       "ticketNo":     "<app-generated number>",
+     *       "serviceId":    "<vip_package_id>",
+     *       "ticketAmount": 5000,
+     *       "plateNumber":  "T123ABC"            // optional; "" if N/A
+     *     }
+     *   ]
+     * }
+     *
+     * Response:
+     *   { status: 1, message, tickets: [{ticketId, ticketNo}, ...] } on success
+     *   { status: 0, message }                                       on failure
+     *
+     * TODO(payment): there is NO payment verification here. Before exposing
+     * this endpoint to production traffic, add one of:
+     *   - mobile-money push (M-Pesa / Tigo / Airtel) with a callback that
+     *     creates the tickets only after payment is confirmed; or
+     *   - a `paymentReference` field that we verify server-side against the
+     *     payment provider before inserting; or
+     *   - a pre-paid voucher code mechanism.
+     * Until then, any caller who can reach the endpoint can mint free
+     * tickets — keep this on the staging server only.
+     */
+    public function createConsumerTransaction(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'phoneNumber'           => 'required|string',
+                'customerName'          => 'nullable|string',
+                'tickets'               => 'required|array|min:1',
+                'tickets.*.ticketId'    => 'required|string',
+                'tickets.*.ticketNo'    => 'required|string',
+                'tickets.*.serviceId'   => 'required|string',
+                'tickets.*.ticketAmount' => 'required|numeric',
+                'tickets.*.plateNumber' => 'nullable|string',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status'  => 0,
+                    'message' => implode(',', $validator->getMessageBag()->all()),
+                ]);
+            }
+
+            $phone        = $request->input('phoneNumber');
+            $customerName = $request->input('customerName') ?: $phone;
+            $tickets      = $request->input('tickets');
+
+            // Pre-validation pass: confirm every ticket is well-formed and
+            // priced correctly *before* we insert any of them. This way we
+            // never end up with a half-saved order.
+            $resolved = [];
+            foreach ($tickets as $t) {
+                $service = VipTicketPackage::where('vip_package_id', $t['serviceId'])->first();
+                if (!$service) {
+                    return response()->json([
+                        'status'  => 0,
+                        'message' => 'Unknown service: ' . $t['serviceId'],
+                    ]);
+                }
+                // String compare to avoid float-equality surprises across
+                // currencies/locales. `package_cost` is whatever the DB
+                // returns; we treat the client value as authoritative only
+                // after this check passes.
+                if ((string) $service->package_cost !== (string) $t['ticketAmount']) {
+                    return response()->json([
+                        'status'  => 0,
+                        'message' => 'Service cost and ticket Amount mismatch!',
+                    ]);
+                }
+                if (ProducedTicket::where('ticketId', $t['ticketId'])->exists()) {
+                    return response()->json([
+                        'status'  => 0,
+                        'message' => 'Duplicate ticketId: ' . $t['ticketId'],
+                    ]);
+                }
+                $resolved[] = [
+                    't'       => $t,
+                    'service' => $service,
+                ];
+            }
+
+            // TODO(payment): insert the payment-verification step here, e.g.
+            //   if (!$this->verifyPayment($request->input('paymentReference'))) {
+            //       return response()->json(['status' => 0, 'message' => 'Payment required']);
+            //   }
+
+            // produced_tickets.bookingId has a NOT NULL + FOREIGN KEY
+            // constraint pointing at vip_ticket_bookings.ticket_booking_id.
+            // The agent/USSD flows create a real booking row first, then
+            // produce tickets against it. For self-service we have no real
+            // booking, so we mint a synthetic booking row here and share
+            // its id across every ticket in this submission. The validator
+            // still looks up by ticketId, so bookingId only matters for
+            // referential integrity + reporting, not for scanning.
+            $syntheticBookingId = (string) Str::uuid();
+            $totalAmount = 0;
+            foreach ($resolved as $r) {
+                $totalAmount += (float) $r['service']->package_cost;
+            }
+            $firstService = $resolved[0]['service'];
+
+            // The vip_ticket_bookings schema is heavily constrained:
+            //   - booked_package    NOT NULL, FK -> vip_ticket_packages
+            //   - gfs_code_mapping  NOT NULL
+            //   - payment_deadline  NOT NULL
+            //   - ticket_issued     UNIQUE (so we leave NULL on synthetic rows;
+            //     the existing flows treat this as an SMS-issued flag)
+            //   - control_number    UNIQUE (nullable; leave NULL)
+            //   - requestId         UNIQUE (nullable; leave NULL)
+            // For self-service we anchor the booking to the first ticket's
+            // package so the FK is satisfied, and use today as the
+            // payment_deadline since the ticket is being issued immediately.
+            $activeEventId = events::where('event_status', 1)->value('event_id');
+            VipTicketBookings::create([
+                'ticket_booking_id' => $syntheticBookingId,
+                'booked_package'    => $firstService->vip_package_id,
+                'customer_name'     => $customerName,
+                'phone_number'      => $phone,
+                // TODO(payment): set amount_paid to 0 and update on the
+                // payment provider's callback. Marking it as fully paid
+                // now keeps reports honest in this no-payment-yet phase.
+                'amount_paid'       => $totalAmount,
+                'ticket_amount'     => $totalAmount,
+                'currency'          => $firstService->currency,
+                'gfs_code_mapping'  => 'SELF_SERVICE',
+                'payment_deadline'  => date('Y-m-d'),
+                'ticket_issued_on'  => date('Y-m-d H:i:s'),
+                'ticket_status'     => 1,
+                'bookingEvent'      => $activeEventId,
+            ]);
+
+            $created = [];
+            foreach ($resolved as $r) {
+                $t       = $r['t'];
+                $service = $r['service'];
+                ProducedTicket::create([
+                    'ticketId'     => $t['ticketId'],
+                    'ticketNo'     => $t['ticketNo'],
+                    'ticketAmount' => $service->package_cost,
+                    'ticketName'   => $service->package_discriptions,
+                    'ticketStatus' => 1,
+                    'scanCount'    => 0,
+                    'customerName' => $customerName,
+                    'plateNumber'  => str_replace(' ', '', $t['plateNumber'] ?? ''),
+                    'visitDate'    => date('Y-m-d'),
+                    'bookingId'    => $syntheticBookingId,
+                ]);
+                $created[] = [
+                    'ticketId' => $t['ticketId'],
+                    'ticketNo' => $t['ticketNo'],
+                ];
+            }
+
+            return response()->json([
+                'status'  => 1,
+                'message' => 'Tickets created successfully',
+                'tickets' => $created,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status'  => 0,
+                'message' => 'ERROR: ' . $th->getMessage(),
+            ]);
+        }
+    }
+    #*********** END CREATE CONSUMER TRANSACTION **********#
 }

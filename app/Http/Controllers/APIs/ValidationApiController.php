@@ -53,6 +53,12 @@ class ValidationApiController extends Controller
             if (str_starts_with($qrcode, 'SAMS|')) {
                 // Exhibition badge: strip prefix, keep member_id
                 $id = substr($qrcode, 5);
+            } elseif (str_starts_with($qrcode, 'ETAC|')) {
+                // Signed POS ticket: ETAC|YYYYMMDD|uuid|sig. The signature is
+                // for offline (hub) verification only — server validates by the
+                // bare uuid exactly like a legacy POS ticket. Strip to segment 3.
+                $parts = explode('|', $qrcode);
+                $id    = $parts[2] ?? $qrcode;
             } elseif (preg_match('/^(TICKET|VIP)\|/', $qrcode)) {
                 // Smart ticket format — keep TYPE|DATE|UUID, strip optional |secret
                 $parts = explode('|', $qrcode);
@@ -479,6 +485,38 @@ class ValidationApiController extends Controller
     }
     # *********** END OPEN GATE ************* #
 
+
+    /**
+     * Snapshot of server-issued (online / MPESA / web) tickets so a LAN
+     * hub can validate them while fully offline. Read-only; does not
+     * mutate any ticket. POS tickets are NOT returned — they are verified
+     * offline by HMAC signature instead. The hub calls this while it
+     * still has internet, then serves the cached set to scanners.
+     */
+    public function todayTickets(Request $request)
+    {
+        $event = events::where('event_status', 1)->first();
+        $tickets = ProducedTicket::where('ticketStatus', 1)
+            ->get(['ticketId', 'ticketNo', 'scanCount', 'lastScanTime', 'visitDate', 'ticketName', 'ticketAmount'])
+            ->map(function ($t) {
+                return [
+                    'ticketId' => $t->ticketId,
+                    'ticketNo' => $t->ticketNo,
+                    'scanCount' => (int) $t->scanCount,
+                    'lastScanAt' => $this->parseLastScanAt($t->lastScanTime),
+                    'visitDate' => $t->visitDate,
+                    'ticketName' => $t->ticketName,
+                    'ticketAmount' => $t->ticketAmount,
+                ];
+            });
+        return response()->json([
+            'status' => 1,
+            'eventId' => $event ? $event->event_id : null,
+            'serverTime' => time(),
+            'count' => $tickets->count(),
+            'tickets' => $tickets,
+        ], 200);
+    }
 
     // Parse lastScanTime stored as 'd-m-Y H:i:s' (or old 'd-m-Y h:i:s') into Unix timestamp
     private function parseLastScanAt(?string $dateStr): ?int

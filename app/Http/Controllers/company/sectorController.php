@@ -3,152 +3,202 @@
 namespace App\Http\Controllers\company;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\sectors;
-use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
-use Spatie\Permission\Models\Role;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Intervention\Image\Facades\Image;
+use Spatie\Permission\Models\Role;
 
 class sectorController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function __construct()
     {
-
         $this->middleware('auth');
     }
+
     public function index(Request $request)
     {
         if ($request->user()->cannot('Manage Sectors', Role::class)) {
             return back()->with('fail', config('Messages.401'));
         }
-        $sectors = sectors::leftJoin('users', 'sectors.userID', '=', 'users.user_uuid')
-            ->get(['sectorID', 'sectorName', 'sectorDate', 'sectorDescription', 'sectorImage', 'sectorStatus']);
-        return view('company.sector', compact('sectors'));
+
+        $search = trim((string) $request->get('search', ''));
+
+        $sectors = sectors::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($inner) use ($search) {
+                    $inner->where('sectorName', 'LIKE', '%' . $search . '%')
+                        ->orWhere('sectorDescription', 'LIKE', '%' . $search . '%');
+                });
+            })
+            ->when($request->filled('status') && in_array((string) $request->status, ['0', '1'], true), function ($query) use ($request) {
+                $query->where('sectorStatus', (int) $request->status);
+            })
+            ->orderBy('sectorName')
+            ->paginate(config('global.DATA_LIMIT'), [
+                'sectorID',
+                'sectorName',
+                'sectorDescription',
+                'sectorStatus',
+            ])
+            ->withQueryString();
+
+        return view('company.sector', compact('sectors', 'search'));
     }
 
-    public function create(Request $request){
+    public function create(Request $request)
+    {
         $search = $request->get('q');
-        $data=sectors::where(function ($query) use ($search) {
-            $query->orWhere('sectorName', 'LIKE', '%' . $search . '%');
-        })->get(['sectorID','sectorName']);
+        $data = sectors::query()
+            ->when($search, function ($query) use ($search) {
+                $query->where('sectorName', 'LIKE', '%' . $search . '%');
+            })
+            ->orderBy('sectorName')
+            ->get(['sectorID', 'sectorName']);
+
         return response()->json($data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-        try {
-            if ($request->user()->cannot('Manage Sectors', Role::class)) {
-                return back()->with('fail', config('Messages.401'));
-            }
-            //
-            $validator = Validator::make($request->all(), [
-                'sector_name' => 'required|unique:sectors,sectorName',
-                'sectorImage' => 'required|mimes:png,jpg,jpeg'
-            ]);
-            if ($validator->fails()) {
-                return back()->with('fail', implode(',', $validator->getMessageBag()->all()));
-            }
+        if ($request->user()->cannot('Manage Sectors', Role::class)) {
+            return back()->with('fail', config('Messages.401'));
+        }
 
-            $image_name = str_replace(' ', '', $request->sector_name) . date('Y') . "." . $request->sectorImage->extension(); # if available creates new sign name  
-            $image = Image::make($request->sectorImage)->resize(200, 200);
-            #---- RESIZE IMAGE -----#
-            $path = public_path('VirtualImages/');
-            $image->save($path . $image_name);
-            #---- RESIZE IMAGE -----#
+        $validator = Validator::make($request->all(), [
+            'sector_name' => 'required|string|max:255|unique:sectors,sectorName',
+            'sectorDescription' => 'nullable|string|max:2000',
+            'sectorImage' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+        ]);
+
+        if ($validator->fails()) {
+            return back()
+                ->withInput()
+                ->with('fail', $validator->errors()->first());
+        }
+
+        try {
+            $imageName = $this->storeSectorImage($request);
+
             sectors::create([
                 'sectorID' => Str::uuid(),
                 'userID' => Auth::user()->user_uuid,
-                'sectorName' => $request->sector_name,
+                'sectorName' => trim($request->sector_name),
                 'sectorDescription' => $request->sectorDescription,
-                'sectorImage' => $image_name,
+                'sectorImage' => $imageName,
                 'sectorStatus' => 1,
             ]);
+
             return back()->with('success', config('Messages.200'));
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500'));
+            return back()
+                ->withInput()
+                ->with('fail', config('Messages.500'));
         }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
-        try {
-            if ($request->user()->cannot('Manage Sectors', Role::class)) {
-                return back()->with('fail', config('Messages.401'));
-            }
-            //
-            $validator = Validator::make($request->all(), [
-                'sector_name' => 'required',
-                'sectorImage' => 'mimes:png,jpg,jpeg'
-            ]);
-            if ($validator->fails()) {
-                return back()->with('fail', implode(',', $validator->getMessageBag()->all()));
-            }
+        if ($request->user()->cannot('Manage Sectors', Role::class)) {
+            return back()->with('fail', config('Messages.401'));
+        }
 
-            $sector = sectors::find($id);
-            $image_name = $sector->sectorImage;
-            if ($request->sectorImage) {
-                File::delete(public_path('VirtualImages/' . $image_name));
-                $image_name = str_replace(' ', '', $request->sector_name) . date('Y') . "." . $request->sectorImage->extension(); # if available creates new sign name  
-                $image = Image::make($request->sectorImage)->resize(200, 200);
-                #---- RESIZE IMAGE -----#
-                $path = public_path('VirtualImages/');
-                $image->save($path . $image_name);
-                #---- RESIZE IMAGE -----#
+        $sector = sectors::find($id);
+        if (! $sector) {
+            return back()->with('fail', 'Sector not found.');
+        }
+
+        $validator = Validator::make($request->all(), [
+            'sector_name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('sectors', 'sectorName')->ignore($id, 'sectorID'),
+            ],
+            'sectorDescription' => 'nullable|string|max:2000',
+            'sectorStatus' => 'required|in:0,1',
+            'sectorImage' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+        ]);
+
+        if ($validator->fails()) {
+            return back()->with('fail', $validator->errors()->first());
+        }
+
+        try {
+            $imageName = $sector->sectorImage;
+
+            if ($request->hasFile('sectorImage')) {
+                $this->deleteSectorImage($imageName);
+                $imageName = $this->storeSectorImage($request);
             }
 
             $sector->update([
                 'userID' => Auth::user()->user_uuid,
-                'sectorName' => $request->sector_name,
+                'sectorName' => trim($request->sector_name),
                 'sectorDescription' => $request->sectorDescription,
-                'sectorImage' => $image_name,
-                'sectorStatus' => $request->sectorStatus,
-
+                'sectorImage' => $imageName,
+                'sectorStatus' => (int) $request->sectorStatus,
+                'updated_at' => now(),
             ]);
+
             return back()->with('success', config('Messages.200'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500'));
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Request $request, $id)
     {
+        if ($request->user()->cannot('Delete Sector', Role::class)) {
+            return back()->with('fail', config('Messages.401'));
+        }
+
         try {
-            if ($request->user()->cannot('Delete Sector', Role::class)) {
-                return back()->with('fail', config('Messages.401'));
-            }
             $sector = sectors::find($id);
-            File::delete(public_path('VirtualImages/' . $sector->sectorImage));
+            if (! $sector) {
+                return back()->with('fail', 'Sector not found.');
+            }
+
+            $this->deleteSectorImage($sector->sectorImage);
             $sector->delete();
+
             return back()->with('success', config('Messages.200'));
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500'));
+            return back()->with('fail', config('Messages.500') . ' ' . $th->getMessage());
+        }
+    }
+
+    private function storeSectorImage(Request $request): ?string
+    {
+        if (! $request->hasFile('sectorImage')) {
+            return null;
+        }
+
+        $imageName = str_replace(' ', '', $request->sector_name) . date('Y') . '.' . $request->sectorImage->extension();
+        $path = public_path('VirtualImages/');
+
+        if (! File::isDirectory($path)) {
+            File::makeDirectory($path, 0755, true);
+        }
+
+        Image::make($request->sectorImage)->resize(200, 200)->save($path . $imageName);
+
+        return $imageName;
+    }
+
+    private function deleteSectorImage(?string $imageName): void
+    {
+        if (! $imageName) {
+            return;
+        }
+
+        $filePath = public_path('VirtualImages/' . $imageName);
+        if (File::exists($filePath)) {
+            File::delete($filePath);
         }
     }
 }

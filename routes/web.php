@@ -16,6 +16,9 @@ Route::resource('/',HomePageController::class); // home page controller
 
 Route::get('user_manual', function () { return view('test_page'); })->name('user_manual');
 
+// 50th DITF 2026 opening ceremony timetable (live countdown)
+Route::view('ditf_timetable', 'ditf_timetable')->name('ditf_timetable');
+
 
 
 require __DIR__.'/api.php'; 

@@ -70,10 +70,18 @@ class ExhibitorJudgingController extends Controller
             return back()->with('fail', config('Messages.401'));
         }
 
-        $url = 'https://www.tantrade.go.tz/award/api/judgingCategoryApi';
-        $response = Http::get($url);
-        $sectors = $response['categories'];
+        // Source of truth = the DITF Judging app. SAMS pulls categories from it.
+        $url = env('JUDGING_CATEGORY_API', 'https://www.tantrade.go.tz/award/api/judgingCategoryApi');
+        try {
+            $response = Http::timeout(10)->get($url);
+            $sectors = $response['categories'] ?? [];
+        } catch (\Throwable $th) {
+            return back()->with('fail', 'Could not reach the Judging app to sync categories.');
+        }
+
+        $incoming = [];
         foreach ($sectors as $value) {
+            $incoming[] = $value['uuid'];
             $exist = JudgingCategory::find($value['uuid']);
             if ($exist) {
                 $exist->update([
@@ -90,6 +98,13 @@ class ExhibitorJudgingController extends Controller
                 ]);
             }
         }
+
+        // Deactivate any category no longer published by the judging app.
+        if (!empty($incoming)) {
+            JudgingCategory::whereNotIn('categoryId', $incoming)->update(['categoryStatus' => 0]);
+        }
+
+        return back()->with('success', 'Judging categories synced from the Judging app.');
     }
 
 

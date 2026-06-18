@@ -40,6 +40,7 @@ require __DIR__.'/VerificationApis.php';
 require __DIR__.'/vodacomApi.php';
 require __DIR__.'/SabasabaApp.php';
 require __DIR__.'/GovUSSD.php';
+require __DIR__.'/yasApi.php';
 #******* END API*********#
 
 #************* BACKUP *********

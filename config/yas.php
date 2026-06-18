@@ -42,7 +42,9 @@ return [
     // PushBillPay only; there is NO Heartbeat/Refund/Balance route here.
     'paths' => [
         'biller_pay'    => env('YAS_PATH_BILLER_PAY', '/TanTrade2DM-PushBillPay'),
-        'callback'      => env('YAS_PATH_CALLBACK', null),     // OUR url, registered with YAS
+        // OUR callback path (the route YAS posts back to). Register the full URL
+        // https://<domain>/api/v1/yas/callback with YAS.
+        'callback'      => env('YAS_PATH_CALLBACK', '/api/v1/yas/callback'),
         'refund'        => env('YAS_PATH_REFUND', null),       // not provisioned on this gateway
         'heartbeat'     => env('YAS_PATH_HEARTBEAT', null),    // not provisioned on this gateway
         'live_balance'  => env('YAS_PATH_LIVE_BALANCE', null), // not provisioned on this gateway

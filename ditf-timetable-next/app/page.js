@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@heroui/button";
 import { Chip } from "@heroui/chip";
 import { EVENT_DATE, events, T } from "./data";
@@ -9,10 +9,114 @@ const pad = (n) => String(n).padStart(2, "0");
 const startDate = () => new Date(`${EVENT_DATE}T09:00:00+03:00`);
 const evStart = (i) => new Date(`${EVENT_DATE}T${events[i].start}:00+03:00`);
 
+// Draw the Tanzania flag with code (green/blue triangles + black-and-yellow
+// diagonal band). Drawn on the canvas itself so getImageData isn't tainted.
+function drawTZFlag(ctx, x0, y0, W, H) {
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  ctx.clip();
+  ctx.fillStyle = "#1EB53A";
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(W, 0);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#00A3DD";
+  ctx.beginPath();
+  ctx.moveTo(W, 0);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fill();
+  const dx = W,
+    dy = -H,
+    len = Math.hypot(dx, dy),
+    ux = dx / len,
+    uy = dy / len,
+    ext = H * 0.6;
+  const ax = -ux * ext,
+    ay = H - uy * ext,
+    bx = W + ux * ext,
+    by = uy * ext;
+  ctx.strokeStyle = "#FCD116";
+  ctx.lineWidth = H * 0.36;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.stroke();
+  ctx.strokeStyle = "#000000";
+  ctx.lineWidth = H * 0.2;
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Canvas waving flag (adapted from the classic HTML-canvas flag-wave demo).
+function WavingFlag({ w = 60, h = 40, amp = 6, displayH = 26 }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const fullH = h + amp * 2;
+    canvas.width = w;
+    canvas.height = fullH;
+    const ctx = canvas.getContext("2d");
+    drawTZFlag(ctx, 0, amp, w, h);
+    const od = ctx.getImageData(0, 0, w, fullH).data;
+    const wavelength = w / 6,
+      amplitude = amp,
+      period = 200,
+      shading = 90,
+      fps = 30;
+    const id = setInterval(() => {
+      const img = ctx.getImageData(0, 0, w, fullH);
+      const d = img.data;
+      const now = Date.now() / period;
+      for (let y = 0; y < fullH; ++y) {
+        let lastO = 0;
+        for (let x = 0; x < w; ++x) {
+          const px = (y * w + x) * 4;
+          const pct = x / w;
+          const o = Math.sin(x / wavelength - now) * amplitude * pct;
+          const y2 = y + (o << 0);
+          if (y2 < 0 || y2 >= fullH) {
+            d[px + 3] = 0;
+            lastO = o;
+            continue;
+          }
+          const opx = (y2 * w + x) * 4;
+          const shade = (o - lastO) * shading;
+          d[px] = od[opx] + shade;
+          d[px + 1] = od[opx + 1] + shade;
+          d[px + 2] = od[opx + 2] + shade;
+          d[px + 3] = od[opx + 3];
+          lastO = o;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }, 1000 / fps);
+    return () => clearInterval(id);
+  }, [w, h, amp]);
+
+  return (
+    <canvas
+      ref={ref}
+      aria-label="Tanzania flag"
+      role="img"
+      style={{ height: `${displayH}px`, width: "auto", verticalAlign: "middle" }}
+    />
+  );
+}
+
 function MasterUnit({ value, label }) {
   return (
     <div className="gold-pill min-w-[82px] py-3 px-2 text-center">
-      <div className="text-3xl md:text-4xl font-bold leading-none tabular text-[#FFEE24]">
+      <div className="text-3xl md:text-4xl font-bold leading-none tabular text-[#FFBF00]">
         {value}
       </div>
       <div className="text-[11px] uppercase tracking-widest text-white/55 mt-1">
@@ -24,9 +128,12 @@ function MasterUnit({ value, label }) {
 
 export default function Page() {
   const [lang, setLang] = useState("en");
-  const [now, setNow] = useState(() => new Date());
+  // Start as null so SSR / static export and the first client render match,
+  // then fill in the live time after mount (avoids hydration mismatch).
+  const [now, setNow] = useState(null);
 
   useEffect(() => {
+    setNow(new Date());
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
@@ -34,10 +141,12 @@ export default function Page() {
   const t = T[lang];
   const start = startDate();
   const last = evStart(events.length - 1);
-  const diff = start - now;
+  const diff = now ? start - now : 0;
 
   let master;
-  if (diff > 0) {
+  if (!now) {
+    master = { d: "--", h: "--", m: "--", s: "--", msg: "" };
+  } else if (diff > 0) {
     master = {
       d: Math.floor(diff / 86400000),
       h: pad(Math.floor((diff % 86400000) / 3600000)),
@@ -52,6 +161,7 @@ export default function Page() {
   }
 
   function rowState(i) {
+    if (!now) return { kind: "upcoming", text: "" };
     const s = evStart(i);
     const next =
       i < events.length - 1 ? evStart(i + 1) : new Date(s.getTime() + 15 * 60000);
@@ -68,12 +178,18 @@ export default function Page() {
   }
 
   return (
-    <main className="min-h-screen pb-10">
-      {/* HERO */}
+    <>
+      {/* Director General — greyscale ambient background, left-anchored */}
+      <div className="dg-bg" aria-hidden="true" />
+      {/* H.E. President Samia Suluhu Hassan — greyscale, right-anchored */}
+      <div className="president-bg" aria-hidden="true" />
+      <main className="relative z-10 min-h-screen pb-10">
+        {/* HERO */}
       <header className="text-center px-4 pt-12 pb-6">
         <div className="mx-auto max-w-4xl">
-          <p className="text-sm md:text-base tracking-[0.18em] uppercase text-[#afa220] font-semibold">
-            🇹🇿 Dar es Salaam International Trade Fair
+          <p className="text-sm md:text-base tracking-[0.18em] uppercase text-[#FFBF00] font-semibold flex items-center justify-center gap-2">
+            <WavingFlag />
+            <span>Dar es Salaam International Trade Fair</span>
           </p>
           <h1 className="text-4xl md:text-6xl font-bold my-3 leading-tight">
             <span className="gold-text">50<sup>th</sup> DITF</span>
@@ -98,8 +214,8 @@ export default function Page() {
               variant={lang === "en" ? "solid" : "bordered"}
               className={
                 lang === "en"
-                  ? "bg-[#FFEE24] text-black font-semibold"
-                  : "text-[#FFEE24] border-[#afa220]"
+                  ? "bg-[#FFBF00] text-black font-semibold"
+                  : "text-[#FFBF00] border-[#FFBF00]"
               }
               onPress={() => setLang("en")}
             >
@@ -111,8 +227,8 @@ export default function Page() {
               variant={lang === "sw" ? "solid" : "bordered"}
               className={
                 lang === "sw"
-                  ? "bg-[#FFEE24] text-black font-semibold"
-                  : "text-[#FFEE24] border-[#afa220]"
+                  ? "bg-[#FFBF00] text-black font-semibold"
+                  : "text-[#FFBF00] border-[#FFBF00]"
               }
               onPress={() => setLang("sw")}
             >
@@ -128,7 +244,7 @@ export default function Page() {
           <div className="overflow-x-auto rounded-[22px]">
             <table className="table w-full">
               <thead>
-                <tr className="text-[#FFEE24] text-xs uppercase tracking-wider border-b border-[#afa220]/30">
+                <tr className="text-[#FFBF00] text-xs uppercase tracking-wider border-b border-[#FFBF00]/30">
                   <th className="w-32 bg-transparent">{t.time}</th>
                   <th className="bg-transparent">{t.prog}</th>
                   <th className="hidden md:table-cell bg-transparent">{t.resp}</th>
@@ -157,13 +273,13 @@ export default function Page() {
                         {d.r}
                       </td>
                       <td className="align-top">
-                        {st.kind === "upcoming" && (
-                          <span className="tabular font-semibold text-[#FFEE24]/80 whitespace-nowrap">
+                        {st.kind === "upcoming" && st.text && (
+                          <span className="gold-chip font-semibold text-sm">
                             {st.text}
                           </span>
                         )}
                         {st.kind === "now" && (
-                          <Chip size="sm" className="bg-[#FFEE24] text-black font-semibold">
+                          <Chip size="sm" className="bg-[#FFBF00] text-black font-semibold">
                             ● {t.now}
                           </Chip>
                         )}
@@ -185,9 +301,10 @@ export default function Page() {
         </p>
       </section>
 
-      <footer className="text-center py-6 px-4 text-[#afa220] text-sm">
+      <footer className="text-center py-6 px-4 text-[#FFBF00] text-sm">
         “Dar es Salaam International Trade Fair · SabaSaba · Pride of Tanzania”
       </footer>
-    </main>
+      </main>
+    </>
   );
 }

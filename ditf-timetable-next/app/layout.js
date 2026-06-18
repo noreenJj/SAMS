@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="light" className="light">
+    <html lang="en" data-theme="dark" className="dark">
       <head>
         <link
           rel="stylesheet"

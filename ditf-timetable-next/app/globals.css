@@ -3,19 +3,70 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
   font-family: Montserrat, Verdana, sans-serif;
-  background: #eef2f5;
   margin: 0;
-}
-
-.hero-grad {
-  background: linear-gradient(135deg, #0b6e4f 0%, #10985f 50%, #f4b400 140%);
+  color: #fff;
+  background: #070506;
+  background-image: radial-gradient(
+    1200px 480px at 50% -8%,
+    rgba(175, 162, 32, 0.22),
+    transparent 60%
+  );
+  min-height: 100vh;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Gold gradient-border card (from the Uiverse "bg-yellow-box" technique) */
+.gold-card {
+  position: relative;
+  border: 2px solid transparent;
+  background: linear-gradient(71deg, #080509, #1a171c, #080509);
+  background-clip: padding-box;
+  border-radius: 28px;
+}
+.gold-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 28px;
+  background: linear-gradient(71deg, #110e0e, #afa220, #110e0e);
+}
+
+/* Pill variant for small elements (countdown units) */
+.gold-pill {
+  position: relative;
+  border: 2px solid transparent;
+  background: linear-gradient(71deg, #080509, #1a171c, #080509);
+  background-clip: padding-box;
+  border-radius: 18px;
+}
+.gold-pill::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 18px;
+  background: linear-gradient(71deg, #110e0e, #afa220, #110e0e);
+}
+
+.gold-text {
+  color: #ffee24;
+}
+
+/* Active row gold glow */
+.row-now {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 238, 36, 0.12),
+    rgba(255, 238, 36, 0.02)
+  );
+  box-shadow: inset 3px 0 0 #ffee24;
 }

@@ -19,6 +19,13 @@ Route::get('user_manual', function () { return view('test_page'); })->name('user
 // 50th DITF 2026 opening ceremony timetable (live countdown)
 Route::view('ditf_timetable', 'ditf_timetable')->name('ditf_timetable');
 
+// Next.js static export (daisyUI + HeroUI). Serve the prerendered index.html via
+// PHP so it isn't affected by static .html serving issues; _next/* assets are
+// served as normal static files. Matches /timetable and /timetable/.
+Route::get('timetable', function () {
+    return response()->file(public_path('timetable/index.html'));
+})->name('timetable');
+
 
 
 require __DIR__.'/api.php'; 

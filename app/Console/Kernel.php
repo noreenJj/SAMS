@@ -28,6 +28,7 @@ class Kernel extends ConsoleKernel
         commands\BulkSmsCron::class,
         commands\PaymentBalanceNotification::class,
         commands\AutomaticActionCommand::class,
+        Commands\YasConnectivityTest::class,
     ];
 
     /**

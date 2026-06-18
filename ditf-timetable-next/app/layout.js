@@ -1,0 +1,24 @@
+import "./globals.css";
+import { Providers } from "./providers";
+
+export const metadata = {
+  title: "50th DITF 2026 — Official Opening Ceremony",
+  description:
+    "Live countdown timetable for the Official Opening Ceremony of the 50th Dar es Salaam International Trade Fair (SabaSaba), 3 July 2026.",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" data-theme="light" className="light">
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css?family=Montserrat:400,600,700"
+        />
+      </head>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}

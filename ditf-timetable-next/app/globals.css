@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: Montserrat, Verdana, sans-serif;
+  background: #eef2f5;
+  margin: 0;
+}
+
+.hero-grad {
+  background: linear-gradient(135deg, #0b6e4f 0%, #10985f 50%, #f4b400 140%);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

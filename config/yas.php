@@ -27,21 +27,25 @@
 
 return [
 
-    // Full URL of the OAuth token endpoint (form-encoded password grant).
-    // LIVE/prod default (only prod is whitelisted on the VPN). IP alternatives:
-    // 41.222.176.226 / 41.222.182.200 / 41.222.182.236  (all port 8443)
-    'token_url' => env('YAS_TOKEN_URL', 'https://fintechgslb.tigo.co.tz:8443/token'),
+    // Full URL of the token endpoint. YAS provisioned CUSTOM Access Gateway
+    // routes for TanTrade (per Mussa Muyulla, MFS, 2026-06-10) - NOT the generic
+    // /token path from the spec PDF.
+    //   TEST token : https://accessgwtest.tigo.co.tz:8443/TanTrade2DM-GetToken
+    //   TEST push  : https://accessgwtest.tigo.co.tz:8443/TanTrade2DM-PushBillPay
+    // Whitelisted IPs: TEST 41.222.176.233 | LIVE 41.222.182.236 / .200 / 41.222.176.226 (all :8443)
+    'token_url' => env('YAS_TOKEN_URL', 'https://accessgwtest.tigo.co.tz:8443/TanTrade2DM-GetToken'),
 
-    // Base URL that the /API/... paths below are appended to.
-    'api_base_url' => env('YAS_API_BASE_URL', 'https://fintechgslb.tigo.co.tz:8443'),
+    // Base URL that the paths below are appended to.
+    'api_base_url' => env('YAS_API_BASE_URL', 'https://accessgwtest.tigo.co.tz:8443'),
 
-    // API paths (relative to api_base_url). Override only if YAS changes them.
+    // API paths (relative to api_base_url). This gateway exposes GetToken +
+    // PushBillPay only; there is NO Heartbeat/Refund/Balance route here.
     'paths' => [
-        'biller_pay'    => env('YAS_PATH_BILLER_PAY', '/API/BillerPayment/BillerPay'),
-        'callback'      => env('YAS_PATH_CALLBACK', null), // OUR url, registered with YAS
-        'refund'        => env('YAS_PATH_REFUND', '/API/Reverse/ReverseTransacation'),
-        'heartbeat'     => env('YAS_PATH_HEARTBEAT', '/API/Heartbeat/Heartbeat'),
-        'live_balance'  => env('YAS_PATH_LIVE_BALANCE', '/API/BillerLiveBalance/LiveBalance'),
+        'biller_pay'    => env('YAS_PATH_BILLER_PAY', '/TanTrade2DM-PushBillPay'),
+        'callback'      => env('YAS_PATH_CALLBACK', null),     // OUR url, registered with YAS
+        'refund'        => env('YAS_PATH_REFUND', null),       // not provisioned on this gateway
+        'heartbeat'     => env('YAS_PATH_HEARTBEAT', null),    // not provisioned on this gateway
+        'live_balance'  => env('YAS_PATH_LIVE_BALANCE', null), // not provisioned on this gateway
     ],
 
     // Merchant / biller credentials (provided by YAS).

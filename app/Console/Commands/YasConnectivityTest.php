@@ -43,21 +43,24 @@ class YasConnectivityTest extends Command
         if ($host = $this->option('host')) {
             $port     = $this->option('port') ?: '8443';
             $baseUrl  = "https://{$host}:{$port}";
-            $tokenUrl = $this->option('token-url') ?: "{$baseUrl}/token";
+            // Keep the configured token path (e.g. /TanTrade2DM-GetToken) instead
+            // of hardcoding /token, so --host hits the real custom route.
+            $tokenPath = parse_url((string) config('yas.token_url'), PHP_URL_PATH) ?: '/token';
+            $tokenUrl  = $this->option('token-url') ?: rtrim($baseUrl, '/') . $tokenPath;
         }
 
         $username  = config('yas.username');
         $password  = config('yas.password');
         $verify    = $this->option('insecure') ? false : (bool) config('yas.verify_ssl', false);
         $timeout   = (int) config('yas.timeout', 30);
-        $hbPath    = config('yas.paths.heartbeat', '/API/Heartbeat/Heartbeat');
-        $hbUrl     = rtrim($baseUrl, '/') . $hbPath;
+        $hbPath    = config('yas.paths.heartbeat'); // null on this gateway (no heartbeat service)
+        $hbUrl     = $hbPath ? rtrim($baseUrl, '/') . $hbPath : null;
 
         $this->line('');
         $this->info('============== YAS Debit Mandate connectivity test ==============');
         $this->line('  Base URL    : ' . $baseUrl);
         $this->line('  Token URL   : ' . $tokenUrl);
-        $this->line('  Heartbeat   : ' . $hbUrl);
+        $this->line('  Heartbeat   : ' . ($hbUrl ?: '<none - not provisioned on this gateway>'));
         $this->line('  Username    : ' . ($username ? $username : '<MISSING - set YAS_USERNAME>'));
         $this->line('  Password    : ' . ($password ? str_repeat('*', strlen($password)) : '<MISSING - set YAS_PASSWORD>'));
         $this->line('  TLS verify  : ' . ($verify ? 'true' : 'false'));
@@ -71,7 +74,9 @@ class YasConnectivityTest extends Command
         $allOk = true;
 
         // ---- 1. Heartbeat -------------------------------------------------------
-        if (! $this->option('skip-heartbeat')) {
+        // Skipped automatically when no heartbeat path is configured (this
+        // gateway only exposes GetToken + PushBillPay).
+        if (! $this->option('skip-heartbeat') && $hbUrl) {
             $allOk = $this->runHeartbeat($hbUrl, $username, $password, $verify, $timeout) && $allOk;
         }
 

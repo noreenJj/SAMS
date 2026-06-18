@@ -19,16 +19,9 @@ Route::get('user_manual', function () { return view('test_page'); })->name('user
 // 50th DITF 2026 opening ceremony timetable (live countdown)
 Route::view('ditf_timetable', 'ditf_timetable')->name('ditf_timetable');
 
-// Next.js static export (daisyUI + HeroUI). Return the prerendered index.html as a
-// normal (chunked) HTML response — same path as regular Laravel pages — so it isn't
-// affected by static-file / BinaryFileResponse serving issues. _next/* assets load
-// as normal static files. Matches /timetable and /timetable/.
-Route::get('timetable', function () {
-    $path = public_path('timetable/index.html');
-    abort_unless(is_file($path), 404);
-    return response(file_get_contents($path), 200)
-        ->header('Content-Type', 'text/html; charset=UTF-8');
-})->name('timetable');
+// Next.js static export (daisyUI + HeroUI) lives at the repo root in /timetable/
+// and is served directly by nginx as static files (docroot is the app root).
+// URL: https://tradefair.tantrade.go.tz/timetable/
 
 
 

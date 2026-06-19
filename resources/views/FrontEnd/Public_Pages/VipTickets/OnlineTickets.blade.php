@@ -157,7 +157,7 @@
                                         <tbody>
                                             <tr>
                                                 <td class=" text-left" style="font-size: 1vmax"> Ticket Type:<br>
-                                                    <select name="tickets[0][type]" class="ticket-type form-control">
+                                                    <select name="tickets[0][type]" class="ticket-type form-control" required>
                                                         <option value="">Select Type</option>
                                                         @foreach ($tickets as $type)
                                                             <option value="{{ $type->vip_package_id }}"
@@ -240,7 +240,7 @@
                     const newRow = `
             <tr >
                 <td>Ticket: 
-                    <select name="tickets[${rowCount}][type]" class="ticket-type form-control">
+                    <select name="tickets[${rowCount}][type]" class="ticket-type form-control" required>
                         <option value="">Select Type</option>
                         @foreach ($tickets as $type)
                             <option value="{{ $type->vip_package_id }}" data-cost="{{ $type->package_cost }}">

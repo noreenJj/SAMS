@@ -49,6 +49,27 @@ class OnlineTicketsController extends Controller
             if (session('phoneNumber') == null) {
                 return back()->with('fail', 'Please verify your phone number before booking tickets');
             }
+
+            $validator = Validator::make($request->all(), [
+                'tickets' => 'required|array|min:1',
+                'tickets.*.type' => 'required|exists:vip_ticket_packages,vip_package_id',
+                'tickets.*.quantity' => 'required|integer|min:1',
+                'tickets.*.ticketFor' => 'required|string',
+            ], [
+                'tickets.*.type.required' => 'Please select a ticket type for each row.',
+                'tickets.*.type.exists' => 'The selected ticket type is invalid.',
+                'tickets.*.ticketFor.required' => 'Please enter a name or plate number for each ticket.',
+            ]);
+            if ($validator->fails()) {
+                return back()->withErrors($validator)->withInput()
+                    ->with('fail', $validator->errors()->first());
+            }
+
+            $liveEvent = events::where('event_status', 1)->first();
+            if (!$liveEvent) {
+                return back()->with('fail', 'Ticket sales are not open at the moment. Please try again later.');
+            }
+
             $unpaidTickets = VipTicketBookings::where('phone_number', session('phoneNumber'))
                 ->where('ticket_booked_on', 'LIKE', '%' . date('Y') . '%')
                 ->where('amount_paid', 0)->first();
@@ -57,7 +78,7 @@ class OnlineTicketsController extends Controller
                 session(['unPayedTicket' => $unpaidTickets->ticket_booking_id]);
                 return back()->with('fail', 'You have Pending payment of TZS ' . number_format($unpaidTickets->ticket_amount) . ', Control Number: ' . $unpaidTickets->control_number . ' for the previous booking. Please pay before booking new tickets.');
             }
-            session(['liveEvent' => events::where('event_status', 1)->first()->event_id]);
+            session(['liveEvent' => $liveEvent->event_id]);
             $description = array();
             $ticketAmount = 0;
             $requestNo = Str::uuid();
@@ -107,6 +128,12 @@ class OnlineTicketsController extends Controller
             $this->OrganizeInvoice($customerId);
             return back()->with('success', 'We have received your request, we will send you control number and payment details to your phone number: ' . session('phoneNumber') . ' shortly.');
         } catch (\Throwable $th) {
+            \Log::error('Online ticket store() failed', [
+                'message' => $th->getMessage(),
+                'file' => $th->getFile(),
+                'line' => $th->getLine(),
+                'phone' => session('phoneNumber'),
+            ]);
             return back()->with('fail', config('Messages.500'));
         }
     }

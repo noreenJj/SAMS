@@ -148,47 +148,41 @@ body {
   box-shadow: inset 3px 0 0 #FFBF00;
 }
 
-/* Subtle gold shimmer that sweeps diagonally across the whole page.
-   Fixed, click-through, blended as light so it only brightens. */
-.page-shimmer {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  overflow: hidden;
+/* Shimmer text — a bright band sweeps across the letters (background-clip:text),
+   adapted from jh3y's CSS text-shimmer to the gold theme. Gold base, white-gold
+   highlight, with a rest between sweeps. */
+.shimmer-text {
+  display: inline-block;
+  background-image:
+    linear-gradient(
+      100deg,
+      transparent 36%,
+      #fff7dd 47%,
+      #ffffff 50%,
+      #ffe9a8 53%,
+      transparent 64%
+    ),
+    linear-gradient(#ffbf00, #ffbf00);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 150% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-text 6.5s ease-in-out infinite;
 }
-.page-shimmer::before {
-  content: "";
-  position: absolute;
-  top: -25%;
-  bottom: -25%;
-  left: 0;
-  width: 35%;
-  background: linear-gradient(
-    100deg,
-    transparent 0%,
-    rgba(255, 191, 0, 0.07) 42%,
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(255, 191, 0, 0.07) 58%,
-    transparent 100%
-  );
-  filter: blur(8px);
-  mix-blend-mode: screen;
-  transform: translateX(-140%) skewX(-14deg);
-  animation: page-shimmer 7s ease-in-out infinite;
-  animation-delay: 2.5s;
-}
-@keyframes page-shimmer {
+@keyframes shimmer-text {
   0% {
-    transform: translateX(-140%) skewX(-14deg);
+    background-position: 150% 0, 0 0;
   }
-  60%,
+  55%,
   100% {
-    transform: translateX(340%) skewX(-14deg);
+    background-position: -50% 0, 0 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-shimmer::before {
+  .shimmer-text {
     animation: none;
   }
 }

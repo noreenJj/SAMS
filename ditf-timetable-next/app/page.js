@@ -183,8 +183,6 @@ export default function Page() {
       <div className="dg-bg" aria-hidden="true" />
       {/* H.E. President Samia Suluhu Hassan — greyscale, right-anchored */}
       <div className="president-bg" aria-hidden="true" />
-      {/* Subtle gold shimmer sweeping across the page */}
-      <div className="page-shimmer" aria-hidden="true" />
       <main className="relative z-10 min-h-screen pb-10">
         {/* HERO */}
       <header className="text-center px-4 pt-12 pb-6">
@@ -199,7 +197,7 @@ export default function Page() {
               alt="50th DITF"
               className="h-16 md:h-24 w-auto object-contain"
             />
-            <span className="text-white">· SabaSaba 2026</span>
+            <span className="shimmer-text">· SabaSaba 2026</span>
           </h1>
           <h3 className="text-lg md:text-xl font-medium text-white/85">{t.title}</h3>
           <p className="text-sm md:text-base mt-1 text-white/45 max-w-2xl mx-auto">{t.meta}</p>
@@ -307,8 +305,10 @@ export default function Page() {
         </p>
       </section>
 
-      <footer className="text-center py-6 px-4 text-[#FFBF00] text-sm">
-        “Dar es Salaam International Trade Fair · SabaSaba · Pride of Tanzania”
+      <footer className="text-center py-6 px-4 text-sm">
+        <span className="shimmer-text">
+          “Dar es Salaam International Trade Fair · SabaSaba · Pride of Tanzania”
+        </span>
       </footer>
       </main>
     </>

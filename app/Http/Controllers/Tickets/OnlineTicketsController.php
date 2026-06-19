@@ -79,6 +79,16 @@ class OnlineTicketsController extends Controller
                 return back()->with('fail', 'You have Pending payment of TZS ' . number_format($unpaidTickets->ticket_amount) . ', Control Number: ' . $unpaidTickets->control_number . ' for the previous booking. Please pay before booking new tickets.');
             }
             session(['liveEvent' => $liveEvent->event_id]);
+
+            # Payment deadline = event end date, but never in the past
+            # (billing rejects past expire dates with code 112 "Invalid Date/Expire Date").
+            $paymentDeadline = $liveEvent->event_end_date;
+            if (!$paymentDeadline || strtotime($paymentDeadline) < strtotime('today')) {
+                $paymentDeadline = date('Y-m-d', strtotime('+14 days'));
+            } else {
+                $paymentDeadline = date('Y-m-d', strtotime($paymentDeadline));
+            }
+
             $description = array();
             $ticketAmount = 0;
             $requestNo = Str::uuid();
@@ -111,7 +121,7 @@ class OnlineTicketsController extends Controller
                 'email_address' => 'noreply@tantrade.go.tz',
                 'phone_number' => session('phoneNumber'),
                 'total_amount' => $ticketAmount,
-                'payment_deadline' => date('2025-07-13'),
+                'payment_deadline' => $paymentDeadline,
                 'booked_package' => $ticket->vip_package_id,
                 'ticket_amount' => $ticketAmount*$value['quantity'],
                 'currency' => 'TZS',

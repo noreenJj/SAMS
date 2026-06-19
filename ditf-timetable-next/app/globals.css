@@ -147,3 +147,48 @@ body {
   );
   box-shadow: inset 3px 0 0 #FFBF00;
 }
+
+/* Subtle gold shimmer that sweeps diagonally across the whole page.
+   Fixed, click-through, blended as light so it only brightens. */
+.page-shimmer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.page-shimmer::before {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 191, 0, 0.07) 42%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 191, 0, 0.07) 58%,
+    transparent 100%
+  );
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  transform: translateX(-140%) skewX(-14deg);
+  animation: page-shimmer 7s ease-in-out infinite;
+  animation-delay: 2.5s;
+}
+@keyframes page-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-14deg);
+  }
+  60%,
+  100% {
+    transform: translateX(340%) skewX(-14deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-shimmer::before {
+    animation: none;
+  }
+}

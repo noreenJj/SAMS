@@ -183,6 +183,8 @@ export default function Page() {
       <div className="dg-bg" aria-hidden="true" />
       {/* H.E. President Samia Suluhu Hassan — greyscale, right-anchored */}
       <div className="president-bg" aria-hidden="true" />
+      {/* Subtle gold shimmer sweeping across the page */}
+      <div className="page-shimmer" aria-hidden="true" />
       <main className="relative z-10 min-h-screen pb-10">
         {/* HERO */}
       <header className="text-center px-4 pt-12 pb-6">

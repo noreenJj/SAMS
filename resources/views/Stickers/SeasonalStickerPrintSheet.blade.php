@@ -25,8 +25,8 @@
             --sb-border-hover:rgba(255,255,255,0.1);
             --sb-text:        #ffffff;
             --sb-text-dim:    #9496a8;
-            --sb-accent:      #e9b731;
-            --sb-accent-rgb:  233,183,49;
+            --sb-accent:      #FFBF00;
+            --sb-accent-rgb:  255,191,0;
             --sb-accent-bg:   #2d2510;
         }
         .sidebar {
@@ -66,52 +66,44 @@
         .sb-option  { cursor: pointer; display: block; user-select: none; position: relative; }
         .sb-option input { position: absolute; opacity: 0; width: 0; height: 0; }
 
-        /* Uiverse.io yellow-gradient-border card style */
+        /* Timetable gold-pill border + shades (border-box amber gradient,
+           dark padding-box bg, inner radial glow, inset highlight + glow). */
         .sb-option-content {
             position: relative;
             display: flex; align-items: center;
             padding: 0.7em 1em;
-            background: linear-gradient(71deg, #080509, #1a171c, #080509);
-            background-clip: padding-box;
-            border: 3px solid transparent;
-            border-radius: 18px;
-            transition: all 0.25s ease;
-        }
-        .sb-option-content::after {
-            content: "";
-            position: absolute;
-            top: -3px; left: -3px; right: -3px; bottom: -3px;
-            z-index: -1;
-            border-radius: 18px;
-            background: linear-gradient(71deg, #110e0e, #3a3420, #110e0e);
-            transition: background 0.25s ease;
+            border: 1.5px solid transparent;
+            border-radius: 20px;
+            background:
+                radial-gradient(120% 80% at 50% -5%, rgba(255,191,0,0.2), transparent 58%) padding-box,
+                linear-gradient(71deg, #080509, #1a171c, #080509) padding-box,
+                linear-gradient(71deg, #110e0e, #FFBF00, #110e0e) border-box;
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.06),
+                0 8px 22px -12px rgba(255,191,0,0.4);
+            transition: transform 0.2s ease, box-shadow 0.25s ease;
         }
         .sb-option input:active + .sb-option-content { transform: scale(0.98); }
 
-        /* Hover: subtle amber glow */
-        .sb-option input:hover + .sb-option-content { transform: translateY(-1px); }
-        .sb-option input:hover + .sb-option-content::after {
-            background: linear-gradient(71deg, #110e0e, #afa220, #110e0e);
+        /* Hover: lift + a touch more glow */
+        .sb-option input:hover + .sb-option-content {
+            transform: translateY(-1px);
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.08),
+                0 10px 26px -10px rgba(255,191,0,0.55);
         }
 
-        /* Checked: vivid amber border + glow halo + accent icon */
-        .sb-option input:checked + .sb-option-content::after {
-            background: linear-gradient(71deg, #FFEE24, #FFEE24, #e9b731);
-            box-shadow: 0 0 18px rgba(255,238,36,0.35);
+        /* Selected: stronger glow + amber ring + filled accent icon */
+        .sb-option input:checked + .sb-option-content {
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.08),
+                0 0 0 1px rgba(255,191,0,0.5),
+                0 8px 26px -8px rgba(255,191,0,0.6);
         }
         .sb-option input:checked + .sb-option-content .sb-option-icon {
-            background: var(--sb-accent);
+            background: #FFBF00;
             color: #0b0c10;
         }
-
-        /* Hovering a selected option: fill gold + black text */
-        .sb-option input:checked:hover + .sb-option-content {
-            background: linear-gradient(71deg, #e9b731, #FFEE24, #e9b731);
-            color: #0b0c10;
-        }
-        .sb-option input:checked:hover + .sb-option-content .sb-option-desc { color: rgba(0,0,0,0.7); }
-        .sb-option input:checked:hover + .sb-option-content .sb-option-icon,
-        .sb-option input:checked:hover + .sb-option-content .sb-option-arrow { background: rgba(0,0,0,0.15); color: #0b0c10; }
         .sb-option-icon {
             width: 2.4em; height: 2.4em; border-radius: 10px;
             display: flex; align-items: center; justify-content: center;
@@ -282,7 +274,7 @@
         }
         .print-btn:active .content {
             box-shadow:
-                inset -1px 10px 7px -5px rgba(175, 162, 32, 0.4),
+                inset -1px 10px 7px -5px rgba(255,191,0, 0.4),
                 inset 0px -3px 7px 0px var(--amber-200);
         }
         .print-btn:active .outline { opacity: 0; }

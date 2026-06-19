@@ -197,7 +197,7 @@ export default function Page() {
               alt="50th DITF"
               className="h-16 md:h-24 w-auto object-contain"
             />
-            <span className="shimmer-text">· SabaSaba 2026</span>
+            <span className="text-white">· SabaSaba 2026</span>
           </h1>
           <h3 className="text-lg md:text-xl font-medium text-white/85">{t.title}</h3>
           <p className="text-sm md:text-base mt-1 text-white/45 max-w-2xl mx-auto">{t.meta}</p>

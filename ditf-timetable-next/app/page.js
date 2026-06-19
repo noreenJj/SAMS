@@ -191,9 +191,13 @@ export default function Page() {
             <WavingFlag />
             <span>Dar es Salaam International Trade Fair</span>
           </p>
-          <h1 className="text-4xl md:text-6xl font-bold my-3 leading-tight">
-            <span className="gold-text">50<sup>th</sup> DITF</span>
-            <span className="text-white"> · SabaSaba 2026</span>
+          <h1 className="text-4xl md:text-6xl font-bold my-3 leading-tight flex items-center justify-center gap-3 flex-wrap">
+            <img
+              src="/timetable/50th.png"
+              alt="50th DITF"
+              className="h-16 md:h-24 w-auto object-contain"
+            />
+            <span className="text-white">· SabaSaba 2026</span>
           </h1>
           <h3 className="text-lg md:text-xl font-medium text-white/85">{t.title}</h3>
           <p className="text-sm md:text-base mt-1 text-white/45 max-w-2xl mx-auto">{t.meta}</p>

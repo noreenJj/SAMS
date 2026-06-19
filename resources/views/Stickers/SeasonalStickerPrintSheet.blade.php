@@ -152,12 +152,12 @@
         .print-btn .bg::before {
             filter: blur(5px); transition: all 0.3s ease;
             box-shadow:
-                -6px 5px 0 0 rgb(175 162 32 / 40%),
-                -12px 10px 0 0 rgb(175 162 32 / 30%),
-                -18px 15px 4px 0 rgb(175 162 32 / 25%),
-                -24px 20px 8px 0 rgb(175 162 32 / 15%),
-                -30px 25px 12px 0 rgb(175 162 32 / 10%),
-                -36px 30px 16px 0 rgb(175 162 32 / 6%);
+                -6px 5px 0 0 rgb(255 191 0 / 40%),
+                -12px 10px 0 0 rgb(255 191 0 / 30%),
+                -18px 15px 4px 0 rgb(255 191 0 / 25%),
+                -24px 20px 8px 0 rgb(255 191 0 / 15%),
+                -30px 25px 12px 0 rgb(255 191 0 / 10%),
+                -36px 30px 16px 0 rgb(255 191 0 / 6%);
         }
         .print-btn .wrap {
             border-radius: inherit; overflow: hidden; height: 100%;
@@ -268,9 +268,9 @@
         .print-btn:active .bg::before {
             filter: blur(5px); opacity: 0.7;
             box-shadow:
-                -6px 5px 0 0 rgb(175 162 32 / 40%),
-                -12px 10px 0 0 rgb(175 162 32 / 25%),
-                -18px 15px 4px 0 rgb(175 162 32 / 15%);
+                -6px 5px 0 0 rgb(255 191 0 / 40%),
+                -12px 10px 0 0 rgb(255 191 0 / 25%),
+                -18px 15px 4px 0 rgb(255 191 0 / 15%);
         }
         .print-btn:active .content {
             box-shadow:

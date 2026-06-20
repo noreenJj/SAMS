@@ -15,6 +15,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
           href="https://fonts.googleapis.com/css?family=Montserrat:400,600,700"
         />
+        <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/noto-sans-display-2" />
       </head>
       <body>
         <Providers>{children}</Providers>

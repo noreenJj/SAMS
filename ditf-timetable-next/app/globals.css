@@ -1,3 +1,5 @@
+@import url("https://fonts.cdnfonts.com/css/noto-sans-display-2");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -22,6 +24,12 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Kicker font — "Dar es Salaam International Trade Fair" */
+.font-tourney {
+  font-family: "Noto Sans Display", sans-serif;
+}
+
 
 /* Gold gradient-border card (from the Uiverse "bg-yellow-box" technique) */
 .gold-card {
@@ -80,18 +88,48 @@ body {
   color: #FFBF00;
 }
 
-/* H.E. President Samia Suluhu Hassan — greyscale portrait anchored to the LEFT
-   (position of honour by protocol). Photo at ditf-timetable-next/public/president.png. */
+/* Three greyscale ambient portraits framing the page:
+   - H.E. the President  — centered, in front (highest layer)
+   - Minister (Judith Kapinga) — viewer's LEFT  (H.E.'s right, by protocol)
+   - Director General — viewer's RIGHT (H.E.'s left)
+   All anchored to the bottom and faded so they blend into the dark page. */
+
+/* H.E. President Samia Suluhu Hassan — CENTER, in front. She's a head-and-shoulders
+   portrait, so we PIN HER TO THE TOP and only fade in her shoulders: her face sits
+   in the dark band above the title, and the hero text overlays her shoulders, not
+   her face. Tune --he-shift to move her up (more negative) / down. */
 .president-bg {
+  --he-shift: -2%;
+  position: fixed;
+  left: 50%;
+  top: 0;
+  height: 70vh;
+  width: 40vw;
+  max-width: 560px;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate(-50%, var(--he-shift));
+  background-image: url("/timetable/president.png");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: contain;
+  filter: grayscale(1) contrast(1.06) brightness(1.08);
+  opacity: 1;
+  /* fade her lower body so only the head-and-shoulders read at top-center */
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 92%);
+}
+/* Minister of Industry and Trade (Hon. Judith Kapinga) — viewer's LEFT. */
+.minister-bg {
   position: fixed;
   left: 0;
   top: 0;
   bottom: 0;
   width: 46vw;
   max-width: 640px;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
-  background-image: url("/timetable/president.png");
+  background-image: url("/timetable/judith.kapinga.png");
   background-repeat: no-repeat;
   background-position: left bottom;
   background-size: contain;
@@ -100,8 +138,7 @@ body {
   -webkit-mask-image: linear-gradient(to right, #000 35%, transparent 92%);
   mask-image: linear-gradient(to right, #000 35%, transparent 92%);
 }
-/* Director General — greyscale portrait anchored to the RIGHT, mirroring
-   H.E. the President on the left. Photo at ditf-timetable-next/public/dg.png. */
+/* Director General — viewer's RIGHT. */
 .dg-bg {
   position: fixed;
   right: -90px;
@@ -109,7 +146,7 @@ body {
   bottom: 0;
   width: 46vw;
   max-width: 640px;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   background-image: url("/timetable/dg.png");
   background-repeat: no-repeat;
@@ -125,16 +162,82 @@ body {
      bottom-anchored portrait sits off-screen behind the table. Re-anchor to
      the top and shrink so both leaders frame the title and stay visible. */
   .dg-bg,
-  .president-bg {
-    opacity: 0.3;
-    width: 44vw;
-    height: 42vh;
+  .president-bg,
+  .minister-bg {
+    width: 40vw;
+    height: 38vh;
     bottom: auto;
     background-position-y: top;
     background-size: contain;
   }
+  .president-bg {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  .minister-bg,
+  .dg-bg {
+    opacity: 0.26;
+  }
   .dg-bg {
     right: 0;
+  }
+}
+
+/* Desktop / large screens: the centered portrait collides with the centered hero
+   text, so use a side layout instead — H.E. the President anchored RIGHT and in
+   front, the Minister tucked just behind her on the right, and the DG on the LEFT.
+   (The centered arrangement above is kept for phones, where it looks great.) */
+@media (min-width: 769px) {
+  .president-bg {
+    left: -60px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    width: 44vw;
+    max-width: 620px;
+    transform: none;
+    background-position: left bottom;
+    opacity: 0.85;
+    /* front figure: stay solid across the overlap so she reads in front of Judith;
+       only a gentle top fade so her head blends into the dark band */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
+    mask-image: linear-gradient(to bottom, transparent, #000 18%);
+  }
+  /* Minister — now on the RIGHT (swapped with DG), enlarged to match the others */
+  .minister-bg {
+    left: auto;
+    right: -70px;
+    top: 0;
+    bottom: 0;
+    width: 48vw;
+    max-width: 660px;
+    transform: none;
+    background-position: right bottom;
+    opacity: 0.72;
+    /* drop-shadow follows her cut-out silhouette; offset left to cast onto DG
+       behind her for a sense of depth/separation */
+    filter: grayscale(1) contrast(1.06) brightness(1.08)
+      drop-shadow(26px 0 20px rgba(0, 0, 0, 0.85))
+      drop-shadow(8px 0 5px rgba(0, 0, 0, 0.8));
+    /* front figure: stay solid across the overlap with DG; only a soft top fade */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
+    mask-image: linear-gradient(to bottom, transparent, #000 18%);
+  }
+  /* DG — on the RIGHT too, tucked just behind Judith (peeking to her inner side) */
+  .dg-bg {
+    left: auto;
+    right: -70px;
+    top: 0;
+    bottom: 0;
+    width: 42vw;
+    max-width: 580px;
+    transform: translate(-38%, -12%);
+    transform-origin: right bottom;
+    background-position: right bottom;
+    opacity: 0.34;
+    -webkit-mask-image: linear-gradient(to left, #000 38%, transparent 92%);
+    mask-image: linear-gradient(to left, #000 38%, transparent 92%);
   }
 }
 

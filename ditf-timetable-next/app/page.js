@@ -181,15 +181,17 @@ export default function Page() {
     <>
       {/* Director General — greyscale ambient background, left-anchored */}
       <div className="dg-bg" aria-hidden="true" />
-      {/* H.E. President Samia Suluhu Hassan — greyscale, right-anchored */}
+      {/* Minister of Industry and Trade — tucked behind the President (rendered first) */}
+      <div className="minister-bg" aria-hidden="true" />
+      {/* H.E. President Samia Suluhu Hassan — greyscale, left-anchored, in front */}
       <div className="president-bg" aria-hidden="true" />
       <main className="relative z-10 min-h-screen pb-10">
         {/* HERO */}
       <header className="text-center px-4 pt-12 pb-6">
         <div className="mx-auto max-w-4xl">
-          <p className="text-sm md:text-base tracking-[0.18em] uppercase text-[#FFBF00] font-semibold flex items-center justify-center gap-2">
+          <p className="text-base md:text-lg tracking-[0.18em] uppercase text-[#FFBF00] font-semibold flex items-center justify-center gap-2">
             <WavingFlag />
-            <span>Dar es Salaam International Trade Fair</span>
+            <span className="font-tourney">Dar es Salaam International Trade Fair</span>
           </p>
           <h1 className="text-4xl md:text-6xl font-bold my-3 leading-tight flex items-center justify-center gap-3 flex-wrap">
             <img

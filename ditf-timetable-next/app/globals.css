@@ -157,7 +157,52 @@ body {
   -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 92%);
   mask-image: linear-gradient(to left, #000 35%, transparent 92%);
 }
+/* Balozi Waziri Salum — center-right, set deepest (behind everyone). */
+.balozi-bg {
+  position: fixed;
+  left: 30%;
+  top: 0;
+  bottom: 0;
+  width: 34vw;
+  max-width: 460px;
+  z-index: 0;
+  pointer-events: none;
+  transform: translate(12%, -35%);
+  transform-origin: center bottom;
+  background-image: url("/timetable/Balozi_Waziri_Salum.png");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: contain;
+  filter: grayscale(1) contrast(1.06) brightness(1.08);
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 24%, #000 76%, transparent);
+}
+/* Mbwasi — far RIGHT, peeking from behind Judith's right shoulder. */
+.mbwasi-bg {
+  position: fixed;
+  right: -120px;
+  top: 0;
+  bottom: 0;
+  width: 42vw;
+  max-width: 580px;
+  z-index: 1;
+  pointer-events: none;
+  background-image: url("/timetable/mbwasi.png");
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: contain;
+  filter: grayscale(1) contrast(1.06) brightness(1.08);
+  opacity: 0.32;
+  -webkit-mask-image: linear-gradient(to left, #000 38%, transparent 92%);
+  mask-image: linear-gradient(to left, #000 38%, transparent 92%);
+}
 @media (max-width: 768px) {
+  /* keep phones to the three centered portraits; hide the extra figures there */
+  .mbwasi-bg,
+  .balozi-bg {
+    display: none;
+  }
   /* On phones the hero is at the top and the long table fills the rest, so a
      bottom-anchored portrait sits off-screen behind the table. Re-anchor to
      the top and shrink so both leaders frame the title and stay visible. */
@@ -207,14 +252,14 @@ body {
   /* Minister — now on the RIGHT (swapped with DG), enlarged to match the others */
   .minister-bg {
     left: auto;
-    right: -70px;
+    right: -20px;
     top: 0;
     bottom: 0;
     width: 48vw;
     max-width: 660px;
     transform: none;
     background-position: right bottom;
-    opacity: 0.72;
+    opacity: 0.92;
     /* drop-shadow follows her cut-out silhouette; offset left to cast onto DG
        behind her for a sense of depth/separation */
     filter: grayscale(1) contrast(1.06) brightness(1.08)
@@ -238,6 +283,21 @@ body {
     opacity: 0.34;
     -webkit-mask-image: linear-gradient(to left, #000 38%, transparent 92%);
     mask-image: linear-gradient(to left, #000 38%, transparent 92%);
+  }
+  /* Mbwasi — peeking from behind Judith's RIGHT shoulder (outer side) */
+  .mbwasi-bg {
+    left: auto;
+    right: -100px;
+    top: 0;
+    bottom: 0;
+    width: 40vw;
+    max-width: 560px;
+    transform: translate(14%, -36%);
+    transform-origin: right bottom;
+    background-position: right bottom;
+    opacity: 0.42;
+    -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 90%);
+    mask-image: linear-gradient(to left, #000 30%, transparent 90%);
   }
 }
 

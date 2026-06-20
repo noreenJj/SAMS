@@ -179,9 +179,13 @@ export default function Page() {
 
   return (
     <>
-      {/* Director General — greyscale ambient background, left-anchored */}
+      {/* Balozi Waziri Salum — deepest layer, center-right */}
+      <div className="balozi-bg" aria-hidden="true" />
+      {/* Director General — greyscale ambient background */}
       <div className="dg-bg" aria-hidden="true" />
-      {/* Minister of Industry and Trade — tucked behind the President (rendered first) */}
+      {/* Mbwasi — peeking from behind Judith's right (rendered before her) */}
+      <div className="mbwasi-bg" aria-hidden="true" />
+      {/* Minister of Industry and Trade (Judith) — front of DG & Mbwasi on the right */}
       <div className="minister-bg" aria-hidden="true" />
       {/* H.E. President Samia Suluhu Hassan — greyscale, left-anchored, in front */}
       <div className="president-bg" aria-hidden="true" />
@@ -201,8 +205,8 @@ export default function Page() {
             />
             <span className="text-white">· SabaSaba 2026</span>
           </h1>
-          <h3 className="text-lg md:text-xl font-medium text-white/85">{t.title}</h3>
-          <p className="text-sm md:text-base mt-1 text-white/45 max-w-2xl mx-auto">{t.meta}</p>
+          <h3 className="text-lg md:text-xl font-medium text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.85)]">{t.title}</h3>
+          <p className="text-sm md:text-base mt-1 text-white/70 max-w-2xl mx-auto [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">{t.meta}</p>
 
           <div className="flex justify-center gap-2.5 mt-7 flex-wrap">
             <MasterUnit value={master.d} label={t.days} />

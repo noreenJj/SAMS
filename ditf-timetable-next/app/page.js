@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@heroui/button";
 import { Chip } from "@heroui/chip";
-import { EVENT_DATE, events, T } from "./data";
+import { EVENT_DATE, events, T, REGISTER_URL } from "./data";
 
 const pad = (n) => String(n).padStart(2, "0");
 const startDate = () => new Date(`${EVENT_DATE}T09:00:00+03:00`);
@@ -244,6 +244,19 @@ export default function Page() {
             >
               Kiswahili
             </Button>
+          </div>
+
+          {/* Registration — deep-links to the TANTRADE Events Portal */}
+          <div className="flex justify-center mt-6">
+            <a
+              href={REGISTER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FFBF00] px-7 py-3 text-sm md:text-base font-semibold text-black shadow-[0_8px_28px_-8px_rgba(255,191,0,0.6)] transition-transform hover:-translate-y-0.5 hover:bg-[#ffce3a]"
+            >
+              {t.reg}
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </header>

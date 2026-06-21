@@ -2,6 +2,11 @@
 // Source: "FINAL RATIBA KUFUNGUA DITF) FINAL.docx" (management's final version)
 export const EVENT_DATE = "2026-07-03";
 
+// Registration deep-link → TANTRADE Events Portal (marketinfo.tantrade.go.tz/events)
+// Public event page for the Official Opening Ceremony (registration form lives there).
+export const REGISTER_URL =
+  "https://marketinfo.tantrade.go.tz/events/official-openning-ceremony-of-the-50th-dar-es-salaam-international-3rd-july-2026trade-fair";
+
 export const events = [
   { start: "09:00", sw: { t: "3:00 - 4:00 Asubuhi", a: "Kuwasili kwa Waheshimiwa Mabalozi, Viongozi Mbalimbali wa Serikali na Sekta Binafsi na Wageni Waalikwa – Ukumbi wa Ali Hassan Mwinyi - Mbarouk Mwandoro Square", r: "Timu ya Itifaki" }, en: { t: "09:00 - 10:00 AM", a: "Arrival of Ambassadors, Government Officials, Private Sector Representatives and Invited Guests at Ali Hassan Mwinyi Hall - Mbarouk Mwandoro Square", r: "Protocol Team" } },
   { start: "10:00", sw: { t: "4:00 - 4:15 Asubuhi", a: "Kuwasili kwa Mgeni Rasmi – Uwanja wa Maonesho wa Mwl. J.K Nyerere", r: "WVB, WBV-SMZ, Makatibu Wakuu, Mwenyekiti wa Bodi na Mkurugenzi Mkuu TanTrade" }, en: { t: "10:00 - 10:15 AM", a: "Arrival of Guest of Honor at the Mwl. J.K. Nyerere Trade Fair Ground", r: "Minister for Industry and Trade, Minister for Trade and Industrial Development (Zanzibar), Permanent Secretaries, Chairperson of the Board, and TanTrade’s Director General" } },
@@ -26,6 +31,6 @@ export const events = [
 ];
 
 export const T = {
-  en: { title: "Official Opening Ceremony", meta: "Friday, 3 July 2026 · Ali Hassan Mwinyi Hall – Mbarouk Mwandoro Square, Dar es Salaam", days: "Days", hrs: "Hours", min: "Min", sec: "Sec", time: "Time", prog: "Program", resp: "Responsible", cd: "Countdown", before: "until the ceremony begins", live: "Ceremony in progress", done: "Ceremony concluded — Karibu tena!", now: "NOW", ended: "Done" },
-  sw: { title: "Sherehe ya Ufunguzi Rasmi", meta: "Ijumaa, Tarehe 3 Julai 2026 · Ukumbi wa Ali Hassan Mwinyi – Mbarouk Mwandoro Square, Dar es Salaam", days: "Siku", hrs: "Saa", min: "Dak", sec: "Sek", time: "Muda", prog: "Shughuli", resp: "Mhusika", cd: "Hesabu", before: "hadi sherehe kuanza", live: "Sherehe inaendelea", done: "Sherehe imekamilika — Karibu tena!", now: "SASA", ended: "Imeisha" },
+  en: { title: "Official Opening Ceremony", meta: "Friday, 3 July 2026 · Ali Hassan Mwinyi Hall – Mbarouk Mwandoro Square, Dar es Salaam", days: "Days", hrs: "Hours", min: "Min", sec: "Sec", time: "Time", prog: "Program", resp: "Responsible", cd: "Countdown", before: "until the ceremony begins", live: "Ceremony in progress", done: "Ceremony concluded — Karibu tena!", now: "NOW", ended: "Done", reg: "Register to Attend" },
+  sw: { title: "Sherehe ya Ufunguzi Rasmi", meta: "Ijumaa, Tarehe 3 Julai 2026 · Ukumbi wa Ali Hassan Mwinyi – Mbarouk Mwandoro Square, Dar es Salaam", days: "Siku", hrs: "Saa", min: "Dak", sec: "Sek", time: "Muda", prog: "Shughuli", resp: "Mhusika", cd: "Hesabu", before: "hadi sherehe kuanza", live: "Sherehe inaendelea", done: "Sherehe imekamilika — Karibu tena!", now: "SASA", ended: "Imeisha", reg: "Jisajili Kuhudhuria" },
 };

@@ -473,6 +473,9 @@
             font-family: Arial, sans-serif;
             color: #444444;
             transform: translateX(-50%);
+            white-space: normal;   /* allow long names to break onto new lines */
+            text-align: center;
+            line-height: 1.12;
         }
 
         .badge-group {
@@ -828,14 +831,25 @@
         // to avoid the qr-code-styling library race that made every
         // client-rendered QR scan to the same value.
         const SVG_W = 576, SVG_H = 864.16;
-        const QR_X  = 302.5, QR_Y  = 298.46, QR_SIZE = 156.49;
+        const QR_X  = 302.5, QR_SIZE = 156.49;  // QR vertical now flows a constant gap below the strip
         const QR_SCALE = 1.3;
-        const NAME_CX = 379.8,  NAME_BY = 184.31, NAME_FS = 15.65;
-        const CO_CX   = 379.8,  CO_BY   = 202,    CO_FS   = 10;
-        const STRIP_X = 267.89, STRIP_Y = 210.91, STRIP_W = 223.86, STRIP_H = 38.8;
+        const NAME_CX = 379.8,  NAME_TOP = 172,  NAME_FS = 20;   // person name — larger; anchors the stack below it
+
+        // ── Company: rendered LARGE and allowed to wrap within a fixed band.
+        //    The strip + QR below flow downward when it grows to 2+ lines. ──
+        const CO_CX    = 379.8;   // horizontal centre
+        const CO_FS    = 18;      // large — long names break onto a new line
+        const CO_BANDW = 235;     // wrap width (SVG units)
+
+        const STRIP_X = 267.89, STRIP_W = 223.86, STRIP_H = 38.8;
         const GRP_CX  = STRIP_X + STRIP_W / 2;
-        const GRP_CY  = STRIP_Y + STRIP_H / 2;
         const GRP_FS  = 21.44;
+
+        // Vertical rhythm — every gap is constant, so the stack just grows
+        // taller (into the free space below) as the company wraps to more lines.
+        const GAP_NAME_CO  = 13;   // name → company gap (SVG units)
+        const GAP_CO_STRIP = 14;   // company → strip gap (SVG units)
+        const GAP_STRIP_QR = 24;   // strip → QR gap (SVG units)
 
         function renderBadge(wrap) {
             const bW = wrap.offsetWidth;
@@ -843,32 +857,48 @@
             const scaleX = bW / SVG_W;
             const scaleY = bH / SVG_H;
 
-            const size    = Math.round(QR_SIZE * scaleX * QR_SCALE);
-            const centerX = (QR_X + QR_SIZE / 2) * scaleX;
-            const centerY = (QR_Y + QR_SIZE / 2) * scaleY;
+            // ── Name (single line) — larger; top of the flowing stack ──────
+            const nm = wrap.querySelector('.badge-name');
+            nm.style.left      = (NAME_CX * scaleX).toFixed(2) + 'px';
+            nm.style.top       = (NAME_TOP * scaleY).toFixed(2) + 'px';
+            nm.style.fontSize  = (NAME_FS * scaleX).toFixed(2) + 'px';
+            const nameBottomPx = NAME_TOP * scaleY + nm.offsetHeight;
 
-            const canvas = wrap.querySelector('.qr-canvas');
-            canvas.style.left   = Math.round(centerX - size / 2) + 'px';
-            canvas.style.top    = Math.round(centerY - size / 2) + 'px';
-            canvas.style.width  = size + 'px';
-            canvas.style.height = size + 'px';
+            // ── Company: big, centred, wraps; sits GAP_NAME_CO below name ───
+            const coTopPx = nameBottomPx + GAP_NAME_CO * scaleY;
+            const co = wrap.querySelector('.badge-company');
+            co.style.left     = (CO_CX * scaleX).toFixed(2) + 'px';
+            co.style.top      = coTopPx.toFixed(2) + 'px';
+            co.style.width    = (CO_BANDW * scaleX).toFixed(2) + 'px';
+            co.style.fontSize = (CO_FS * scaleX).toFixed(2) + 'px';
+            const coBottomPx  = coTopPx + co.offsetHeight;   // grows with line count
 
+            // ── Strip: a constant gap below the company ────────────────────
+            const stripTopPx = coBottomPx + GAP_CO_STRIP * scaleY;
+            const stripHpx   = STRIP_H * scaleY;
             const strip = wrap.querySelector('.badge-strip');
             strip.style.left            = (STRIP_X * scaleX).toFixed(2) + 'px';
-            strip.style.top             = (STRIP_Y * scaleY).toFixed(2) + 'px';
+            strip.style.top             = stripTopPx.toFixed(2) + 'px';
             strip.style.width           = (STRIP_W * scaleX).toFixed(2) + 'px';
-            strip.style.height          = (STRIP_H * scaleY).toFixed(2) + 'px';
+            strip.style.height          = stripHpx.toFixed(2) + 'px';
             strip.style.backgroundColor = wrap.dataset.stripColor;
 
-            setText(wrap.querySelector('.badge-name'),    NAME_CX, NAME_BY - NAME_FS, NAME_FS, scaleX, scaleY);
-            setText(wrap.querySelector('.badge-company'), CO_CX,   CO_BY   - CO_FS,   CO_FS,   scaleX, scaleY);
-            setText(wrap.querySelector('.badge-group'),   GRP_CX,  GRP_CY,            GRP_FS,  scaleX, scaleY);
-        }
+            // group label centred inside the strip
+            const grp = wrap.querySelector('.badge-group');
+            grp.style.left     = (GRP_CX * scaleX).toFixed(2) + 'px';
+            grp.style.top      = (stripTopPx + stripHpx / 2).toFixed(2) + 'px';
+            grp.style.fontSize = (GRP_FS * scaleX).toFixed(2) + 'px';
 
-        function setText(el, cx, cy, fs, scaleX, scaleY) {
-            el.style.left     = (cx * scaleX).toFixed(2) + 'px';
-            el.style.top      = (cy * scaleY).toFixed(2) + 'px';
-            el.style.fontSize = (fs * scaleX).toFixed(2) + 'px';
+            // ── QR: always a constant gap below the strip (gap no longer
+            //    depends on how many lines the company name wrapped to) ──────
+            const qrTopPx = stripTopPx + stripHpx + GAP_STRIP_QR * scaleY;
+            const size    = Math.round(QR_SIZE * scaleX * QR_SCALE);
+            const centerX = (QR_X + QR_SIZE / 2) * scaleX;
+            const canvas  = wrap.querySelector('.qr-canvas');
+            canvas.style.left   = Math.round(centerX - size / 2) + 'px';
+            canvas.style.top    = Math.round(qrTopPx) + 'px';
+            canvas.style.width  = size + 'px';
+            canvas.style.height = size + 'px';
         }
 
         function setPrintMode(mode) {

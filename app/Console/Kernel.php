@@ -29,6 +29,7 @@ class Kernel extends ConsoleKernel
         commands\PaymentBalanceNotification::class,
         commands\AutomaticActionCommand::class,
         Commands\YasConnectivityTest::class,
+        Commands\YasPushTest::class,
     ];
 
     /**

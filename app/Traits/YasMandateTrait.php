@@ -34,8 +34,16 @@ trait YasMandateTrait
      */
     public function getYasToken(bool $fresh = false): ?string
     {
-        if (! $fresh && ($cached = Cache::get($this->yasTokenCacheKey))) {
-            return $cached;
+        // Cache is an optimisation only - a broken/unwritable cache store must
+        // never prevent us from obtaining a token.
+        if (! $fresh) {
+            try {
+                if ($cached = Cache::get($this->yasTokenCacheKey)) {
+                    return $cached;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('YAS token cache read failed (ignoring): ' . $e->getMessage());
+            }
         }
 
         $url     = config('yas.token_url');
@@ -57,9 +65,13 @@ trait YasMandateTrait
             $expires = (int) ($response->json('expires_in') ?? 0);
 
             if ($response->successful() && $token) {
-                // Refresh 2 min early to avoid edge-of-expiry failures.
-                $ttl = $expires > 120 ? $expires - 120 : 300;
-                Cache::put($this->yasTokenCacheKey, $token, $ttl);
+                // Best-effort cache; ignore failures (e.g. unwritable storage).
+                try {
+                    $ttl = $expires > 120 ? $expires - 120 : 300;
+                    Cache::put($this->yasTokenCacheKey, $token, $ttl);
+                } catch (\Throwable $e) {
+                    Log::warning('YAS token cache write failed (continuing): ' . $e->getMessage());
+                }
                 return $token;
             }
 

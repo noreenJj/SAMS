@@ -2,7 +2,7 @@
 use App\Http\Controllers\APIs\ValidationApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('gateCollection')->middleware('monitor.events')->group(function () {
+Route::prefix('gateCollection')->group(function () {
     Route::resource('verification',ValidationApiController::class);
     // Offline LAN hub pre-sync: read-only snapshot of server-issued
     // (online/MPESA/web) tickets so the hub can validate them with no internet.

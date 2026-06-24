@@ -134,6 +134,9 @@ class ValidationApiController extends Controller
                     return response()->json([
                         'status' => 1, 'image' => '', 'company' => '',
                         'name' => $ticket->ticketName . ' (' . number_format($ticket->ticketAmount) . ') TZS',
+                        'ticket_no' => (string) $ticket->ticketNo, 'ticket_type' => (string) $ticket->ticketName,
+                        'ticket_price' => 'TZS ' . number_format($ticket->ticketAmount),
+                        'printed_by' => '', 'print_time' => (string) ($ticket->visitDate ?? ''),
                         'message' => 'VALID VIP TICKET',
                     ], 200);
                 } elseif ($ticket->scanCount > 0) {
@@ -159,6 +162,9 @@ class ValidationApiController extends Controller
                     return response()->json([
                         'status' => 1, 'image' => '', 'company' => '',
                         'name' => $ticket->ticketName . ' (' . number_format($ticket->ticketAmount) . ') TZS',
+                        'ticket_no' => (string) $ticket->ticketNo, 'ticket_type' => (string) $ticket->ticketName,
+                        'ticket_price' => 'TZS ' . number_format($ticket->ticketAmount),
+                        'printed_by' => '', 'print_time' => (string) ($ticket->visitDate ?? ''),
                         'message' => 'VALID TICKET',
                     ], 200);
                 } else {
@@ -183,6 +189,11 @@ class ValidationApiController extends Controller
                         'image' => '',
                         'company' => '',
                         'name' => 'Ticket Cost: ' . number_format($ticket->ticketAmount) . ' TZS',
+                        'ticket_no' => (string) $ticket->ticketNo,
+                        'ticket_type' => (string) $ticket->ticketName,
+                        'ticket_price' => 'TZS ' . number_format($ticket->ticketAmount),
+                        'printed_by' => '',
+                        'print_time' => (string) ($ticket->visitDate ?? ''),
                     ]);
                 } else {
                     return response()->json([
@@ -231,6 +242,11 @@ class ValidationApiController extends Controller
                     'image' => '',
                     'company' => '',
                     'name' => 'Ticket Cost: ' . number_format($transaction->ticketAmount) . ' TZS',
+                    'ticket_no' => (string) $transaction->ticketNo,
+                    'ticket_type' => (string) ($transaction->ticketDescription ?? ''),
+                    'ticket_price' => 'TZS ' . number_format($transaction->ticketAmount),
+                    'printed_by' => (string) ($transaction->printedBy ?? ''),
+                    'print_time' => (string) ($transaction->ticketUpdatedAt ?? ''),
                 ]);
             }
 
@@ -257,6 +273,11 @@ class ValidationApiController extends Controller
                             'image' => '',
                             'company' => '',
                             'name' => 'Ticket Cost: ' . number_format($tickets->ticketAmount) . ' TZS',
+                            'ticket_no' => (string) $tickets->ticketNo,
+                            'ticket_type' => (string) $tickets->ticketName,
+                            'ticket_price' => 'TZS ' . number_format($tickets->ticketAmount),
+                            'printed_by' => '',
+                            'print_time' => (string) ($tickets->visitDate ?? ''),
                         ]);
                     } else {
 

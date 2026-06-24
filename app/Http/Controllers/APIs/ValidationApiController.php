@@ -74,18 +74,29 @@ class ValidationApiController extends Controller
                 ->where('event', $eventId)->where('member_id', $id)->first();
             if ($badge) {
                 $base64_image = $badge->member_image;
-                $company = $badge->companyName; // company Name
+                $company = $badge->associateCompany ?: $badge->companyName; // matches printed badge
                 $name = $badge->first_name . ' ' . $badge->last_name; // Badge
+
+                // Group label + colours so the scanner can render the same badge
+                // template as the print. Fetched separately to avoid altering the
+                // $badge model key used by CountNoOfEntrance()->update().
+                $grp = CompanyMember::leftJoin('badge_groups', 'company_members.member_group', '=', 'badge_groups.group_id')
+                    ->where('company_members.member_id', $id)
+                    ->select('badge_groups.group_name', 'badge_groups.group_background_color', 'badge_groups.text_color')
+                    ->first();
+                $group     = $grp->group_name ?? 'EXHIBITOR';
+                $groupBg   = $grp->group_background_color ?? '#13487e';
+                $groupText = $grp->text_color ?? '#ffffff';
 
                 if ($badge->badge_status == 2) {
                     $count = $badge->scan_count;
-                    return response()->json(['status' => 2, 'image' => $base64_image, 'company' => $company, 'name' => $name, 'message' => 'BLOCKED!!'], 200);
+                    return response()->json(['status' => 2, 'image' => $base64_image, 'company' => $company, 'name' => $name, 'group_name' => $group, 'group_bg' => $groupBg, 'group_text' => $groupText, 'message' => 'BLOCKED!!'], 200);
                 } else {
                     $this->CountNoOfEntrance($badge);
                     $countType = 1; //ADULTS
                     $this->groundCount($countType);
                     $count = $badge->scan_count;
-                    return response()->json(['status' => 1, 'image' => $base64_image, 'company' => $company, 'name' => $name, 'message' => 'SCAN COUNT: ' . $count . ' TIMES'], 200);
+                    return response()->json(['status' => 1, 'image' => $base64_image, 'company' => $company, 'name' => $name, 'group_name' => $group, 'group_bg' => $groupBg, 'group_text' => $groupText, 'message' => 'SCAN COUNT: ' . $count . ' TIMES'], 200);
                 }
             }
             #********* END BADGES *************#

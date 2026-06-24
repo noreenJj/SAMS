@@ -333,9 +333,9 @@ class AppEndPointController extends Controller
     public function yasPosPush(Request $request)
     {
         try {
-            if ($this->checkTokenValidity($request['token']) == 0) {
-                return response()->json(['status' => 100, 'message' => 'Authentication Error']);
-            }
+            // Token-free by design: the POS logs in against the LAN ticketing
+            // server, so its agent token is not valid on prod. This mirrors the
+            // validate-settings-pin endpoint, which also runs without a token.
             $validator = Validator::make($request->all(), [
                 'phoneNumber' => 'required|digits:12|starts_with:255',
                 'amount'      => 'required|numeric|min:1',
@@ -404,9 +404,7 @@ class AppEndPointController extends Controller
     public function yasPosStatus(Request $request)
     {
         try {
-            if ($this->checkTokenValidity($request['token']) == 0) {
-                return response()->json(['status' => 100, 'message' => 'Authentication Error']);
-            }
+            // Token-free (same rationale as yasPosPush).
             $txn = YasTransaction::where('reference_id', $request['referenceId'])->first();
             if (! $txn) {
                 return response()->json([

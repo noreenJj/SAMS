@@ -245,7 +245,10 @@ class ValidationApiController extends Controller
                     'ticket_no' => (string) $transaction->ticketNo,
                     'ticket_type' => (string) ($transaction->ticketDescription ?? ''),
                     'ticket_price' => 'TZS ' . number_format($transaction->ticketAmount),
-                    'printed_by' => (string) ($transaction->printedBy ?? ''),
+                    // printedBy here is a user UUID, not a name — the real
+                    // "Printed by" name rides in the POS ticket's signed QR. Leave
+                    // blank so a legacy online-verified POS ticket never shows a UUID.
+                    'printed_by' => '',
                     'print_time' => (string) ($transaction->ticketUpdatedAt ?? ''),
                 ]);
             }

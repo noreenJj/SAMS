@@ -10,12 +10,15 @@ use App\Models\Tickets\PosTransaction;
 use App\Models\Tickets\ProducedTicket;
 use App\Models\Tickets\VipTicketBookings;
 use App\Models\Tickets\VipTicketPackage;
+use App\Models\Collections\YasTransaction;
+use App\Traits\YasMandateTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 class AppEndPointController extends Controller
 {
+    use YasMandateTrait; // getYasToken(), yasPushBillPay(), makeYasReference()
     #--------------- LOGIN ----------#
     public function AppLogin(Request $request)
     {
@@ -319,6 +322,109 @@ class AppEndPointController extends Controller
             return 1;
         }
         return 0;
+    }
+
+    #*********** YAS USSD PUSH FROM POS (pay-then-print) **********#
+    /**
+     * Initiate a YAS / Tigo Pesa USSD push for a POS sale. The POS calls this,
+     * then polls yasPosStatus() and only prints once the status is SUCCESS.
+     * Body: token, phoneNumber (255XXXXXXXXX), amount.
+     */
+    public function yasPosPush(Request $request)
+    {
+        try {
+            if ($this->checkTokenValidity($request['token']) == 0) {
+                return response()->json(['status' => 100, 'message' => 'Authentication Error']);
+            }
+            $validator = Validator::make($request->all(), [
+                'phoneNumber' => 'required|digits:12|starts_with:255',
+                'amount'      => 'required|numeric|min:1',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status'  => 0,
+                    'message' => implode(',', $validator->getMessageBag()->all()),
+                ]);
+            }
+
+            $referenceId = $this->makeYasReference();
+
+            $txn = YasTransaction::create([
+                'reference_id'    => $referenceId,
+                'booking_id'      => null,
+                'customer_msisdn' => $request['phoneNumber'],
+                'biller_msisdn'   => config('yas.biller_msisdn'),
+                'amount'          => $request['amount'],
+                'currency'        => 'TZS',
+                'remarks'         => 'DITF gate ticket (POS)',
+                'status'          => YasTransaction::STATUS_PENDING,
+            ]);
+
+            $result = $this->yasPushBillPay(
+                $request['phoneNumber'],
+                (float) $request['amount'],
+                $referenceId,
+                'DITF gate ticket'
+            );
+
+            $txn->update([
+                'status'           => $result['ok'] ? YasTransaction::STATUS_PUSHED : YasTransaction::STATUS_FAILED,
+                'request_payload'  => [
+                    'CustomerMSISDN' => $request['phoneNumber'],
+                    'Amount'         => $request['amount'],
+                    'ReferenceID'    => $referenceId,
+                ],
+                'response_payload' => $result['body'],
+                'response_code'    => $result['code'],
+                'error'            => $result['ok'] ? null : ($result['description'] ?? 'Push failed'),
+            ]);
+
+            if (! $result['ok']) {
+                return response()->json([
+                    'status'      => 0,
+                    'message'     => $result['description'] ?: 'Failed to send USSD push',
+                    'referenceId' => $referenceId,
+                ]);
+            }
+
+            return response()->json([
+                'status'      => 1,
+                'message'     => 'USSD push sent. Ask the customer to approve the prompt.',
+                'referenceId' => $referenceId,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json(['status' => 0, 'message' => config('Messages.500')]);
+        }
+    }
+
+    /**
+     * Poll the status of a POS YAS push by ReferenceID.
+     * Body: token, referenceId. Returns paymentStatus = PENDING|PUSHED|SUCCESS|FAILED.
+     */
+    public function yasPosStatus(Request $request)
+    {
+        try {
+            if ($this->checkTokenValidity($request['token']) == 0) {
+                return response()->json(['status' => 100, 'message' => 'Authentication Error']);
+            }
+            $txn = YasTransaction::where('reference_id', $request['referenceId'])->first();
+            if (! $txn) {
+                return response()->json([
+                    'status'        => 0,
+                    'message'       => 'Unknown reference',
+                    'paymentStatus' => 'UNKNOWN',
+                ]);
+            }
+            return response()->json([
+                'status'           => 1,
+                'paymentStatus'    => $txn->status, // PENDING | PUSHED | SUCCESS | FAILED
+                'description'      => $txn->error
+                    ?? ($txn->status === YasTransaction::STATUS_SUCCESS ? 'Payment completed' : null),
+                'mfsTransactionId' => $txn->mfs_transaction_id,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json(['status' => 0, 'message' => config('Messages.500')]);
+        }
     }
 
     #*********** CREATE CONSUMER TRANSACTION (self-service / tantradebiasharaapp) **********#

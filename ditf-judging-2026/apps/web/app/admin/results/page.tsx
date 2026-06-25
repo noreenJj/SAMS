@@ -121,7 +121,7 @@ export default function ResultsPage() {
         ))}
       </div>
 
-      <Modal isOpen={secondRound.isOpen} onOpenChange={secondRound.onOpenChange} backdrop="blur" size="lg">
+      <Modal isOpen={secondRound.isOpen} onOpenChange={secondRound.onOpenChange} backdrop="blur" size="2xl">
         <ModalContent>
           {(onClose) => {
             const noFinalists = !previewLoading && (preview?.finalists.length ?? 0) === 0;
@@ -166,14 +166,13 @@ export default function ResultsPage() {
 
                   {noFinalists && (
                     <div className="alert alert-warning text-sm">
-                      No category winners yet. Click <b>Compute results</b> on Round 1 first — there&apos;s nothing to promote.
+                      <span>No category winners yet. Click <b>Compute results</b> on Round 1 first — there&apos;s nothing to promote.</span>
                     </div>
                   )}
 
                   {noJudges && !noFinalists && (
                     <div className="alert alert-warning text-sm">
-                      ⚠ No judges are assigned to the grand final yet. You can still open the round now and
-                      assign them on the <b>Assignments</b> page — finalists appear for them immediately.
+                      <span>⚠ No judges are assigned to the grand final yet. You can still open the round now and assign them on the <b>Assignments</b> page — finalists appear for them immediately.</span>
                     </div>
                   )}
                 </ModalBody>

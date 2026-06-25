@@ -7,6 +7,8 @@ import { api, getUser } from "../../../lib/api";
 
 type Winner = { rank: number; average: number; medal: string; exhibitor: { id: string; companyName: string; standLocation?: string } };
 type CategoryResult = { category: { id: string; name: string; group: string }; winners: Winner[] };
+type Finalist = { exhibitorId: string; companyName: string; sourceCategory: string; round1Average: number };
+type Preview = { grandCategoryId: string | null; grandCategoryName: string | null; judgesAssigned: number; finalists: Finalist[] };
 
 export default function ResultsPage() {
   const [data, setData] = useState<CategoryResult[]>([]);
@@ -15,6 +17,8 @@ export default function ResultsPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const secondRound = useDisclosure();
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   function load(r = round) {
     api<CategoryResult[]>(`/results?round=${r}`).then(setData).catch(() => setData([]));
@@ -37,6 +41,19 @@ export default function ResultsPage() {
       setMsg("Compute failed (admin login required). " + e.message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function openSecondRound() {
+    setPreview(null);
+    setPreviewLoading(true);
+    secondRound.onOpen();
+    try {
+      setPreview(await api<Preview>(`/admin/second-round/finalists`));
+    } catch {
+      setPreview(null);
+    } finally {
+      setPreviewLoading(false);
     }
   }
 
@@ -70,7 +87,7 @@ export default function ResultsPage() {
             <button className={`btn btn-sm join-item ${round === 2 ? "btn-primary" : "btn-ghost"}`} onClick={() => setRound(2)}>Round 2</button>
           </div>
           {isAdmin && <Button color="secondary" size="sm" isLoading={busy} onPress={compute}>Compute results</Button>}
-          {isAdmin && <Button color="warning" size="sm" isLoading={busy} onPress={secondRound.onOpen}>Run second round</Button>}
+          {isAdmin && <Button color="warning" size="sm" isLoading={busy} onPress={openSecondRound}>Run second round</Button>}
         </div>
       </div>
 
@@ -104,26 +121,71 @@ export default function ResultsPage() {
         ))}
       </div>
 
-      <Modal isOpen={secondRound.isOpen} onOpenChange={secondRound.onOpenChange} backdrop="blur">
+      <Modal isOpen={secondRound.isOpen} onOpenChange={secondRound.onOpenChange} backdrop="blur" size="lg">
         <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalHeader>Open the second round?</ModalHeader>
-              <ModalBody>
-                <p className="text-sm text-base-content/80">
-                  This promotes each ordinary category&apos;s <b>first-winner</b> into the grand final and
-                  lets judges assigned to it start scoring round 2.
-                </p>
-                <p className="text-sm text-base-content/60">
-                  Make sure round-1 results are computed and judges are assigned to the grand final first.
-                </p>
-              </ModalBody>
-              <ModalFooter>
-                <Button variant="light" onPress={onClose}>Cancel</Button>
-                <Button color="warning" isLoading={busy} onPress={startSecondRound}>Open second round</Button>
-              </ModalFooter>
-            </>
-          )}
+          {(onClose) => {
+            const noFinalists = !previewLoading && (preview?.finalists.length ?? 0) === 0;
+            const noJudges = !previewLoading && !!preview && preview.judgesAssigned === 0;
+            return (
+              <>
+                <ModalHeader>Start the grand final?</ModalHeader>
+                <ModalBody>
+                  <p className="text-sm text-base-content/80">
+                    This takes the <b>winner of each category</b> and enters them into the final round
+                    to decide the overall champion. Judges assigned to the grand final start scoring round 2.
+                  </p>
+
+                  {previewLoading && (
+                    <div className="flex items-center gap-2 py-2 text-sm text-base-content/60">
+                      <span className="loading loading-spinner loading-sm" /> Checking finalists…
+                    </div>
+                  )}
+
+                  {!previewLoading && preview && (
+                    <div className="rounded-lg border border-base-300 bg-base-200/40 p-3 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span>Finalists to promote</span>
+                        <span className="badge badge-primary">{preview.finalists.length}</span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between">
+                        <span>Judges assigned to the grand final</span>
+                        <span className={`badge ${preview.judgesAssigned === 0 ? "badge-warning" : "badge-success"}`}>{preview.judgesAssigned}</span>
+                      </div>
+                      {preview.finalists.length > 0 && (
+                        <ul className="mt-2 max-h-40 space-y-0.5 overflow-y-auto text-xs text-base-content/70">
+                          {preview.finalists.map((f) => (
+                            <li key={f.exhibitorId} className="flex justify-between gap-3">
+                              <span className="truncate">{f.companyName}</span>
+                              <span className="shrink-0 text-base-content/40">{f.sourceCategory}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {noFinalists && (
+                    <div className="alert alert-warning text-sm">
+                      No category winners yet. Click <b>Compute results</b> on Round 1 first — there&apos;s nothing to promote.
+                    </div>
+                  )}
+
+                  {noJudges && !noFinalists && (
+                    <div className="alert alert-warning text-sm">
+                      ⚠ No judges are assigned to the grand final yet. You can still open the round now and
+                      assign them on the <b>Assignments</b> page — finalists appear for them immediately.
+                    </div>
+                  )}
+                </ModalBody>
+                <ModalFooter>
+                  <Button variant="light" onPress={onClose}>Cancel</Button>
+                  <Button color="warning" isLoading={busy} isDisabled={previewLoading || noFinalists} onPress={startSecondRound}>
+                    Start grand final
+                  </Button>
+                </ModalFooter>
+              </>
+            );
+          }}
         </ModalContent>
       </Modal>
     </div>

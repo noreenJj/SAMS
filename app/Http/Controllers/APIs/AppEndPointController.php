@@ -95,6 +95,16 @@ class AppEndPointController extends Controller
             $ticketSecret = date('dm');
             $signing = $this->activeEventSigningKey();
 
+            // Audit: which agent logged in on which device.
+            \App\Models\setting\DeviceAccessLog::record(
+                $request,
+                'login',
+                true,
+                $agent->agentId,
+                $agent->agentName,
+                optional($agentData->first())->posName
+            );
+
             return response()->json([
                 'status' => 1,
                 'user' => $agentData,

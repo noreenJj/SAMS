@@ -326,7 +326,10 @@ class ValidationApiController extends Controller
     public function validateSettingsPin(Request $request)
     {
         $submitted = (string) $request->input('pin', '');
-        return response()->json(['valid' => $submitted === self::adminPin()]);
+        $valid = $submitted === self::adminPin();
+        // Audit which device (and agent, if logged in) used the admin PIN.
+        \App\Models\setting\DeviceAccessLog::record($request, 'pin', $valid);
+        return response()->json(['valid' => $valid]);
     }
     // ── End Admin PIN ─────────────────────────────────────────────────────────
 

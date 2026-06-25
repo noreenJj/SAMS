@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { auth, requireRole } from "../auth.js";
-import { computeResults, grandFinalists } from "../services/results.js";
+import { computeResults, grandFinalists, grandFinalistIds } from "../services/results.js";
 import { syncExhibitorsFromSams } from "../services/samsSync.js";
 import { samsConfigured } from "../sams.js";
 
@@ -303,6 +303,115 @@ router.post("/second-round/start", async (req, res) => {
     finalists: finalists.length,
     judgesAssigned,
   });
+});
+
+// --- Reset (danger zone) ---
+// Granular wipe: the admin ticks exactly what to clear. Everything is scoped to
+// the event. Deleting exhibitors cascades their scores+results, so we delete
+// results/scores first to keep the per-part counts honest.
+const resetSchema = z.object({
+  scores: z.boolean().optional(),
+  results: z.boolean().optional(),
+  exhibitors: z.boolean().optional(),
+  assignments: z.boolean().optional(),
+  phase: z.enum(["REGISTRATION", "SCORING", "R1_DONE", "SECOND_ROUND", "CLOSED"]).nullable().optional(),
+});
+router.post("/reset", async (req, res) => {
+  const eventId = (req.query.event as string) || "ditf-2026";
+  const parsed = resetSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const { scores, results, exhibitors, assignments, phase } = parsed.data;
+
+  if (!scores && !results && !exhibitors && !assignments && !phase)
+    return res.status(400).json({ error: "Nothing selected to reset." });
+
+  const cleared: Record<string, number | string> = {};
+  if (results) cleared.results = (await prisma.result.deleteMany({ where: { category: { eventId } } })).count;
+  if (scores) cleared.scores = (await prisma.score.deleteMany({ where: { exhibitor: { eventId } } })).count;
+  if (exhibitors) cleared.exhibitors = (await prisma.exhibitor.deleteMany({ where: { eventId } })).count;
+  if (assignments) cleared.assignments = (await prisma.judgeAssignment.deleteMany({ where: { category: { eventId } } })).count;
+  if (phase) {
+    await prisma.event.update({ where: { id: eventId }, data: { phase } });
+    cleared.phase = phase;
+  }
+  res.json({ ok: true, cleared });
+});
+
+// --- Self-test ---
+// Runs the full judging flow (score -> rank -> second round -> grand winner) on a
+// throwaway, fully isolated event, then tears it down. Touches no real data:
+// computeResults/grandFinalists are all scoped by eventId, and the temp event id
+// is unique per run. Returns pass/fail checks like the CLI smoke test.
+router.post("/self-test", async (_req, res) => {
+  const checks: { label: string; ok: boolean }[] = [];
+  const check = (ok: unknown, label: string) => checks.push({ ok: !!ok, label });
+
+  const stamp = Date.now();
+  const evId = `__selftest_${stamp}`;
+  let userId: string | null = null;
+
+  try {
+    const rubric = await prisma.rubric.findUnique({
+      where: { code: "ORDINARY" },
+      include: { groups: { include: { items: true } } },
+    });
+    check(rubric, "ORDINARY rubric exists");
+    if (!rubric) throw new Error("ORDINARY rubric not found — seed the database first.");
+    const items = rubric.groups.flatMap((g) => g.items);
+    check(items.length > 0, "rubric has scorable items");
+
+    await prisma.event.create({
+      data: { id: evId, name: "Self-test", theme: "self-test", registrationDeadline: new Date(stamp + 86400000), phase: "SCORING" },
+    });
+    const ordinary = await prisma.category.create({ data: { eventId: evId, order: 1, name: "ST Ordinary", group: "ORDINARY", rubricId: rubric.id } });
+    const grand = await prisma.category.create({ data: { eventId: evId, order: 2, name: "ST Grand", group: "GRAND", rubricId: rubric.id } });
+    const exA = await prisma.exhibitor.create({ data: { eventId: evId, companyName: "ST Company A", categoryId: ordinary.id } });
+    const exB = await prisma.exhibitor.create({ data: { eventId: evId, companyName: "ST Company B", categoryId: ordinary.id } });
+
+    const user = await prisma.user.create({ data: { email: `__selftest_${stamp}@example.invalid`, name: "ST Judge", role: "JUDGE", password: "__selftest__" } });
+    userId = user.id;
+    const judge = await prisma.judge.create({ data: { userId: user.id, code: `ST_${stamp}` } });
+    await prisma.judgeAssignment.createMany({ data: [{ judgeId: judge.id, categoryId: ordinary.id }, { judgeId: judge.id, categoryId: grand.id }] });
+
+    // Round 1: A full marks, B partial.
+    await prisma.score.createMany({ data: items.map((it) => ({ exhibitorId: exA.id, judgeId: judge.id, rubricItemId: it.id, value: it.maxMark, round: 1 })) });
+    await prisma.score.createMany({ data: items.map((it) => ({ exhibitorId: exB.id, judgeId: judge.id, rubricItemId: it.id, value: Math.round(it.maxMark * 0.4), round: 1 })) });
+
+    await computeResults(evId, 1);
+    const r1 = await prisma.result.findMany({ where: { categoryId: ordinary.id, round: 1 }, orderBy: { rank: "asc" } });
+    check(r1[0]?.exhibitorId === exA.id && r1[0]?.rank === 1, "round 1: Company A ranked 1st");
+    check(r1[1]?.exhibitorId === exB.id && r1[1]?.rank === 2, "round 1: Company B ranked 2nd");
+    check((r1[0]?.average ?? 0) > (r1[1]?.average ?? 0), "round 1: 1st-place average beats 2nd");
+
+    const finalists = await grandFinalistIds(evId);
+    check(finalists.length === 1 && finalists[0] === exA.id, "second-round field = the first-winner (A)");
+
+    // Round 2: A re-scored in the grand final.
+    await prisma.score.createMany({ data: items.map((it) => ({ exhibitorId: exA.id, judgeId: judge.id, rubricItemId: it.id, value: Math.round(it.maxMark * 0.8), round: 2 })) });
+    await computeResults(evId, 2);
+    const r2 = await prisma.result.findMany({ where: { categoryId: grand.id, round: 2 }, orderBy: { rank: "asc" } });
+    check(r2[0]?.exhibitorId === exA.id && r2[0]?.rank === 1, "round 2: Company A wins the grand final");
+
+    const pass = checks.filter((c) => c.ok).length;
+    res.json({ ok: pass === checks.length, pass, fail: checks.length - pass, checks });
+  } catch (e: any) {
+    const pass = checks.filter((c) => c.ok).length;
+    res.status(500).json({ ok: false, pass, fail: checks.length - pass, checks, error: e.message });
+  } finally {
+    // Teardown — child → parent order. Exhibitor→Category is RESTRICT (no cascade),
+    // so the event can't be deleted until its exhibitors and categories are gone.
+    try {
+      await prisma.result.deleteMany({ where: { category: { eventId: evId } } });
+      await prisma.score.deleteMany({ where: { exhibitor: { eventId: evId } } });
+      await prisma.judgeAssignment.deleteMany({ where: { category: { eventId: evId } } });
+      await prisma.exhibitor.deleteMany({ where: { eventId: evId } });
+      await prisma.category.deleteMany({ where: { eventId: evId } });
+      await prisma.event.deleteMany({ where: { id: evId } });
+    } catch {
+      /* best-effort cleanup */
+    }
+    if (userId) await prisma.user.deleteMany({ where: { id: userId } }).catch(() => {});
+  }
 });
 
 export default router;

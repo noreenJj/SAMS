@@ -51,8 +51,10 @@ class DeviceAccessLog extends Model
                 'action' => $action,
                 'device_id' => (string) $request->input('device_id', ''),
                 'device_name' => (string) $request->input('device_name', ''),
-                'agent_id' => $agentId,
-                'agent_name' => $agentName,
+                // Fall back to agent details the (logged-in) app sends with the
+                // request — e.g. the admin-PIN call, where no token is passed.
+                'agent_id' => $agentId ?: $request->input('agent_id'),
+                'agent_name' => $agentName ?: $request->input('agent_name'),
                 'pos_name' => $posName ?: (string) $request->input('pos_name', ''),
                 'result' => $result,
                 'ip' => $request->ip(),

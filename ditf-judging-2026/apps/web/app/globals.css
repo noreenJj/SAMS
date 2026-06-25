@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  min-height: 100vh;
+}
+
+body {
+  background-color: #070506;
+  background-image: radial-gradient(
+    1200px 480px at 50% -8%,
+    rgba(255, 191, 0, 0.16),
+    transparent 60%
+  );
+  color: #ececec;
+}
+
+/* ── Shared amber gold utilities (match the DITF timetable, #FFBF00) ────── */
+.gold-text {
+  color: #ffbf00;
+}
+
+/* Gold gradient-border card */
+.gold-card {
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(71deg, #0b090c, #16131a, #0b090c) padding-box,
+    linear-gradient(71deg, #110e0e, #ffbf00, #110e0e) border-box;
+}
+
+/* Gold pill — small bordered element with a contained glow */
+.gold-pill {
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 80% at 50% -5%, rgba(255, 191, 0, 0.2), transparent 58%) padding-box,
+    linear-gradient(71deg, #0b090c, #16131a, #0b090c) padding-box,
+    linear-gradient(71deg, #110e0e, #ffbf00, #110e0e) border-box;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.06),
+    0 8px 22px -12px rgba(255, 191, 0, 0.4);
+}
+
+/* Compact gold-bordered chip */
+.gold-chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background:
+    linear-gradient(71deg, #0c0a0d, #161318) padding-box,
+    linear-gradient(71deg, #110e0e, #ffbf00, #110e0e) border-box;
+  color: #ffbf00;
+  white-space: nowrap;
+}
+
+/* ── App-wide timetable look ───────────────────────────────────────────── */
+
+/* Every daisyUI card becomes a gold-bordered dark card (the timetable look),
+   instead of a flat base-100 panel. */
+.card.bg-base-100 {
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(255, 191, 0, 0.08), transparent 60%) padding-box,
+    linear-gradient(71deg, #0b090c, #16131a, #0b090c) padding-box,
+    linear-gradient(71deg, #110e0e, #ffbf00, #110e0e) border-box;
+  box-shadow: 0 12px 34px -18px rgba(255, 191, 0, 0.35) !important;
+}
+
+/* Secondary buttons (Login / Logout) → gold-bordered dark pill,
+   like the timetable's "Kiswahili" button. */
+.btn-secondary {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(71deg, #0b090c, #16131a, #0b090c) padding-box,
+    linear-gradient(71deg, #110e0e, #ffbf00, #110e0e) border-box !important;
+  color: #ffbf00 !important;
+  box-shadow: none !important;
+}
+.btn-secondary:hover {
+  box-shadow: 0 0 18px -6px rgba(255, 191, 0, 0.55) !important;
+}

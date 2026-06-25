@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button } from "@heroui/react";
+import { Button, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure } from "@heroui/react";
 import { api, getUser } from "../../../lib/api";
 
 type Winner = { rank: number; average: number; medal: string; exhibitor: { id: string; companyName: string; standLocation?: string } };
@@ -14,6 +14,7 @@ export default function ResultsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const secondRound = useDisclosure();
 
   function load(r = round) {
     api<CategoryResult[]>(`/results?round=${r}`).then(setData).catch(() => setData([]));
@@ -40,7 +41,7 @@ export default function ResultsPage() {
   }
 
   async function startSecondRound() {
-    if (!confirm("Open the second round? This promotes each ordinary category's first-winner into the grand final and lets assigned judges start scoring round 2.")) return;
+    secondRound.onClose();
     setBusy(true);
     setMsg(null);
     try {
@@ -69,7 +70,7 @@ export default function ResultsPage() {
             <button className={`btn btn-sm join-item ${round === 2 ? "btn-primary" : "btn-ghost"}`} onClick={() => setRound(2)}>Round 2</button>
           </div>
           {isAdmin && <Button color="secondary" size="sm" isLoading={busy} onPress={compute}>Compute results</Button>}
-          {isAdmin && <Button color="warning" size="sm" isLoading={busy} onPress={startSecondRound}>Run second round</Button>}
+          {isAdmin && <Button color="warning" size="sm" isLoading={busy} onPress={secondRound.onOpen}>Run second round</Button>}
         </div>
       </div>
 
@@ -102,6 +103,29 @@ export default function ResultsPage() {
           </div>
         ))}
       </div>
+
+      <Modal isOpen={secondRound.isOpen} onOpenChange={secondRound.onOpenChange} backdrop="blur">
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader>Open the second round?</ModalHeader>
+              <ModalBody>
+                <p className="text-sm text-base-content/80">
+                  This promotes each ordinary category&apos;s <b>first-winner</b> into the grand final and
+                  lets judges assigned to it start scoring round 2.
+                </p>
+                <p className="text-sm text-base-content/60">
+                  Make sure round-1 results are computed and judges are assigned to the grand final first.
+                </p>
+              </ModalBody>
+              <ModalFooter>
+                <Button variant="light" onPress={onClose}>Cancel</Button>
+                <Button color="warning" isLoading={busy} onPress={startSecondRound}>Open second round</Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
     </div>
   );
 }

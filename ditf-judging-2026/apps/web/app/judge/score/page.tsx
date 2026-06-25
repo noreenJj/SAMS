@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Button } from "@heroui/react";
+import { Button, NumberInput } from "@heroui/react";
 import { api } from "../../../lib/api";
 
 type Item = { id: string; code: string; description: string; maxMark: number };
@@ -49,11 +49,13 @@ function ScoreSheet() {
     [groupTotals]
   );
 
-  function setItem(item: Item, raw: string) {
-    let v = Number(raw);
-    if (Number.isNaN(v)) v = 0;
-    v = Math.max(0, Math.min(item.maxMark, v));
-    setValues((prev) => ({ ...prev, [item.id]: v }));
+  function setItem(item: Item, v: number) {
+    setValues((prev) => {
+      const next = { ...prev };
+      if (Number.isNaN(v)) delete next[item.id]; // field cleared
+      else next[item.id] = Math.max(0, Math.min(item.maxMark, Math.round(v)));
+      return next;
+    });
     setSaved(false);
   }
 
@@ -101,13 +103,18 @@ function ScoreSheet() {
                 <div key={it.id} className="flex items-center gap-4 py-3">
                   <div className="flex-1 text-sm">{it.description}</div>
                   <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min={0}
-                      max={it.maxMark}
-                      value={values[it.id] ?? ""}
-                      onChange={(e) => setItem(it, e.target.value)}
-                      className="input input-bordered input-sm w-20 text-right"
+                    <NumberInput
+                      aria-label={it.description}
+                      size="sm"
+                      minValue={0}
+                      maxValue={it.maxMark}
+                      step={1}
+                      hideStepper
+                      value={values[it.id] ?? undefined}
+                      onValueChange={(v) => setItem(it, v)}
+                      formatOptions={{ useGrouping: false, maximumFractionDigits: 0 }}
+                      className="w-20"
+                      classNames={{ input: "text-right" }}
                     />
                     <span className="text-xs text-base-content/50 w-10">/ {it.maxMark}</span>
                   </div>

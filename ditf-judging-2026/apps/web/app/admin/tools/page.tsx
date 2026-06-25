@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@heroui/react";
+import { Button, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure } from "@heroui/react";
 import { api } from "../../../lib/api";
 
 type Check = { label: string; ok: boolean };
@@ -24,18 +24,20 @@ export default function ToolsPage() {
   const [test, setTest] = useState<SelfTest | null>(null);
   const [testing, setTesting] = useState(false);
 
+  const confirmReset = useDisclosure();
+
   const nothing = !results && !scores && !exhibitors && !assignments && !setPhase;
 
-  async function runReset() {
-    const parts = [
-      results && "computed results",
-      scores && "judge scores",
-      exhibitors && "exhibitors",
-      assignments && "judge assignments",
-      setPhase && `phase → ${phase}`,
-    ].filter(Boolean);
-    if (!confirm(`This will permanently change:\n\n• ${parts.join("\n• ")}\n\nThis cannot be undone. Continue?`)) return;
+  const resetParts = [
+    results && "computed results",
+    scores && "judge scores",
+    exhibitors && "exhibitors (and their scores/results)",
+    assignments && "judge assignments",
+    setPhase && `set phase → ${phase}`,
+  ].filter(Boolean) as string[];
 
+  async function runReset() {
+    confirmReset.onClose();
     setResetting(true);
     setResetMsg(null);
     try {
@@ -124,10 +126,31 @@ export default function ToolsPage() {
           {resetMsg && <div className="alert alert-info text-sm">{resetMsg}</div>}
 
           <div className="card-actions justify-end">
-            <Button color="danger" size="sm" isLoading={resetting} isDisabled={nothing} onPress={runReset}>Reset selected</Button>
+            <Button color="danger" size="sm" isLoading={resetting} isDisabled={nothing} onPress={confirmReset.onOpen}>Reset selected</Button>
           </div>
         </div>
       </div>
+
+      <Modal isOpen={confirmReset.isOpen} onOpenChange={confirmReset.onOpenChange} backdrop="blur">
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="text-error">Confirm reset</ModalHeader>
+              <ModalBody>
+                <p className="text-sm text-base-content/80">This will permanently:</p>
+                <ul className="list-disc space-y-1 pl-5 text-sm">
+                  {resetParts.map((p) => <li key={p}>{p}</li>)}
+                </ul>
+                <p className="text-sm font-medium text-error">This cannot be undone.</p>
+              </ModalBody>
+              <ModalFooter>
+                <Button variant="light" onPress={onClose}>Cancel</Button>
+                <Button color="danger" isLoading={resetting} onPress={runReset}>Reset</Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
     </div>
   );
 }

@@ -101,20 +101,20 @@ export default function ResultsPage() {
 
       {data.length === 0 && <p className="text-base-content/60">No results yet for this round.</p>}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {data.map((c) => (
           <div key={c.category.id} className="card bg-base-100 shadow">
-            <div className="card-body">
-              <h2 className="card-title text-base">{c.category.name}</h2>
-              <ul className="space-y-1">
+            <div className="card-body gap-0 p-6">
+              <h2 className="card-title mb-4 border-b border-base-300/60 pb-3 text-base">{c.category.name}</h2>
+              <ul className="divide-y divide-base-300/40">
                 {c.winners.slice(0, 3).map((w) => (
-                  <li key={w.exhibitor.id} className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2">
-                      {w.rank <= 3 && <GemPyramid size={26} variant={w.rank === 1 ? "gold" : w.rank === 2 ? "white" : "orange"} />}
+                  <li key={w.exhibitor.id} className="flex items-center justify-between gap-3 py-3">
+                    <span className="flex items-center gap-3">
+                      {w.rank <= 3 && <GemPyramid size={28} variant={w.rank === 1 ? "gold" : w.rank === 2 ? "white" : "orange"} />}
                       <span className={`badge ${medalColor(w.rank)}`}>{w.medal}</span>
-                      {w.exhibitor.companyName}
+                      <span className="leading-snug">{w.exhibitor.companyName}</span>
                     </span>
-                    <span className="font-mono text-sm">{w.average.toFixed(2)}</span>
+                    <span className="font-mono text-sm tabular-nums text-base-content/80">{w.average.toFixed(2)}</span>
                   </li>
                 ))}
               </ul>

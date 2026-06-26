@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@heroui/react";
+import { QRCodeCanvas } from "qrcode.react";
 import { api, getToken } from "../../../lib/api";
 
 type Response = {
@@ -32,10 +33,29 @@ export default function SurveyAdminPage() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [surveyUrl, setSurveyUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+  const qrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setSurveyUrl(`${window.location.origin}/survey/`);
     api<Data>("/survey/responses").then(setData).catch(() => setError("Could not load responses. Admin login required."));
   }, []);
+
+  async function copyLink() {
+    await navigator.clipboard.writeText(surveyUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
+  function downloadQr() {
+    const canvas = qrRef.current?.querySelector("canvas");
+    if (!canvas) return;
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "ditf-survey-qr.png";
+    a.click();
+  }
 
   async function downloadCsv() {
     setDownloading(true);
@@ -61,6 +81,26 @@ export default function SurveyAdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-primary">Survey responses <span className="text-base font-normal text-base-content/50">· {data.total}</span></h1>
         <Button color="secondary" size="sm" isLoading={downloading} isDisabled={data.total === 0} onPress={downloadCsv}>Export CSV</Button>
+      </div>
+
+      {/* Share — give participants the link / QR to the public form */}
+      <div className="card bg-base-100 shadow">
+        <div className="card-body flex-col gap-4 sm:flex-row sm:items-center">
+          <div ref={qrRef} className="mx-auto shrink-0 rounded-lg bg-white p-2 sm:mx-0">
+            {surveyUrl && <QRCodeCanvas value={surveyUrl} size={132} level="M" includeMargin={false} />}
+          </div>
+          <div className="flex-1 space-y-2">
+            <h2 className="card-title text-base">Share the survey</h2>
+            <p className="text-sm text-base-content/60">Participants scan the code or open the link to fill the feedback form — no login needed.</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <code className="rounded bg-base-200 px-2 py-1 text-sm break-all">{surveyUrl || "…"}</code>
+            </div>
+            <div className="flex gap-2">
+              <Button color="secondary" size="sm" onPress={copyLink}>{copied ? "Copied!" : "Copy link"}</Button>
+              <Button color="secondary" size="sm" onPress={downloadQr}>Download QR</Button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {data.total === 0 && <p className="text-base-content/60">No responses yet.</p>}

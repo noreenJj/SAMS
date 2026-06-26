@@ -2,8 +2,17 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { auth, requireRole } from "../auth.js";
+import { rateLimit } from "../rateLimit.js";
 
 const router = Router();
+
+// Generous per-IP limit: stops a script hammering the endpoint without blocking a
+// roomful of participants sharing the venue WiFi (one public IP).
+const submitLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 30,
+  message: "Umejaribu mara nyingi sana. Tafadhali subiri kidogo kisha ujaribu tena.",
+});
 
 // Allowed option values (Kiswahili) — kept server-side so submissions can't smuggle
 // arbitrary values into the rating fields.
@@ -15,6 +24,8 @@ const Q4 = ["Kanuni za Ushiriki", "Uchaguzi wa banda bora", "Mjue Jirani yako", 
 const text = (max: number) => z.string().trim().max(max);
 
 const submitSchema = z.object({
+  // Honeypot — hidden in the form, must stay empty. Bots that fill every field trip it.
+  website: text(200).optional(),
   companyName: text(200).min(1, "Jina la kampuni linahitajika"),
   participant: text(200).min(1, "Jina la mshiriki linahitajika"),
   phone: text(40).optional(),
@@ -29,10 +40,14 @@ const submitSchema = z.object({
 });
 
 // Public — submit a feedback response.
-router.post("/responses", async (req, res) => {
+router.post("/responses", submitLimiter, async (req, res) => {
   const parsed = submitSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
   const d = parsed.data;
+
+  // Honeypot tripped → pretend success, store nothing (don't tip off the bot).
+  if (d.website && d.website.trim()) return res.status(201).json({ ok: true });
+
   const saved = await prisma.surveyResponse.create({
     data: {
       companyName: d.companyName,

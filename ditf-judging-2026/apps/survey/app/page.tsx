@@ -9,6 +9,7 @@ const Q3 = ["Bora", "Nzuri", "Nzuri kiasi", "Haikidhi"];
 const Q4 = ["Kanuni za Ushiriki", "Uchaguzi wa banda bora", "Mjue Jirani yako", "Ulinzi na Usalama", "Mazingira", "Afya"];
 
 type Form = {
+  website: string; // honeypot — stays empty for real users
   companyName: string;
   participant: string;
   phone: string;
@@ -22,7 +23,7 @@ type Form = {
   q7: string;
 };
 
-const EMPTY: Form = { companyName: "", participant: "", phone: "", surveyDate: "", q4: [], q5: "", q6: "", q7: "" };
+const EMPTY: Form = { website: "", companyName: "", participant: "", phone: "", surveyDate: "", q4: [], q5: "", q6: "", q7: "" };
 
 export default function SurveyPage() {
   const [f, setF] = useState<Form>(EMPTY);
@@ -85,6 +86,18 @@ export default function SurveyPage() {
         <h1 className="text-2xl font-bold gold-text">Fomu ya Maoni ya Semina ya Awali ya Washiriki</h1>
         <p className="text-sm text-base-content/60">Maonyesho ya 50 ya Biashara ya Kimataifa ya Dar es Salaam (DITF)</p>
       </header>
+
+      {/* Honeypot — off-screen, not announced; real users never fill it. */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={f.website}
+        onChange={(e) => set("website", e.target.value)}
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+      />
 
       {error && <div className="alert alert-warning text-sm"><span>{error}</span></div>}
 

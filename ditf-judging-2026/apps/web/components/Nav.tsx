@@ -11,6 +11,7 @@ const ADMIN_LINKS = [
   { href: "/admin/users", label: "Users" },
   { href: "/admin/assignments", label: "Assignments" },
   { href: "/admin/results", label: "Results" },
+  { href: "/admin/survey", label: "Survey" },
   { href: "/admin/tools", label: "Tools" },
 ];
 const JUDGE_LINKS = [{ href: "/judge", label: "Judge" }];

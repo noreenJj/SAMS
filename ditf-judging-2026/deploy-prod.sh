@@ -19,6 +19,7 @@ SSH_USER="${SSH_USER:-tantrade-admin}"
 SSH_HOST="${SSH_HOST:-10.1.79.139}"
 DOMAIN="${DOMAIN:-tradefair.tantrade.go.tz}"
 BASE_PATH="${BASE_PATH:-/award}"
+SURVEY_PATH="${SURVEY_PATH:-/survey}"            # public feedback form (reuses the /award API)
 APP_URL="${APP_URL:-https://tradefair.tantrade.go.tz}"
 REMOTE_DIR="${REMOTE_DIR:-/var/www/tradefair.tantrade.go.tz/award-app}"   # API source on the server
 DOCROOT="${DOCROOT:-}"                                                    # auto-detected if empty
@@ -76,6 +77,18 @@ info "Building static web export (basePath=${BASE_PATH})"
 [ -f apps/web/out/index.html ] || die "Static export failed — apps/web/out/index.html missing."
 ok "Static export ready (apps/web/out)"
 
+# Survey portal — static export at /survey, posting to the same /award API.
+info "Building survey static export (basePath=${SURVEY_PATH})"
+(
+  cd apps/survey
+  export NEXT_PUBLIC_BASE_PATH="$SURVEY_PATH"
+  export NEXT_PUBLIC_API_URL="${APP_URL}${BASE_PATH}/api"
+  rm -rf .next out
+  npm run build
+)
+[ -f apps/survey/out/index.html ] || die "Survey export failed — apps/survey/out/index.html missing."
+ok "Survey export ready (apps/survey/out)"
+
 # ============================================================================
 # PROD SIDE — local is clean; now connect and deploy.
 # ============================================================================
@@ -118,7 +131,7 @@ info "Syncing API source to ${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}"
 rsh "mkdir -p '$REMOTE_DIR'"
 rsync -az --delete -e "$RSYNC_E" \
   --exclude '.git' --exclude 'node_modules' --exclude '.next' --exclude 'out' \
-  --exclude 'dist' --exclude 'apps/web' \
+  --exclude 'dist' --exclude 'apps/web' --exclude 'apps/survey' \
   --exclude 'apps/api/.env' \
   ./ "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}/"
 ok "API source synced"
@@ -200,6 +213,12 @@ rsync -az --delete -e "$RSYNC_E" apps/web/out/ "${SSH_USER}@${SSH_HOST}:~/.ditf-
 rsh_tty "sudo mkdir -p '${DOCROOT}/award' && sudo rsync -a --delete ~/.ditf-award-static/ '${DOCROOT}/award/' && rm -rf ~/.ditf-award-static && echo STATIC_DEPLOYED"
 ok "Static frontend deployed to ${DOCROOT}/award/"
 
+info "Uploading survey export"
+rsh "mkdir -p ~/.ditf-survey-static"
+rsync -az --delete -e "$RSYNC_E" apps/survey/out/ "${SSH_USER}@${SSH_HOST}:~/.ditf-survey-static/"
+rsh_tty "sudo mkdir -p '${DOCROOT}/survey' && sudo rsync -a --delete ~/.ditf-survey-static/ '${DOCROOT}/survey/' && rm -rf ~/.ditf-survey-static && echo SURVEY_DEPLOYED"
+ok "Survey portal deployed to ${DOCROOT}/survey/"
+
 # ----------------------------------------------------------------------------
 # 7) nginx: ensure /award/ + /award/api/ are configured (guarded, auto-rollback).
 # ----------------------------------------------------------------------------
@@ -256,17 +275,68 @@ REMOTE
 fi
 
 # ----------------------------------------------------------------------------
+# 7b) nginx: ensure /survey/ serves the static portal (no API proxy — it reuses
+#     /award/api). Independent + idempotent so it lands even if /award already exists.
+# ----------------------------------------------------------------------------
+info "Checking nginx routing for ${SURVEY_PATH}"
+if rsh "curl -sk -o /dev/null -w '%{http_code}' -H 'Host: ${DOMAIN}' https://localhost${SURVEY_PATH}/index.html" | grep -q '^200$'; then
+  ok "nginx already serves ${SURVEY_PATH} (skipping nginx edit)"
+else
+  warn "nginx not yet serving ${SURVEY_PATH}; attempting a guarded config insert"
+  rsh_tty "DOMAIN='${DOMAIN}' bash -s" <<'REMOTE'
+set -euo pipefail
+BLOCKS=$(cat <<'NGINX'
+
+    # --- DITF Survey portal (/survey) — inserted by deploy-prod.sh ---
+    location /survey/ {
+        index     index.html;
+        try_files $uri $uri/ =404;
+    }
+NGINX
+)
+VHOST=$(sudo grep -rlE "server_name[^;]*${DOMAIN}" /etc/nginx/sites-enabled/ /etc/nginx/conf.d/ 2>/dev/null | head -1 || true)
+[ -n "$VHOST" ] || { echo "VHOST_NOT_FOUND"; exit 41; }
+if sudo grep -q "location /survey/" "$VHOST"; then echo "ALREADY_PRESENT"; exit 0; fi
+
+BAK="${VHOST}.bak.$(date +%s)"
+sudo cp "$VHOST" "$BAK"
+echo "▶ vhost: $VHOST  (backup: $BAK)"
+
+TMP=$(mktemp)
+sudo awk -v ins="$BLOCKS" -v dom="$DOMAIN" '
+  !done && $0 ~ "server_name" && index($0, dom) { print; print ins; done=1; next }
+  { print }
+' "$VHOST" > "$TMP"
+sudo cp "$TMP" "$VHOST"; rm -f "$TMP"
+
+if sudo nginx -t; then
+  sudo systemctl reload nginx
+  echo "NGINX_RELOADED"
+else
+  echo "✗ nginx -t failed — rolling back"
+  sudo cp "$BAK" "$VHOST"
+  exit 42
+fi
+REMOTE
+  ok "nginx /survey/ block inserted and reloaded"
+fi
+
+# ----------------------------------------------------------------------------
 # 8) Verify.
 # ----------------------------------------------------------------------------
 info "Verifying"
 H_API=$(rsh "curl -sk -o /dev/null -w '%{http_code}' -H 'Host: ${DOMAIN}' https://localhost${BASE_PATH}/api/health" || true)
 H_WEB=$(rsh "curl -sk -o /dev/null -w '%{http_code}' -H 'Host: ${DOMAIN}' https://localhost${BASE_PATH}/index.html" || true)
+H_SURVEY=$(rsh "curl -sk -o /dev/null -w '%{http_code}' -H 'Host: ${DOMAIN}' https://localhost${SURVEY_PATH}/index.html" || true)
 echo "   ${BASE_PATH}/api/health  -> HTTP ${H_API:-???}"
 echo "   ${BASE_PATH}/index.html  -> HTTP ${H_WEB:-???}"
+echo "   ${SURVEY_PATH}/index.html -> HTTP ${H_SURVEY:-???}"
 [ "$H_API" = "200" ] || warn "API health did not return 200 — check: ssh ${SSH_USER}@${SSH_HOST} 'pm2 logs award-api'"
 [ "$H_WEB" = "200" ] || warn "Static index did not return 200 — check the nginx /award/ block and ${DOCROOT}/award/index.html"
+[ "$H_SURVEY" = "200" ] || warn "Survey index did not return 200 — check the nginx /survey/ block and ${DOCROOT}/survey/index.html"
 
 echo
 ok "Deploy finished."
-echo "Open: ${APP_URL}${BASE_PATH}/"
+echo "Open:   ${APP_URL}${BASE_PATH}/"
+echo "Survey: ${APP_URL}${SURVEY_PATH}/"
 if [ "$SEED" = "1" ]; then echo "Seeded demo logins: admin@tantrade.go.tz / admin123"; fi

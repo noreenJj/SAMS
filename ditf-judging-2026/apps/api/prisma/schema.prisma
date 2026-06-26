@@ -171,3 +171,21 @@ model Result {
 
   @@unique([categoryId, exhibitorId, round])
 }
+
+// DITF participants' pre-seminar feedback form ("Fomu ya Maoni"). Public submissions;
+// one row per respondent. q4 holds a JSON array of selected topics.
+model SurveyResponse {
+  id          String   @id @default(uuid())
+  companyName String
+  participant String
+  phone       String?
+  surveyDate  String?
+  q1          String? // satisfaction with the training
+  q2          String? // usefulness of the content
+  q3          String? // trainer effectiveness
+  q4          String   @default("[]") @db.Text // most useful topics (JSON array)
+  q5          String?  @db.Text // liked most
+  q6          String?  @db.Text // to improve
+  q7          String?  @db.Text // extra comments
+  createdAt   DateTime @default(now())
+}

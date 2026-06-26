@@ -110,7 +110,7 @@ export default function ResultsPage() {
                 {c.winners.slice(0, 3).map((w) => (
                   <li key={w.exhibitor.id} className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2">
-                      {w.rank === 1 && <GemPyramid size={26} />}
+                      {w.rank <= 3 && <GemPyramid size={26} variant={w.rank === 1 ? "gold" : w.rank === 2 ? "white" : "orange"} />}
                       <span className={`badge ${medalColor(w.rank)}`}>{w.medal}</span>
                       {w.exhibitor.companyName}
                     </span>

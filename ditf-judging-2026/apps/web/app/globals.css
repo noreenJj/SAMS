@@ -117,7 +117,7 @@ body {
   inset: 0;
   margin: auto;
   transform-origin: center top;
-  background: conic-gradient(from 0deg, #fff1b8, #ffbf00, #8a6200, #ffbf00, #fff1b8);
+  background: var(--pl-gradient, conic-gradient(from 0deg, #fff1b8, #ffbf00, #8a6200, #ffbf00, #fff1b8));
 }
 .pyramid-loader .wrapper .side1 { transform: rotateZ(-45deg) rotateY(90deg); }
 .pyramid-loader .wrapper .side2 { transform: rotateZ(45deg) rotateY(90deg); }
@@ -135,7 +135,7 @@ body {
   inset: 0;
   margin: auto;
   transform: rotateX(90deg) translateZ(calc(var(--pl-size, 100px) * -0.4));
-  background: #8a6200;
+  background: var(--pl-shadow, #8a6200);
   filter: blur(calc(var(--pl-size, 100px) * 0.18));
 }
 @media (prefers-reduced-motion: reduce) {

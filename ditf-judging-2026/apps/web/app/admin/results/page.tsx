@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure } from "@heroui/react";
 import { api, getUser } from "../../../lib/api";
+import { GemPyramid } from "../../../components/GemPyramid";
 
 type Winner = { rank: number; average: number; medal: string; exhibitor: { id: string; companyName: string; standLocation?: string } };
 type CategoryResult = { category: { id: string; name: string; group: string }; winners: Winner[] };
@@ -107,8 +108,9 @@ export default function ResultsPage() {
               <h2 className="card-title text-base">{c.category.name}</h2>
               <ul className="space-y-1">
                 {c.winners.slice(0, 3).map((w) => (
-                  <li key={w.exhibitor.id} className="flex items-center justify-between">
+                  <li key={w.exhibitor.id} className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2">
+                      {w.rank === 1 && <GemPyramid size={26} />}
                       <span className={`badge ${medalColor(w.rank)}`}>{w.medal}</span>
                       {w.exhibitor.companyName}
                     </span>

@@ -20,7 +20,7 @@
         'type'  => ['top' => 150, 'left' => 100, 'w' => $W],  // type + number + amount
         'cust'  => ['top' => 146.5, 'left' => 100],             // "Online Ticket" → next to "Customer:"
         'phone' => ['top' => 172.5, 'left' => 100],             // phone → next to "Phone no:"
-        'date'  => ['top' => 196.5, 'left' => 100],             // date → next to "Ticket date:"
+        'date'  => ['top' => 197, 'left' => 100],             // date → next to "Ticket date:"
         'stamp' => ['top' => 198, 'left' => 104, 'w' => 90],  // PAID / USED stamp
         'qr'    => ['top' => 290, 'left' => 0,   'w' => $W],  // QR just above END OF TICKET
     ];

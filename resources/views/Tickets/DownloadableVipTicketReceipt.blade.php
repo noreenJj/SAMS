@@ -18,7 +18,7 @@
     // ===== Overlay positions (points). Adjust to align with the template. =====
     $P = [
         'type'  => ['top' => 150, 'left' => 100, 'w' => $W],  // type + number + amount
-        'cust'  => ['top' => 140, 'left' => 135],             // "Online Ticket" → next to "Customer:"
+        'cust'  => ['top' => 120, 'left' => 125],             // "Online Ticket" → next to "Customer:"
         'phone' => ['top' => 174, 'left' => 135],             // phone → next to "Phone no:"
         'date'  => ['top' => 200, 'left' => 142],             // date → next to "Ticket date:"
         'stamp' => ['top' => 198, 'left' => 104, 'w' => 90],  // PAID / USED stamp

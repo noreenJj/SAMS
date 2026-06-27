@@ -12,7 +12,8 @@
 --}}
 @php
     $W = 298; $H = 457; // page size (pt) = receipt PNG aspect ratio
-    $bgB64 = 'data:image/png;base64,' . base64_encode(Image::make(public_path('images/receipt-template-online.png'))->encode('png'));
+    // Embed the PNG directly (no Image::make re-encode — that throws on large RGBA PNGs).
+    $bgB64 = 'data:image/png;base64,' . base64_encode(file_get_contents(public_path('images/receipt-template-online.png')));
 
     // ===== Overlay positions (points). Adjust to align with the template. =====
     $P = [

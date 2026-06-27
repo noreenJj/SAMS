@@ -36,7 +36,11 @@
         .ov { position: absolute; font-weight: bold; color: #111; line-height: 1.15; }
         .ov-type { color: #1a7a1a; }
 
-        .qr-wrap { position: absolute; left: 50%; transform: translateX(-50%); }
+        .qr-wrap {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            background: #fff; border-radius: 10px; padding: 7px;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+        }
         .qr-wrap canvas, .qr-wrap svg { width: 100% !important; height: 100% !important; display: block; }
 
         /* ── Buttons ───────────────────────────────────────────────────── */
@@ -98,7 +102,7 @@
             dotsOptions:          { color: "#000000", type: "rounded" },
             cornersSquareOptions: { color: "#000000", type: "extra-rounded" },
             cornersDotOptions:    { color: "#000000" },
-            backgroundOptions:    { color: "transparent" },
+            backgroundOptions:    { color: "#ffffff" },
             qrOptions:            { errorCorrectionLevel: "H", margin: 0 }
         });
         qr.append(document.getElementById("qr-{{ $i }}"));

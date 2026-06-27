@@ -81,7 +81,7 @@
             <div class="ov" style="top:37%;   left:35%; font-size:12.5px;">{{ date('d-m-Y', strtotime($item->ticketDate)) }}</div>
 
             {{-- Smooth QR (rendered to canvas by JS below) --}}
-            <div class="qr-wrap" id="qr-{{ $i }}" style="top:58%; width:150px; height:150px;"></div>
+            <div class="qr-wrap" id="qr-{{ $i }}" style="top:65%; width:150px; height:150px;"></div>
         </div>
 
         <div class="btns no-print">

@@ -71,7 +71,7 @@
             <div class="ov ov-type" style="top:31%; right:7%; font-size:15px; text-align:right;">
                 {{ strtoupper($item->ticketName) }} <span style="color:#111"># {{ $item->ticketNo }}</span>
             </div>
-            <div class="ov" style="top:33.5%; right:7%; font-size:13px; text-align:right;">
+            <div class="ov" style="top:34.5%; right:7%; font-size:13px; text-align:right;">
                 {{ number_format($item->ticketAmount) }} TZS
             </div>
 

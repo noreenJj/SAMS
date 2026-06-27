@@ -88,7 +88,13 @@ class VipTicketSuppyController extends Controller
                 'event_name',
                 'phone_number'
             ]);
-            $pdf = PDF::loadView('Tickets.DownloadableVipTicket',compact('tickets'))->setPaper('A6','portrait');
+            // ---- Ticket design ----
+            // NEW receipt design (background PNG + QR above END OF TICKET).
+            // To REVERT to the original, comment the receipt line and uncomment
+            // the original line below it.
+            $pdf = PDF::loadView('Tickets.DownloadableVipTicketReceipt',compact('tickets'))->setPaper([0,0,298,457]);
+            // $pdf = PDF::loadView('Tickets.DownloadableVipTicket',compact('tickets'))->setPaper('A6','portrait'); // ORIGINAL — revert
+            // ---- end ticket design ----
                      $pdf->getDomPDF('A7')->setHttpContext(
                 stream_context_create([
                     'ssl' => [

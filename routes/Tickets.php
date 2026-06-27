@@ -39,6 +39,7 @@ Route::get('car_parkings',[PublicPagesController::class,'carParking'])->name('ca
 
 Route::resource('contact_verification', ContactVerificationController::class);
 Route::resource('myTicket', VipTicketSuppyController::class);
+Route::get('ticketCard/{id}', [VipTicketSuppyController::class, 'ticketCard'])->name('ticket_card');
 Route::get('remove_ticket/{id}',[OnlineTicketsController::class,'RemoveRequest'])->name('remove_ticket');
 # --------- PUBLIC ROUTES -------#
 Route::resource('verify',VerifyTicketController::class);

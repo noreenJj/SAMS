@@ -112,6 +112,32 @@ class VipTicketSuppyController extends Controller
         }
     }
 
+    /**
+     * HTML ticket card (browser-rendered) with a smooth qr-code-styling QR and
+     * client-side Download PNG / Download PDF / Print. Additive — the PDF route
+     * show() above is untouched and stays as the fallback.
+     */
+    public function ticketCard($id)
+    {
+        try {
+            $exists = VipTicketBookings::where('ticket_booking_id', $id)->first();
+            if (!$exists) {
+                return back()->with('fail', 'Ticket not found');
+            }
+            $tickets = ProducedTicket::leftJoin('vip_ticket_bookings', 'produced_tickets.bookingId', '=', 'vip_ticket_bookings.ticket_booking_id')
+                ->leftJoin('events', 'vip_ticket_bookings.bookingEvent', '=', 'events.event_id')
+                ->where('bookingId', $id)
+                ->get([
+                    'customerName', 'ticketName', 'ticketAmount', 'ticketNo', 'control_number',
+                    'ticketDate', 'ticketStatus', 'ticketId', 'ticket_booking_id', 'serviceCode',
+                    'event_name', 'phone_number',
+                ]);
+            return view('Tickets.TicketCard', compact('tickets'));
+        } catch (\Throwable $th) {
+            return back()->with('fail', config('Messages.500'));
+        }
+    }
+
 
 
 

@@ -33,14 +33,14 @@
 
 @foreach ($tickets as $item)
     @php
-        if ($item->ticketStatus == 1) {
-            $stamp = public_path('images/paid.png');
-        } elseif ($item->ticketStatus == 0) {
-            $stamp = public_path('images/used.png');
-        } else {
-            $stamp = public_path('images/blocked.jpeg');
+        // Paid tickets already show a PAID stamp baked into the template image,
+        // so NO overlay for them. Only used (0) / blocked (2) get an overlay.
+        $stampB64 = null;
+        if ($item->ticketStatus == 0) {
+            $stampB64 = 'data:image/png;base64,' . base64_encode(file_get_contents(public_path('images/used.png')));
+        } elseif ($item->ticketStatus == 2) {
+            $stampB64 = 'data:image/jpeg;base64,' . base64_encode(file_get_contents(public_path('images/blocked.jpeg')));
         }
-        $stampB64 = 'data:image/png;base64,' . base64_encode(Image::make($stamp)->encode('png'));
     @endphp
 
     <div style="position:relative; width:{{ $W }}pt; height:{{ $H }}pt; margin:0; font-family:Arial, Helvetica, sans-serif;">
@@ -62,8 +62,10 @@
         <div style="position:absolute; top:{{ $P['phone']['top'] }}pt; left:{{ $P['phone']['left'] }}pt; font-size:11px; font-weight:bold;">{{ $item->phone_number }}</div>
         <div style="position:absolute; top:{{ $P['date']['top'] }}pt; left:{{ $P['date']['left'] }}pt; font-size:11px; font-weight:bold;">{{ date('d-m-Y', strtotime($item->ticketDate)) }}</div>
 
-        {{-- PAID / USED / blocked stamp --}}
-        <img src="{{ $stampB64 }}" style="position:absolute; top:{{ $P['stamp']['top'] }}pt; left:{{ $P['stamp']['left'] }}pt; width:{{ $P['stamp']['w'] }}pt; opacity:0.85;">
+        {{-- USED / blocked stamp only (paid tickets use the template's baked-in PAID) --}}
+        @if ($stampB64)
+            <img src="{{ $stampB64 }}" style="position:absolute; top:{{ $P['stamp']['top'] }}pt; left:{{ $P['stamp']['left'] }}pt; width:{{ $P['stamp']['w'] }}pt; opacity:0.85;">
+        @endif
 
         {{-- QR code just above END OF TICKET --}}
         <div style="position:absolute; top:{{ $P['qr']['top'] }}pt; left:{{ $P['qr']['left'] }}pt; width:{{ $P['qr']['w'] }}pt; text-align:center;">

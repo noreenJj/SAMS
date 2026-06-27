@@ -28,16 +28,21 @@
             position: relative;
             width: 380px;
             height: 583px;                 /* 380 × (1572/1024) */
-            background-image: url('{{ $bgB64 }}');
-            background-size: 100% 100%;
-            background-repeat: no-repeat;
+            overflow: hidden;
+            background: #fff;
+        }
+        /* Real <img> background — html2canvas draws this from the source image
+           at full resolution (a CSS background-image gets softened on capture). */
+        .ticket-bg {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%; z-index: 0;
         }
 
-        .ov { position: absolute; font-weight: bold; color: #111; line-height: 1.15; }
+        .ov { position: absolute; z-index: 2; font-weight: bold; color: #111; line-height: 1.15; }
         .ov-type { color: #1a7a1a; }
 
         .qr-wrap {
-            position: absolute; left: 50%; transform: translateX(-50%);
+            position: absolute; z-index: 2; left: 50%; transform: translateX(-50%);
             background: #fff; border-radius: 10px; padding: 7px;
             box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
         }
@@ -66,6 +71,7 @@
 @foreach ($tickets as $i => $item)
     <div class="card-wrap">
         <div class="ticket" id="ticket-{{ $i }}">
+            <img class="ticket-bg" src="{{ $bgB64 }}">
 
             {{-- Ticket type + number + amount (top-right) --}}
             <div class="ov ov-type" style="top:31.5%; right:7%; font-size:15px; text-align:right;">
@@ -112,7 +118,7 @@
     // ── Download a single ticket card as PNG or PDF ───────────────────────
     function dlTicket(elId, kind, name) {
         var el = document.getElementById(elId);
-        html2canvas(el, { scale: 3, backgroundColor: null, useCORS: true }).then(function (canvas) {
+        html2canvas(el, { scale: 3, backgroundColor: '#ffffff', useCORS: true, imageTimeout: 0 }).then(function (canvas) {
             if (kind === 'png') {
                 var a = document.createElement('a');
                 a.href = canvas.toDataURL('image/png');

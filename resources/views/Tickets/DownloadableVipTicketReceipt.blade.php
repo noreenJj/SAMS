@@ -52,7 +52,9 @@
         <div style="position:absolute; top:{{ $P['type']['top'] }}pt; left:{{ $P['type']['left'] }}pt; width:{{ $P['type']['w'] }}pt; text-align:center;">
             <span style="color:#1a7a1a; font-weight:bold; font-size:13px; text-transform:uppercase;">{{ $item->ticketName }}</span>
             <span style="font-weight:bold; font-size:13px;"># {{ $item->ticketNo }}</span><br>
-            <span style="font-weight:bold; font-size:11px;">{{ number_format($item->ticketAmount) }} TZS@if ($item->plateNumber) &nbsp;&middot;&nbsp;{{ $item->plateNumber }}@endif</span>
+            <span style="font-weight:bold; font-size:11px;">{{ number_format($item->ticketAmount) }} TZS
+                @if ($item->plateNumber) &nbsp;&middot;&nbsp; {{ $item->plateNumber }} @endif
+            </span>
         </div>
 
         {{-- Customer / Phone / Ticket date values (aligned to the printed labels) --}}

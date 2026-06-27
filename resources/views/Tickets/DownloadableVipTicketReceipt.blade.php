@@ -67,9 +67,9 @@
             <img src="{{ $stampB64 }}" style="position:absolute; top:{{ $P['stamp']['top'] }}pt; left:{{ $P['stamp']['left'] }}pt; width:{{ $P['stamp']['w'] }}pt; opacity:0.85;">
         @endif
 
-        {{-- QR code just above END OF TICKET — badge-style: rounded dots + circle eyes --}}
+        {{-- QR code just above END OF TICKET — badge-style rounded dots (imagick PNG) --}}
         <div style="position:absolute; top:{{ $P['qr']['top'] }}pt; left:{{ $P['qr']['left'] }}pt; width:{{ $P['qr']['w'] }}pt; text-align:center;">
-            <img src="data:image/svg+xml;base64,{{ base64_encode(QrCode::format('svg')->size(160)->margin(0)->style('round')->eye('circle')->errorCorrection('H')->generate('SAMS|' . $item->ticketId)) }}"
+            <img src="data:image/png;base64,{{ base64_encode(QrCode::format('png')->size(300)->margin(0)->style('round')->eye('circle')->generate('SAMS|' . $item->ticketId)) }}"
                  style="width:100pt; height:100pt;">
         </div>
     </div>

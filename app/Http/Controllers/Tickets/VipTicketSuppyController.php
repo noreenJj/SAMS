@@ -88,24 +88,18 @@ class VipTicketSuppyController extends Controller
                 'event_name',
                 'phone_number'
             ]);
-            // ---- Ticket design ----
-            // NEW receipt design (background PNG + QR above END OF TICKET).
-            // To REVERT to the original, comment the receipt line and uncomment
-            // the original line below it.
-            $pdf = PDF::loadView('Tickets.DownloadableVipTicketReceipt',compact('tickets'))->setPaper([0,0,298,457]);
-            // $pdf = PDF::loadView('Tickets.DownloadableVipTicket',compact('tickets'))->setPaper('A6','portrait'); // ORIGINAL — revert
-            // ---- end ticket design ----
-                     $pdf->getDomPDF('A7')->setHttpContext(
-                stream_context_create([
-                    'ssl' => [
-                        'allow_self_signed'=> true,
-                        'verify_peer' => false,
-                        'verify_peer_name' => false,
-                    ]
-                ])
-            );
+            // ---- Ticket delivery ----
+            // OFFICIAL: HTML ticket card (smooth QR + Download PDF/PNG/Print).
+            return view('Tickets.TicketCard', compact('tickets'));
 
-            return $pdf->stream(date('d_m_Y').'_sabasaba_ticket'.'.pdf');
+            // To REVERT to the dompdf PDF, comment the line above and uncomment
+            // the block below:
+            // $pdf = PDF::loadView('Tickets.DownloadableVipTicketReceipt',compact('tickets'))->setPaper([0,0,298,457]);
+            // $pdf->getDomPDF('A7')->setHttpContext(stream_context_create([
+            //     'ssl' => ['allow_self_signed'=>true,'verify_peer'=>false,'verify_peer_name'=>false],
+            // ]));
+            // return $pdf->stream(date('d_m_Y').'_sabasaba_ticket'.'.pdf');
+            // ---- end ticket delivery ----
         }
         } catch (\Throwable $th) {
             return back()->with('fail',config('Messages.500'));

@@ -78,7 +78,7 @@
             {{-- Customer / Phone / Ticket date values (on the printed labels) --}}
             <div class="ov" style="top:32%;   left:34%; font-size:12.5px;">{{ $item->customerName }}</div>
             <div class="ov" style="top:37.6%; left:34%; font-size:12.5px;">{{ $item->phone_number }}</div>
-            <div class="ov" style="top:43.5%;   left:35%; font-size:12.5px;">{{ date('d-m-Y', strtotime($item->ticketDate)) }}</div>
+            <div class="ov" style="top:43.2%;   left:35%; font-size:12.5px;">{{ date('d-m-Y', strtotime($item->ticketDate)) }}</div>
 
             {{-- Smooth QR (rendered to canvas by JS below) --}}
             <div class="qr-wrap" id="qr-{{ $i }}" style="top:65%; width:150px; height:150px;"></div>

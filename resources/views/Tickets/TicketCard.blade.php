@@ -76,7 +76,7 @@
             </div>
 
             {{-- Customer / Phone / Ticket date values (on the printed labels) --}}
-            <div class="ov" style="top:31%;   left:34%; font-size:12.5px;">{{ $item->customerName }}</div>
+            <div class="ov" style="top:33%;   left:34%; font-size:12.5px;">{{ $item->customerName }}</div>
             <div class="ov" style="top:33.5%; left:34%; font-size:12.5px;">{{ $item->phone_number }}</div>
             <div class="ov" style="top:37%;   left:35%; font-size:12.5px;">{{ date('d-m-Y', strtotime($item->ticketDate)) }}</div>
 

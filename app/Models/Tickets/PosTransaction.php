@@ -17,6 +17,6 @@ class PosTransaction extends Model implements Auditable
 
     public $fillable=[
         'ticketId','ticketAmount','serviceId','printedBy','locationId','posUsed','eventId','updatedBy',
-        'ticketNo','ticketStatus','scanStatus','updatedBy','ticketDescription','plateNumber'
+        'ticketNo','ticketStatus','scanStatus','updatedBy','ticketDescription','plateNumber','paymentChannel'
     ];
 }

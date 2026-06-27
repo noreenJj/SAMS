@@ -51,5 +51,7 @@ Route::prefix('eTAC')->group(function() {
     Route::post('verify_verification_code',[OnlineTicketsController::class,'verifyCode'])->name('verify_verification_code');
     Route::post('change_phone_number',[OnlineTicketsController::class,'changePhoneNumber'])->name('change_phone_number');
     Route::post('buy_ticket',[OnlineTicketsController::class,'buyTicket'])->name('buy_ticket');
+    Route::post('buy_ticket_yas',[OnlineTicketsController::class,'buyTicketYas'])->name('buy_ticket_yas');
+    Route::post('yas_online_status',[OnlineTicketsController::class,'yasOnlineStatus'])->name('yas_online_status');
     Route::resource('online_tickets',OnlineTicketsController::class);
 });

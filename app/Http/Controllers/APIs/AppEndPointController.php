@@ -310,7 +310,10 @@ class AppEndPointController extends Controller
                 'ticketNo' => $request['ticketNo'],
                 'ticketStatus' => 1,
                 'scanStatus' => 0,
-                'plateNumber' => str_replace(' ', '', $request['plateNumber'])
+                'plateNumber' => str_replace(' ', '', $request['plateNumber']),
+                // Payment channel: CASH by default, MIXX-YAS when paid via the
+                // YAS USSD push. Sent by the eTAC POS upload.
+                'paymentChannel' => $request['paymentChannel'] ?? 'CASH',
             ]);
             return response()->json([
                 'status' => 1,

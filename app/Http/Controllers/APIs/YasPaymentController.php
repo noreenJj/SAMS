@@ -148,6 +148,12 @@ class YasPaymentController extends Controller
             $txn->status = YasTransaction::STATUS_FAILED;
             $txn->error  = $request->input('Description') ?: 'Payment not completed';
             $txn->save();
+
+            // Remove the unpaid booking this attempt created so failed/cancelled
+            // attempts don't litter the bookings list. The yas_transactions log
+            // (FAILED) is kept as the audit trail.
+            $this->discardUnpaidBooking($txn->booking_id);
+
             return $this->callbackResponse(true, $referenceId, 'Callback successful'); // we acked; payment simply failed
         }
 
@@ -176,6 +182,28 @@ class YasPaymentController extends Controller
             $txn->save();
             // Still ack to YAS so they don't retry forever; reconcile on our side.
             return $this->callbackResponse(true, $referenceId, 'Callback successful');
+        }
+    }
+
+    /**
+     * Delete an online YAS booking that never got paid, plus its OnlineTicket
+     * rows. Guarded: it only ever removes a booking that is STILL unpaid
+     * (amount_paid = 0) and tagged MIXX-YAS — a settled/paid booking, a
+     * control-number booking, or a POS transaction (booking_id null) is never
+     * touched.
+     */
+    private function discardUnpaidBooking($bookingId): void
+    {
+        if (! $bookingId) {
+            return;
+        }
+        $booking = VipTicketBookings::where('ticket_booking_id', $bookingId)
+            ->where('amount_paid', 0)
+            ->where('serviceCode', 'MIXX-YAS')
+            ->first();
+        if ($booking) {
+            OnlineTicket::where('requestNo', $booking->requestId)->delete();
+            $booking->delete();
         }
     }
 

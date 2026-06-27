@@ -30,6 +30,7 @@ class Kernel extends ConsoleKernel
         commands\AutomaticActionCommand::class,
         Commands\YasConnectivityTest::class,
         Commands\YasPushTest::class,
+        Commands\YasSweepAbandoned::class,
     ];
 
     /**
@@ -57,6 +58,10 @@ class Kernel extends ConsoleKernel
             }
         }
         // end sending bulk sms
+
+        #*********** SWEEP ABANDONED YAS BOOKINGS ************#
+        // Remove unpaid MIXX-YAS bookings whose USSD push was never approved.
+        $schedule->command('yas:sweep')->everyTenMinutes()->withoutOverlapping();
 
         #**************** RUN BACKUP *****************#
         $schedule->command('backup:run')->daily()->at('23:59');

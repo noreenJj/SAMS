@@ -19,7 +19,7 @@ use App\Models\ExhibitionBadges\CompanyMember;
 $DRY_RUN  = true;
 $OLD_BASE = '/public/Members/';                                       // what it was stored as
 $NEW_BASE = 'https://tradefair.tantrade.go.tz/public/Members/';       // canonical full URL
-$NAME     = 'MACHELE';                                                // limit to this one user
+$NAME     = 'MANCHELE';                                               // limit to this one user
 
 // Pull only this user's rows whose image starts with the bare relative base.
 $rows = CompanyMember::where('member_image', 'like', $OLD_BASE . '%')

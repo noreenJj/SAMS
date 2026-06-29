@@ -88,7 +88,7 @@ class ReconciliationController extends Controller
         $data = array(
             'customer_no' => $ticket->sp_customer_no, 'amount' => $ticket->amountExpected, 'currency' => 'TZS',
             'reference' => $collectionId, 'withholding_tax' => 0, 'taxable' => 0, 'payment_mode' => 1,
-            'expire_date' => date('d-m-Y', strtotime('2026-01-01')), 'items' => $items, 'description' => $descriptions
+            'expire_date' => date('d-m-Y', strtotime('2030-01-01')), 'items' => $items, 'description' => $descriptions
         );
         $this->RequestInvoiceToBilling($collectionId, $data); // requesting invoice to billing 
         return back()->with('success','Control number requested successfully!');

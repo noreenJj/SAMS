@@ -59,8 +59,17 @@ export async function computeResults(eventId: string, round = 1) {
     const rows: { exhibitorId: string; average: number }[] = [];
 
     for (const exhibitorId of candidateIds) {
-      const scores = await prisma.score.findMany({
+      // Only judges who FINALISED (submitted) their sheet count — a partial or
+      // never-submitted sheet is ignored entirely.
+      const subs = await prisma.judgeSubmission.findMany({
         where: { exhibitorId, round },
+        select: { judgeId: true },
+      });
+      if (subs.length === 0) continue;
+      const counted = new Set(subs.map((s) => s.judgeId));
+
+      const scores = await prisma.score.findMany({
+        where: { exhibitorId, round, judgeId: { in: [...counted] } },
         select: { judgeId: true, value: true },
       });
       if (scores.length === 0) continue;

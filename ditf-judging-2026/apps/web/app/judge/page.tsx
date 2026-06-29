@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, getUser } from "../../lib/api";
 
-type Exhibitor = { id: string; companyName: string; standLocation?: string; scoredItems: number; totalItems: number; complete: boolean };
+type Exhibitor = { id: string; companyName: string; standLocation?: string; scoredItems: number; totalItems: number; complete: boolean; submitted: boolean };
 type Assignment = { round: number; category: { id: string; name: string; group: string }; exhibitors: Exhibitor[] };
 
 export default function JudgeHome() {
@@ -26,6 +26,8 @@ export default function JudgeHome() {
       </div>
     );
 
+  const pending = data.flatMap((a) => a.exhibitors).filter((e) => !e.submitted).length;
+
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
@@ -36,6 +38,15 @@ export default function JudgeHome() {
       {data.some((a) => a.round >= 2) && (
         <div className="alert alert-warning">
           <span>🏆 <b>Grand final — Round 2.</b> You are scoring the overall first-winners. Round 1 is closed.</span>
+        </div>
+      )}
+
+      {pending > 0 && (
+        <div className="alert alert-warning">
+          <span>
+            ⚠ <b>{pending} exhibitor{pending === 1 ? "" : "s"}</b> not yet submitted. Your scores only count
+            once you <b>Submit</b> each one — submitted scores are final and locked.
+          </span>
         </div>
       )}
 
@@ -61,15 +72,20 @@ export default function JudgeHome() {
                       <td className="font-medium">{ex.companyName}</td>
                       <td className="text-sm text-base-content/60">{ex.standLocation || "—"}</td>
                       <td>
-                        {ex.complete ? (
-                          <span className="badge badge-success">Scored</span>
+                        {ex.submitted ? (
+                          <span className="badge badge-success gap-1">✓ Submitted</span>
+                        ) : ex.complete ? (
+                          <span className="badge badge-warning">Ready — not submitted</span>
                         ) : (
                           <span className="badge badge-ghost">{ex.scoredItems}/{ex.totalItems}</span>
                         )}
                       </td>
                       <td className="text-right">
-                        <Link href={`/judge/score/?exhibitor=${ex.id}`} className="btn btn-sm btn-primary">
-                          {ex.complete ? "Edit scores" : "Score"}
+                        <Link
+                          href={`/judge/score/?exhibitor=${ex.id}`}
+                          className={`btn btn-sm ${ex.submitted ? "btn-ghost" : "btn-primary"}`}
+                        >
+                          {ex.submitted ? "Review" : ex.scoredItems > 0 ? "Continue" : "Score"}
                         </Link>
                       </td>
                     </tr>

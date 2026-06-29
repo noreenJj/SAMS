@@ -327,7 +327,11 @@ router.post("/reset", async (req, res) => {
 
   const cleared: Record<string, number | string> = {};
   if (results) cleared.results = (await prisma.result.deleteMany({ where: { category: { eventId } } })).count;
-  if (scores) cleared.scores = (await prisma.score.deleteMany({ where: { exhibitor: { eventId } } })).count;
+  if (scores) {
+    // Submissions are meaningless without their scores — clear them together.
+    cleared.submissions = (await prisma.judgeSubmission.deleteMany({ where: { exhibitor: { eventId } } })).count;
+    cleared.scores = (await prisma.score.deleteMany({ where: { exhibitor: { eventId } } })).count;
+  }
   if (exhibitors) cleared.exhibitors = (await prisma.exhibitor.deleteMany({ where: { eventId } })).count;
   if (assignments) cleared.assignments = (await prisma.judgeAssignment.deleteMany({ where: { category: { eventId } } })).count;
   if (phase) {
@@ -373,9 +377,13 @@ router.post("/self-test", async (_req, res) => {
     const judge = await prisma.judge.create({ data: { userId: user.id, code: `ST_${stamp}` } });
     await prisma.judgeAssignment.createMany({ data: [{ judgeId: judge.id, categoryId: ordinary.id }, { judgeId: judge.id, categoryId: grand.id }] });
 
-    // Round 1: A full marks, B partial.
+    // Round 1: A full marks, B partial — then submit (locks + makes them count).
     await prisma.score.createMany({ data: items.map((it) => ({ exhibitorId: exA.id, judgeId: judge.id, rubricItemId: it.id, value: it.maxMark, round: 1 })) });
     await prisma.score.createMany({ data: items.map((it) => ({ exhibitorId: exB.id, judgeId: judge.id, rubricItemId: it.id, value: Math.round(it.maxMark * 0.4), round: 1 })) });
+    await prisma.judgeSubmission.createMany({ data: [
+      { judgeId: judge.id, exhibitorId: exA.id, round: 1 },
+      { judgeId: judge.id, exhibitorId: exB.id, round: 1 },
+    ] });
 
     await computeResults(evId, 1);
     const r1 = await prisma.result.findMany({ where: { categoryId: ordinary.id, round: 1 }, orderBy: { rank: "asc" } });
@@ -386,8 +394,9 @@ router.post("/self-test", async (_req, res) => {
     const finalists = await grandFinalistIds(evId);
     check(finalists.length === 1 && finalists[0] === exA.id, "second-round field = the first-winner (A)");
 
-    // Round 2: A re-scored in the grand final.
+    // Round 2: A re-scored in the grand final, then submitted.
     await prisma.score.createMany({ data: items.map((it) => ({ exhibitorId: exA.id, judgeId: judge.id, rubricItemId: it.id, value: Math.round(it.maxMark * 0.8), round: 2 })) });
+    await prisma.judgeSubmission.create({ data: { judgeId: judge.id, exhibitorId: exA.id, round: 2 } });
     await computeResults(evId, 2);
     const r2 = await prisma.result.findMany({ where: { categoryId: grand.id, round: 2 }, orderBy: { rank: "asc" } });
     check(r2[0]?.exhibitorId === exA.id && r2[0]?.rank === 1, "round 2: Company A wins the grand final");
@@ -402,6 +411,7 @@ router.post("/self-test", async (_req, res) => {
     // so the event can't be deleted until its exhibitors and categories are gone.
     try {
       await prisma.result.deleteMany({ where: { category: { eventId: evId } } });
+      await prisma.judgeSubmission.deleteMany({ where: { exhibitor: { eventId: evId } } });
       await prisma.score.deleteMany({ where: { exhibitor: { eventId: evId } } });
       await prisma.judgeAssignment.deleteMany({ where: { category: { eventId: evId } } });
       await prisma.exhibitor.deleteMany({ where: { eventId: evId } });

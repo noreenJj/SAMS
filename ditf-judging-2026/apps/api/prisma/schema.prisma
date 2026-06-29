@@ -118,6 +118,7 @@ model Exhibitor {
   category      Category        @relation(fields: [categoryId], references: [id])
   status        ExhibitorStatus @default(REGISTERED)
   scores        Score[]
+  submissions   JudgeSubmission[]
   results       Result[]
   syncedAt      DateTime?
   createdAt     DateTime        @default(now())
@@ -131,6 +132,22 @@ model Judge {
   active      Boolean           @default(true)
   assignments JudgeAssignment[]
   scores      Score[]
+  submissions JudgeSubmission[]
+}
+
+// A judge's final, locked submission of their scores for one exhibitor in a round.
+// Created only when every rubric item has been scored. Its presence both locks the
+// sheet (no more edits) and is what makes the judge's scores count in the results.
+model JudgeSubmission {
+  id          String    @id @default(uuid())
+  judgeId     String
+  judge       Judge     @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+  exhibitorId String
+  exhibitor   Exhibitor @relation(fields: [exhibitorId], references: [id], onDelete: Cascade)
+  round       Int       @default(1)
+  submittedAt DateTime  @default(now())
+
+  @@unique([judgeId, exhibitorId, round])
 }
 
 model JudgeAssignment {

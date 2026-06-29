@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Exhibition;
 
 use App\Http\Controllers\Controller;
-use App\Models\booking\booked_booths;
-use App\Models\booking\booked_pavilions;
 use App\Models\Companies\CompanyAdmin;
 use App\Models\exhibition\exhibitors;
 use App\Models\exhibition\JudgingCategory;

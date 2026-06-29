@@ -114,7 +114,7 @@ class BadgesController extends Controller
                 }
             }
             $image_name = $badgeId . "_" . date('Y') . "." . $request->member_image->extension(); # if available creates new sign name
-            $imageLink = config('app.url') . '/public/Members/' . $image_name;
+            $imageLink = "https://tradefair.tantrade.go.tz". '/public/Members/' . $image_name;
             CompanyMember::create([
                 'member_id' => $badgeId,
                 'company_id' => $company_id,
@@ -273,7 +273,7 @@ class BadgesController extends Controller
                     $path = public_path($imageName);
                     File::delete($path);
                     $image_name = $id . "." . $request->member_image->extension(); # if available creates new sign name
-                    $imageLink = config('app.url') . '/public/Members/' . $image_name;
+                    $imageLink = "https://tradefair.tantrade.go.tz". '/public/Members/' . $image_name;
 
                     #---- RESIZE IMAGE -----#
                     @ini_set('memory_limit', '512M'); // large @2x/@4x PNGs need headroom for GD to decode before resize

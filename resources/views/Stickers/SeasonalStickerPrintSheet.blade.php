@@ -376,6 +376,18 @@
             text-shadow: 0 2px 6px rgba(0,0,0,0.6);
         }
 
+        /* Dynamic "SEASONAL {INSIDE|OUTSIDE} CAR PARKING" caption */
+        .sticker-zone {
+            font-family: 'Arial', 'Segoe UI', sans-serif;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            transform: translateX(-50%);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+        }
+
         .qr-canvas {
             position: absolute;
             box-sizing: border-box;
@@ -600,9 +612,11 @@
                 @foreach ($page as $idx => $s)
                     <div class="cell">
                         <div class="sticker-wrap front-sticker"
-                             data-plate="{{ $s['plateNumber'] }}">
+                             data-plate="{{ $s['plateNumber'] }}"
+                             data-zone="{{ $s['zone'] ?? 'INSIDE' }}">
                             <img class="sticker-bg" src="{{ $stickerFront }}" alt=""/>
                             <div class="sticker-overlay sticker-plate"></div>
+                            <div class="sticker-overlay sticker-zone"></div>
                             <div class="qr-canvas" id="sqr-{{ $loop->parent->index }}-{{ $idx }}"></div>
                         </div>
                     </div>
@@ -642,6 +656,7 @@
         // ── Sticker image coord system: 1590 × 2786 ─────────────────────
         const IMG_W = 1590, IMG_H = 2786;
         const PLATE_CX = 960,  PLATE_Y = 1380, PLATE_FS = 70;
+        const ZONE_CX  = 960,  ZONE_Y  = 1560, ZONE_FS  = 50;
         const QR_CX    = 960,  QR_CY   = 2050, QR_SIZE  = 540;
 
         function positionSticker(wrap) {
@@ -657,6 +672,16 @@
                 plate.style.left     = (PLATE_CX * scaleX).toFixed(2) + 'px';
                 plate.style.top      = (PLATE_Y * scaleY).toFixed(2) + 'px';
                 plate.style.fontSize = (PLATE_FS * scaleX).toFixed(2) + 'px';
+            }
+
+            // ── Parking-zone caption (SEASONAL {INSIDE|OUTSIDE} CAR PARKING) ──
+            const zone = wrap.querySelector('.sticker-zone');
+            if (zone) {
+                const label = (wrap.dataset.zone || '').toUpperCase();
+                zone.textContent = label ? `SEASONAL ${label} CAR PARKING` : '';
+                zone.style.left     = (ZONE_CX * scaleX).toFixed(2) + 'px';
+                zone.style.top      = (ZONE_Y * scaleY).toFixed(2) + 'px';
+                zone.style.fontSize = (ZONE_FS * scaleX).toFixed(2) + 'px';
             }
 
             // ── QR ────────────────────────────────────────────────────

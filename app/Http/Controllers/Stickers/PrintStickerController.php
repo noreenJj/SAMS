@@ -155,6 +155,7 @@ class PrintStickerController extends Controller
             'plateNumber' => strtoupper(trim($s->plate_number ?? '')),
             'stripColor'  => $s->group_background_color ?? '#000000',
             'textColor'   => $s->text_color ?? '#ffffff',
+            'zone'        => $this->stickerZone($s->serviceName ?? null),
         ])->values()->all();
 
         return view('Stickers.SeasonalStickerPrintSheet', [
@@ -182,5 +183,22 @@ class PrintStickerController extends Controller
         }
 
 
+    }
+
+    /**
+     * Resolve the parking zone label ("INSIDE" / "OUTSIDE") printed on a sticker
+     * from the referenced additional service's name. Services named for outside
+     * parking (e.g. "Seasonal Outside Car Parking") print OUTSIDE; everything
+     * else defaults to INSIDE, matching the legacy artwork.
+     */
+    private function stickerZone(?string $serviceName): string
+    {
+        $name = strtolower($serviceName ?? '');
+
+        if (str_contains($name, 'outside') || str_contains($name, 'nje')) {
+            return 'OUTSIDE';
+        }
+
+        return 'INSIDE';
     }
 }

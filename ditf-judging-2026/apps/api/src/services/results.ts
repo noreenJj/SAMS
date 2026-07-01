@@ -27,6 +27,45 @@ export async function grandFinalistIds(eventId: string): Promise<string[]> {
   return rows.map((r) => r.exhibitorId);
 }
 
+/** Average (mean of submitted-judge totals) for one exhibitor in a round, or null. */
+async function averageFor(exhibitorId: string, round: number): Promise<number | null> {
+  const subs = await prisma.judgeSubmission.findMany({ where: { exhibitorId, round }, select: { judgeId: true } });
+  if (subs.length === 0) return null;
+  const counted = new Set(subs.map((s) => s.judgeId));
+  const scores = await prisma.score.findMany({
+    where: { exhibitorId, round, judgeId: { in: [...counted] } },
+    select: { judgeId: true, value: true },
+  });
+  if (scores.length === 0) return null;
+  const perJudge = new Map<string, number>();
+  for (const s of scores) perJudge.set(s.judgeId, (perJudge.get(s.judgeId) || 0) + s.value);
+  const totals = [...perJudge.values()];
+  return Number((totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(2));
+}
+
+/**
+ * The pool an admin can pick from when hand-editing a category's podium: every
+ * eligible exhibitor (registered in the category, or the finalists for a GRAND
+ * round-2), each with their current computed average (null if not yet scored).
+ */
+export async function candidateAverages(eventId: string, categoryId: string, round: number) {
+  const cat = await prisma.category.findUnique({ where: { id: categoryId }, select: { group: true } });
+  let exhibitors: { id: string; companyName: string }[];
+  if (round >= 2 && cat?.group === "GRAND") {
+    const f = await grandFinalists(eventId);
+    exhibitors = f.map((r) => ({ id: r.exhibitorId, companyName: r.exhibitor.companyName }));
+  } else {
+    exhibitors = await prisma.exhibitor.findMany({
+      where: { categoryId },
+      select: { id: true, companyName: true },
+      orderBy: { companyName: "asc" },
+    });
+  }
+  const out = [];
+  for (const ex of exhibitors) out.push({ ...ex, average: await averageFor(ex.id, round) });
+  return out;
+}
+
 /**
  * Compute results for every scored category in a round.
  * Each judge's score for an exhibitor = sum of that judge's item values.
@@ -48,6 +87,10 @@ export async function computeResults(eventId: string, round = 1) {
   const written: { categoryId: string; ranked: number }[] = [];
 
   for (const cat of categories) {
+    // A manually-overridden podium is preserved — never overwrite it on Compute.
+    const manualCount = await prisma.result.count({ where: { categoryId: cat.id, round, manual: true } });
+    if (manualCount > 0) continue;
+
     // The GRAND category re-judges the derived finalists; everyone else scores
     // their own registered exhibitors.
     const candidateIds =

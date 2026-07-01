@@ -6,8 +6,10 @@ import { Button, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDi
 import { api, getUser } from "../../../lib/api";
 import { GemPyramid } from "../../../components/GemPyramid";
 
-type Winner = { rank: number; average: number; medal: string; exhibitor: { id: string; companyName: string; standLocation?: string } };
-type CategoryResult = { category: { id: string; name: string; group: string }; winners: Winner[] };
+type Winner = { rank: number; average: number; medal: string; manual?: boolean; exhibitor: { id: string; companyName: string; standLocation?: string } };
+type CategoryResult = { category: { id: string; name: string; group: string }; manual?: boolean; winners: Winner[] };
+type Candidate = { id: string; companyName: string; average: number | null };
+type Slot = { rank: number; exhibitorId: string; average: string };
 type Finalist = { exhibitorId: string; companyName: string; sourceCategory: string; round1Average: number };
 type Preview = { grandCategoryId: string | null; grandCategoryName: string | null; judgesAssigned: number; finalists: Finalist[] };
 
@@ -19,6 +21,12 @@ export default function ResultsPage() {
   const [busy, setBusy] = useState(false);
   const secondRound = useDisclosure();
   const clearConfirm = useDisclosure();
+  const editModal = useDisclosure();
+  const [editCat, setEditCat] = useState<CategoryResult["category"] | null>(null);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [slots, setSlots] = useState<Slot[]>([]);
+  const [editLoading, setEditLoading] = useState(false);
+  const [editSaving, setEditSaving] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
@@ -43,6 +51,67 @@ export default function ResultsPage() {
       setMsg("Compute failed (admin login required). " + e.message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function openEdit(cat: CategoryResult["category"]) {
+    setEditCat(cat);
+    setCandidates([]);
+    setSlots([1, 2, 3].map((rank) => ({ rank, exhibitorId: "", average: "" })));
+    setEditLoading(true);
+    editModal.onOpen();
+    try {
+      const r = await api<{ candidates: Candidate[]; current: { exhibitorId: string; rank: number; average: number }[] }>(
+        `/admin/results/candidates?category=${cat.id}&round=${round}`
+      );
+      setCandidates(r.candidates);
+      setSlots([1, 2, 3].map((rank) => {
+        const cur = r.current.find((c) => c.rank === rank);
+        return { rank, exhibitorId: cur?.exhibitorId ?? "", average: cur ? String(cur.average) : "" };
+      }));
+    } catch (e: any) {
+      setMsg("Could not load candidates. " + e.message);
+    } finally {
+      setEditLoading(false);
+    }
+  }
+
+  function pickExhibitor(rank: number, exhibitorId: string) {
+    const cand = candidates.find((c) => c.id === exhibitorId);
+    setSlots((prev) => prev.map((s) => (s.rank === rank ? { ...s, exhibitorId, average: exhibitorId && s.average === "" && cand?.average != null ? String(cand.average) : s.average } : s)));
+  }
+
+  async function saveEdit() {
+    if (!editCat) return;
+    const places = slots.filter((s) => s.exhibitorId).map((s) => ({ rank: s.rank, exhibitorId: s.exhibitorId, average: Number(s.average) || 0 }));
+    if (places.length === 0) { setMsg("Pick at least one exhibitor."); return; }
+    if (new Set(places.map((p) => p.exhibitorId)).size !== places.length) { setMsg("Each exhibitor can hold only one place."); return; }
+    setEditSaving(true);
+    try {
+      await api(`/admin/results/manual`, { method: "POST", body: JSON.stringify({ categoryId: editCat.id, round, places }) });
+      setMsg(`Saved manual podium for ${editCat.name}.`);
+      editModal.onClose();
+      load(round);
+    } catch (e: any) {
+      let text = e.message; try { text = JSON.parse(e.message).error || text; } catch {}
+      setMsg("Could not save. " + text);
+    } finally {
+      setEditSaving(false);
+    }
+  }
+
+  async function revertEdit() {
+    if (!editCat) return;
+    setEditSaving(true);
+    try {
+      await api(`/admin/results/revert?category=${editCat.id}&round=${round}`, { method: "POST" });
+      setMsg(`Reverted ${editCat.name} to the computed ranking.`);
+      editModal.onClose();
+      load(round);
+    } catch (e: any) {
+      setMsg("Could not revert. " + e.message);
+    } finally {
+      setEditSaving(false);
     }
   }
 
@@ -122,7 +191,13 @@ export default function ResultsPage() {
         {data.map((c) => (
           <div key={c.category.id} className="card bg-base-100 shadow">
             <div className="card-body gap-0 p-6">
-              <h2 className="card-title mb-4 border-b border-base-300/60 pb-3 text-base">{c.category.name}</h2>
+              <div className="mb-4 flex items-center justify-between gap-2 border-b border-base-300/60 pb-3">
+                <h2 className="card-title text-base">
+                  {c.category.name}
+                  {c.manual && <span className="badge badge-warning badge-sm ml-2">edited</span>}
+                </h2>
+                {isAdmin && <Button size="sm" variant="light" onPress={() => openEdit(c.category)}>Edit top 3</Button>}
+              </div>
               <ul className="divide-y divide-base-300/40">
                 {c.winners.slice(0, 3).map((w) => (
                   <li key={w.exhibitor.id} className="flex items-center justify-between gap-3 py-3">
@@ -139,6 +214,68 @@ export default function ResultsPage() {
           </div>
         ))}
       </div>
+
+      <Modal isOpen={editModal.isOpen} onOpenChange={editModal.onOpenChange} backdrop="blur" size="2xl" scrollBehavior="inside">
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex-col items-start gap-1">
+                <span>Edit top 3 — {editCat?.name}</span>
+                <span className="text-xs font-normal text-base-content/50">Round {round}. Manual placements override the computed ranking and survive Compute.</span>
+              </ModalHeader>
+              <ModalBody>
+                {editLoading ? (
+                  <div className="flex justify-center py-6"><span className="loading loading-spinner loading-lg text-primary" /></div>
+                ) : (
+                  <div className="space-y-3">
+                    {slots.map((s) => {
+                      const chosenElsewhere = new Set(slots.filter((o) => o.rank !== s.rank && o.exhibitorId).map((o) => o.exhibitorId));
+                      return (
+                        <div key={s.rank} className="flex items-center gap-2">
+                          <span className={`badge ${s.rank === 1 ? "badge-warning" : s.rank === 2 ? "badge-neutral" : "badge-accent"} w-10 shrink-0`}>{s.rank === 1 ? "1st" : s.rank === 2 ? "2nd" : "3rd"}</span>
+                          <select
+                            className="select select-bordered select-sm flex-1"
+                            value={s.exhibitorId}
+                            onChange={(e) => pickExhibitor(s.rank, e.target.value)}
+                          >
+                            <option value="">— none —</option>
+                            {candidates.map((cand) => (
+                              <option key={cand.id} value={cand.id} disabled={chosenElsewhere.has(cand.id)}>
+                                {cand.companyName}{cand.average != null ? ` (${cand.average.toFixed(2)})` : " (no score)"}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min={0}
+                            placeholder="score"
+                            className="input input-bordered input-sm w-24 text-right"
+                            value={s.average}
+                            onChange={(e) => setSlots((prev) => prev.map((o) => (o.rank === s.rank ? { ...o, average: e.target.value } : o)))}
+                            disabled={!s.exhibitorId}
+                          />
+                        </div>
+                      );
+                    })}
+                    <p className="text-xs text-base-content/50">
+                      Pick the exhibitor for each place (leave a slot on “none” to omit it). The score shown is prefilled
+                      from their judged average — edit it to whatever should be displayed.
+                    </p>
+                  </div>
+                )}
+              </ModalBody>
+              <ModalFooter className="justify-between">
+                <Button variant="light" color="danger" isDisabled={editSaving} onPress={revertEdit}>Revert to computed</Button>
+                <div className="flex gap-2">
+                  <Button variant="light" onPress={onClose}>Cancel</Button>
+                  <Button color="primary" isLoading={editSaving} onPress={saveEdit}>Save podium</Button>
+                </div>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
 
       <Modal isOpen={clearConfirm.isOpen} onOpenChange={clearConfirm.onOpenChange} backdrop="blur">
         <ModalContent>

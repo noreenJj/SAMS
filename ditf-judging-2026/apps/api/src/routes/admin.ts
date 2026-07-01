@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { auth, requireRole } from "../auth.js";
-import { computeResults, grandFinalists, grandFinalistIds } from "../services/results.js";
+import { computeResults, grandFinalists, grandFinalistIds, candidateAverages } from "../services/results.js";
 import { syncExhibitorsFromSams } from "../services/samsSync.js";
 import { samsConfigured } from "../sams.js";
 
@@ -257,6 +257,75 @@ router.post("/results/compute", async (req, res) => {
   const round = Number(req.query.round || 1);
   const written = await computeResults(eventId, round);
   res.json({ ok: true, round, categoriesRanked: written.length });
+});
+
+// Candidates for hand-editing a category's podium: eligible exhibitors + their
+// computed average, plus the current (possibly manual) podium.
+router.get("/results/candidates", async (req, res) => {
+  const eventId = (req.query.event as string) || "ditf-2026";
+  const categoryId = req.query.category as string;
+  const round = Number(req.query.round || 1);
+  if (!categoryId) return res.status(400).json({ error: "category is required" });
+  const candidates = await candidateAverages(eventId, categoryId, round);
+  const current = await prisma.result.findMany({
+    where: { categoryId, round },
+    orderBy: { rank: "asc" },
+    select: { exhibitorId: true, rank: true, average: true, manual: true },
+  });
+  res.json({ candidates, current });
+});
+
+// Manually set a category's podium (overrides the computed ranking). Flagged
+// manual so Compute won't overwrite it. Replaces any existing podium for the round.
+const manualSchema = z.object({
+  categoryId: z.string(),
+  round: z.number().int().min(1).max(2).default(1),
+  places: z
+    .array(z.object({ rank: z.number().int().min(1), exhibitorId: z.string(), average: z.number().min(0) }))
+    .min(1)
+    .max(10),
+});
+router.post("/results/manual", async (req, res) => {
+  const eventId = (req.query.event as string) || "ditf-2026";
+  const parsed = manualSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+  const { categoryId, round, places } = parsed.data;
+
+  const category = await prisma.category.findFirst({ where: { id: categoryId, eventId } });
+  if (!category) return res.status(404).json({ error: "Category not found for this event." });
+
+  // No duplicate ranks or exhibitors.
+  const ranks = new Set<number>(), exIds = new Set<string>();
+  for (const p of places) {
+    if (ranks.has(p.rank)) return res.status(400).json({ error: `Duplicate rank ${p.rank}.` });
+    if (exIds.has(p.exhibitorId)) return res.status(400).json({ error: "An exhibitor can only hold one place." });
+    ranks.add(p.rank); exIds.add(p.exhibitorId);
+  }
+
+  // Every chosen exhibitor must belong to this event.
+  const valid = await prisma.exhibitor.count({ where: { id: { in: [...exIds] }, eventId } });
+  if (valid !== exIds.size) return res.status(400).json({ error: "One or more selected exhibitors are invalid." });
+
+  await prisma.$transaction([
+    prisma.result.deleteMany({ where: { categoryId, round } }),
+    ...places.map((p) =>
+      prisma.result.create({
+        data: { categoryId, exhibitorId: p.exhibitorId, round, average: p.average, rank: p.rank, manual: true },
+      })
+    ),
+  ]);
+  res.json({ ok: true, saved: places.length });
+});
+
+// Revert a category's podium to the computed ranking (drops the manual override).
+router.post("/results/revert", async (req, res) => {
+  const eventId = (req.query.event as string) || "ditf-2026";
+  const categoryId = req.query.category as string;
+  const round = Number(req.query.round || 1);
+  if (!categoryId) return res.status(400).json({ error: "category is required" });
+  await prisma.result.deleteMany({ where: { categoryId, round } });
+  await computeResults(eventId, round); // rebuilds this category (now non-manual); others preserved
+  res.json({ ok: true });
 });
 
 // Clear the computed rankings for ONE round (e.g. to reverse an accidental compute).

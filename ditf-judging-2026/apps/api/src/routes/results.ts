@@ -22,10 +22,12 @@ router.get("/", async (req, res) => {
   const byCategory: Record<string, any> = {};
   for (const r of results) {
     const key = r.category.id;
-    byCategory[key] ??= { category: r.category, winners: [] };
+    byCategory[key] ??= { category: r.category, manual: false, winners: [] };
+    if (r.manual) byCategory[key].manual = true;
     byCategory[key].winners.push({
       rank: r.rank,
       average: r.average,
+      manual: r.manual,
       exhibitor: r.exhibitor,
       medal: r.rank === 1 ? "1st" : r.rank === 2 ? "2nd" : r.rank === 3 ? "3rd" : `${r.rank}th`,
     });

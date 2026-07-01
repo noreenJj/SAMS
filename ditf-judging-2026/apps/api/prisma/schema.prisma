@@ -184,6 +184,7 @@ model Result {
   round       Int       @default(1)
   average     Float
   rank        Int
+  manual      Boolean   @default(false) // admin-overridden podium; Compute won't overwrite it
   createdAt   DateTime  @default(now())
 
   @@unique([categoryId, exhibitorId, round])

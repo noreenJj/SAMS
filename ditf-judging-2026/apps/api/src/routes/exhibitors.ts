@@ -42,7 +42,10 @@ router.get("/", auth(), requireRole("ADMIN", "JUDGE"), async (req, res) => {
   const exhibitors = await prisma.exhibitor.findMany({
     where,
     orderBy: { companyName: "asc" },
-    include: { category: { select: { id: true, name: true, group: true, rubricId: true } } },
+    include: {
+      category: { select: { id: true, name: true, group: true, rubricId: true } },
+      _count: { select: { scores: true, submissions: true, results: true } },
+    },
   });
   res.json(exhibitors);
 });
@@ -51,6 +54,28 @@ router.get("/", auth(), requireRole("ADMIN", "JUDGE"), async (req, res) => {
 router.put("/:id", auth(), requireRole("ADMIN"), async (req, res) => {
   const exhibitor = await prisma.exhibitor.update({ where: { id: req.params.id }, data: req.body });
   res.json(exhibitor);
+});
+
+// Admin: delete an exhibitor — refused if it carries any scores, submissions or
+// results, so only a clean (e.g. duplicate, un-scored) row can be removed.
+router.delete("/:id", auth(), requireRole("ADMIN"), async (req, res) => {
+  const id = req.params.id;
+  const [scores, submissions, results] = await Promise.all([
+    prisma.score.count({ where: { exhibitorId: id } }),
+    prisma.judgeSubmission.count({ where: { exhibitorId: id } }),
+    prisma.result.count({ where: { exhibitorId: id } }),
+  ]);
+  if (scores || submissions || results)
+    return res.status(409).json({
+      error: `Cannot delete — this exhibitor has ${scores} score(s), ${submissions} submission(s) and appears in ${results} result(s). Only an un-scored exhibitor can be removed.`,
+    });
+  try {
+    await prisma.exhibitor.delete({ where: { id } });
+  } catch (e: any) {
+    if (e?.code === "P2025") return res.status(404).json({ error: "Exhibitor not found." });
+    throw e;
+  }
+  res.json({ ok: true });
 });
 
 export default router;

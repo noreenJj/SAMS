@@ -281,7 +281,7 @@ const manualSchema = z.object({
   categoryId: z.string(),
   round: z.number().int().min(1).max(2).default(1),
   places: z
-    .array(z.object({ rank: z.number().int().min(1), exhibitorId: z.string(), average: z.number().min(0) }))
+    .array(z.object({ exhibitorId: z.string(), average: z.number().min(0) }))
     .min(1)
     .max(10),
 });
@@ -294,23 +294,26 @@ router.post("/results/manual", async (req, res) => {
   const category = await prisma.category.findFirst({ where: { id: categoryId, eventId } });
   if (!category) return res.status(404).json({ error: "Category not found for this event." });
 
-  // No duplicate ranks or exhibitors.
-  const ranks = new Set<number>(), exIds = new Set<string>();
+  // No duplicate exhibitors.
+  const exIds = new Set<string>();
   for (const p of places) {
-    if (ranks.has(p.rank)) return res.status(400).json({ error: `Duplicate rank ${p.rank}.` });
     if (exIds.has(p.exhibitorId)) return res.status(400).json({ error: "An exhibitor can only hold one place." });
-    ranks.add(p.rank); exIds.add(p.exhibitorId);
+    exIds.add(p.exhibitorId);
   }
 
   // Every chosen exhibitor must belong to this event.
   const valid = await prisma.exhibitor.count({ where: { id: { in: [...exIds] }, eventId } });
   if (valid !== exIds.size) return res.status(400).json({ error: "One or more selected exhibitors are invalid." });
 
+  // Rank is DERIVED from the entered score (highest = 1st), so the podium is always
+  // internally consistent — the displayed number decides the placement.
+  const ranked = [...places].sort((a, b) => b.average - a.average);
+
   await prisma.$transaction([
     prisma.result.deleteMany({ where: { categoryId, round } }),
-    ...places.map((p) =>
+    ...ranked.map((p, i) =>
       prisma.result.create({
-        data: { categoryId, exhibitorId: p.exhibitorId, round, average: p.average, rank: p.rank, manual: true },
+        data: { categoryId, exhibitorId: p.exhibitorId, round, average: p.average, rank: i + 1, manual: true },
       })
     ),
   ]);

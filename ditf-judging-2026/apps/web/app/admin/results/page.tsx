@@ -83,7 +83,7 @@ export default function ResultsPage() {
 
   async function saveEdit() {
     if (!editCat) return;
-    const places = slots.filter((s) => s.exhibitorId).map((s) => ({ rank: s.rank, exhibitorId: s.exhibitorId, average: Number(s.average) || 0 }));
+    const places = slots.filter((s) => s.exhibitorId).map((s) => ({ exhibitorId: s.exhibitorId, average: Number(s.average) || 0 }));
     if (places.length === 0) { setMsg("Pick at least one exhibitor."); return; }
     if (new Set(places.map((p) => p.exhibitorId)).size !== places.length) { setMsg("Each exhibitor can hold only one place."); return; }
     setEditSaving(true);
@@ -221,47 +221,70 @@ export default function ResultsPage() {
             <>
               <ModalHeader className="flex-col items-start gap-1">
                 <span>Edit top 3 — {editCat?.name}</span>
-                <span className="text-xs font-normal text-base-content/50">Round {round}. Manual placements override the computed ranking and survive Compute.</span>
+                <span className="text-xs font-normal text-base-content/50">Round {round}. Ranked by the score you enter (highest = 1st). Overrides the computed ranking and survives Compute.</span>
               </ModalHeader>
               <ModalBody>
                 {editLoading ? (
                   <div className="flex justify-center py-6"><span className="loading loading-spinner loading-lg text-primary" /></div>
                 ) : (
-                  <div className="space-y-3">
-                    {slots.map((s) => {
-                      const chosenElsewhere = new Set(slots.filter((o) => o.rank !== s.rank && o.exhibitorId).map((o) => o.exhibitorId));
-                      return (
-                        <div key={s.rank} className="flex items-center gap-2">
-                          <span className={`badge ${s.rank === 1 ? "badge-warning" : s.rank === 2 ? "badge-neutral" : "badge-accent"} w-10 shrink-0`}>{s.rank === 1 ? "1st" : s.rank === 2 ? "2nd" : "3rd"}</span>
-                          <select
-                            className="select select-bordered select-sm flex-1"
-                            value={s.exhibitorId}
-                            onChange={(e) => pickExhibitor(s.rank, e.target.value)}
-                          >
-                            <option value="">— none —</option>
-                            {candidates.map((cand) => (
-                              <option key={cand.id} value={cand.id} disabled={chosenElsewhere.has(cand.id)}>
-                                {cand.companyName}{cand.average != null ? ` (${cand.average.toFixed(2)})` : " (no score)"}
-                              </option>
+                  <div className="space-y-4">
+                    <div className="space-y-3">
+                      {slots.map((s, i) => {
+                        const chosenElsewhere = new Set(slots.filter((o) => o.rank !== s.rank && o.exhibitorId).map((o) => o.exhibitorId));
+                        return (
+                          <div key={s.rank} className="flex items-center gap-2">
+                            <span className="w-16 shrink-0 text-xs text-base-content/40">Pick {i + 1}</span>
+                            <select
+                              className="select select-bordered select-sm flex-1"
+                              value={s.exhibitorId}
+                              onChange={(e) => pickExhibitor(s.rank, e.target.value)}
+                            >
+                              <option value="">— none —</option>
+                              {candidates.map((cand) => (
+                                <option key={cand.id} value={cand.id} disabled={chosenElsewhere.has(cand.id)}>
+                                  {cand.companyName}{cand.average != null ? ` (${cand.average.toFixed(2)})` : " (no score)"}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min={0}
+                              placeholder="score"
+                              className="input input-bordered input-sm w-24 text-right"
+                              value={s.average}
+                              onChange={(e) => setSlots((prev) => prev.map((o) => (o.rank === s.rank ? { ...o, average: e.target.value } : o)))}
+                              disabled={!s.exhibitorId}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {(() => {
+                      const preview = slots
+                        .filter((s) => s.exhibitorId)
+                        .map((s) => ({ name: candidates.find((c) => c.id === s.exhibitorId)?.companyName ?? "—", score: Number(s.average) || 0 }))
+                        .sort((a, b) => b.score - a.score);
+                      const variants = ["gold", "white", "orange"] as const;
+                      return preview.length > 0 ? (
+                        <div className="rounded-lg border border-base-300/60 bg-base-200/40 p-3">
+                          <div className="mb-2 text-xs font-medium text-base-content/60">Resulting podium (by score)</div>
+                          <ul className="space-y-1.5">
+                            {preview.map((w, i) => (
+                              <li key={w.name} className="flex items-center gap-2 text-sm">
+                                {i < 3 && <GemPyramid size={22} variant={variants[i]} />}
+                                <span className={`badge badge-sm ${i === 0 ? "badge-warning" : i === 1 ? "badge-neutral" : "badge-accent"}`}>{i === 0 ? "1st" : i === 1 ? "2nd" : `${i + 1}th`}</span>
+                                <span className="flex-1 truncate">{w.name}</span>
+                                <span className="font-mono text-xs tabular-nums text-base-content/70">{w.score.toFixed(2)}</span>
+                              </li>
                             ))}
-                          </select>
-                          <input
-                            type="number"
-                            step="0.01"
-                            min={0}
-                            placeholder="score"
-                            className="input input-bordered input-sm w-24 text-right"
-                            value={s.average}
-                            onChange={(e) => setSlots((prev) => prev.map((o) => (o.rank === s.rank ? { ...o, average: e.target.value } : o)))}
-                            disabled={!s.exhibitorId}
-                          />
+                          </ul>
                         </div>
+                      ) : (
+                        <p className="text-xs text-base-content/50">Pick at least one exhibitor. To force a winner, give them the highest score.</p>
                       );
-                    })}
-                    <p className="text-xs text-base-content/50">
-                      Pick the exhibitor for each place (leave a slot on “none” to omit it). The score shown is prefilled
-                      from their judged average — edit it to whatever should be displayed.
-                    </p>
+                    })()}
                   </div>
                 )}
               </ModalBody>

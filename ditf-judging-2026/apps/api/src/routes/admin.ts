@@ -259,6 +259,16 @@ router.post("/results/compute", async (req, res) => {
   res.json({ ok: true, round, categoriesRanked: written.length });
 });
 
+// Clear the computed rankings for ONE round (e.g. to reverse an accidental compute).
+// Only the Result table is touched — judges' scores and submissions are untouched,
+// so a fresh Compute rebuilds the same rankings.
+router.post("/results/clear", async (req, res) => {
+  const eventId = (req.query.event as string) || "ditf-2026";
+  const round = Number(req.query.round || 1);
+  const r = await prisma.result.deleteMany({ where: { round, category: { eventId } } });
+  res.json({ ok: true, round, cleared: r.count });
+});
+
 // --- Second round ---
 // Preview the qualifying field: the round-1 first-winner of each ordinary category.
 router.get("/second-round/finalists", async (req, res) => {

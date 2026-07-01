@@ -18,6 +18,7 @@ export default function ResultsPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const secondRound = useDisclosure();
+  const clearConfirm = useDisclosure();
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
@@ -40,6 +41,21 @@ export default function ResultsPage() {
       load(round);
     } catch (e: any) {
       setMsg("Compute failed (admin login required). " + e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function clearResults() {
+    clearConfirm.onClose();
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<{ cleared: number }>(`/admin/results/clear?round=${round}`, { method: "POST" });
+      setMsg(`Cleared ${r.cleared} result row(s) for Round ${round}. Scores are untouched — Compute to rebuild.`);
+      load(round);
+    } catch (e: any) {
+      setMsg("Could not clear results. " + e.message);
     } finally {
       setBusy(false);
     }
@@ -88,6 +104,7 @@ export default function ResultsPage() {
             <button className={`btn btn-sm join-item ${round === 2 ? "btn-primary" : "btn-ghost"}`} onClick={() => setRound(2)}>Round 2</button>
           </div>
           {isAdmin && <Button color="secondary" size="sm" isLoading={busy} onPress={compute}>Compute results</Button>}
+          {isAdmin && data.length > 0 && <Button variant="light" size="sm" isLoading={busy} onPress={clearConfirm.onOpen}>Clear round {round}</Button>}
           {isAdmin && <Button color="warning" size="sm" isLoading={busy} onPress={openSecondRound}>Run second round</Button>}
         </div>
       </div>
@@ -122,6 +139,29 @@ export default function ResultsPage() {
           </div>
         ))}
       </div>
+
+      <Modal isOpen={clearConfirm.isOpen} onOpenChange={clearConfirm.onOpenChange} backdrop="blur">
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader>Clear Round {round} results?</ModalHeader>
+              <ModalBody>
+                <p className="text-sm text-base-content/80">
+                  This removes the published rankings for <b>Round {round}</b> only.
+                </p>
+                <p className="text-sm text-base-content/60">
+                  Judges&apos; scores and submissions are <b>not</b> affected — pressing <b>Compute results</b> will
+                  rebuild the exact same rankings. Use this to reverse an accidental compute.
+                </p>
+              </ModalBody>
+              <ModalFooter>
+                <Button variant="light" onPress={onClose}>Cancel</Button>
+                <Button color="danger" isLoading={busy} onPress={clearResults}>Clear Round {round}</Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
 
       <Modal isOpen={secondRound.isOpen} onOpenChange={secondRound.onOpenChange} backdrop="blur" size="2xl">
         <ModalContent>

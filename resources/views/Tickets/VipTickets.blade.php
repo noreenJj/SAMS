@@ -29,17 +29,27 @@
                             @csrf
                             @method('GET')
                             <div class=" row">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <input type="hidden" name="source" value="1">
                                     <input type="date" name="collectionDate" class=" form-control"
                                         value="{{ date('Y-m-d') }}">
                                     <label>Collection Date</label>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <input name="phone_number" class="form-control">
                                     <label>Customer Number</label>
                                 </div>
-                                <div class=" col-md-2 text-right">
+                                <div class="col-md-3">
+                                    <select name="serviceCode" class="form-control">
+                                        <option value="">All Service Codes</option>
+                                        @foreach ($serviceCodes as $code)
+                                            <option value="{{ $code }}"
+                                                {{ session('serviceCode') == $code ? 'selected' : '' }}>{{ $code }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label>Service Code</label>
+                                </div>
+                                <div class=" col-md-3 text-right">
                                     <button type="submit" class=" btn btn-primary btn-block">Load Data</button>
                                 </div>
                             </div>

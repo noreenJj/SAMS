@@ -35,18 +35,32 @@ class TicketBookingControllers extends Controller
         }
         session(['phone_number' => '']);
         session(['date' => date('Y')]);
+        // ADDITION: optional Service Code filter (TANTRADE / MPESA / MIXX-YAS ...).
+        // Remembered in the session so it survives pagination; when blank it is a
+        // no-op and the listing behaves exactly as before.
+        session(['serviceCode' => $request->serviceCode ?? '']);
         if ($request->source == 1) {
             session(['phone_number' => $request->phone_number]);
             session(['date' => date('Y-m-d', strtotime($request->collectionDate))]);
             $ticket_order = VipTicketBookings::orderBy('ticket_amount', 'DESC')
                 ->where('phone_number', 'LIKE', '%' . session('phone_number') . '%')
                 ->where('ticket_booked_on', 'LIKE', '%' . session('date') . '%')
+                ->when(session('serviceCode'), fn($q) => $q->where('serviceCode', session('serviceCode')))
                 ->paginate(10);
         } else {
             $ticket_order = VipTicketBookings::orderBy('ticket_booked_on', 'DESC')->orderBy('ticket_amount', 'DESC')
                 ->where('ticket_booked_on', 'LIKE', '%' . session('date') . '%')
+                ->when(session('serviceCode'), fn($q) => $q->where('serviceCode', session('serviceCode')))
                 ->paginate(10);
         }
+
+        // ADDITION: distinct service codes to populate the filter dropdown, so
+        // any current or future channel appears automatically.
+        $serviceCodes = VipTicketBookings::whereNotNull('serviceCode')
+            ->where('serviceCode', '!=', '')
+            ->distinct()
+            ->orderBy('serviceCode')
+            ->pluck('serviceCode');
 
 
         $totalExpected = ProducedTicket::where('ticketDate', 'LIKE', '%' . session('date') . '%')
@@ -59,7 +73,7 @@ class TicketBookingControllers extends Controller
             ->where('bookingEvent', session('liveEvent'))
             ->where('ticket_booked_on', 'LIKE', '%' . session('date') . '%')
             ->where('phone_number', 'LIKE', '%' . session('phone_number') . '%')->count();
-        return view('Tickets.VipTickets', compact('ticket_order', 'totalCollection', 'totalTicket', 'totalExpected'));
+        return view('Tickets.VipTickets', compact('ticket_order', 'totalCollection', 'totalTicket', 'totalExpected', 'serviceCodes'));
     }
 
     /**

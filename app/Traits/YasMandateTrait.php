@@ -157,6 +157,69 @@ trait YasMandateTrait
         return $prefix . date('YmdHis') . strtoupper(Str::random(5));
     }
 
+    /**
+     * Query YAS for a transaction's real status (TQS — XML over HTTP), used to
+     * confirm payment when the success callback doesn't arrive. We look it up by
+     * EXTERNALREFID = the ReferenceID we sent in the push.
+     *
+     * @return array{status:?string,txnid:?string,resultCode:?string,resultDesc:?string,raw:string}
+     *         status is TXNSTATUS: 'Posted' (paid), 'Declined' (failed),
+     *         'Submitted' (pending), or null/unknown.
+     */
+    public function yasQueryStatus(string $externalRef, ?string $payerMsisdn = null): array
+    {
+        $url    = config('yas.tqs_url');
+        $msisdn = config('yas.tqs_msisdn') ?: ($payerMsisdn ?: config('yas.biller_msisdn'));
+        $pin    = config('yas.tqs_pin');
+        // REFERENCEID must be unique and <= 20 chars.
+        $queryRef = 'TQS' . strtoupper(Str::random(15));
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'
+            . '<COMMAND>'
+            . '<TYPE>MTPGGetSODetails</TYPE>'
+            . '<REFERENCEID>' . $queryRef . '</REFERENCEID>'
+            . '<MSISDN>' . htmlspecialchars((string) $msisdn) . '</MSISDN>'
+            . '<PIN>' . htmlspecialchars((string) $pin) . '</PIN>'
+            . '<EXTERNALREFID>' . htmlspecialchars($externalRef) . '</EXTERNALREFID>'
+            . '</COMMAND>';
+
+        try {
+            $response = Http::withOptions(['verify' => (bool) config('yas.verify_ssl', false)])
+                ->timeout((int) config('yas.timeout', 30))
+                ->withHeaders(['Content-Type' => 'text/xml', 'Connection' => 'keep-alive'])
+                ->withBody($xml, 'text/xml')
+                ->post($url);
+
+            $body = $response->body();
+            $result = [
+                'status'     => $this->xmlTag($body, 'TXNSTATUS'),
+                'txnid'      => $this->xmlTag($body, 'TXNID'),
+                'resultCode' => $this->xmlTag($body, 'RESULTCODE'),
+                'resultDesc' => $this->xmlTag($body, 'RESULTDESC'),
+                'raw'        => $body,
+            ];
+            Log::info('YAS TQS query', [
+                'externalRef' => $externalRef,
+                'http'        => $response->status(),
+                'txnStatus'   => $result['status'],
+                'resultCode'  => $result['resultCode'],
+            ]);
+            return $result;
+        } catch (\Throwable $e) {
+            Log::error('YAS TQS query failed: ' . $e->getMessage(), ['externalRef' => $externalRef]);
+            return ['status' => null, 'txnid' => null, 'resultCode' => null, 'resultDesc' => null, 'raw' => ''];
+        }
+    }
+
+    /** Extract the inner text of the first <tag>…</tag> from an XML string. */
+    protected function xmlTag(string $xml, string $tag): ?string
+    {
+        if (preg_match('/<' . preg_quote($tag, '/') . '>(.*?)<\/' . preg_quote($tag, '/') . '>/is', $xml, $m)) {
+            return trim($m[1]);
+        }
+        return null;
+    }
+
     /** @return array{ok:bool,status:int,body:array,code:?string,description:?string,raw:string} */
     private function yasResult(bool $ok, int $status, array $body, ?string $code, ?string $description, string $raw): array
     {

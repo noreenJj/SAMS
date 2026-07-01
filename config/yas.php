@@ -50,6 +50,15 @@ return [
         'live_balance'  => env('YAS_PATH_LIVE_BALANCE', null), // not provisioned on this gateway
     ],
 
+    // ── TQS: Query Transaction Details (XML over HTTP) ──────────────────
+    // Used to POLL YAS for a transaction's real status when the success
+    // callback doesn't arrive. TXNSTATUS: Posted = paid, Declined = failed,
+    // Submitted = pending. We query by EXTERNALREFID = our push ReferenceID.
+    //   LIVE: https://sal-accessgwr1.tigo.co.tz:8443/TANTRADE2DMTQS
+    'tqs_url'    => env('YAS_TQS_URL', 'https://sal-accessgwr1.tigo.co.tz:8443/TANTRADE2DMTQS'),
+    'tqs_pin'    => env('YAS_TQS_PIN'),                 // the TQS profile PIN (from YAS)
+    'tqs_msisdn' => env('YAS_TQS_MSISDN'),              // optional override; defaults to the payer MSISDN
+
     // Merchant / biller credentials (provided by YAS).
     'username'      => env('YAS_USERNAME'),
     'password'      => env('YAS_PASSWORD'),

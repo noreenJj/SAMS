@@ -31,6 +31,7 @@ class Kernel extends ConsoleKernel
         Commands\YasConnectivityTest::class,
         Commands\YasPushTest::class,
         Commands\YasSweepAbandoned::class,
+        Commands\YasReconcile::class,
     ];
 
     /**
@@ -58,6 +59,11 @@ class Kernel extends ConsoleKernel
             }
         }
         // end sending bulk sms
+
+        #*********** CONFIRM YAS PAYMENTS VIA TQS ************#
+        // YAS success callbacks are unreliable, so poll TQS every minute and
+        // issue tickets for any paid-but-unsettled transaction.
+        $schedule->command('yas:reconcile')->everyMinute()->withoutOverlapping();
 
         #*********** SWEEP ABANDONED YAS BOOKINGS ************#
         // Remove unpaid MIXX-YAS bookings whose USSD push was never approved.

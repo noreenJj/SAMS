@@ -12,7 +12,6 @@
 <link rel="icon" type="image/png" href="assets/50th-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root{
     --ink:#0a0a0c;
@@ -542,7 +541,7 @@
 <div class="qr-strip">
   <div class="qr-card">
     <a id="qrcode-link" href="https://tradefair.tantrade.go.tz/timetable/award-night/" target="_blank" rel="noopener">
-      <div id="qrcode"></div>
+      <div id="qrcode"><img id="qr-img" src="assets/awardnight-qr.png" alt="QR code — register for the Awards Night" style="display:block;width:116px;height:116px;border-radius:6px"></div>
     </a>
     <div class="qr-copy">
       <div class="qr-eyebrow" id="lbl-qr-eyebrow">Confirm your seat</div>
@@ -793,14 +792,7 @@ const PAGE_URL = "https://tradefair.tantrade.go.tz/timetable/award-night/";
 document.getElementById("qrcode-link").href = PAGE_URL;
 document.getElementById("page-url").textContent = PAGE_URL.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-new QRCode(document.getElementById("qrcode"), {
-  text: PAGE_URL,
-  width: 96,
-  height: 96,
-  colorDark: "#0a0a0c",
-  colorLight: "#ffffff",
-  correctLevel: QRCode.CorrectLevel.M
-});
+/* static QR image used instead of qrcodejs */
 
 let toastTimer;
 function showToast(message){
@@ -843,11 +835,9 @@ async function sharePage(){
 }
 
 function downloadQr(){
-  const canvas = document.querySelector("#qrcode canvas");
-  if(!canvas) return;
   const link = document.createElement("a");
   link.download = "ditf-50th-award-night-qr.png";
-  link.href = canvas.toDataURL("image/png");
+  link.href = "assets/awardnight-qr.png";
   link.click();
   showToast(copy[currentLang].toastSaved);
 }

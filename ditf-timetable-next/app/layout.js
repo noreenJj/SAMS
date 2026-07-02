@@ -11,6 +11,16 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" data-theme="dark" className="dark">
       <head>
+        {/* URL-argument dispatch: open a specific timetable via ?event=
+            e.g. /timetable/?event=award-night → Golden Jubilee Awards Night.
+            Runs before render so the Opening Ceremony never flashes first. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var e=(new URLSearchParams(location.search).get('event')||'').toLowerCase();" +
+              "if(e==='award-night'||e==='awards'||e==='award'){location.replace('/timetable/award-night/index.html');}}catch(_){}}())",
+          }}
+        />
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css?family=Montserrat:400,600,700"

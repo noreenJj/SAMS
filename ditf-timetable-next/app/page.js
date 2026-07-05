@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@heroui/button";
 import { Chip } from "@heroui/chip";
-import { EVENT_DATE, events, T, REGISTER_URL } from "./data";
+import { EVENT_DATE, events, T } from "./data";
 
 const pad = (n) => String(n).padStart(2, "0");
-const startDate = () => new Date(`${EVENT_DATE}T09:00:00+03:00`);
+const startDate = () => new Date(`${EVENT_DATE}T${events[0].start}:00+03:00`);
 const evStart = (i) => new Date(`${EVENT_DATE}T${events[i].start}:00+03:00`);
 
 // Draw the Tanzania flag with code (green/blue triangles + black-and-yellow
@@ -179,16 +179,18 @@ export default function Page() {
 
   return (
     <>
-      {/* Balozi Waziri Salum — deepest layer, center-right */}
-      <div className="balozi-bg" aria-hidden="true" />
       {/* Director General — greyscale ambient background */}
       <div className="dg-bg" aria-hidden="true" />
-      {/* Mbwasi — peeking from behind Judith's right (rendered before her) */}
+      {/* Mbwasi — peeking from the right */}
       <div className="mbwasi-bg" aria-hidden="true" />
-      {/* Minister of Industry and Trade (Judith) — front of DG & Mbwasi on the right */}
+      {/* Amb. Waziri Rajabu Salum (Permanent Secretary) — right-front
+          (the spot Judith held before) — .minister-bg layer now uses his photo */}
       <div className="minister-bg" aria-hidden="true" />
-      {/* H.E. President Samia Suluhu Hassan — greyscale, left-anchored, in front */}
+      {/* Hon. Judith Kapinga — prominent, left-front
+          (replaces the former H.E. President portrait for the Closing Ceremony) */}
       <div className="president-bg" aria-hidden="true" />
+      {/* black scrim over the portraits, under the content */}
+      <div className="portrait-scrim" aria-hidden="true" />
       <main className="relative z-10 min-h-screen pb-10">
         {/* HERO */}
       <header className="text-center px-4 pt-12 pb-6">
@@ -246,18 +248,6 @@ export default function Page() {
             </Button>
           </div>
 
-          {/* Registration — deep-links to the TANTRADE Events Portal */}
-          <div className="flex justify-center mt-6">
-            <a
-              href={REGISTER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#FFBF00] px-7 py-3 text-sm md:text-base font-semibold text-black shadow-[0_8px_28px_-8px_rgba(255,191,0,0.6)] transition-transform hover:-translate-y-0.5 hover:bg-[#ffce3a]"
-            >
-              {t.reg}
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
         </div>
       </header>
 

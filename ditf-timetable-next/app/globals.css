@@ -109,7 +109,7 @@ body {
   z-index: 2;
   pointer-events: none;
   transform: translate(-50%, var(--he-shift));
-  background-image: url("/timetable/president.png");
+  background-image: url("/timetable/judith.kapinga.png");
   background-repeat: no-repeat;
   background-position: center top;
   background-size: contain;
@@ -129,7 +129,7 @@ body {
   max-width: 640px;
   z-index: 1;
   pointer-events: none;
-  background-image: url("/timetable/judith.kapinga.png");
+  background-image: url("/timetable/Balozi_Waziri_Salum.png");
   background-repeat: no-repeat;
   background-position: left bottom;
   background-size: contain;
@@ -299,6 +299,17 @@ body {
     -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 90%);
     mask-image: linear-gradient(to left, #000 30%, transparent 90%);
   }
+}
+
+/* Semi-transparent black scrim sitting ABOVE the portrait layers (z 0–2) but
+   BELOW the page content (z 10) — darkens the portraits so the hero text reads
+   cleanly on top, especially on mobile. */
+.portrait-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.4);
 }
 
 /* Active row gold glow */

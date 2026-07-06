@@ -201,6 +201,64 @@ class AppEndPointController extends Controller
     #************** GET VERIFY ADMNISTRATOR PASSWORD  ************#
 
 
+    /**
+     * Packages that are on sale right now.
+     *
+     * Adult entry has two DB rows sharing one gfs_code:
+     *   - AET  "Adult Normal Day"    @ 3,000  (everyday)
+     *   - SAET "Adult Sabasaba Day"  @ 4,000  (7 July only)
+     *
+     * Everyday rule: the 4,000 "premium" tier — SAET and any other 4,000 row —
+     * is hidden from the gate/public listing.
+     *
+     * Sabasaba (7 July, DITF): adult entry must sell at 4,000, so on that day
+     * only we show SAET and hide the everyday AET. Every other package is
+     * untouched, so the rest of the 4,000 tier stays hidden.
+     *
+     * Fail-safe: AET is only swapped out when an active SAET row actually
+     * exists. If SAET were ever disabled/missing, the gate keeps selling the
+     * 3,000 AET rather than being left with no adult ticket at all.
+     *
+     * The date uses the app timezone (Africa/Dar_es_Salaam), so "7 July" is the
+     * local calendar day, not UTC.
+     *
+     * Priced server-side on purpose: postTickets / createConsumerTransaction
+     * reject any upload whose ticketAmount != package_cost, so whatever we serve
+     * here is exactly what the POS is allowed to charge and bank.
+     */
+    private function visibleServices()
+    {
+        $isSabasaba = ((int) date('n') === 7 && (int) date('j') === 7);
+
+        $all = VipTicketPackage::where('packageStatus', 1)
+            ->orderBy('package_cost', 'ASC')
+            ->get([
+                'vip_package_id',
+                'package_name',
+                'package_discriptions',
+                'package_cost',
+                'currency',
+                'pStatus',
+            ]);
+
+        $hasSaet = $all->contains(
+            fn ($p) => strtoupper(trim($p->package_name)) === 'SAET'
+        );
+        $swap = $isSabasaba && $hasSaet;
+
+        return $all->filter(function ($p) use ($swap) {
+            $name = strtoupper(trim($p->package_name));
+            if ($name === 'SAET') {
+                return $swap; // Sabasaba adult (4,000): shown only on 7 July
+            }
+            if ($name === 'AET') {
+                return !$swap; // everyday adult (3,000): hidden on 7 July
+            }
+            // Everyone else: hide the premium 4,000 tier, as before.
+            return (string) $p->package_cost !== '4000';
+        })->values();
+    }
+
     #************** GET SERVICES ************#
     public function GetServices(Request $request)
     {
@@ -220,17 +278,7 @@ class AppEndPointController extends Controller
             } elseif ($userName->agentStatus == 0) {
                 $services = [];
             } elseif ($userName->agentStatus == 1) {
-                $services = VipTicketPackage::where('packageStatus', 1)
-                    ->orderBy('package_cost', 'ASC')
-                    ->where('package_cost', '!=', '4000')
-                    ->get([
-                        'vip_package_id',
-                        'package_name',
-                        'package_discriptions',
-                        'package_cost',
-                        'currency',
-                        'pStatus'
-                    ]);
+                $services = $this->visibleServices();
             }
 
             return response()->json([
@@ -252,17 +300,7 @@ class AppEndPointController extends Controller
     public function GetPublicServices()
     {
         try {
-            $services = VipTicketPackage::where('packageStatus', 1)
-                ->where('package_cost', '!=', '4000')
-                ->orderBy('package_cost', 'ASC')
-                ->get([
-                    'vip_package_id',
-                    'package_name',
-                    'package_discriptions',
-                    'package_cost',
-                    'currency',
-                    'pStatus',
-                ]);
+            $services = $this->visibleServices();
 
             return response()->json([
                 'status'   => 1,

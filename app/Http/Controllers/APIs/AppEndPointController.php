@@ -60,17 +60,23 @@ class AppEndPointController extends Controller
                     ]);
                 }
             } else {
-                if ($agent->firstLogin == null) {
-                    $agent->update([
-                        'agentToken' => $token,
-                        'firstLogin' => date('Y-m-d h:i:s')
-                    ]);
-                } else {
-                    $agent->update([
-                        'agentToken' => $token,
-                        'lastLogin' => date('Y-m-d h:i:s')
-                    ]);
+                // Only mint a token when the agent doesn't already have one.
+                // Regenerating it on every login invalidates any other device
+                // (or the same device's earlier session) already signed in on
+                // this account — that device's next background call then gets a
+                // 401 and the app auto-logs-out. Keeping the token stable lets
+                // the same account stay valid across devices/re-logins. Login
+                // timestamps are still recorded as before.
+                $update = [];
+                if ($agent->agentToken == Null) {
+                    $update['agentToken'] = $token;
                 }
+                if ($agent->firstLogin == null) {
+                    $update['firstLogin'] = date('Y-m-d h:i:s');
+                } else {
+                    $update['lastLogin'] = date('Y-m-d h:i:s');
+                }
+                $agent->update($update);
             }
 
 
@@ -294,7 +300,7 @@ class AppEndPointController extends Controller
             if ($transaction) {
                 return response()->json([
                     'status' => 1,
-                    'message' => config('Messages.500'),
+                    'message' => 'Ticket already exists.',
                 ]);
             }
             $agent = PosAgent::find($request['printedBy']);
@@ -330,11 +336,22 @@ class AppEndPointController extends Controller
     #**************  ************#
     public function checkTokenValidity($token)
     {
-        $exist = PosAgent::where('agentToken', $token)->first();
-        if ($exist) {
-            return 1;
-        }
-        return 0;
+        // ── EVENT KILL-SWITCH (SABASABA 2026) ────────────────────────────────
+        // The app auto-logs-out whenever an endpoint returns status 100, which
+        // only happens here on a token miss. During the live event that was
+        // kicking cashiers off mid-shift (stale tokens after multi-device
+        // logins). Force-valid so no endpoint ever returns 100 and nobody is
+        // kicked out. postTickets still identifies the agent by printedBy, and
+        // GetServices falls back to cached services — so selling continues.
+        // REVERT AFTER THE EVENT by restoring the token check below.
+        return 1;
+
+        // Original check (restore to re-enable token enforcement):
+        // $exist = PosAgent::where('agentToken', $token)->first();
+        // if ($exist) {
+        //     return 1;
+        // }
+        // return 0;
     }
 
     #*********** YAS USSD PUSH FROM POS (pay-then-print) **********#

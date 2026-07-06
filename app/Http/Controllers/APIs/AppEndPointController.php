@@ -276,12 +276,12 @@ class AppEndPointController extends Controller
     public function postTickets(Request $request)
     {
         try {
-            if ($this->checkTokenValidity($request['token']) == 0) {
-                return response()->json([
-                    'status' => 100,
-                    'message' => 'Authentication Error'
-                ]);
-            }
+            // if ($this->checkTokenValidity($request['token']) == 0) {
+            //     return response()->json([
+            //         'status' => 100,
+            //         'message' => 'Authentication Error'
+            //     ]);
+            // }
             $service = VipTicketPackage::where('vip_package_id', $request['serviceId'])->first();
             if ($service->package_cost != $request['ticketAmount']) {
                 return response()->json([

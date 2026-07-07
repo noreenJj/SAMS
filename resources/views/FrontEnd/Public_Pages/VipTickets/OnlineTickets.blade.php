@@ -197,7 +197,7 @@
                                     <button type="submit"
                                         class=" btn btn-primary btn-ladda btn-ladda-spinner">Request Control Number<i
                                             class=" icon-arrow-right13"></i></button>
-                                    @php $isYasNumber = preg_match('/^255(65|67|71|77)\d{7}$/', (string) session('phoneNumber')); @endphp
+                                    @php $isYasNumber = preg_match('/^255(?:(?:65|67|71|77)\d{7}|705\d{6})$/', (string) session('phoneNumber')); @endphp
                                     @if ($isYasNumber)
                                         <button type="button" id="payWithYas" class=" btn btn-warning">Pay with Yas (Mixx)
                                             <i class=" icon-mobile"></i></button>

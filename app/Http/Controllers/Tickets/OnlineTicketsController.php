@@ -446,8 +446,11 @@ class OnlineTicketsController extends Controller
             }
             $phone = session('phoneNumber'); // verified, 255XXXXXXXXX
 
-            // Only YAS/Tigo numbers (065/067/071/077 => 255 65/67/71/77).
-            if (!preg_match('/^255(65|67|71|77)\d{7}$/', (string) $phone)) {
+            // Only YAS/Tigo numbers: whole operator codes 065/067/071/077
+            // (=> 255 65/67/71/77) PLUS finer Yas sub-blocks under another
+            // operator, e.g. 0705 (=> 255705...). Add new Yas blocks to the
+            // 705-style branch as Yas confirms them.
+            if (!preg_match('/^255(?:(?:65|67|71|77)\d{7}|705\d{6})$/', (string) $phone)) {
                 return response()->json(['status' => 0, 'message' => 'This number is not a Yas (Mixx) number. Please use control number / M-Pesa.']);
             }
 

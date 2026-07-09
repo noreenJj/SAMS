@@ -39,7 +39,7 @@ trait TsrnSupplier
         $message = '*** ISSUED TICKET(s) ***
 Amount: ' . number_format($ticket->amount_paid, 2) . ' ' . $ticket->currency . '
 Ticket No: ' . implode(' , ', $ticketNumber) . '
-Download your Ticket: ' . env('APP_URL') . '/myTicket/' . $ticket->ticket_booking_id . '
+Download your Ticket: ' . rtrim(config('app.url'), '/') . '/myTicket/' . $ticket->ticket_booking_id . '
 Do not share this link with anybody!';
 
         BulkSms::create([

@@ -134,7 +134,7 @@ class TicketBookingControllers extends Controller
             $message = '*** ISSUED TICKET(s) ***
 Amount: ' . number_format($booking->amount_paid, 2) . ' ' . $booking->currency . '
 Ticket No: ' . implode(' , ',$ticketNumber) . '
-Download your Ticket: '. env('APP_URL') . '/myTicket/' . $booking->ticket_booking_id . '
+Download your Ticket: '. rtrim(config('app.url'), '/') . '/myTicket/' . $booking->ticket_booking_id . '
 Do not share this link with anybody!';
 
             BulkSms::create([

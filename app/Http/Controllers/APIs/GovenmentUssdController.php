@@ -145,7 +145,7 @@ class GovenmentUssdController extends Controller
             if (config('global.APP_VASSION') == 1) {
                 $this->generateTickets($customerId); // C3
                 // $this->sendTicketMsg($customerId);
-                $tickets = env('APP_URL') . '/myTicket/' . $customerId;
+                $tickets = rtrim(config('app.url'), '/') . '/myTicket/' . $customerId;
                 return response()->json([
                     'status' => 1,
                     'bookingId' => $customerId,
@@ -296,7 +296,7 @@ class GovenmentUssdController extends Controller
                     }
                 }
                 #********** AND GENERATE TICKET ******#
-                $tickets = env('APP_URL') . '/myTicket/' . $booking->ticket_booking_id;
+                $tickets = rtrim(config('app.url'), '/') . '/myTicket/' . $booking->ticket_booking_id;
                 return response()->json([
                     'status' => 1,
                     'bookingId' => $booking->ticket_booking_id,
@@ -551,7 +551,7 @@ class GovenmentUssdController extends Controller
 Ticket No: ' . $ticket->sp_invoice_no . '
 Amount: ' . number_format($ticket->ticket_amount) . 'TZS
 Click link bellow to download your Ticket '
-            . env('APP_URL') . '/myTicket/' . $ticket->ticket_booking_id . '
+            . rtrim(config('app.url'), '/') . '/myTicket/' . $ticket->ticket_booking_id . '
 Do not share this link with anybody!';
 
         BulkSms::create([

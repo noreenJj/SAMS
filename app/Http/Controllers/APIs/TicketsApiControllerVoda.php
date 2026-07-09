@@ -196,7 +196,7 @@ class TicketsApiControllerVoda extends Controller
             ##### CHANGES STATUS FROM HERE ###### 
             if (config('global.APP_VASSION') == 1) {
                 $this->generateTickets($customerId); // C3
-                $tickets = env('APP_URL') . '/myTicket/' . $customerId;
+                $tickets = rtrim(config('app.url'), '/') . '/myTicket/' . $customerId;
                 $ticketNumber = ProducedTicket::where('bookingId', $customerId)
                     ->get(['ticketNo'])
                     ->pluck('ticketNo')               
@@ -334,7 +334,7 @@ class TicketsApiControllerVoda extends Controller
                 #********* GENERATE TICKET **********#
 
                 #********** AND GENERATE TICKET ******#
-                $tickets = env('APP_URL') . '/myTicket/' . $booking->ticket_booking_id;
+                $tickets = rtrim(config('app.url'), '/') . '/myTicket/' . $booking->ticket_booking_id;
                 return response()->json([
                     'status' => 1,
                     'bookingId' => $booking->ticket_booking_id,

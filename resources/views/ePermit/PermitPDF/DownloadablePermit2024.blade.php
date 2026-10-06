@@ -74,18 +74,12 @@
             <div style="border: 2px solid RGB(252, 209, 22); width:100%"></div>
             <div style="border: 2px solid RGB(0, 0, 0);width:100%"></div>
             <div style="border: 2px solid RGB(0, 163, 221);width:100%"></div>
-            
-            
             <br>
             <div style=" text-align:center">
                 <img
-                    src="data:images/png;base64, {{ base64_encode(
-                        QrCode::size(90)->generate(env('APP_URL') . '/verify/' . substr($item->applicationId, 0, 8)),
-                    ) }} "><br>
+                    src="data:images/png;base64, {{ base64_encode(QrCode::size(90)->generate(env('APP_URL') . '/verify/' . substr($item->applicationId, 0, 8))) }} "><br>
                 <b style="font-family: monospace;font-size:10px;letter-spacing: 5px;">{{ $item->permitNo }}</b>
             </div>
-
-            
 
             <h2 style=" text-align:center"><b style="border-bottom: 1px solid black;">PERMIT TO HOLD TRADE PROMOTION
                     EVENT</b>
@@ -136,31 +130,44 @@
 
             </div>
 
-
             <br>
             <table style="width: 100%;">
                 <thead>
                     <tr>
                         <th style="text-align: center;">{{ date('l M d, Y', strtotime($item->DateOfIssue)) }}</th>
-                        <th style="text-align:center;"><img
-                                src="{{ asset('AuthorizersSignature/PermitAuthorizer.png') }}" height="40"
-                                width="80"></th>
+
+                        <th>
+                            @if (strtotime($item->DateOfIssue) < strtotime('2026-09-25'))
+                                <img src="{{ asset('AuthorizersSignature/PermitAuthorizer.png') }}"
+                                    alt="New Authorizer Signature" height="40" width="80">
+                            @else
+                                @php
+                                    $signaturePath = public_path('AuthorizersSignature/EphraimMafuru.png');
+
+                                    $signatureBase64 = '';
+
+                                    if (file_exists($signaturePath)) {
+                                        $signatureBase64 =
+                                            'data:image/png;base64,' . base64_encode(file_get_contents($signaturePath));
+                                } @endphp
+                                <img src="{{ $signatureBase64 }}" height="40" width="80">
+                            @endif
+                        </th>
+
                     </tr>
 
                 </thead>
                 <tbody>
-
                     <tr>
                         <td style="text-align: center">Date Of Issue</td>
                         <td style="text-align: center">Signature Of TanTrade Authorized Personel</td>
                     </tr>
                 </tbody>
             </table>
-
-
             <br>
 
-            <i style="font-size:12px;"><b>NB: </b> This permit is for the single event/venue/organizer . It will be valid for the Date
+            <i style="font-size:12px;"><b>NB: </b> This permit is for the single event/venue/organizer . It will be
+                valid for the Date
                 approved.</i>
         </div>
     </body>

@@ -429,4 +429,52 @@ class BookingSuspensionTest extends TestCase
         $this->assertSame($invoices, advice_notes::count());
         $this->assertSame('APPROVED', $this->fresh()->transferStatus);
     }
+
+    private function exportedSheet(array $query = [])
+    {
+        $response = $this->as($this->first)->get(route('space_occupancy.export', $query));
+        $response->assertOk();
+
+        return \PhpOffice\PhpSpreadsheet\IOFactory::load($response->baseResponse->getFile()->getPathname())->getActiveSheet();
+    }
+
+    public function test_the_free_spaces_export_lists_each_space_with_its_size_and_a_total()
+    {
+        $page = $this->as($this->first)->get(route('space_occupancy'));
+        $totals = $page->viewData('totals');
+
+        $rows = $this->exportedSheet(['status' => 'free'])->toArray();
+
+        $this->assertSame('Size (m2)', $rows[0][3]);
+        $this->assertCount($totals['free'] + 2, $rows);
+        $this->assertSame('Total', end($rows)[0]);
+        $this->assertEqualsWithDelta($totals['free_size'], (float) end($rows)[3], 0.01);
+        $page->assertSee(number_format($totals['free_size'], 1));
+    }
+
+    public function test_the_export_follows_the_search()
+    {
+        $company = DB::table('companies')->where('companyID', $this->booking->companyID)->value('companyName');
+
+        $rows = $this->exportedSheet(['status' => 'booked', 'q' => $company])->toArray();
+
+        $this->assertGreaterThan(2, count($rows) + 1);
+        $this->assertSame($company, $rows[1][7]);
+    }
+
+    public function test_a_company_name_cannot_run_as_a_formula_in_the_export()
+    {
+        DB::table('companies')->where('companyID', $this->booking->companyID)->update(['companyName' => '=HYPERLINK("http://evil.test")', 'companyPhone' => '255712345678']);
+
+        $sheet = $this->exportedSheet(['status' => 'booked', 'q' => 'hyperlink']);
+
+        $this->assertSame(\PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING, $sheet->getCell('H2')->getDataType());
+        $this->assertSame('=HYPERLINK("http://evil.test")', $sheet->getCell('H2')->getValue());
+        $this->assertSame('255712345678', $sheet->getCell('J2')->getValue());
+    }
+
+    public function test_a_customer_cannot_download_the_export()
+    {
+        $this->as($this->customer)->get(route('space_occupancy.export'))->assertSessionHas('fail', config('Messages.401'));
+    }
 }

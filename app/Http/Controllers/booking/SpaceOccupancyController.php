@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\booking;
 
+use App\Exports\ReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\booking\booked_pavilions;
 use App\Models\settings\events;
@@ -9,6 +10,7 @@ use App\Models\space\booths;
 use App\Models\space\pavilions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -42,13 +44,91 @@ class SpaceOccupancyController extends Controller
             return back()->with('fail', 'There is no active event.');
         }
 
-        $bookings = $this->bookings($event->event_id);
+        [$categories, $bookings] = $this->occupancy($event->event_id);
+
+        return view('booking.SpaceOccupancy', [
+            'event' => $event,
+            'categories' => $categories,
+            'totals' => $this->counts($this->allUnits($categories)),
+            'exhibitors' => $bookings->flatten(1)->pluck('companyID')->unique()->count(),
+            'balances' => $this->balances($bookings->flatten(1)),
+        ]);
+    }
+
+    /** Downloads what the page is showing: the same status, category and search. */
+    public function export(Request $request)
+    {
+        if ($request->user()->cannot('transfer-booking', Role::class)) {
+            return back()->with('fail', config('Messages.401'));
+        }
+
+        $event = events::where('event_status', 1)->first(['event_id', 'event_name']);
+        if (! $event) {
+            return back()->with('fail', 'There is no active event.');
+        }
+
+        $status = in_array($request->status, ['booked', 'free', 'closed', 'due'], true) ? $request->status : 'all';
+        $terms = array_filter(preg_split('/\s+/', Str::lower(trim((string) $request->q))));
+
+        [$categories] = $this->occupancy($event->event_id);
+        $units = $this->allUnits($categories->when($request->category, function ($all) use ($request) {
+            return $all->where('slug', $request->category);
+        }))->filter(function ($unit) use ($status, $terms) {
+            $matches = $status === 'all' || ($status === 'due' ? $unit['due'] : $unit['state'] === $status);
+
+            return $matches && collect($terms)->every(function ($term) use ($unit) {
+                return Str::contains($unit['search'], $term);
+            });
+        })->values();
+
+        $rows = $units->flatMap(function ($unit) {
+            return $this->exportRows($unit);
+        })->values();
+        $rows->push(['Total', '', count($units).' spaces', round($units->sum(function ($unit) {
+            return (float) $unit['size'];
+        }), 2)] + array_fill(4, 9, ''));
+
+        $titles = ['all' => 'All spaces', 'booked' => 'Booked', 'free' => 'Free to book', 'closed' => 'Not open', 'due' => 'Balance due'];
+        $headings = ['Category', 'Pavilion', 'Space', 'Size (m2)', 'Status', 'Street', 'Allowed sectors', 'Company', 'Registration no.', 'Phone', 'Invoice', 'Payment', 'Balance due'];
+
+        return Excel::download(
+            new ReportExport($titles[$status], $headings, $rows, true),
+            'space-occupancy-'.Str::slug($titles[$status]).'-'.date('Y-m-d').'.xlsx'
+        );
+    }
+
+    /** One row per occupant, or one row for an empty space. */
+    private function exportRows(array $unit): array
+    {
+        $space = [$unit['category'], $unit['pavilion'], $unit['label'], (float) $unit['size'],
+            ['booked' => 'Booked', 'free' => 'Free', 'closed' => 'Not open'][$unit['state']], $unit['street']];
+
+        if ($unit['occupants']->isEmpty()) {
+            return [array_merge($space, [$unit['state'] === 'free' ? $unit['allowed'] : '', '', '', '', '', '', ''])];
+        }
+
+        return $unit['occupants']->map(function ($who) use ($space) {
+            return array_merge($space, ['', $who->companyName, $who->registrationID, $who->companyPhone, $who->advice_note_id, ucfirst($who->payment),
+                $who->balance >= 0.01 ? number_format($who->balance, 2).' '.$who->currency : '']);
+        })->all();
+    }
+
+    private function allUnits($categories)
+    {
+        return $categories->pluck('whole')->flatten(1)->pluck('units')->flatten(1)
+            ->merge($categories->pluck('shared')->flatten(1)->pluck('units')->flatten(1));
+    }
+
+    /** Every space in the event, grouped by category, with the bookings that occupy them. */
+    private function occupancy(string $eventId): array
+    {
+        $bookings = $this->bookings($eventId);
         $bookedIds = $bookings->keys();
 
         $boothRows = booths::query()
             ->leftJoin('pavilions', 'booths.pavilionID', '=', 'pavilions.pavilionID')
             ->leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
-            ->where('space_categories.category_event', $event->event_id)
+            ->where('space_categories.category_event', $eventId)
             ->where(function ($query) use ($bookedIds) {
                 $query->where(function ($inLayout) {
                     $inLayout->where('pavilions.space_status', '!=', 'SUNSPENDED')
@@ -65,7 +145,7 @@ class SpaceOccupancyController extends Controller
         $pavilionRows = pavilions::query()
             ->leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
             ->leftJoin('streets', 'pavilions.spaceStreet', '=', 'streets.streetId')
-            ->where('space_categories.category_event', $event->event_id)
+            ->where('space_categories.category_event', $eventId)
             ->where(function ($query) use ($bookedIds, $boothRows) {
                 $query->where('pavilions.space_status', '!=', 'SUNSPENDED')
                     ->orWhereIn('pavilions.pavilionID', $bookedIds)
@@ -102,16 +182,7 @@ class SpaceOccupancyController extends Controller
             ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
 
-        $units = $categories->pluck('whole')->flatten(1)->pluck('units')->flatten(1)
-            ->merge($categories->pluck('shared')->flatten(1)->pluck('units')->flatten(1));
-
-        return view('booking.SpaceOccupancy', [
-            'event' => $event,
-            'categories' => $categories,
-            'totals' => $this->counts($units),
-            'exhibitors' => $bookings->flatten(1)->pluck('companyID')->unique()->count(),
-            'balances' => $this->balances($bookings->flatten(1)),
-        ]);
+        return [$categories, $bookings];
     }
 
     /** Current-event bookings with client and invoice details, keyed by the space they occupy. */
@@ -187,6 +258,9 @@ class SpaceOccupancyController extends Controller
                 return in_array($occupant->payment, ['partial', 'unpaid'], true);
             }),
             'allowed' => $pavilion->allowedForBooking,
+            'category' => $pavilion->category_name,
+            'pavilion' => $label === $pavilion->pavilionName ? '' : $pavilion->pavilionName,
+            'street' => $pavilion->streetName,
             'location' => $location,
             'search' => Str::lower($search),
         ];
@@ -200,6 +274,9 @@ class SpaceOccupancyController extends Controller
             'free' => $units->where('state', 'free')->count(),
             'closed' => $units->where('state', 'closed')->count(),
             'due' => $units->where('due', true)->count(),
+            'free_size' => $units->where('state', 'free')->sum(function ($unit) {
+                return (float) $unit['size'];
+            }),
         ];
     }
 

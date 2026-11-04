@@ -137,6 +137,7 @@
             </button>
             <button type="button" class="occ-tile" data-filter="free" aria-pressed="false" style="--tile:var(--occ-free);--tile-bg:var(--occ-free-bg)">
                 <b>{{ number_format($totals['free']) }}</b><span>Free to book</span>
+                <small>{{ number_format($totals['free_size'], 1) }} m&sup2; in total</small>
             </button>
             <button type="button" class="occ-tile" data-filter="due" aria-pressed="false" style="--tile:var(--occ-due);--tile-bg:var(--occ-due-bg)">
                 <b>{{ number_format($totals['due']) }}</b><span>Balance due</span>
@@ -158,6 +159,7 @@
                 @endforeach
             </select>
             <button type="button" class="occ-link" id="occ-toggle">Expand all</button>
+            <a class="btn btn-default btn-sm" id="occ-export" href="{{ route('space_occupancy.export') }}">Download Excel</a>
             <span class="occ-count" id="occ-count" aria-live="polite"></span>
         </div>
 
@@ -165,7 +167,7 @@
             <section class="occ-cat" data-category="{{ $category['slug'] }}">
                 <div class="occ-cat__head">
                     <h2>{{ $category['name'] }}</h2>
-                    <span>{{ number_format($category['counts']['booked']) }} booked, {{ number_format($category['counts']['free']) }} free, {{ number_format($category['counts']['total']) }} in total</span>
+                    <span>{{ number_format($category['counts']['booked']) }} booked, {{ number_format($category['counts']['free']) }} free ({{ number_format($category['counts']['free_size'], 1) }} m&sup2;), {{ number_format($category['counts']['total']) }} in total</span>
                 </div>
 
                 @if ($category['whole']->isNotEmpty())
@@ -216,6 +218,8 @@
             var count = document.getElementById('occ-count');
             var empty = document.getElementById('occ-empty');
             var toggle = document.getElementById('occ-toggle');
+            var exportLink = document.getElementById('occ-export');
+            var exportUrl = exportLink.getAttribute('href');
             var tiles = root.querySelectorAll('.occ-tile');
             var sections = root.querySelectorAll('.occ-cat');
             var units = root.querySelectorAll('.occ-unit');
@@ -256,6 +260,7 @@
 
                 empty.hidden = shown > 0;
                 count.textContent = shown.toLocaleString() + (shown === 1 ? ' space' : ' spaces');
+                exportLink.href = exportUrl + '?' + new URLSearchParams({ status: filter, category: category.value, q: search.value.trim() }).toString();
             }
 
             tiles.forEach(function (tile) {

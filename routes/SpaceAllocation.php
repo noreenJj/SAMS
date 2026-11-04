@@ -15,6 +15,7 @@ Route::prefix('spaceAllocation')->middleware('auth')->group(function() {
     Route::resource('book-services',serviceBookingController::class);
     Route::resource('booking_transfer',BookingTransferController::class);
     Route::get('space_occupancy',[SpaceOccupancyController::class,'index'])->name('space_occupancy');
+    Route::get('space_occupancy/export',[SpaceOccupancyController::class,'export'])->name('space_occupancy.export');
     Route::post('booking/{bookingId}/hold',[BookingSuspensionController::class,'hold'])->name('booking.hold');
     Route::post('booking/{bookingId}/reinstate',[BookingSuspensionController::class,'reinstate'])->name('booking.reinstate');
     Route::post('booking/{bookingId}/release',[BookingSuspensionController::class,'release'])->name('booking.release');

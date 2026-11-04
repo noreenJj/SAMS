@@ -157,7 +157,10 @@ class BookingInquiryController extends Controller
             ->where('space_status', 1)->get();
 
         $booths = booths::orderBy('boothNo')->where('booths.pavilionID', $id)
-            ->leftJoin('booked_pavilions', 'booths.boothID', '=', 'booked_pavilions.pavilionID')
+            ->leftJoin('booked_pavilions', function ($join) {
+                $join->on('booths.boothID', '=', 'booked_pavilions.pavilionID')
+                    ->where('booked_pavilions.booking_status', '!=', 'RELEASED');
+            })
             ->leftJoin('booth_categories', 'booths.booth_category', '=', 'booth_categories.booth_category_id')
             ->where('booked_pavilions.pavilionID', Null)->get();
 

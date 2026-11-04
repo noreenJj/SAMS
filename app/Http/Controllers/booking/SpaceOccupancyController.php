@@ -1,0 +1,215 @@
+<?php
+
+namespace App\Http\Controllers\booking;
+
+use App\Http\Controllers\Controller;
+use App\Models\booking\booked_pavilions;
+use App\Models\settings\events;
+use App\Models\space\booths;
+use App\Models\space\pavilions;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
+
+/**
+ * Read-only view of who occupies which space in the current event.
+ *
+ * "Booked" comes only from booked_pavilions rows, because the bookingStatus flag on
+ * booths and pavilions does not say whether a space is booked. "Free" follows the same
+ * rule as the staff booking screen: not booked, in an UNRESERVED pavilion, and not a
+ * booth removed from the layout (SUNSPENDED). Removed booths and pavilions are left out
+ * unless someone still holds a booking on them.
+ *
+ * Uses transfer-booking, not Book Space: every Customer account has Book Space, and this
+ * page shows other exhibitors' balances and phone numbers.
+ */
+class SpaceOccupancyController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
+    public function index(Request $request)
+    {
+        if ($request->user()->cannot('transfer-booking', Role::class)) {
+            return back()->with('fail', config('Messages.401'));
+        }
+        session(['moduleNo' => 1]);
+
+        $event = events::where('event_status', 1)->first(['event_id', 'event_name']);
+        if (! $event) {
+            return back()->with('fail', 'There is no active event.');
+        }
+
+        $bookings = $this->bookings($event->event_id);
+        $bookedIds = $bookings->keys();
+
+        $boothRows = booths::query()
+            ->leftJoin('pavilions', 'booths.pavilionID', '=', 'pavilions.pavilionID')
+            ->leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
+            ->where('space_categories.category_event', $event->event_id)
+            ->where(function ($query) use ($bookedIds) {
+                $query->where(function ($inLayout) {
+                    $inLayout->where('pavilions.space_status', '!=', 'SUNSPENDED')
+                        ->where(function ($booth) {
+                            $booth->whereNull('booths.bookingStatus')
+                                ->orWhere('booths.bookingStatus', '!=', 'SUNSPENDED');
+                        });
+                })->orWhereIn('booths.boothID', $bookedIds);
+            })
+            ->toBase()
+            ->get(['booths.boothID', 'booths.pavilionID', 'booths.boothNo', 'booths.boothSize', 'booths.bookingStatus'])
+            ->groupBy('pavilionID');
+
+        $pavilionRows = pavilions::query()
+            ->leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
+            ->leftJoin('streets', 'pavilions.spaceStreet', '=', 'streets.streetId')
+            ->where('space_categories.category_event', $event->event_id)
+            ->where(function ($query) use ($bookedIds, $boothRows) {
+                $query->where('pavilions.space_status', '!=', 'SUNSPENDED')
+                    ->orWhereIn('pavilions.pavilionID', $bookedIds)
+                    ->orWhereIn('pavilions.pavilionID', $boothRows->keys());
+            })
+            ->toBase()
+            ->get([
+                'pavilions.pavilionID', 'pavilions.pavilionName', 'pavilions.pavilion_size',
+                'pavilions.space_status', 'pavilions.allowedForBooking', 'space_categories.category_name',
+                'streets.streetName',
+            ]);
+
+        $categories = $pavilionRows
+            ->groupBy('category_name')
+            ->map(function ($rows, $name) use ($boothRows, $bookings) {
+                $pavilions = $rows
+                    ->map(function ($row) use ($boothRows, $bookings) {
+                        return $this->pavilion($row, $boothRows->get($row->pavilionID, collect()), $bookings);
+                    })
+                    ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+                    ->partition(function ($pavilion) {
+                        return $pavilion['counts']['closed'] < $pavilion['counts']['total'];
+                    })
+                    ->flatten(1);
+
+                return [
+                    'name' => $name,
+                    'slug' => Str::slug($name),
+                    'whole' => $pavilions->where('shared', false)->values(),
+                    'shared' => $pavilions->where('shared', true)->values(),
+                    'counts' => $this->counts($pavilions->pluck('units')->flatten(1)),
+                ];
+            })
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        $units = $categories->pluck('whole')->flatten(1)->pluck('units')->flatten(1)
+            ->merge($categories->pluck('shared')->flatten(1)->pluck('units')->flatten(1));
+
+        return view('booking.SpaceOccupancy', [
+            'event' => $event,
+            'categories' => $categories,
+            'totals' => $this->counts($units),
+            'exhibitors' => $bookings->flatten(1)->pluck('companyID')->unique()->count(),
+            'balances' => $this->balances($bookings->flatten(1)),
+        ]);
+    }
+
+    /** Current-event bookings with client and invoice details, keyed by the space they occupy. */
+    private function bookings(string $eventId)
+    {
+        $rows = booked_pavilions::query()
+            ->leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
+            ->leftJoin('advice_notes', 'booked_pavilions.advice_note_id', '=', 'advice_notes.advice_note_id')
+            ->where('booked_pavilions.exhibition_year', $eventId)
+            ->toBase()
+            ->get([
+                'booked_pavilions.pavilionID', 'booked_pavilions.companyID', 'booked_pavilions.advice_note_id',
+                'booked_pavilions.transferStatus', 'booked_pavilions.oldPavilionId', 'booked_pavilions.booking_status',
+                'companies.companyName', 'companies.registrationID', 'companies.companyPhone',
+                'advice_notes.total_amount', 'advice_notes.amount_paid', 'advice_notes.currency',
+            ]);
+
+        $oldIds = $rows->pluck('oldPavilionId')->filter()->unique();
+        $oldNames = booths::whereIn('boothID', $oldIds)->pluck('boothNo', 'boothID')
+            ->union(pavilions::whereIn('pavilionID', $oldIds)->pluck('pavilionName', 'pavilionID'));
+
+        return $rows->map(function ($row) use ($oldNames) {
+            $total = (float) $row->total_amount;
+            $paid = (float) $row->amount_paid;
+            $row->balance = max($total - $paid, 0);
+            $row->payment = ! $row->advice_note_id ? 'none'
+                : ($row->balance < 0.01 ? 'paid' : ($paid > 0 ? 'partial' : 'unpaid'));
+            $row->movedFrom = $oldNames->get($row->oldPavilionId);
+
+            return $row;
+        })->groupBy('pavilionID');
+    }
+
+    /** One pavilion: a shared one holds its booths as units; a whole space is its own single unit. */
+    private function pavilion($row, $boothRows, $bookings): array
+    {
+        $open = $row->space_status === 'UNRESERVED';
+        $shared = $boothRows->isNotEmpty();
+        $location = collect([$shared ? 'Pavilion: '.$row->pavilionName : 'Standalone space', $row->streetName])
+            ->filter()->implode(' · ');
+
+        $units = $shared
+            ? $boothRows->map(function ($booth) use ($row, $bookings, $open, $location) {
+                $bookable = $open && $booth->bookingStatus !== null && $booth->bookingStatus !== 'SUNSPENDED';
+
+                return $this->unit($booth->boothID, $booth->boothNo, $booth->boothSize, $bookable, $row, $bookings, $location);
+            })->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)->values()
+            : collect([$this->unit($row->pavilionID, $row->pavilionName, $row->pavilion_size, $open, $row, $bookings, $location)]);
+
+        return [
+            'name' => $row->pavilionName,
+            'size' => $row->pavilion_size,
+            'shared' => $shared,
+            'units' => $units,
+            'counts' => $this->counts($units),
+        ];
+    }
+
+    private function unit(string $id, ?string $label, $size, bool $bookable, $pavilion, $bookings, string $location): array
+    {
+        $occupants = $bookings->get($id, collect())->values();
+
+        $search = $occupants->flatMap(function ($occupant) {
+            return [$occupant->companyName, $occupant->registrationID, $occupant->companyPhone, $occupant->advice_note_id];
+        })->push($label, $pavilion->pavilionName, $pavilion->category_name, $pavilion->streetName)->filter()->implode(' ');
+
+        return [
+            'label' => $label,
+            'size' => $size,
+            'state' => $occupants->isNotEmpty() ? 'booked' : ($bookable ? 'free' : 'closed'),
+            'occupants' => $occupants,
+            'due' => $occupants->contains(function ($occupant) {
+                return in_array($occupant->payment, ['partial', 'unpaid'], true);
+            }),
+            'allowed' => $pavilion->allowedForBooking,
+            'location' => $location,
+            'search' => Str::lower($search),
+        ];
+    }
+
+    private function counts($units): array
+    {
+        return [
+            'total' => $units->count(),
+            'booked' => $units->where('state', 'booked')->count(),
+            'free' => $units->where('state', 'free')->count(),
+            'closed' => $units->where('state', 'closed')->count(),
+            'due' => $units->where('due', true)->count(),
+        ];
+    }
+
+    /** Outstanding money per currency. One invoice can cover several spaces, so each is counted once. */
+    private function balances($bookings)
+    {
+        return $bookings->filter(function ($booking) {
+            return $booking->advice_note_id && $booking->balance >= 0.01;
+        })->unique('advice_note_id')->groupBy('currency')->map(function ($invoices) {
+            return $invoices->sum('balance');
+        });
+    }
+}

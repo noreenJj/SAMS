@@ -18,7 +18,6 @@ Route::prefix('spaceAllocation')->middleware('auth')->group(function() {
     Route::post('booking/{bookingId}/hold',[BookingSuspensionController::class,'hold'])->name('booking.hold');
     Route::post('booking/{bookingId}/reinstate',[BookingSuspensionController::class,'reinstate'])->name('booking.reinstate');
     Route::post('booking/{bookingId}/release',[BookingSuspensionController::class,'release'])->name('booking.release');
-    Route::get('booking_movements/{movementId}/document',[BookingSuspensionController::class,'document'])->name('booking.hold_document');
     Route::resource('iopermits',PermitsController::class);
     Route::get('search_permit',[PermitsController::class,'seachPermit'])->name('search_permit');
     Route::post('exhibited_product_changes',[PermitsController::class,'UpdateProductExhibited'])->name('exhibited_product_changes');

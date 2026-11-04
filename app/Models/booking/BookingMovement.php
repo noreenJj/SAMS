@@ -22,7 +22,7 @@ class BookingMovement extends Model
     public const REASON_NOTES = [
         'RULE_BREACH' => 'This space stays blocked while SAC decides. If the breach is confirmed and the space is released, TanTrade keeps the payment and there is no refund. This does not cancel the exhibitor\'s badges or stickers, so they must be withdrawn by hand if the exhibitor should not enter.',
         'SPACE_GIVEN_UP' => 'This space stays blocked until a second officer releases it for another client. TanTrade keeps the payment and there is no refund. The exhibitor\'s badges and stickers are not cancelled.',
-        self::NEXT_SEASON => 'This space stays blocked until a second officer releases it. The exhibitor\'s letter must be attached. Only the space fee moves, for the next fair only, with no refund. SAMS does not record the amount to carry over yet, so keep a separate record for now.',
+        self::NEXT_SEASON => 'This space stays blocked until a second officer releases it. Record the reference of the exhibitor\'s letter. Only the space fee moves, for the next fair only, with no refund. SAMS does not record the amount to carry over yet, so keep a separate record for now.',
         'OTHER' => self::HOLD_NOTE,
     ];
 
@@ -32,6 +32,6 @@ class BookingMovement extends Model
     protected $keyType = 'string';
     protected $fillable = [
         'movement_id', 'booking_id', 'action', 'from_status', 'to_status', 'from_space', 'to_space', 'space_fee_covered', 'currency', 'extra_amount', 'extra_invoice_id', 'reason_type',
-        'reason', 'reference', 'document_path', 'done_by',
+        'reason', 'reference', 'done_by',
     ];
 }

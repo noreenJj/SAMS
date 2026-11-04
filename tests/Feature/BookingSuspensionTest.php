@@ -8,9 +8,7 @@ use App\Models\booking\BookingMovement;
 use App\Models\settings\events;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -29,7 +27,6 @@ class BookingSuspensionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake();
 
         $event = events::where('event_status', 1)->value('event_id');
         // A priced TZS booth, so transfers can be compared with other spaces.
@@ -54,7 +51,6 @@ class BookingSuspensionTest extends TestCase
             'reason_type' => 'RULE_BREACH',
             'reference' => 'SAC/TEST/001',
             'reason' => 'Test',
-            'document' => UploadedFile::fake()->create('letter.pdf', 10, 'application/pdf'),
         ]);
     }
 
@@ -96,7 +92,7 @@ class BookingSuspensionTest extends TestCase
 
         $this->assertSame($invoice, advice_notes::find($this->booking->advice_note_id)->only(array_keys($invoice)));
         $this->assertSame(['ON_HOLD', 'RELEASED'], BookingMovement::where('booking_id', $this->booking->bookingID)->orderBy('created_at')->orderBy('to_status')->pluck('action')->all());
-        Storage::assertExists(BookingMovement::where('booking_id', $this->booking->bookingID)->where('action', 'ON_HOLD')->value('document_path'));
+        $this->assertSame('SAC/TEST/001', BookingMovement::where('booking_id', $this->booking->bookingID)->where('action', 'ON_HOLD')->value('reference'));
     }
 
     public function test_reinstate_returns_the_booking_to_active()
@@ -120,9 +116,8 @@ class BookingSuspensionTest extends TestCase
         $this->release()->assertSessionHas('fail', 'This booking is ACTIVE, expected ON_HOLD.');
     }
 
-    public function test_hold_requires_a_document_and_reference()
+    public function test_hold_requires_a_reference_and_no_upload()
     {
-        $this->hold(null, null, ['document' => null])->assertSessionHas('fail');
         $this->hold(null, null, ['reference' => ''])->assertSessionHas('fail');
 
         $this->assertSame('ACTIVE', $this->status());
@@ -144,17 +139,10 @@ class BookingSuspensionTest extends TestCase
         $this->hold(null, $past)->assertSessionHas('fail', 'Only bookings for the current event can be changed.');
     }
 
-    public function test_a_customer_cannot_hold_or_open_the_document()
+    public function test_a_customer_cannot_put_a_booking_on_hold()
     {
         $this->hold($this->customer)->assertSessionHas('fail', config('Messages.401'));
         $this->assertSame('ACTIVE', $this->status());
-
-        $this->hold();
-        $movement = BookingMovement::where('booking_id', $this->booking->bookingID)->first();
-
-        $this->as($this->customer)->get(route('booking.hold_document', ['movementId' => $movement->movement_id]))
-            ->assertSessionHas('fail', config('Messages.401'));
-        $this->as($this->first)->get(route('booking.hold_document', ['movementId' => $movement->movement_id]))->assertOk();
     }
 
     public function test_another_client_can_book_the_space_only_after_it_is_released()

@@ -9,7 +9,7 @@
                     <h5 class="modal-title">PUT ON HOLD: {{ $company->spaceName }}</h5>
                 </div>
                 <div class="modal-body">
-                    <form action="{{ route('booking.hold', ['bookingId' => $company->bookingID]) }}" method="POST" enctype="multipart/form-data">
+                    <form action="{{ route('booking.hold', ['bookingId' => $company->bookingID]) }}" method="POST">
                         @csrf
                         <p><strong>{{ $company->companyName }}</strong></p>
                         <p class="js-hold-note" data-default="{{ \App\Models\booking\BookingMovement::HOLD_NOTE }}">{{ \App\Models\booking\BookingMovement::HOLD_NOTE }}</p>
@@ -29,10 +29,6 @@
                         <div class="form-group">
                             <label>Details <i class="text-danger">*</i></label>
                             <textarea name="reason" class="form-control" maxlength="2000" required></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Scanned letter or decision, PDF or image, up to 5 MB <i class="text-danger">*</i></label>
-                            <input type="file" name="document" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
                         </div>
                         <div class="text-right">
                             <button type="button" class="btn btn-link" data-dismiss="modal">Close</button>

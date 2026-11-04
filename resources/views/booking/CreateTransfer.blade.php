@@ -69,9 +69,6 @@
                                             <span class="label label-default">Released</span>
                                         @elseif ($company->booking_status === 'ON_HOLD')
                                             <span class="label label-warning">On hold</span>
-                                            @if ($holds->get($company->bookingID)?->document_path)
-                                                <a href="{{ route('booking.hold_document', ['movementId' => $holds->get($company->bookingID)->movement_id]) }}" class="btn btn-link btn-xs">View document</a>
-                                            @endif
                                             <a data-toggle="modal" data-target="#reinstate{{ $company->bookingID }}" class="btn btn-default btn-xs">Reinstate</a>
                                             <a data-toggle="modal" data-target="#release{{ $company->bookingID }}" class="btn btn-danger btn-xs">Release space</a>
                                         @elseif ($company->transferStatus === 'UNDER_REVIEW')

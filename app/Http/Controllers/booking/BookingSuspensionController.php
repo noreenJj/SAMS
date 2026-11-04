@@ -10,7 +10,6 @@ use App\Models\space\pavilions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
@@ -49,21 +48,6 @@ class BookingSuspensionController extends Controller
         return $this->move($request, $bookingId, 'release');
     }
 
-    /** Evidence is kept outside public/, so it can only be opened through this permission check. */
-    public function document(Request $request, $movementId)
-    {
-        if ($request->user()->cannot('suspend-booking', Role::class) && $request->user()->cannot('release-booking', Role::class)) {
-            return back()->with('fail', config('Messages.401'));
-        }
-
-        $movement = BookingMovement::find($movementId);
-        if (! $movement || ! $movement->document_path || ! Storage::exists($movement->document_path)) {
-            return back()->with('fail', 'Document not found.');
-        }
-
-        return Storage::download($movement->document_path);
-    }
-
     private function move(Request $request, string $bookingId, string $move)
     {
         [$from, $to, $action, $permission] = self::MOVES[$move];
@@ -77,7 +61,6 @@ class BookingSuspensionController extends Controller
             $rules += [
                 'reason_type' => ['required', Rule::in(array_keys(BookingMovement::REASONS))],
                 'reference' => 'required|string|max:191',
-                'document' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
             ];
         }
         $validator = validator($request->all(), $rules);
@@ -85,10 +68,8 @@ class BookingSuspensionController extends Controller
             return back()->with('fail', $validator->errors()->first());
         }
 
-        $path = $request->hasFile('document') ? $request->file('document')->store('booking-suspensions') : null;
-
         try {
-            DB::transaction(function () use ($request, $bookingId, $move, $from, $to, $action, $path) {
+            DB::transaction(function () use ($request, $bookingId, $move, $from, $to, $action) {
                 $booking = booked_pavilions::withReleased()->lockForUpdate()->findOrFail($bookingId);
 
                 if ($booking->booking_status !== $from) {
@@ -124,20 +105,12 @@ class BookingSuspensionController extends Controller
                     'reason_type' => $request->reason_type,
                     'reason' => $request->reason,
                     'reference' => $request->reference ? trim($request->reference) : null,
-                    'document_path' => $path,
                     'done_by' => Auth::user()->user_uuid,
                 ]);
             });
         } catch (\DomainException $e) {
-            if ($path) {
-                Storage::delete($path);
-            }
-
             return back()->with('fail', $e->getMessage());
         } catch (\Throwable $th) {
-            if ($path) {
-                Storage::delete($path);
-            }
             report($th);
 
             return back()->with('fail', config('Messages.500'));

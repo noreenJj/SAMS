@@ -83,6 +83,7 @@ class invoiceReportController extends Controller
         return view('reports.invoice_report', compact('data', 'events', 'spaces'));
     }
 
+
     public function store(Request $request)
     {
         $data = session('invoiceData');
@@ -302,7 +303,6 @@ class invoiceReportController extends Controller
             'Cache-Control' => 'max-age=0',
         ]);
     }
-
 
     public function generalReport(Request $request)
     {

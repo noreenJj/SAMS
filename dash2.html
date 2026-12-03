@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- ===================== META ===================== -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description"
+        content="Trade Fair is a web application that manages and controls major trade fairs in Tanzania,
+          including Dar es Salaam International Trade Fair (DITF) and other national exhibitions.">
+
+    <meta name="keywords" content="trade fair, sabasaba, DITF, maonesho, viwanja vya maonesho, tradefair, tanzania">
+
+    <meta name="author" content="Tanzania Trade Development Authority (TanTrade)">
+
+    <!-- ===================== ICONS ===================== -->
+    <link rel="icon" href="http://tradefair.local/images/nembo.png" sizes="16x16">
+    <link rel="icon" href="http://tradefair.local/images/logo.jpg" sizes="16x16">
+
+    <!-- ===================== STYLES ===================== -->
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/icons/icomoon/styles.css">
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/bootstrap.css">
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/core.css">
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/components.css">
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/colors.css">
+
+    <!-- ===================== CORE JS ===================== -->
+    <script src="http://tradefair.local/assets/js/plugins/loaders/pace.min.js"></script>
+    <script src="http://tradefair.local/assets/js/core/libraries/jquery.min.js"></script>
+    <script src="http://tradefair.local/assets/js/core/libraries/bootstrap.min.js"></script>
+    <script src="http://tradefair.local/assets/js/plugins/loaders/blockui.min.js"></script>
+
+    <!-- ===================== SWEETALERT2 (MODERN) ===================== -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- ===================== INLINE STYLES ===================== -->
+    <style>
+        #logo {
+            font-size: 250%;
+            padding: 5%;
+            text-shadow: 1px 1px 1px #000, 2px 2px 1px #000;
+            text-align: center;
+        }
+
+        .zoom {
+            transition: transform .5s;
+        }
+
+        .zoom:hover {
+            transform: scale(1.02);
+        }
+
+        .table-header {
+            background-color: rgb(222, 222, 228);
+            border: 0.5px solid rgb(163, 224, 219);
+        }
+
+        #h1 {
+            font-size: 250%;
+        }
+
+        #h2 {
+            font-size: 200%;
+        }
+
+        #h3 {
+            font-size: 150%;
+        }
+
+        #h4 {
+            font-size: 100%;
+        }
+
+        #h1,
+        #h2,
+        #h3,
+        #h4 {
+            text-shadow: 1px 1px 1px #000, 2px 2px 1px #000;
+        }
+    </style>
+    <!-- ===================== SAC CUSTOM STYLES ===================== -->
+    <style>
+        .content-wrapper {
+            background-color: #ffffff !important;
+            padding: 25px !important;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin: 20px;
+            min-height: 500px;
+        }
+
+        .card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .table {
+            background-color: #ffffff;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            border-top: none;
+        }
+
+        .form-control {
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 8px 12px;
+        }
+
+        .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .alert {
+            border-radius: 4px;
+            padding: 12px 20px;
+        }
+
+        /* Fix for forms inside content */
+        main {
+            background: transparent;
+        }
+
+        /* Ensure page-content has white background */
+        .page-content {
+            background-color: #f5f5f5;
+            min-height: calc(100vh - 100px);
+        }
+    </style>
+</head>
+
+<body class="navbar-top">
+
+    <!-- ===================== BACKGROUND ===================== -->
+    <img src="http://tradefair.local/images/tz-flag.jpg"
+        style="position:absolute;width:100%;height:100%;opacity:10%;z-index:-1;">
+
+    <!-- ===================== HEADER ===================== -->
+    <style>
+    #logo{
+    font-size:250%; padding:5%; text-shadow: 1px 1px 1px rgb(0, 0, 0), 2px 2px 1px rgb(0, 0, 0);
+    text-align: center;
+}
+</style>
+
+<!-- Main navbar -->
+<div class=" navbar navbar-default navbar-fixed-top header-highlight" style="background-color: rgb(16, 140, 230);">
+    <div class="navbar-header" style="background-color: rgb(16, 140, 230);">
+        <a class="navbar-brand text-bold text-white" href="http://tradefair.local/startApp" id="h1">SAMS</a>
+        <ul class="nav navbar-nav visible-xs-block">
+            <li><a data-toggle="collapse" data-target="#navbar-mobile"><i class=" icon-user"></i></a></li>
+            <li><a class="sidebar-mobile-main-toggle"><i class="icon-paragraph-justify3"></i></a></li>
+        </ul>
+    </div>
+
+    <div class="navbar-collapse collapse row" id="navbar-mobile">
+        <ul class="nav navbar-nav ">
+            <li><a class="sidebar-control sidebar-main-toggle hidden-xs text-white"><i class="icon-paragraph-justify3"></i></a></li>
+
+            <li class="dropdown">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                    <i class="icon-grid6 text-white"> </i>
+                    <span class="visible-xs-inline-block position-right">System Modules</span>
+                    
+                </a>
+                
+                <div class="dropdown-menu dropdown-content">
+                    <div class="dropdown-content-heading">
+                        System Modules
+                        <ul class="icons-list">
+                            <li><a href="#"><i class="icon-sync"></i></a></li>
+                        </ul>
+                    </div>
+
+                    <ul class="media-list dropdown-content-body width-350">
+                        
+                        <li class="media">
+                            <div class="media-left">
+                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-certificate"></i></a>
+                            </div>
+
+                            <div class="media-body" title="click to shift Module">
+                                 <a href="http://tradefair.local/dashboard">
+                                <div class="media-annotation"> </div>
+                            </a>
+                            </div>
+                        </li>
+
+                        <li class="media">
+                            <div class="media-left">
+                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-certificate"></i> </a>
+                            </div>
+
+                            <div class="media-body" title="click to shift Module">
+                                 <a href="http://tradefair.local/ePermit/permitDashboard">
+                                <div class="media-annotation"> </div>
+                            </a>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="dropdown-content-footer">
+                        <a href="http://tradefair.local/startApp" data-popup="tooltip" title="This shows the list of all Modules availabe in this system."><i class="icon-menu display-block"></i></a>
+                    </div>
+                </div>
+            </li>
+        </ul>
+       
+
+        
+        <div class=" ">
+            <ul class="nav navbar-nav navbar-right">
+                <style>
+                    #name:hover{
+                        color: black;
+                    }
+
+                </style>
+                                        <li class="dropdown dropdown-user" id="profile">
+                    <a class="dropdown-toggle text-bold" data-toggle="dropdown">
+                                                <img src="http://tradefair.local/assets/images/placeholder.jpg">
+                                            <span class=" text-black">
+                        Test Exhibitor
+                        </span>
+                        <i class="caret "></i>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-right">
+                        <li><a href="http://tradefair.local/account/profiles"><i class="icon-user-plus"></i> My profile</a></li>
+                                            <li class="divider"></li>
+                        <li><a href="http://tradefair.local/account/profiles/profile"><i class=" icon-user-lock"></i> Change Password</a></li>
+                        <li class="divider"></li>
+                        <li><a href="http://tradefair.local/logout" onclick=" event.preventDefault();document.getElementById('form').submit();"><i class="icon-switch2"></i> Logout </a>
+                            <form action="http://tradefair.local/logout" method="post" id="form"><input type="hidden" name="_token" value="rZ0O47sEvKaQHxBIG9qFIrVPFkJD4pa4DmrYIcZu">                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+        
+    </div>
+</div>
+<!-- /main navbar -->
+
+    <!-- ===================== PAGE CONTAINER ===================== -->
+    <div class="page-container">
+        <div class="page-content">
+
+            <!-- Sidebar -->
+            <!-- Main sidebar -->
+    <div class="sidebar sidebar-main sidebar-fixed" style="background-color: rgb(0, 143, 245);">
+        <div class="sidebar-content">
+            <!-- User menu -->
+            <div class="sidebar-user">
+                <div class="category-content">
+                    <div class="media">
+                        <a href="http://tradefair.local/account/profiles" class="media-left">
+                                                            <img src="http://tradefair.local/assets/images/placeholder.jpg" class="img-circle img-sm" alt="">
+                                                    </a>
+                        <div class="media-body">
+                            <span class="media-heading text-semibold">
+                                <i class="icon-phone-wave"></i>
+                                <a href="tel:255900009117" class="text-white">255900009117</a>
+                            </span>
+                            <div class="text-size-mini text-muted">
+                                &nbsp;test.exhibitor@tradefair.local
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /user menu -->
+
+            <!-- Main navigation -->
+            <div class="sidebar-category sidebar-category-visible">
+                <div class="category-content no-padding">
+                    <ul class="navigation navigation-main navigation-accordion mb-20">
+                        <li class="navigation-header"><span>Main</span> <i class="icon-menu" title="Main pages"></i></li>
+                        
+
+                                                    <li class="">
+                                <a href="http://tradefair.local/startApp" style="border:1px solid white">
+                                    <i class="icon-grid6" style="font-size:23px"></i> <span>Start System</span>
+                                </a>
+                            </li>
+                        
+                        
+                        
+                        
+                                                    
+
+                            
+                            <li class="navigation-header"><span>My Account</span></li>
+                            <li class=" active ">
+                                <a href="http://tradefair.local/dashboard"><i class="icon-home4"></i> <span>My Dashboard</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/account/profiles"><i class="icon-user"></i> <span>My Profile</span></a>
+                            </li>
+                                                        <li class="">
+                                <a href="http://tradefair.local/customerReg/mycompanies"><i class="icon-office"></i> <span>My Company</span></a>
+                            </li>
+                            
+                            
+                            <li class="navigation-header"><span>Space Booking</span></li>
+                                                        <li class="">
+                                <a href="http://tradefair.local/exhibition_space_booking"><i class="icon-cart-add"></i> <span>Browse & Book Booth</span></a>
+                            </li>
+                                                        <li class="">
+                                <a href="http://tradefair.local/my-bookings"><i class="icon-list"></i> <span>My Bookings</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-pavilions"><i class="icon-office"></i> <span>My Pavilions</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Services</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/spaceAllocation/book-services"><i class="icon-cogs"></i> <span>Order Services</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-services"><i class="icon-file-text2"></i> <span>My Orders</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Payments</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-invoices"><i class="icon-file-text2"></i> <span>My Invoices</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/accountingManagement/invoice_with_balance"><i class="icon-warning2"></i> <span>Outstanding Balance</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/accountingManagement/payments"><i class="icon-coin-dollar"></i> <span>Payment History</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Exhibitor Info</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/sub-exhibitors"><i class="icon-users"></i> <span>Sub-Exhibitors</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibited_products"><i class="icon-box"></i> <span>My Products</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/contract/my/contracts"><i class="icon-file-text2"></i> <span>My Contracts</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/rules"><i class="icon-book"></i> <span>Rules & Terms</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-badges"><i class="icon-vcard"></i> <span>My Badges</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-stickers"><i class="icon-sticker"></i> <span>My Stickers</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>B2B Networking</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibitor/b2b"><i class="icon-users2"></i> <span>B2B Dashboard</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibitor/b2b/matches"><i class="icon-git-compare"></i> <span>My Matches</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibitor/b2b/meetings"><i class="icon-calendar"></i> <span>My Meetings</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibitor/b2b/notifications"><i class="icon-bell2"></i> <span>Notifications</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Certificates & Awards</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/certificate/my-certificates"><i class="icon-certificate"></i> <span>My Certificates</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/my-awards"><i class="icon-trophy"></i> <span>My Awards</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Map & Navigation</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/live-map"><i class="icon-location3"></i> <span>Live Map</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/map"><i class="icon-grid-alt"></i> <span>Booth Map</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/public/sac/search"><i class="icon-search4"></i> <span>Search Companies</span></a>
+                            </li>
+                            <li>
+                                <a href="http://tradefair.local/live-map?from=GATE-01"><i class="icon-pin"></i> <span>My Location (QR)</span></a>
+                            </li>
+                                            </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+            <!-- ===================== MAIN CONTENT ===================== -->
+            <div class="content-wrapper" style="background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <main>
+                                            <style>
+    .kpi-card { border-radius: 10px; padding: 20px; color: #fff; position: relative; overflow: hidden; }
+    .kpi-card .icon { font-size: 48px; opacity: 0.25; position: absolute; right: 15px; top: 15px; }
+    .kpi-card .val { font-size: 32px; font-weight: 700; line-height: 1; }
+    .kpi-card .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; margin-top: 6px; }
+    .kpi-blue { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+    .kpi-gold { background: linear-gradient(135deg, #c9a227, #eab308); }
+    .kpi-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .kpi-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .kpi-red { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .stat-tile { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; text-align: center; }
+    .stat-tile .val { font-size: 24px; font-weight: 700; color: #1e3a8a; }
+    .stat-tile .lbl { font-size: 11px; color: #6b7280; text-transform: uppercase; margin-top: 4px; }
+    .notif-item, .activity-item { display: flex; gap: 10px; padding: 10px; border-bottom: 1px solid #f3f4f6; font-size: 13px; align-items: center; }
+    .notif-item:last-child, .activity-item:last-child { border-bottom: none; }
+    .notif-item .notif-icon { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .notif-item .notif-body, .activity-item .a-body { flex: 1; min-width: 0; }
+    .notif-item .notif-title, .activity-item .a-title { font-weight: 600; color: #111827; }
+    .notif-item .notif-sub, .activity-item .a-sub { color: #6b7280; font-size: 11px; }
+    .activity-item .a-icon { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; }
+    .chart-container { position: relative; height: 280px; }
+    .company-badge { background: #eff6ff; border-left: 4px solid #1e3a8a; padding: 15px; border-radius: 6px; margin-bottom: 15px; }
+</style>
+
+<div style="padding: 15px;">
+    
+    <div class="panel panel-flat" style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #fff; padding: 22px 25px; margin-bottom: 15px; border-radius: 10px;">
+        <h3 style="margin: 0 0 6px; font-weight: 700;">Welcome, Test!</h3>
+        <p style="margin: 0; opacity: 0.9; font-size: 14px;">
+            TanTrade SAMS
+                    </p>
+    </div>
+
+            
+        <div class="alert alert-warning">
+    <i class="icon-warning2"></i> <strong>No company is linked to your account.</strong>
+    Please contact the administrator to link your account to a company.
+</div>
+
+
+<div class="row">
+    <div class="col-md-3"><div class="kpi-card kpi-blue"><i class="icon-grid-alt icon"></i><div class="val">0</div><div class="lbl">My Booths</div></div></div>
+    <div class="col-md-3"><div class="kpi-card kpi-green"><i class="icon-certificate icon"></i><div class="val">0</div><div class="lbl">My Certificates</div></div></div>
+    <div class="col-md-3"><div class="kpi-card kpi-gold"><i class="icon-trophy icon"></i><div class="val">0</div><div class="lbl">My Awards</div></div></div>
+    <div class="col-md-3"><div class="kpi-card kpi-purple"><i class="icon-file-text2 icon"></i><div class="val">0</div><div class="lbl">My Invoices</div></div></div>
+</div>
+
+
+
+
+<div class="row" style="margin-top: 15px;">
+    <div class="col-md-6">
+        <div class="panel panel-flat">
+            <div class="panel-heading"><h5 class="panel-title"><i class="icon-grid-alt"></i> My Booths (0)</h5></div>
+            <div class="panel-body" style="padding: 0;">
+                                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-grid-alt icon-2x" style="opacity:0.4;"></i><p>No booths booked</p></div>
+                            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="panel panel-flat">
+            <div class="panel-heading"><h5 class="panel-title"><i class="icon-file-text2"></i> Recent Invoices</h5></div>
+            <div class="panel-body" style="padding: 0;">
+                                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-file-text2 icon-2x" style="opacity:0.4;"></i><p>No invoices</p></div>
+                            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="row" style="margin-top: 15px;">
+    <div class="col-md-6">
+        <div class="panel panel-flat">
+            <div class="panel-heading"><h5 class="panel-title"><i class="icon-certificate"></i> My Certificates</h5></div>
+            <div class="panel-body" style="padding: 0;">
+                                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-certificate icon-2x" style="opacity:0.4;"></i><p>No certificates yet</p></div>
+                            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="panel panel-flat">
+            <div class="panel-heading"><h5 class="panel-title"><i class="icon-trophy"></i> My Awards</h5></div>
+            <div class="panel-body" style="padding: 0;">
+                                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-trophy icon-2x" style="opacity:0.4;"></i><p>No awards yet</p></div>
+                            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="panel panel-flat" style="margin-top: 15px;">
+    <div class="panel-heading"><h5 class="panel-title"><i class="icon-history"></i> My Recent Activity</h5></div>
+    <div class="panel-body" style="padding: 0;">
+                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-history icon-2x" style="opacity:0.4;"></i><p>No activity yet</p></div>
+            </div>
+</div>
+
+
+<div class="panel panel-flat" style="margin-top: 15px;">
+    <div class="panel-heading"><h5 class="panel-title"><i class="icon-link"></i> Quick Links</h5></div>
+    <div class="panel-body">
+        <div class="row">
+            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="http://tradefair.local/sac/certificate/my-certificates" class="btn btn-default btn-block"><i class="icon-certificate"></i> My Certificates</a></div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="http://tradefair.local/sac/certificate/my-awards" class="btn btn-default btn-block"><i class="icon-trophy"></i> My Awards</a></div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="http://tradefair.local/live-map" class="btn btn-default btn-block"><i class="icon-location3"></i> Live Map</a></div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="http://tradefair.local/exhibitor/b2b" class="btn btn-default btn-block"><i class="icon-users2"></i> B2B Dashboard</a></div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="http://tradefair.local/profiles/index" class="btn btn-default btn-block"><i class="icon-user"></i> My Profile</a></div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="http://tradefair.local/sac/map" class="btn btn-default btn-block"><i class="icon-grid-alt"></i> Booth Map</a></div>
+        </div>
+    </div>
+</div>    </div>
+                                    </main>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===================== FOOTER ===================== -->
+    <div class="navbar navbar-default navbar-fixed-bottom bg-secondary" style="color:white">
+    <ul class="nav navbar-nav no-border visible-xs-block">
+        <li><a class="text-center collapsed" data-toggle="collapse" data-target="#navbar-second"><i class="icon-circle-up2"></i></a></li>
+    </ul>
+
+    <div class="navbar-collapse collapse" id="navbar-second">
+        <div class="navbar-text">
+            Copyright  &copy; 2022 - 2026. Developed and maintained by <a href="https://tantrade.go.tz" target="_blank" class=" text-primary">Tanzania Trade Development Authority.</a>
+        </div>
+
+        <div class="navbar-right">
+            <ul class="nav navbar-nav">
+                <li><a class=" text-bold text-muted"> </a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+<script src="http://tradefair.local/assets/js/pages/components_popups.js"></script>
+
+
+</body>
+
+</html>
+
+<!-- ===================== THEME JS ===================== -->
+<script src="http://tradefair.local/assets/js/core/app.js"></script>
+
+<!-- ===================== BUTTONS ===================== -->
+<script src="http://tradefair.local/assets/js/plugins/buttons/spin.min.js"></script>
+<script src="http://tradefair.local/assets/js/plugins/buttons/ladda.min.js">
+    < /cript> <
+    script src = "http://tradefair.local/assets/js/pages/components_buttons.js" >
+</script>
+
+<!-- ===================== DATATABLES ===================== -->
+<script src="http://tradefair.local/assets/js/plugins/tables/datatables/datatables.min.js"></script>
+<script src="http://tradefair.local/assets/js/plugins/forms/selects/select2.min.js"></script>
+<script src="http://tradefair.local/assets/js/pages/datatables_basic.js"></script>
+
+<!-- ===================== FORMS ===================== -->
+<script src="http://tradefair.local/assets/js/plugins/forms/selects/bootstrap_select.min.js"></script>
+
+<!-- ===================== UTILITIES ===================== -->
+<script src="http://tradefair.local/assets/js/core/instascan.min.js"></script>
+<script src="http://tradefair.local/assets/js/pages/layout_fixed_native.js"></script>
+
+<!-- ===================== LEGACY NOTIFICATION LIBS (SAFE TO KEEP) ===================== -->
+<script src="http://tradefair.local/assets/js/plugins/notifications/bootbox.min.js"></script>
+<script src="http://tradefair.local/assets/js/plugins/notifications/sweet_alert.min.js"></script>
+<script src="http://tradefair.local/assets/js/plugins/notifications/pnotify.min.js"></script>
+
+<!-- ===================== LARGE CENTER SWEET ALERTS ===================== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        
+        
+        
+        
+    });
+</script>
+
+
+<!-- ===================== COMPANY REGISTRATION MODAL ===================== -->
+<div id="NoCompany" class="modal fade" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-full">
+        <div class="modal-content alert alert-info">
+            <div class="modal-body">
+                <p style="font-size:2vmax"><b>Company Registration</b></p>
+                <p style="font-size:1.8vmin">
+                    <b class="text-danger">Note!</b>
+                    If your company participated in Dar es Salaam International Trade Fair
+                    between 2022 and 2026,
+                    register using the <b>TSRN</b> issued.
+                </p>
+            </div>
+            <!-- ===================== STYLES ===================== -->
+<style>
+    .companyReg {
+        transition: background-color .25s ease;
+    }
+
+    .companyReg:hover {
+        background-color: rgba(47, 214, 214, 0.08);
+    }
+
+    /* Smooth animation */
+    .collapse-animate {
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+        transition: max-height 0.35s ease, opacity 0.25s ease;
+        pointer-events: none;
+    }
+
+    .collapse-animate.show {
+        max-height: 500px;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* Progressive enhancement */
+    .rotate-icon {
+        transition: transform .3s ease;
+    }
+
+    .rotate-icon.open {
+        transform: rotate(45deg);
+    }
+
+    .choice-hint {
+        background: rgba(47, 214, 214, 0.05);
+        border-left: 3px solid rgba(47, 214, 214, 0.6);
+        padding: 8px 12px;
+        margin-top: 10px;
+        font-size: .85rem;
+        color: #495057;
+    }
+</style>
+
+<!-- ===================== UI ===================== -->
+<div class="row">
+    <div class="col-lg-12">
+
+        <div class="card border-info">
+            <div class="card-body p-0">
+
+                <!-- Header -->
+                <div class="companyReg">
+                    <div class="media-link cursor-pointer p-4"
+                         data-toggle="collapse"
+                         data-target="#newCompany"
+                         style="border-bottom:1px solid rgba(47,214,214,.3)">
+                        <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <i class="icon-plus-circle2 text-primary mr-3 rotate-icon"
+                                   id="toggleIcon" style="font-size:22px"></i>
+                                <div>
+                                    <div class="text-bold text-primary">
+                                        You haven’t registered your Company or Institution with TanTrade
+                                    </div>
+                                    <small class="text-muted">
+                                        Click to begin registration using the appropriate option below
+                                    </small>
+                                </div>
+                            </div>
+                            <i class="icon-arrow-right13 text-primary"></i>
+                        </h5>
+                    </div>
+                </div>
+
+                <!-- Collapsible Content -->
+                <div class="collapse" id="newCompany">
+                    <div class="p-4">
+
+                        <!-- Originality -->
+                        <div class="row form-group">
+                            <div class="col-md-12">
+                                <label>
+                                    Company or Institution Registration Category
+                                    <i class="text-danger">*</i>
+                                </label>
+
+                                <small class="text-muted d-block mb-2">
+                                    Select how your company or institution is legally registered.
+                                    This determines the registration process and required documentation.
+                                </small>
+
+                                <select class="form-control" id="originality">
+                                    <option value="">Select registration category</option>
+                                    <option value="1">
+                                        Registered in Tanzania (Local Company / Institution)
+                                    </option>
+                                    <option value="0">
+                                        Registered Outside Tanzania (Foreign Company / Institution)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Foreign Company -->
+                        <div class="row form-group collapse-animate" id="foreignCompany">
+                            <div class="col-lg-12 text-center">
+                                <a class="btn btn-outline-info btn-rounded text-bold"
+                                   href="http://tradefair.local/customerReg/companies/create">
+                                    Register Foreign Company
+                                    <i class="icon-arrow-right13 ml-1"></i>
+                                </a>
+
+                                <div class="choice-hint collapse-animate" id="foreignHint">
+                                    Foreign companies must complete full registration before
+                                    participating in exhibitions.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Local Company -->
+                        <div class="row form-group collapse-animate" id="localCompany">
+                            <div class="col-lg-6">
+                                <div class="form-check">
+                                    <input type="checkbox" id="TSRN" class="form-check-input control-primary">
+                                    <label class="form-check-label" for="TSRN">
+                                        I already have a TanTrade Service Registration Number (TSRN)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="form-check">
+                                    <input type="checkbox" id="TIN" class="form-check-input control-primary" name="TIN">
+                                    <label class="form-check-label" for="TIN">
+                                        I want to register using my Tax Identification Number (TIN)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-12">
+                                <div class="choice-hint collapse-animate" id="localHint">
+                                    Choose <strong>TSRN</strong> if you have registered with TanTrade before.
+                                    Choose <strong>TIN</strong> if this is your first registration.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TSRN FIELD -->
+                <div class="p-4">
+                    <div class="row align-items-center collapse-animate" id="TSRNFIELD">
+                        <div class="col-md-10">
+                            <form action="http://tradefair.local/customerReg/company_profile/121112"
+                                  method="post" id="registerWithTsrn">
+                                <input type="hidden" name="_token" value="rZ0O47sEvKaQHxBIG9qFIrVPFkJD4pa4DmrYIcZu">                                <input type="hidden" name="_method" value="GET">                                <input type="text"
+                                       name="TSRN"
+                                       class="form-control"
+                                       placeholder="Enter TanTrade Service Registration Number">
+                            </form>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <button class="btn btn-primary btn-rounded"
+                                    onclick="event.preventDefault();document.getElementById('registerWithTsrn').submit();">
+                                Continue
+                                <i class="icon-arrow-right13"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TIN FIELD -->
+                    <div class="row align-items-center collapse-animate" id="tinField">
+                        <div class="col-md-10">
+                            <form action="http://tradefair.local/customerReg/company_profile/121112"
+                                  method="post" id="registerWithTin">
+                                <input type="hidden" name="_token" value="rZ0O47sEvKaQHxBIG9qFIrVPFkJD4pa4DmrYIcZu">                                <input type="hidden" name="_method" value="GET">                                <input type="text"
+                                       name="TIN"
+                                       id="numberInput"
+                                       maxlength="9"
+                                       class="form-control"
+                                       placeholder="Enter Tax Identification Number">
+                            </form>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <button class="btn btn-primary btn-rounded"
+                                    onclick="event.preventDefault();document.getElementById('registerWithTin').submit();">
+                                Continue
+                                <i class="icon-arrow-right13"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script>
+    const checkboxTSRN = document.getElementById('TSRN');
+    const checkboxTIN  = document.getElementById('TIN');
+
+    const TSRNDiv = document.getElementById('TSRNFIELD');
+    const TINDiv  = document.getElementById('tinField');
+
+    const foreignCompany = document.getElementById('foreignCompany');
+    const localCompany   = document.getElementById('localCompany');
+
+    const localHint  = document.getElementById('localHint');
+    const foreignHint = document.getElementById('foreignHint');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    function show(el) { el.classList.add('show'); }
+    function hide(el) { el.classList.remove('show'); }
+
+    // Collapse icon rotation
+    $('#newCompany').on('shown.bs.collapse', () => toggleIcon.classList.add('open'));
+    $('#newCompany').on('hidden.bs.collapse', () => toggleIcon.classList.remove('open'));
+
+    // Mutually exclusive TSRN / TIN
+    checkboxTSRN.addEventListener('change', function () {
+        if (this.checked) {
+            checkboxTIN.checked = false;
+            show(TSRNDiv);
+            hide(TINDiv);
+        } else {
+            hide(TSRNDiv);
+        }
+    });
+
+    checkboxTIN.addEventListener('change', function () {
+        if (this.checked) {
+            checkboxTSRN.checked = false;
+            show(TINDiv);
+            hide(TSRNDiv);
+        } else {
+            hide(TINDiv);
+        }
+    });
+
+    // Originality logic
+    $("#originality").change(function () {
+
+        checkboxTSRN.checked = false;
+        checkboxTIN.checked  = false;
+
+        hide(TSRNDiv);
+        hide(TINDiv);
+        hide(localHint);
+        hide(foreignHint);
+
+        if ($(this).val() === "1") {
+            show(localCompany);
+            hide(foreignCompany);
+            show(localHint);
+        }
+
+        if ($(this).val() === "0") {
+            show(foreignCompany);
+            hide(localCompany);
+            show(foreignHint);
+        }
+    });
+
+    // Numeric-only TIN
+    document.getElementById('numberInput').addEventListener('keypress', function (e) {
+        const char = String.fromCharCode(e.which);
+        if (!/^[0-9]+$/.test(char)) e.preventDefault();
+    });
+</script>
+        </div>
+    </div>
+</div>
+
+
+

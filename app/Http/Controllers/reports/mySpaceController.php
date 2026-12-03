@@ -26,7 +26,7 @@ class mySpaceController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('view my space',Role::class))
+        if($request->user()->cannot('view my space'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

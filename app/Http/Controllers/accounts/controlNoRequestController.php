@@ -26,7 +26,7 @@ class controlNoRequestController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View ConfirmedInvoice',Role::class))
+        if($request->user()->cannot('View ConfirmedInvoice'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -52,7 +52,7 @@ class controlNoRequestController extends Controller
      */
     public function create(Request $request)
     {
-        if($request->user()->cannot('View Confirmed Invoice',Role::class))
+        if($request->user()->cannot('View Confirmed Invoice'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -100,7 +100,7 @@ class controlNoRequestController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('Approve Invoice',Role::class))
+        if($request->user()->cannot('Approve Invoice'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -153,7 +153,7 @@ class controlNoRequestController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Reject Invoice',Role::class))
+        if($request->user()->cannot('Reject Invoice'))
         {
             return back()->with('fail',config('Messages.401'));
         }

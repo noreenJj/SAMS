@@ -19,7 +19,7 @@ class StreetController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces', Role::class)) {
+            if ($request->user()->cannot('Manage Spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $streets=Street::get();
@@ -38,7 +38,7 @@ class StreetController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces', Role::class)) {
+            if ($request->user()->cannot('Manage Spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validetor=Validator::make($request->all(),[
@@ -68,7 +68,7 @@ class StreetController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces', Role::class)) {
+            if ($request->user()->cannot('Manage Spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validetor=Validator::make($request->all(),[
@@ -96,7 +96,7 @@ class StreetController extends Controller
     public function destroy(Request $request,$id)
     {
         try {
-            if ($request->user()->cannot('Delete Street', Role::class)) {
+            if ($request->user()->cannot('Delete Street')) {
                 return back()->with('fail', config('Messages.401'));
             }
             Street::find($id)->delete();

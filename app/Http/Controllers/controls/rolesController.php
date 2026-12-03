@@ -24,7 +24,7 @@ class rolesController extends Controller
 
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Roles', Role::class)) {
+        if ($request->user()->cannot('Manage Roles')) {
             return back()->with('fail', config('Messages.401'));
         }
         $roles = DB::table('roles')->orderBy('id')->get();
@@ -55,7 +55,7 @@ class rolesController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Roles', Role::class)) {
+        if ($request->user()->cannot('Manage Roles')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -81,7 +81,7 @@ class rolesController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Roles', Role::class)) {
+        if ($request->user()->cannot('Manage Roles')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -104,7 +104,7 @@ class rolesController extends Controller
     public function edit(Request $request, $id)
     {
         //
-        if ($request->user()->cannot('View Roles', Role::class)) {
+        if ($request->user()->cannot('View Roles')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -128,7 +128,7 @@ class rolesController extends Controller
     {
 
         try {
-            if ($request->user()->cannot('Update Roles', Role::class)) {
+            if ($request->user()->cannot('Update Roles')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -155,7 +155,7 @@ class rolesController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete Roles', Role::class)) {
+            if ($request->user()->cannot('Delete Roles')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $role = role::find($id);

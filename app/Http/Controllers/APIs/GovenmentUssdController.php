@@ -142,10 +142,10 @@ class GovenmentUssdController extends Controller
             ]);
 
             ##### CHANGES STATUS FROM HERE ###### 
-            if (config('global.APP_VASSION') == 1) {
+            if (env('APP_VASSION') == 1) {
                 $this->generateTickets($customerId); // C3
                 // $this->sendTicketMsg($customerId);
-                $tickets = rtrim(config('app.url'), '/') . '/myTicket/' . $customerId;
+                $tickets = env('APP_URL') . '/myTicket/' . $customerId;
                 return response()->json([
                     'status' => 1,
                     'bookingId' => $customerId,
@@ -156,7 +156,7 @@ class GovenmentUssdController extends Controller
             ####### END CHANGES ########
             else {
                 $company_id = $customerId;
-                if (!$exist && config('global.APP_STATUS') == 1) {
+                if (!$exist && env('APP_STATUS') == 1) {
                     $status = $this->customer_registration_api($company_id, $firstName, $phone_number, $email); // register user as customer in billing.
                 } else {
                     $newBooking = VipTicketBookings::where('ticket_booking_id', $company_id)
@@ -296,7 +296,7 @@ class GovenmentUssdController extends Controller
                     }
                 }
                 #********** AND GENERATE TICKET ******#
-                $tickets = rtrim(config('app.url'), '/') . '/myTicket/' . $booking->ticket_booking_id;
+                $tickets = env('APP_URL') . '/myTicket/' . $booking->ticket_booking_id;
                 return response()->json([
                     'status' => 1,
                     'bookingId' => $booking->ticket_booking_id,
@@ -551,7 +551,7 @@ class GovenmentUssdController extends Controller
 Ticket No: ' . $ticket->sp_invoice_no . '
 Amount: ' . number_format($ticket->ticket_amount) . 'TZS
 Click link bellow to download your Ticket '
-            . rtrim(config('app.url'), '/') . '/myTicket/' . $ticket->ticket_booking_id . '
+            . env('APP_URL') . '/myTicket/' . $ticket->ticket_booking_id . '
 Do not share this link with anybody!';
 
         BulkSms::create([

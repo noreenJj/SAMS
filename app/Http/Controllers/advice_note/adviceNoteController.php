@@ -55,7 +55,7 @@ class adviceNoteController extends Controller
     {
         #---------------------------------- INTERNAL USERS--------------------------#
         if (Auth::user()->account_type == 1) {
-            if ($request->user()->cannot('Manage Invoices', Role::class)) {
+            if ($request->user()->cannot('Manage Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -88,7 +88,7 @@ class adviceNoteController extends Controller
 
         #------------------------- EXTERNAL USERS----------------------------#
         elseif (Auth::user()->account_type == 2) {
-            if ($request->user()->cannot('Manage Invoices', Role::class)) {
+            if ($request->user()->cannot('Manage Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //CURRENT EVENT INVOICES
@@ -132,7 +132,7 @@ class adviceNoteController extends Controller
     {
         #---------------------------------- INTERNAL USERS--------------------------#
         if (Auth::user()->account_type == 1) {
-            if ($request->user()->cannot('Manage Invoices', Role::class)) {
+            if ($request->user()->cannot('Manage Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -165,7 +165,7 @@ class adviceNoteController extends Controller
 
         #------------------------- EXTERNAL USERS----------------------------#
         elseif (Auth::user()->account_type == 2) {
-            if ($request->user()->cannot('Manage Invoices', Role::class)) {
+            if ($request->user()->cannot('Manage Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             // CURRENT EVENT INVOICES
@@ -210,7 +210,7 @@ class adviceNoteController extends Controller
     public function store(Request $request)
     {
         DB::beginTransaction();
-        if ($request->user()->cannot('Manage Invoices', Role::class)) {
+        if ($request->user()->cannot('Manage Invoices')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -229,7 +229,7 @@ class adviceNoteController extends Controller
             # ------ CHECKING CUSTOMER REGISTRATION ---- #
             
            
-            if (config('global.APP_STATUS') == 1) {
+            if (env('APP_STATUS') == 1) {
                 $companies = companies::where('companyID', $company_id)
                     ->where('sp_customer_no', Null)->first();
                 if ($companies) {
@@ -319,7 +319,7 @@ class adviceNoteController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Invoices', Role::class)) {
+        if ($request->user()->cannot('Manage Invoices')) {
             return back()->with('fail', config('Messages.401'));
         }
         //advice note details
@@ -420,7 +420,7 @@ class adviceNoteController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('Mapp Invoices', Role::class)) {
+        if ($request->user()->cannot('Mapp Invoices')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -456,7 +456,7 @@ class adviceNoteController extends Controller
 
             #----- APPROVE INVOICE -----#
             if ($request->source == 1) {
-                if ($request->user()->cannot('Request ControlNumber', Role::class)) {
+                if ($request->user()->cannot('Request ControlNumber')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 #------- CHANGING CURRENCY ------#
@@ -500,7 +500,7 @@ class adviceNoteController extends Controller
     {
 
         try {
-            if ($request->user()->cannot('Cancel Invoices', Role::class)) {
+            if ($request->user()->cannot('Cancel Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if (empty($request->reasons)) {
@@ -524,7 +524,7 @@ class adviceNoteController extends Controller
             #************** END**********#
             #*********** INVOICE HAS CONTROL NUMBER ***********#
             if ($value->control_number != Null) {
-                if (config('global.APP_STATUS') == 1) {
+                if (env('APP_STATUS') == 1) {
                     $status = $this->CancelInvoiceFromSp($data, $id); // if their is control number in invoice, cancel control number first from billing system.
                 } else {
                     $status = 1;
@@ -551,7 +551,7 @@ class adviceNoteController extends Controller
     public function reviewInvoiceDiscount(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('apply-discount', Role::class)) {
+            if ($request->user()->cannot('apply-discount')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $adviceNotes = advice_notes::leftJoin('companies', 'companies.companyID', '=', 'advice_notes.company_id')
@@ -614,7 +614,7 @@ class adviceNoteController extends Controller
     public function applyDiscount(Request $request)
     {
         try {
-            if ($request->user()->cannot('Apply Discount', Role::class)) {
+            if ($request->user()->cannot('Apply Discount')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -651,7 +651,7 @@ class adviceNoteController extends Controller
     public function approveDiscount(Request $request)
     {
         try {
-            if ($request->user()->cannot('apply-discount', Role::class)) {
+            if ($request->user()->cannot('apply-discount')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -672,7 +672,7 @@ class adviceNoteController extends Controller
             ]);
 
             if ($request->descision == 'APPROVED') {
-                if ($request->user()->cannot('approve-discount', Role::class)) {
+                if ($request->user()->cannot('approve-discount')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 if (Auth::user()->user_uuid != $invoice->initially_assessed_by) {

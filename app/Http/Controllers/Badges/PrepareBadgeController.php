@@ -24,7 +24,7 @@ class PrepareBadgeController extends Controller
         $this->middleware('auth');
     }
     public function index(Request $request)
-    {  if($request->user()->cannot('View Badges List',Role::class))
+    {  if($request->user()->cannot('View Badges List'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -62,7 +62,7 @@ class PrepareBadgeController extends Controller
      */
     public function create(Request $request)
     {
-        if($request->user()->cannot('View Badges List',Role::class))
+        if($request->user()->cannot('View Badges List'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -107,7 +107,7 @@ class PrepareBadgeController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('View Badges List',Role::class))
+        if($request->user()->cannot('View Badges List'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

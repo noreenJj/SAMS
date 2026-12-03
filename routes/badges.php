@@ -3,7 +3,6 @@ use App\Http\Controllers\Badges\BadgeGroupController;
 use App\Http\Controllers\Badges\BadgesAllocationController;
 use App\Http\Controllers\Badges\badgesBackupController;
 use App\Http\Controllers\Badges\BadgesController;
-use App\Http\Controllers\Badges\BadgePreviewController;
 use App\Http\Controllers\Badges\EmergenceBadgesController;
 use App\Http\Controllers\Badges\PrepareBadgeController;
 use App\Http\Controllers\Badges\ReUseBadgesController;
@@ -14,10 +13,6 @@ use App\Http\Controllers\Stickers\CarStickerController;
 use App\Http\Controllers\Stickers\PrintStickerController;
 use App\Http\Controllers\Stickers\StickerAllocationController;
 use Illuminate\Support\Facades\Route;
-
-// ── Badge Preview & PDF — accessible without login (share/print links) ──
-Route::get('badge_preview/{member_id}', [BadgePreviewController::class, 'show'])->name('badge_preview');
-Route::get('badge_pdf/{member_id}',     [BadgePreviewController::class, 'pdf'])->name('badge_pdf');
 
 Route::prefix('badgesManagement')->middleware('auth')->group(function() {
 Route::resource('exhibitors_list', BadgesController::class);

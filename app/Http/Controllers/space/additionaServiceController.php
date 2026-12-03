@@ -27,7 +27,7 @@ class additionaServiceController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Service', Role::class)) {
+        if ($request->user()->cannot('View Service')) {
             return back()->with('fail', config('Messages.401'));
         }
         $events = events::orderBy('event_start_date', 'DESC')->where('event_status', 1)->get();
@@ -44,7 +44,7 @@ class additionaServiceController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create Services', Role::class)) {
+        if ($request->user()->cannot('Create Services')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -75,6 +75,7 @@ class additionaServiceController extends Controller
                 'serviceID' => Str::uuid(),
                 'userID' => Auth::user()->user_uuid,
                 'serviceName' => $request->service_name,
+                'price_input' => Auth::user()->first_name . ' ' . Auth::user()->last_name, 
                 'serviceCost' => $request->service_cost,
                 'serviceDescription' => $request->service_description,
                 'type_of_currency' => $request->type_of_currency,
@@ -108,7 +109,7 @@ class additionaServiceController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Services', Role::class)) {
+        if ($request->user()->cannot('Update Services')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -157,7 +158,82 @@ class additionaServiceController extends Controller
             //throw $th;
             return back()->with('fail', config('Messages.500'));
         }
+    } 
+
+    ////////   
+
+    /**
+     * Cost review segment before approved by cost(price) approver
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update_cost(Request $request, $id)
+    {
+       if ($request->user()->cannot('Update Services')) {
+        return back()->with('fail', config('Messages.401'));
     }
+
+    $request->validate([
+        'reviewer_decision' => 'required|in:YES,NO',
+        'reviewer_comment' => 'required|string|max:500',
+    ]);
+
+    try {
+        $service = additional_services::findOrFail($id);
+        $service->update([
+            'price_reviewer' => Auth::user()->first_name . ' ' . Auth::user()->last_name,
+            'reviewer_comment' => $request->reviewer_comment,
+            'reviewer_decision' => $request->decision,
+        ]);
+  //dd($request);
+        return back()->with('success', 'Service cost reviewed successfully.');
+
+    } catch (\Throwable $th) {
+        return back()->with('fail', config('Messages.500'));
+    }
+    }
+
+    /////// 
+
+   //////  
+
+   
+    /**
+     * Cost review segment before approved by cost(price) approver
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function verify_cost(Request $request, $id)
+    {
+       if ($request->user()->cannot('Update Services')) {
+        return back()->with('fail', config('Messages.401'));
+    }
+
+    $request->validate([
+        'verifier_decision' => 'required|in:YES,NO',
+        'verifier_comment' => 'required|string|max:500',
+    ]);
+
+    try {
+        $service = additional_services::findOrFail($id);
+        $service->update([
+            'price_verifier' => Auth::user()->first_name . ' ' . Auth::user()->last_name,
+            'verifier_comment' => $request->verifier_comment,
+            'verifier_decision' => $request->verifier_decision,
+        ]);
+  //dd($request);
+        return back()->with('success', 'Service cost reviewed successfully.');
+
+    } catch (\Throwable $th) {
+        return back()->with('fail', config('Messages.500'));
+    }
+    } 
+
+    ///////
 
     /**
      * Remove the specified resource from storage.
@@ -167,7 +243,7 @@ class additionaServiceController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Services', Role::class)) {
+        if ($request->user()->cannot('Delete Services')) {
             return back()->with('fail', config('Messages.401'));
         }
         //

@@ -10,15 +10,15 @@
     {
         public function __construct($apiCode = null, $requestBody = null, $format = null)
         {
-            $this->clientId =config('global.clientId');
-            $this->clientSecret = config('global.clientSecret');
-            $this->clientPrivateKey = config('global.clientPrivateKey');
-            $this->esbPublicKey = config('global.esbPublicKey');
-            $this->esbTokenUrl = config('global.esbTokenUrl');
-            $this->esbEngineUrl = config('global.esbEngineUrl');
-            $this->nidaUserId = config('global.nidaUserId');
-            $this->signatureAlogirthm = config('global.signatureAlogirthm');
-            $this->format = config('global.format');
+            $this->clientId =env('clientId');
+            $this->clientSecret = env('clientSecret');
+            $this->clientPrivateKey = env('clientPrivateKey');
+            $this->esbPublicKey = env('esbPublicKey');
+            $this->esbTokenUrl = env('esbTokenUrl');
+            $this->esbEngineUrl = env('esbEngineUrl');
+            $this->nidaUserId = env('nidaUserId');
+            $this->signatureAlogirthm = env('signatureAlogirthm');
+            $this->format = env('format');
             $this->apiCode = $apiCode;
             $this->requestBody = $requestBody;
         }

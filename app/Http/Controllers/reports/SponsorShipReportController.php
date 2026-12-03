@@ -23,7 +23,7 @@ class SponsorShipReportController extends Controller
     }
     public function loadSponsorshipData(Request $request){
         try {
-            if ($request->user()->cannot('Manage SponsorshipReports', Role::class)) {
+            if ($request->user()->cannot('Manage SponsorshipReports')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $events=events::orderBy('event_created_at','DESC')->get(['event_id','event_name']);

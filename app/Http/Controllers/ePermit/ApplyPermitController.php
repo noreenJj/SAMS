@@ -44,7 +44,7 @@ class ApplyPermitController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage MyApplications', Role::class)) {
+            if ($request->user()->cannot('Manage MyApplications')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -75,7 +75,7 @@ class ApplyPermitController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage MyApplications', Role::class)) {
+            if ($request->user()->cannot('Manage MyApplications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $proEvents = PromotionEventType::get([
@@ -105,7 +105,7 @@ class ApplyPermitController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage MyApplications', Role::class)) {
+            if ($request->user()->cannot('Manage MyApplications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -152,7 +152,7 @@ class ApplyPermitController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage MyApplications', Role::class)) {
+            if ($request->user()->cannot('Manage MyApplications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $products = Product::get();
@@ -206,7 +206,7 @@ class ApplyPermitController extends Controller
     public function edit(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage MyApplications', Role::class)) {
+            if ($request->user()->cannot('Manage MyApplications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $permit = ApplicationInvoice::leftJoin('e_permit_applications', 'application_invoices.referenceApplication', '=', 'e_permit_applications.applicationId')
@@ -244,7 +244,7 @@ class ApplyPermitController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage MyApplications', Role::class)) {
+            if ($request->user()->cannot('Manage MyApplications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if ($request->source == 1) {
@@ -342,7 +342,7 @@ class ApplyPermitController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete MyApplications', Role::class)) {
+            if ($request->user()->cannot('Delete MyApplications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $application = ePermitApplication::where('applicationId', $id)->where('applicationStatus', '<', 6)->first();

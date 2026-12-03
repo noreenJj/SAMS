@@ -28,7 +28,7 @@ class VirtualPavilionController extends Controller
 
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Virtual Pavilions',Role::class))
+        if($request->user()->cannot('View Virtual Pavilions'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -69,7 +69,7 @@ class VirtualPavilionController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Virtual Pavilions',Role::class))
+        if($request->user()->cannot('Create Virtual Pavilions'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -125,7 +125,7 @@ class VirtualPavilionController extends Controller
      */
     public function edit(Request $request,$id)
     {
-        if($request->user()->cannot('Update Virtual Pavilions',Role::class))
+        if($request->user()->cannot('Update Virtual Pavilions'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -148,7 +148,7 @@ class VirtualPavilionController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Virtual Pavilions',Role::class))
+        if($request->user()->cannot('Update Virtual Pavilions'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -188,7 +188,7 @@ class VirtualPavilionController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        // if($request->user()->cannot('Delete Virtual Pavilions',Role::class))
+        // if($request->user()->cannot('Delete Virtual Pavilions'))
         // {
         //     return back()->with('fail','You do not have permission to perform this Action');
         // }

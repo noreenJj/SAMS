@@ -21,7 +21,7 @@ class exhibitionCollectionController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('Manage CollectionReports',Role::class))
+        if($request->user()->cannot('Manage CollectionReports'))
         {
             return back()->with('fail',config('Messages.401'));
         }

@@ -1,0 +1,30 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up()
+    {
+        Schema::table('companies', function (Blueprint $table) {
+            if (!Schema::hasColumn('companies', 'country')) {
+                $table->string('country')->nullable()->after('region');
+            }
+            if (!Schema::hasColumn('companies', 'council')) {
+                $table->string('council')->nullable()->after('country');
+            }
+            if (!Schema::hasColumn('companies', 'institution_type')) {
+                $table->string('institution_type')->nullable()->default('PRIVATE')->after('council');
+            }
+        });
+    }
+
+    public function down()
+    {
+        Schema::table('companies', function (Blueprint $table) {
+            $table->dropColumn(['country', 'council', 'institution_type']);
+        });
+    }
+};

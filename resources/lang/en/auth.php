@@ -1,19 +1,37 @@
 <?php
-
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Authentication Language Lines
-    |--------------------------------------------------------------------------
-    |
-    | The following language lines are used during authentication for various
-    | messages that we need to display to the user. You are free to modify
-    | these language lines according to your application's requirements.
-    |
-    */
-
-    'failed' => 'These credentials do not match our records.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
-
+    'welcome_back'         => 'Welcome Back',
+    'sign_in_title'        => 'Sign In to Your Account',
+    'sign_in_subtitle'     => 'Enter your email and password to sign in',
+    'email'                => 'Email Address',
+    'email_placeholder'    => 'name@company.co.tz',
+    'password'             => 'Password',
+    'remember_me'          => 'Remember me',
+    'forgot_password'      => 'Forgot password?',
+    'sign_in_button'       => 'Sign In',
+    'or'                   => 'or',
+    'no_account'           => "Don't have an account?",
+    'sign_up'              => 'Sign Up Now',
+    'copyright'            => 'Tanzania Trade Development Authority',
+    'brand_name'           => 'TANTRADE',
+    'brand_sub'            => 'SAMS — TRADE FAIR',
+    'hero_title_1'         => 'Welcome to',
+    'hero_title_2'         => 'SAMS',
+    'hero_subtitle'        => 'Space Allocation Management System — International Trade Fair Management, Tanzania.',
+    'feature_spaces'       => 'Space and booth management',
+    'feature_certificates' => 'Participation certificates and awards',
+    'feature_maps'         => 'Fairground map and navigation',
+    'feature_b2b'          => 'B2B Networking and meetings',
+    // Register page
+    'register_eyebrow'     => 'Get Started',
+    'register_title'       => 'Create Your Account',
+    'register_subtitle'    => 'Fill in your details to join TanTrade',
+    'first_name'           => 'First Name',
+    'last_name'            => 'Last Name',
+    'middle_name'          => 'Middle Name',
+    'phone_number'         => 'Phone Number',
+    'password_hint'        => 'Must contain uppercase, lowercase, and numbers',
+    'create_account'       => 'Create Account',
+    'already_have_account' => 'Already have an account?',
+    'sign_in_link'         => 'Sign In',
 ];

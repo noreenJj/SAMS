@@ -29,7 +29,7 @@ class sponsorshipController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Manage Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $gfs_code = Income::get();
@@ -63,7 +63,7 @@ class sponsorshipController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Manage Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $packageGroups = PackageGroup::get(['packageGroupId', 'packageGroupName']);
@@ -82,7 +82,7 @@ class sponsorshipController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Manage Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -118,7 +118,7 @@ class sponsorshipController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Manage Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $packages = sponsorship_packages::where('package_id', $id)->get();
@@ -146,7 +146,7 @@ class sponsorshipController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Manage Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -184,7 +184,7 @@ class sponsorshipController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete SponsorshipPackages', Role::class)) {
+            if ($request->user()->cannot('Delete SponsorshipPackages')) {
                 return back()->with('fail', config('Messages.401'));
             }
             sponsorship_packages::find($id)->delete();

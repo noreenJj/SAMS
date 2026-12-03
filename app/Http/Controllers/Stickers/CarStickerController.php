@@ -30,7 +30,7 @@ class CarStickerController extends Controller
 
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Stickers', Role::class)) {
+        if ($request->user()->cannot('View Stickers')) {
             return back()->with('fail', config('Messages.401'));
         }
         #************* INTERNAL USERS **************#
@@ -55,7 +55,7 @@ class CarStickerController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Create Stickers', Role::class)) {
+        if ($request->user()->cannot('Create Stickers')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -82,7 +82,7 @@ class CarStickerController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create Stickers', Role::class)) {
+        if ($request->user()->cannot('Create Stickers')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -132,7 +132,7 @@ class CarStickerController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('View Stickers', Role::class)) {
+            if ($request->user()->cannot('View Stickers')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if (session('serviceId') == null && !$request->serviceId) {
@@ -238,7 +238,7 @@ class CarStickerController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Stickers', Role::class)) {
+        if ($request->user()->cannot('Update Stickers')) {
             return back()->with('fail', config('Messages.401'));
         }
         #************* INTERNAL USERS **************#
@@ -309,7 +309,7 @@ class CarStickerController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Stickers', Role::class)) {
+        if ($request->user()->cannot('Update Stickers')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -357,7 +357,7 @@ class CarStickerController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Stickers', Role::class)) {
+        if ($request->user()->cannot('Delete Stickers')) {
             return back()->with('fail', config('Messages.401'));
         }
 

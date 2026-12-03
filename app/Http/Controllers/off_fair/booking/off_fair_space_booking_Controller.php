@@ -35,19 +35,18 @@ class off_fair_space_booking_Controller extends Controller
     public function index(Request $request)
     {
         session(['moduleNo' => 1]);
-        if ($request->user()->cannot('Book Space', Role::class)) {
+        if ($request->user()->cannot('Book Space')) {
             return back()->with('fail', config('Messages.401'));
         }
 
         $user_id = Auth::user()->user_uuid;
-        if (Auth::user()->account_type==1) {
-            $customers = companies::orderBy('companyName','ASC')
-            ->where('status',1)
-            ->get(['companyID','companyName']);
-        }
-        elseif (Auth::user()->account_type==2) {
-            $customers = companies::where('status',1)->whereIn('companyID',CompanyAdmin::where('adminId',$user_id)->get('companyId'))
-            ->get(['companyID','companyName']);
+        if (Auth::user()->account_type == 1) {
+            $customers = companies::orderBy('companyName', 'ASC')
+                ->where('status', 1)
+                ->get(['companyID', 'companyName']);
+        } elseif (Auth::user()->account_type == 2) {
+            $customers = companies::where('status', 1)->whereIn('companyID', CompanyAdmin::where('adminId', $user_id)->get('companyId'))
+                ->get(['companyID', 'companyName']);
         }
 
         $booked_spaces = off_fair_space_bookings::leftJoin('off_fair_spaces', 'off_fair_space_bookings.off_fair_space_id', '=', 'off_fair_spaces.space_id')
@@ -71,7 +70,8 @@ class off_fair_space_booking_Controller extends Controller
                 'activity_cost',
                 'customer_activity',
                 'space_category',
-                'size_range_cost','durationCount'
+                'size_range_cost',
+                'durationCount'
             ]);
 
         $activities = off_fair_activities::get(['activity_id', 'activity_name', 'activity_cost']);
@@ -81,18 +81,19 @@ class off_fair_space_booking_Controller extends Controller
             ->where('advice_note_id', Null)
             ->where('user_id', Auth::user()->user_uuid);
         $myCompanies = $customers;
-        
+
 
         return view('Off-Fair.off_fair_booking.BookedOffFairSpace', compact('booked_spaces', 'myCompanies', 'customers', 'activities', 'utilities'));
     }
 
-    public function create(Request $request){
+    public function create(Request $request)
+    {
         $search = $request->get('q');
-        $data=off_fair_spaces::orderBy('space_name','ASC')->where(function ($query) use ($search) {
+        $data = off_fair_spaces::orderBy('space_name', 'ASC')->where(function ($query) use ($search) {
             $query->orWhere('space_name', 'LIKE', '%' . $search . '%');
             $query->orWhere('space_cost', 'LIKE', '%' . $search . '%');
             $query->orWhere('space_descriptions', 'LIKE', '%' . $search . '%');
-        })->get(['space_id','space_name','spaceCostWeekend','space_cost']);
+        })->get(['space_id', 'space_name', 'spaceCostWeekend', 'space_cost']);
         return response()->json($data);
     }
 
@@ -105,7 +106,7 @@ class off_fair_space_booking_Controller extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Book Space', Role::class)) {
+            if ($request->user()->cannot('Book Space')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -113,7 +114,7 @@ class off_fair_space_booking_Controller extends Controller
                 'customer_name' => 'required',
                 'start_date' => 'required',
                 'end_date' => 'required',
-                'selectedSpace'=>'required'
+                'selectedSpace' => 'required'
             ]);
             if ($validator->fails()) {
                 return back()->with('fail', implode(',', $validator->getMessageBag()->all()));
@@ -136,26 +137,27 @@ class off_fair_space_booking_Controller extends Controller
             $startDate = Carbon::createFromFormat('Y-m-d', $request->start_date);
             $endDate = Carbon::createFromFormat('Y-m-d', $request->end_date);
             $durationCount = $startDate->diff($endDate)->days + 1;
-            $month=0; session(['month'=>0]);
-            if ($durationCount>=31) {
-                $month=1; 
-                session(['month'=>1]);
-                $durationCount= ceil($durationCount/31);
+            $month = 0;
+            session(['month' => 0]);
+            if ($durationCount >= 31) {
+                $month = 1;
+                session(['month' => 1]);
+                $durationCount = ceil($durationCount / 31);
             }
 
             // cheking if their is another booking in the same date
             $rangeStart = Carbon::parse($request->start_date);
             $rangeEnd = Carbon::parse($request->end_date);
             $bookedSpace = off_fair_spaces::leftJoin('off_fair_space_bookings', 'off_fair_spaces.space_id', '=', 'off_fair_space_bookings.off_fair_space_id')
-            ->where('space_id',$request->selectedSpace)
-            ->where(function ($query) use ($rangeStart, $rangeEnd) {
-                $query->whereBetween('start_date', [$rangeStart, $rangeEnd])
-                    ->orWhereBetween('end_date', [$rangeStart, $rangeEnd])
-                    ->orWhere(function ($q) use ($rangeStart, $rangeEnd) {
-                        $q->where('start_date', '<=', $rangeStart)
-                            ->where('end_date', '>=', $rangeEnd);
-                    });
-            })->first();
+                ->where('space_id', $request->selectedSpace)
+                ->where(function ($query) use ($rangeStart, $rangeEnd) {
+                    $query->whereBetween('start_date', [$rangeStart, $rangeEnd])
+                        ->orWhereBetween('end_date', [$rangeStart, $rangeEnd])
+                        ->orWhere(function ($q) use ($rangeStart, $rangeEnd) {
+                            $q->where('start_date', '<=', $rangeStart)
+                                ->where('end_date', '>=', $rangeEnd);
+                        });
+                })->first();
 
             if ($bookedSpace) {
                 return back()->with('fail', "This day is already booked ($bookedSpace->start_date - $bookedSpace->end_date), Please select Other spaces are available for booking");
@@ -168,28 +170,28 @@ class off_fair_space_booking_Controller extends Controller
                 'off_fair_customer_id' => $request->customer_name,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
-                'durationCount'=>$durationCount,
+                'durationCount' => $durationCount,
                 'customer_activity' => $request->customer_activity,
             ]);
             // end of inserting data
-            if ($month==1) {
-               $space=off_fair_space_bookings::leftJoin('off_fair_spaces','off_fair_space_bookings.off_fair_space_id','=','off_fair_spaces.space_id')
-               ->where('off_fair_booking_id',$id)->first();
-               
-               if ($space->space_cost!=30000) {
-                $utilities = off_fair_utilities::get(['utility_id', 'utility_priolity'])->where('utility_priolity', '=', 'Mandatory');
-                foreach ($utilities as $value) {
-                    booked_utilities::create([
-                        'utility_booking_id' => Str::uuid(),
-                        'booked_utility_id' => $value->utility_id,
-                        'booked_by' => $request->customer_name,
-                        'user_id' => Auth::user()->user_uuid,
-                        'booking_status' => 'PENDING',
-                    ]);
+            if ($month == 1) {
+                $space = off_fair_space_bookings::leftJoin('off_fair_spaces', 'off_fair_space_bookings.off_fair_space_id', '=', 'off_fair_spaces.space_id')
+                    ->where('off_fair_booking_id', $id)->first();
+
+                if ($space->space_cost != 30000) {
+                    $utilities = off_fair_utilities::get(['utility_id', 'utility_priolity'])->where('utility_priolity', '=', 'Mandatory');
+                    foreach ($utilities as $value) {
+                        booked_utilities::create([
+                            'utility_booking_id' => Str::uuid(),
+                            'booked_utility_id' => $value->utility_id,
+                            'booked_by' => $request->customer_name,
+                            'user_id' => Auth::user()->user_uuid,
+                            'booking_status' => 'PENDING',
+                        ]);
+                    }
                 }
-               }
             }
-            session(['duration'=>$durationCount]);
+            session(['duration' => $durationCount]);
             return back()->with('success', config('Messages.200'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500') . $th->getMessage());
@@ -200,19 +202,18 @@ class off_fair_space_booking_Controller extends Controller
     {
         session(['moduleNo' => 1]);
         session(['selectedSpace' => $id]);
-        if ($request->user()->cannot('Book Space', Role::class)) {
+        if ($request->user()->cannot('Book Space')) {
             return back()->with('fail', config('Messages.401'));
         }
 
         $user_id = Auth::user()->user_uuid;
-        if (Auth::user()->account_type==1) {
-            $customers = companies::orderBy('companyName','ASC')
-            ->where('status',1)
-            ->get(['companyID','companyName']);
-        }
-        elseif (Auth::user()->account_type==2) {
-            $customers = companies::where('status',1)->whereIn('companyID',CompanyAdmin::where('adminId',$user_id)->get('companyId'))
-            ->get(['companyID','companyName']);
+        if (Auth::user()->account_type == 1) {
+            $customers = companies::orderBy('companyName', 'ASC')
+                ->where('status', 1)
+                ->get(['companyID', 'companyName']);
+        } elseif (Auth::user()->account_type == 2) {
+            $customers = companies::where('status', 1)->whereIn('companyID', CompanyAdmin::where('adminId', $user_id)->get('companyId'))
+                ->get(['companyID', 'companyName']);
         }
 
         $booked_spaces = off_fair_space_bookings::leftJoin('off_fair_spaces', 'off_fair_space_bookings.off_fair_space_id', '=', 'off_fair_spaces.space_id')
@@ -236,7 +237,8 @@ class off_fair_space_booking_Controller extends Controller
                 'activity_cost',
                 'customer_activity',
                 'space_category',
-                'size_range_cost','durationCount'
+                'size_range_cost',
+                'durationCount'
             ]);
 
         $activities = off_fair_activities::get(['activity_id', 'activity_name', 'activity_cost']);
@@ -260,7 +262,7 @@ class off_fair_space_booking_Controller extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Cancel Booking', Role::class)) {
+            if ($request->user()->cannot('Cancel Booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
             booked_utilities::where('user_id', '=', Auth::user()->user_uuid)

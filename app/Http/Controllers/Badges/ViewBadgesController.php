@@ -28,18 +28,16 @@ class ViewBadgesController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Badges List', Role::class)) {
+        if ($request->user()->cannot('View Badges List')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
-        $badges = CompanyMember::leftJoin('companies', 'company_members.company_id', '=', 'companies.companyID')
-            ->leftJoin('badge_groups', 'company_members.member_group', '=', 'badge_groups.group_id')
-            ->where('member_id', $request->badge_id)->get();
+        $badges = CompanyMember::where('member_id', $request->badge_id)->get();
 
-        $id      = $request->badge_id;
-        $balance = 0;
+        $members = CompanyMember::get();
+        $companies = companies::get();
 
-        return view('Validations.BadgesValidations', compact('badges', 'balance', 'id'));
+        return view('Validations.BadgesValidations', compact('badges'));
     }
 
     /**
@@ -49,18 +47,18 @@ class ViewBadgesController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('View Badges List', Role::class)) {
+        if ($request->user()->cannot('View Badges List')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         //
 
         $groups = BadgeGroup::orderBy('group_name', 'ASC')->get();
-        $members = CompanyMember::select('company_members.company_id', 'company_members.badge_status')->get();
+        $members = CompanyMember::leftJoin('companies', 'company_members.company_id', '=', 'companies.companyID')
+            ->leftJoin('badge_groups', 'company_members.member_group', '=', 'badge_groups.group_id')
+            ->get();
         $companies = companies::get();
-        $PrintedBadges   = CompanyMember::where('badge_status', 'PRINTED')->count();
-        $UnprintedBadges = CompanyMember::where('badge_status', 'UNPRINTED')->count();
 
-        return view('Badges.badges_list', compact('groups', 'members', 'companies', 'PrintedBadges', 'UnprintedBadges'));
+        return view('Badges.badges_list', compact('groups', 'members', 'companies'));
     }
 
     /**
@@ -71,77 +69,71 @@ class ViewBadgesController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Print Exhibitor Badges', Role::class)) {
+        if ($request->user()->cannot('Print Exhibitor Badges')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
-        # ── Resolve target badges (bulk form or single id) ──────────────
+        $PrintSessionId = Str::uuid(); // print session ID
+
         if ($request->badges == 'badges') {
             if ($request->badge_id == null) {
                 return back()->with('fail', 'Please select atlease one badge to print!');
-            }
-            $PrintSessionId = Str::uuid();
+            } // check if checked
             foreach ($request->badge_id as $value) {
                 CompanyMember::find($value)->update(['print_session_id' => $PrintSessionId]);
             }
-            $query = CompanyMember::where('print_session_id', $PrintSessionId);
-        } else {
-            $query = CompanyMember::where('company_members.member_id', $id);
-        }
+            $badges = CompanyMember::orderBy('badge_status', 'ASC')->leftJoin('companies', 'company_members.company_id', '=', 'companies.companyID')
+                ->leftJoin('badge_groups', 'company_members.member_group', '=', 'badge_groups.group_id')
+                ->where('print_session_id', $PrintSessionId)->get();
 
-        $badges = $query
-            ->leftJoin('companies', 'company_members.company_id', '=', 'companies.companyID')
-            ->leftJoin('badge_groups', 'company_members.member_group', '=', 'badge_groups.group_id')
-            ->orderBy('badge_status', 'ASC')
-            ->select([
-                'company_members.member_id',
-                'company_members.first_name',
-                'company_members.last_name',
-                'company_members.associateCompany',
-                'companies.companyName',
-                'badge_groups.group_name',
-                'badge_groups.group_background_color',
-                'badge_groups.text_color',
-            ])
-            ->get();
+            #------ SET BADGE AS PRINTED ------#
+            $printed_badges = 0;
+            foreach ($badges as $value) {
+                $badge_id = $value->member_id;
 
-        if ($badges->isEmpty()) {
-            return back()->with('fail', 'No badges found for your search, please try search new badges again!');
-        }
+                #*******SEND NOTIFICATION TO USER WHEN BADGE PRINTED*******#
+                // $this->BadgePrintingNotification($badge_id);
+                #******* END NOTIFICATION TO USER**************************#
 
-        # ── Mark as PRINTED + optional SMS ──────────────────────────────
-        $notify = DefaultSettings::first()->print_notification == 1;
-        foreach ($badges as $b) {
-            CompanyMember::find($b->member_id)->update(['badge_status' => 'PRINTED']);
-            if ($notify) {
-                // $this->BadgePrintingNotification($b->member_id);
+                CompanyMember::find($badge_id)->update(['badge_status' => 'PRINTED']); // set badge as printed
+                $printed_badges++;
             }
+
+            if ($printed_badges == 0) {
+                return back()->with('fail', 'No badges found for your search, please try search new badges again!');
+            }
+            #------END SET BADGE AS PRINTED ------#
+        } else {
+            $badges = CompanyMember::orderBy('badge_status', 'ASC')->leftJoin('companies', 'company_members.company_id', '=', 'companies.companyID')
+                ->leftJoin('badge_groups', 'company_members.member_group', '=', 'badge_groups.group_id')
+                ->where('member_id', $id)->get();
+
+            #------ SET BADGE AS PRINTED ------#
+            $printed_badges = 0;
+            foreach ($badges as $value) {
+                $badge_id = $value->member_id;
+                #*******SEND NOTIFICATION TO USER WHEN BADGE PRINTED*******#
+                if (DefaultSettings::first()->print_notification == 1) {
+                    // $this->BadgePrintingNotification($badge_id); // methode for sending notification to customer
+                }
+                #******* END NOTIFICATION TO USER**************************#
+
+                CompanyMember::find($badge_id)->update(['badge_status' => 'PRINTED']); // set badge as printed
+                $printed_badges++;
+            }
+            if ($printed_badges == 0) {
+                return back()->with('fail', 'No badges found for your search, please try search new badges again!');
+            }
+            #------END SET BADGE AS PRINTED ------#
         }
-
-        # ── Build payload for the A4 sheet ──────────────────────────────
-        # QR is rendered client-side by qr-code-styling (inline <script>
-        # per badge — synchronous, no shared-state race).
-        $payload = $badges->map(fn($b) => [
-            'id'         => $b->member_id,
-            'name'       => strtoupper(trim(($b->first_name ?? '') . ' ' . ($b->last_name ?? ''))),
-            'company'    => strtoupper(trim($b->associateCompany ?? $b->companyName ?? '')),
-            'group'      => strtoupper($b->group_name ?? 'EXHIBITOR'),
-            'stripColor' => $b->group_background_color ?? '#13487e',
-            'textColor'  => $b->text_color ?? '#ffffff',
-        ])->values()->all();
-
-        # layout supports: '6' (6-up), '4' (4-up 88x120), '4xl' (4-up 86x127)
-        $layout = (string) $request->input('layout', '6');
-        if (!in_array($layout, ['6', '4', '4xl'], true)) {
-            $layout = '6';
-        }
-        $perPage = ($layout === '6') ? 6 : 4;
-
-        return view('Badges.NewBadgePrintSheet', [
-            'badges'  => $payload,
-            'perPage' => $perPage,
-            'layout'  => $layout,
-        ]);
+        # Types of Badges
+        #1.DgPVC
+        #2.PVC
+        #3.DodomaBadge
+        #4. 
+        $badges = PDF::loadView('Badges.DgPVC', compact('badges'))->setPaper('A4', 'portrait');
+        $badges->render();
+        return $badges->stream("Exhibitor_Badges_" . date('d_m'));
     }
 
     /**
@@ -152,7 +144,7 @@ class ViewBadgesController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Validate Badges', Role::class)) {
+        if ($request->user()->cannot('Validate Badges')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -187,7 +179,7 @@ class ViewBadgesController extends Controller
     #******************** BADGE PRINT NOTIFICATION *****************#
     function BadgePrintingNotification($badge_id)
     {
-        if (config('global.APP_STATUS') == 1) {
+        if (env('APP_STATUS') == 1) {
             $badge = CompanyMember::where('badge_status', 'UNPRINTED')->where('member_id', $badge_id)->first();
             if ($badge && Str::length($badge->phone_number) == 12) {
                 $sms_content = "Your badge is ready for collection!
@@ -209,7 +201,7 @@ Download TanTrade App for more information.";
 
     public function backPage(Request $request)
     {
-        if ($request->user()->cannot('Print Exhibitor Badges', Role::class)) {
+        if ($request->user()->cannot('Print Exhibitor Badges')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         #BackPage

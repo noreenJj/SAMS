@@ -310,15 +310,4 @@
         </div>
     </form>
     {{--  end  --}}
-
-    {{-- The per-row Edit/Delete modals are rendered inside the table, so the
-         browser foster-parents them and they end up trapped behind the modal
-         backdrop (black overlay, no dialog). Relocate them to <body> so they
-         display correctly. The Add Agent modal is intentionally NOT moved —
-         its <form> wraps the modal, and detaching it would break submitting. --}}
-    <script>
-        $(function () {
-            $('[id^="editAgent"], [id^="deleteAgent"]').appendTo(document.body);
-        });
-    </script>
 </x-app-layout>

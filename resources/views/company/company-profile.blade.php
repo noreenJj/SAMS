@@ -138,8 +138,8 @@
                                                             </div>
 
                                                             <div class="media-body">
-                                                                <div class="media-content">karibu M/S {{ $item->companyName }},
-                                                                    Ili uweze kushiriki judging ni rahisi kabisa Bonyeza linki hii hapa <a href="https://www.tanzaniafair.com" target="_tab">https://www.tanzaniafair.com</a> upate maelezo na namna ya kupiga kura.</div>
+                                                                <div class="media-content">{{ __('company.welcome_ms', ['name' => $item->companyName]) }},
+                                                                    {{ __('company.judging_hint') }} <a href="https://www.tanzaniafair.com" target="_tab">https://www.tanzaniafair.com</a> upate maelezo na namna ya kupiga kura.</div>
                                                                 <span class="media-annotation display-block mt-10">Wed, 4:20 pm <a href="#"><i class="icon-pin-alt position-right text-muted"></i></a></span>
                                                             </div>
                                                         </li>

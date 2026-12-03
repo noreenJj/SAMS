@@ -23,7 +23,7 @@ class PrintStickerController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('Print Stickers',Role::class))
+        if($request->user()->cannot('Print Stickers'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -54,7 +54,7 @@ class PrintStickerController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('Print Stickers',Role::class))
+        if($request->user()->cannot('Print Stickers'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -106,7 +106,7 @@ class PrintStickerController extends Controller
      */
     public function edit(Request $request,$id)
     {
-        if($request->user()->cannot('Print Stickers',Role::class))
+        if($request->user()->cannot('Print Stickers'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -143,26 +143,10 @@ class PrintStickerController extends Controller
             ->where('sticker_id',$id)->get();
         }
 
-        # layout supports: '6' (6-up), '4' (4-up 88x120), '4xl' (4-up 86x127)
-        $layout = (string) $request->input('layout', '6');
-        if (!in_array($layout, ['6', '4', '4xl'], true)) {
-            $layout = '6';
-        }
-        $perPage = ($layout === '6') ? 6 : 4;
-
-        $payload = $stickers->map(fn($s) => [
-            'stickerId'   => $s->sticker_id,
-            'plateNumber' => strtoupper(trim($s->plate_number ?? '')),
-            'stripColor'  => $s->group_background_color ?? '#000000',
-            'textColor'   => $s->text_color ?? '#ffffff',
-            'zone'        => $this->stickerZone($s->serviceName ?? null),
-        ])->values()->all();
-
-        return view('Stickers.SeasonalStickerPrintSheet', [
-            'stickers' => $payload,
-            'perPage'  => $perPage,
-            'layout'   => $layout,
-        ]);
+        #PrintableStickers,DodomaSticker
+        $stickers=Pdf::loadView('Stickers.PrintableStickers',compact('stickers'))->setPaper('A4','portrait');
+        $stickers->render();
+        return $stickers->stream();
     } catch (\Throwable $th) {
         return redirect()->route('print_stickers.index')->with('fail','No sticker selected!');
     }
@@ -177,28 +161,11 @@ class PrintStickerController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Print Stickers',Role::class))
+        if($request->user()->cannot('Print Stickers'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
 
 
-    }
-
-    /**
-     * Resolve the parking zone label ("INSIDE" / "OUTSIDE") printed on a sticker
-     * from the referenced additional service's name. Services named for outside
-     * parking (e.g. "Seasonal Outside Car Parking") print OUTSIDE; everything
-     * else defaults to INSIDE, matching the legacy artwork.
-     */
-    private function stickerZone(?string $serviceName): string
-    {
-        $name = strtolower($serviceName ?? '');
-
-        if (str_contains($name, 'outside') || str_contains($name, 'nje')) {
-            return 'OUTSIDE';
-        }
-
-        return 'INSIDE';
     }
 }

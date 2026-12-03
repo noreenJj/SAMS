@@ -33,7 +33,7 @@ class CatalogueSettingController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Catalogue', Role::class)) {
+            if ($request->user()->cannot('Manage Catalogue')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $catalogueSettings = CatalogueSetting::orderBy('order_number', 'ASC')
@@ -56,7 +56,7 @@ class CatalogueSettingController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Catalogue', Role::class)) {
+            if ($request->user()->cannot('Manage Catalogue')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -97,7 +97,7 @@ class CatalogueSettingController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Catalogue', Role::class)) {
+            if ($request->user()->cannot('Manage Catalogue')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -140,7 +140,7 @@ class CatalogueSettingController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete Catalogue', Role::class)) {
+            if ($request->user()->cannot('Delete Catalogue')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $leader = CatalogueSetting::find($id);
@@ -157,7 +157,7 @@ class CatalogueSettingController extends Controller
     public function confirmParticipation(Request $request)
     {
         try {
-            if ($request->user()->cannot('Confirm Participation', Role::class)) {
+            if ($request->user()->cannot('Confirm Participation')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -259,7 +259,7 @@ class CatalogueSettingController extends Controller
     public function uploadParticipationForm(Request $request, $participationId)
     {
         try {
-            if ($request->user()->cannot('Book Space', Role::class)) {
+            if ($request->user()->cannot('Book Space')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [

@@ -22,7 +22,7 @@ class boothCategoryController extends Controller
     public function index(Request $request)
     {
         try {
-            if($request->user()->cannot('Manage Spaces',Role::class))
+            if($request->user()->cannot('Manage Spaces'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -41,7 +41,7 @@ class boothCategoryController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Booth Categories',Role::class))
+        if($request->user()->cannot('Create Booth Categories'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -77,7 +77,7 @@ class boothCategoryController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Booth Categories',Role::class))
+        if($request->user()->cannot('Update Booth Categories'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -124,7 +124,7 @@ class boothCategoryController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Booth Categories',Role::class))
+        if($request->user()->cannot('Delete Booth Categories'))
         {
             return back()->with('fail',config('Messages.401'));
         }

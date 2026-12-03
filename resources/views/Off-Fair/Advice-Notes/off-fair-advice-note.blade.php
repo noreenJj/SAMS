@@ -1,4 +1,5 @@
 <x-app-layout>
+@section('content')
     <title>{{ env('APP_NAME') }} | Invoice</title>
     <!-- dashboard -->
     <div class="page-header">
@@ -148,6 +149,7 @@
             </div>
         </div>
         {{-- //user registration  --}}
+@endsection
 </x-app-layout>
 
 <script>

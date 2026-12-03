@@ -90,11 +90,11 @@
                                                 @method('PUT')
                                                 <div class=" form-group">
                                                     <label>POS Name<i class=" text-danger">*</i></label>
-                                                    <input type="text" name="posName" class=" form-control" placeholder=" POS Name" value="{{ $item->posName }}">
+                                                    <input type="text" name="posName" class=" form-control" placeholder=" Permission Name" value="{{ $item->posName }}">
                                                 </div>
                                                 <div class=" form-group">
-                                                    <label>POS Description</label>
-                                                    <textarea name="posDescription" class=" form-control" placeholder=" POS Description">{{ $item->posDescription }}</textarea>
+                                                    <label>POS Name<i class=" text-danger">*</i></label>
+                                                    <textarea name="posDescription" class=" form-control" placeholder="Pos Descriptions">{{ $item->posDescription }}</textarea>
                                                 </div>
 
                                                 <div class=" form-group">
@@ -164,11 +164,11 @@
                         <div class="">
                             <div class=" form-group">
                                 <label>POS Name<i class=" text-danger">*</i></label>
-                                <input type="text" id="posName" name="posName" class=" form-control" placeholder=" POS Name" value="{{ old('posName') }}" required>
+                                <input type="text" id="posName" name="posName" class=" form-control" placeholder=" permission Name" value="{{ old('posName') }}" required>
                             </div>
                             <div class=" form-group">
-                                <label>POS Description</label>
-                                <textarea name="posDescription" class=" form-control" placeholder=" POS Description"></textarea>
+                                <label>POS Name<i class=" text-danger">*</i></label>
+                                <textarea name="posDescription" class=" form-control" placeholder="Pos Descriptions"></textarea>
                             </div>
                             <div class=" form-group">
                                 <label>POS STATUS<i class=" text-danger">*</i></label>

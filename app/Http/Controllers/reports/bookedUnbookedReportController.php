@@ -33,7 +33,7 @@ class bookedUnbookedReportController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('view-space-booking-report', Role::class)) {
+        if ($request->user()->cannot('view-space-booking-report')) {
             return back()->with('fail', config('Messages.401'));
         }
         $event = $request->event;
@@ -175,7 +175,7 @@ class bookedUnbookedReportController extends Controller
 
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage SpaceReports', Role::class)) {
+        if ($request->user()->cannot('Manage SpaceReports')) {
             return back()->with('fail', config('Messages.401'));
         }
         $data = session('data');
@@ -183,8 +183,8 @@ class bookedUnbookedReportController extends Controller
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
 
-        $sheet->setCellValue('A1', 'TANZANIA TRADE DEVELOPMENT AUTHORITY
-        SPACE BOOKING REPORT - ' . date('M d, Y') . '. 1 USD = ' . $rate . ' TZS');
+       //$sheet->setCellValue('A1', 'TANZANIA TRADE DEVELOPMENT AUTHORITY
+       // SPACE BOOKING REPORT - ' . date('M d, Y') . '. 1 USD = ' . $rate . ' TZS');
 
         $sheet->setCellValue('A2', 'SPACE NAME');
         $sheet->setCellValue('B2', 'SPACE CATEGORY');
@@ -192,15 +192,12 @@ class bookedUnbookedReportController extends Controller
         $sheet->setCellValue('D2', 'BOOKED BY');
         $sheet->setCellValue('E2', 'COMPANY PHONE');
         $sheet->setCellValue('F2', 'COMPANY EMAIL');
-        $sheet->setCellValue('G2', 'EXPECTED AMOUNT (TZS)');
-        $sheet->setCellValue('H2', 'AMOUNT PAID (TZS)');
-        $sheet->setCellValue('I2', 'CONTROL NUMBER');
-        $sheet->setCellValue('J2', 'EXPIRE DATE');
-        $sheet->setCellValue('K2', 'COUNTRY');
-        $sheet->setCellValue('L2', 'EXHIBITED PRODUCTS');
-
-
-
+        //$sheet->setCellValue('G2', 'EXPECTED AMOUNT (TZS)');
+        //$sheet->setCellValue('H2', 'AMOUNT PAID (TZS)');
+        //$sheet->setCellValue('I2', 'CONTROL NUMBER');
+        //$sheet->setCellValue('J2', 'EXPIRE DATE');
+        $sheet->setCellValue('G2', 'COUNTRY');
+        $sheet->setCellValue('H2', 'EXHIBITED PRODUCTS');
 
         $i = 3;
         foreach ($data as   $value) {
@@ -211,26 +208,29 @@ class bookedUnbookedReportController extends Controller
             $sheet->setCellValue('D' . $i, $value->companyName);
             $sheet->setCellValue('E' . $i, $value->companyPhone);
             $sheet->setCellValue('F' . $i, $value->companyEmail);
-            if ($value->currency == 'USD') {
+           /* if ($value->currency == 'USD') {
                 $sheet->setCellValue('G' . $i, $value->total_amount * $rate);
                 $sheet->setCellValue('H' . $i, $value->amount_paid * $rate);
             } else {
                 $sheet->setCellValue('G' . $i, $value->total_amount);
                 $sheet->setCellValue('H' . $i, $value->amount_paid);
-            }
+            } */
 
-            $sheet->setCellValue('I' . $i, $value->control_number);
-            $sheet->setCellValue('J' . $i, $deadline);
-            $sheet->setCellValue('K' . $i, $value->companyLocation);
-            $sheet->setCellValue('L' . $i, $value->exhibitedProducts);
-            
+           // $sheet->setCellValue('I' . $i, $value->control_number);
+           // $sheet->setCellValue('J' . $i, $deadline);
+            $sheet->setCellValue('G' . $i, $value->companyLocation);
+            $sheet->setCellValue('H' . $i, $value->exhibitedProducts);
+         /*
             if ($value->total_amount <= $value->amount_paid) {
                 $sheet->getStyle('A' . $i . ':L' . $i)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('75e897');
-            } elseif (date('Ymd') > date('Ymd', strtotime($deadline))) {
+            }  
+                    */
+                         /*  elseif (date('Ymd') > date('Ymd', strtotime($deadline))) {
                 $sheet->getStyle('A' . $i . ':L' . $i)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('f6f63a');
-            }
+            }    */
+                      
             // elseif (date('Ymd') <= date('Ymd',strtotime($deadline))) {
             //     $sheet->getStyle('A'.$i.':H'.$i)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
             //     ->getStartColor()->setARGB('fff404');  
@@ -244,10 +244,10 @@ class bookedUnbookedReportController extends Controller
         $sheet->getStyle('A' . $lastCell . ':L' . $lastCell)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
             ->getStartColor()->setARGB('c2c0ef');
         $sheet->getStyle('A' . $lastCell . ':L' . $lastCell)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
-        $sheet->setCellValue('G' . $lastCell, '=SUM(G3:G' . $i . ')');
-        $sheet->getStyle('G3:G' . $lastCell)->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet->setCellValue('H' . $lastCell, '=SUM(H3:H' . $i . ')');
-        $sheet->getStyle('H3:H' . $lastCell)->getNumberFormat()->setFormatCode('#,##0.00');
+       // $sheet->setCellValue('G' . $lastCell, '=SUM(G3:G' . $i . ')');
+       // $sheet->getStyle('G3:G' . $lastCell)->getNumberFormat()->setFormatCode('#,##0.00');
+       // $sheet->setCellValue('H' . $lastCell, '=SUM(H3:H' . $i . ')');
+       // $sheet->getStyle('H3:H' . $lastCell)->getNumberFormat()->setFormatCode('#,##0.00');
 
         // Set some data to be displayed in Excel
 
@@ -331,7 +331,7 @@ class bookedUnbookedReportController extends Controller
     public function testFunction()
     {
         // try {
-        //     $url = config('global.BACKUP_BASE_URL') . date('d_m_y2');
+        //     $url = env('BACKUP_BASE_URL') . date('d_m_y2');
         //     $response = Http::get($url);
         //     $stickers = $response['stickers'];
 
@@ -376,7 +376,7 @@ class bookedUnbookedReportController extends Controller
         //     $id = $value['sticker_id'];
 
         //     #--------------- END BACK UP ------ #
-        //     $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y2') . '/' . $id);
+        //     $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y2') . '/' . $id);
         //     if ($response['status'] == 1) {
         //         return back()->with('success', $response['message']);
         //     }

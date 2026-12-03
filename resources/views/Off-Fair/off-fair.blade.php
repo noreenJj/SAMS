@@ -1,5 +1,6 @@
 
 <x-app-layout>
+@section('content')
     {{--  <meta http-equiv="refresh" content="1" class="content" />  --}}
    {{-- page header --}}
    <div class="page-header">
@@ -149,6 +150,7 @@
     </div>
     <!-- /content area -->
     <!-- /main content -->
+@endsection
 </x-app-layout>
 
   {{-- /loaded data from database --}}

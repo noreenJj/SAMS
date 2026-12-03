@@ -39,7 +39,6 @@ Route::get('car_parkings',[PublicPagesController::class,'carParking'])->name('ca
 
 Route::resource('contact_verification', ContactVerificationController::class);
 Route::resource('myTicket', VipTicketSuppyController::class);
-Route::get('ticketCard/{id}', [VipTicketSuppyController::class, 'ticketCard'])->name('ticket_card');
 Route::get('remove_ticket/{id}',[OnlineTicketsController::class,'RemoveRequest'])->name('remove_ticket');
 # --------- PUBLIC ROUTES -------#
 Route::resource('verify',VerifyTicketController::class);
@@ -52,7 +51,5 @@ Route::prefix('eTAC')->group(function() {
     Route::post('verify_verification_code',[OnlineTicketsController::class,'verifyCode'])->name('verify_verification_code');
     Route::post('change_phone_number',[OnlineTicketsController::class,'changePhoneNumber'])->name('change_phone_number');
     Route::post('buy_ticket',[OnlineTicketsController::class,'buyTicket'])->name('buy_ticket');
-    Route::post('buy_ticket_yas',[OnlineTicketsController::class,'buyTicketYas'])->name('buy_ticket_yas');
-    Route::post('yas_online_status',[OnlineTicketsController::class,'yasOnlineStatus'])->name('yas_online_status');
     Route::resource('online_tickets',OnlineTicketsController::class);
 });

@@ -92,10 +92,10 @@
                                     <th class=" text-bold text-center">Booked By</th>
                                     <th class=" text-bold text-center">Company Email</th>
                                     <th class=" text-bold text-center">Company Phone</th>
-                                    <th class=" text-bold text-center">Control Number</th>
-                                    <th class=" text-bold text-center">Invoice Amount</th>
-                                    <th class=" text-bold text-center">Amount Paid</th>
-                                    <th class=" text-bold text-center">Ivoice Status</th>
+                                   {{--<th class=" text-bold text-center">Control Number</th>--}}
+                                   {{--<th class=" text-bold text-center">Invoice Amount</th>--}}
+                                   {{--<th class=" text-bold text-center">Amount Paid</th>--}}
+                                   {{--<th class=" text-bold text-center">Ivoice Status</th>--}}
                                 </tr>
                             </thead>
                             <tbody>
@@ -107,17 +107,19 @@
                                         <td>{{ $item->registrationID }} - {{ $item->companyName }}</td>
                                         <td>{{$item->companyEmail}}</td>
                                         <td>{{$item->companyPhone}}</td>
-                                        <td>{{ $item->control_number }}</td>
-                                        <td>{{ number_format($item->total_amount, 2) }} {{ $item->currency }}</td>
-                                        <td>{{ number_format($item->amount_paid, 2) }} {{ $item->currency }}</td>
-                                        <td class=" text-center">
-                                            @if ($item->amount_paid >= $item->total_amount)
-                                                <label class=" label label-success">PAID</label>
-                                            @elseif (date('Ymd') > date('Ymd', strtotime($item->advice_note_deadline)))
-                                                <label class=" label label-danger">EXPIRED</label>
-                                            @elseif (date('Ymd') <= date('Ymd', strtotime($item->advice_note_deadline)))
-                                                <label class=" label label-default">UNPAID</label>
-                                            @endif
+                                      {{--<td>{{ $item->control_number }}</td>--}}
+                                      {{--<td>{{ number_format($item->total_amount, 2) }} {{ $item->currency }}</td> --}}
+                                       {{--<td>{{ number_format($item->amount_paid, 2) }} {{ $item->currency }}</td> --}}
+                                      {{--<td class=" text-center">--}}
+                                          {{--@if ($item->amount_paid >= $item->total_amount) --}}
+                                               {{--<label class=" label label-success">PAID</label> --}}
+                                         {{--  @elseif (date('Ymd') > date('Ymd', strtotime --}}
+                                         {{--($item->advice_note_deadline))) --}}
+                                              {{-- <label class=" label label-danger">EXPIRED</label> --}}
+                                           {{-- @elseif (date('Ymd') <= date('Ymd', strtotime --}}
+                                           {{--($item->advice_note_deadline))) --}}
+                                              {{-- <label class=" label label-default">UNPAID</label> --}}
+                                         {{--@endif--}}
                                         </td>
                                     </tr>
                                 @endforeach

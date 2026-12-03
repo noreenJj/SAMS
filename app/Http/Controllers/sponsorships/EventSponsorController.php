@@ -21,7 +21,7 @@ class EventSponsorController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Event Sponsors',Role::class))
+        if($request->user()->cannot('View Event Sponsors'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -38,7 +38,7 @@ class EventSponsorController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('View Event Sponsors',Role::class))
+        if($request->user()->cannot('View Event Sponsors'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -75,7 +75,7 @@ class EventSponsorController extends Controller
      */
     public function update(Request $request,$id)
     {
-        if($request->user()->cannot('View Event Sponsors',Role::class))
+        if($request->user()->cannot('View Event Sponsors'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -104,7 +104,7 @@ class EventSponsorController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Event Sponsors',Role::class))
+        if($request->user()->cannot('Delete Event Sponsors'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

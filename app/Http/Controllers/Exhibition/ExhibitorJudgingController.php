@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Exhibition;
 
 use App\Http\Controllers\Controller;
+use App\Models\booking\booked_booths;
+use App\Models\booking\booked_pavilions;
 use App\Models\Companies\CompanyAdmin;
 use App\Models\exhibition\exhibitors;
 use App\Models\exhibition\JudgingCategory;
@@ -27,7 +29,7 @@ class ExhibitorJudgingController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Confirm Judging', Role::class)) {
+            if ($request->user()->cannot('Confirm Judging')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -64,22 +66,14 @@ class ExhibitorJudgingController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Confirm Judging', Role::class)) {
+        if ($request->user()->cannot('Confirm Judging')) {
             return back()->with('fail', config('Messages.401'));
         }
 
-        // Source of truth = the DITF Judging app. SAMS pulls categories from it.
-        $url = env('JUDGING_CATEGORY_API', 'https://www.tantrade.go.tz/award/api/judgingCategoryApi');
-        try {
-            $response = Http::timeout(10)->get($url);
-            $sectors = $response['categories'] ?? [];
-        } catch (\Throwable $th) {
-            return back()->with('fail', 'Could not reach the Judging app to sync categories.');
-        }
-
-        $incoming = [];
+        $url = 'https://www.tantrade.go.tz/award/api/judgingCategoryApi';
+        $response = Http::get($url);
+        $sectors = $response['categories'];
         foreach ($sectors as $value) {
-            $incoming[] = $value['uuid'];
             $exist = JudgingCategory::find($value['uuid']);
             if ($exist) {
                 $exist->update([
@@ -96,13 +90,6 @@ class ExhibitorJudgingController extends Controller
                 ]);
             }
         }
-
-        // Deactivate any category no longer published by the judging app.
-        if (!empty($incoming)) {
-            JudgingCategory::whereNotIn('categoryId', $incoming)->update(['categoryStatus' => 0]);
-        }
-
-        return back()->with('success', 'Judging categories synced from the Judging app.');
     }
 
 
@@ -115,7 +102,7 @@ class ExhibitorJudgingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Confirm Judging', Role::class)) {
+        if ($request->user()->cannot('Confirm Judging')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {

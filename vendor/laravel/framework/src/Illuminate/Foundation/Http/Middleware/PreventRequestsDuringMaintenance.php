@@ -5,7 +5,7 @@ namespace Illuminate\Foundation\Http\Middleware;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Http\MaintenanceModeBypassCookie;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class PreventRequestsDuringMaintenance
 {
@@ -45,42 +45,10 @@ class PreventRequestsDuringMaintenance
      */
     public function handle($request, Closure $next)
     {
-        if ($this->app->isDownForMaintenance()) {
-            $data = json_decode(file_get_contents($this->app->storagePath().'/framework/down'), true);
+        $allowedIPs = ['41.59.196.50']; // Add your IPs here
 
-            if (isset($data['secret']) && $request->path() === $data['secret']) {
-                return $this->bypassResponse($data['secret']);
-            }
-
-            if ($this->hasValidBypassCookie($request, $data) ||
-                $this->inExceptArray($request)) {
-                return $next($request);
-            }
-
-            if (isset($data['redirect'])) {
-                $path = $data['redirect'] === '/'
-                            ? $data['redirect']
-                            : trim($data['redirect'], '/');
-
-                if ($request->path() !== $path) {
-                    return redirect($path);
-                }
-            }
-
-            if (isset($data['template'])) {
-                return response(
-                    $data['template'],
-                    $data['status'] ?? 503,
-                    $this->getHeaders($data)
-                );
-            }
-
-            throw new HttpException(
-                $data['status'] ?? 503,
-                'Service Unavailable',
-                null,
-                $this->getHeaders($data)
-            );
+        if ($this->app->isDownForMaintenance() && !in_array($request->ip(), $allowedIPs)) {
+            throw new HttpResponseException(response()->view('errors.503', [], 503));
         }
 
         return $next($request);

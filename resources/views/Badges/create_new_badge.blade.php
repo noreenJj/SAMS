@@ -135,12 +135,6 @@
                                                     <i class="icon-menu4"></i>
                                                 </a>
                                                 <ul class="dropdown-menu dropdown-menu-right">
-                                                    <li>
-                                                        <a href="{{ route('badge_preview', ['member_id' => $item->member_id]) }}"
-                                                           target="_blank" class="text-info">
-                                                            Preview Badge <i class="icon-eye"></i>
-                                                        </a>
-                                                    </li>
                                                     @if ($item->badge_status == 'UNPRINTED')
                                                         @can('Update Member Badges')
                                                             @if (Auth::user()->account_type == 1 || $item->badge_status == 'UNPRINTED')

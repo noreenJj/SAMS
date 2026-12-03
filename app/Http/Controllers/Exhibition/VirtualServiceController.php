@@ -22,7 +22,7 @@ class VirtualServiceController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('View Virtual Services', Role::class)) {
+            if ($request->user()->cannot('View Virtual Services')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $virtual_pavilions = VirtualService::get();
@@ -40,7 +40,7 @@ class VirtualServiceController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('Create Virtual Services', Role::class)) {
+            if ($request->user()->cannot('Create Virtual Services')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -64,7 +64,7 @@ class VirtualServiceController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create Virtual Services', Role::class)) {
+        if ($request->user()->cannot('Create Virtual Services')) {
             return back()->with('fail', config('Messages.401'));
         }
         $id = session('participation_id');
@@ -103,7 +103,7 @@ class VirtualServiceController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('View Virtual Services', Role::class)) {
+            if ($request->user()->cannot('View Virtual Services')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -125,7 +125,7 @@ class VirtualServiceController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Virtual Services', Role::class)) {
+        if ($request->user()->cannot('Update Virtual Services')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -166,7 +166,7 @@ class VirtualServiceController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Virtual Service', Role::class)) {
+        if ($request->user()->cannot('Delete Virtual Service')) {
             return back()->with('fail', config('Messages.401'));
         }
         //

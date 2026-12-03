@@ -1,5 +1,6 @@
 <title>{{ env('APP_NAME') }} | Invoice</title>
 <x-app-layout>
+@section('content')
 
     {{-- page header --}}
     <div class="page-header">
@@ -126,6 +127,7 @@
     </div>
     @endforeach
     <!-- /main content -->
+@endsection
 </x-app-layout>
 {{-- download form --}}
 

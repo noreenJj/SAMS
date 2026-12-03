@@ -21,7 +21,7 @@ class eventController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Events', Role::class)) {
+        if ($request->user()->cannot('View Events')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 
@@ -61,7 +61,7 @@ class eventController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create Events', Role::class)) {
+        if ($request->user()->cannot('Create Events')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 
@@ -94,14 +94,14 @@ class eventController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Events', Role::class)) {
+        if ($request->user()->cannot('Update Events')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 
         $event      = events::findOrFail($id);
         $makeActive = $request->event_status === 'on';
 
-        // ❗ Prevent deactivating the last active event (NO EXCEPTION)
+        // â— Prevent deactivating the last active event (NO EXCEPTION)
         if (!$makeActive && $event->event_status == 1) {
             $activeCount = events::where('event_status', 1)->count();
 
@@ -141,7 +141,7 @@ class eventController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Events', Role::class)) {
+        if ($request->user()->cannot('Delete Events')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 

@@ -1,5 +1,6 @@
 
 <x-app-layout>
+@section('content')
     <title>{{ env('APP_NAME') }} | Chalender</title>
    <div class="page-header">
        <div class="page-header-content">
@@ -123,4 +124,5 @@
     </div>
     <!-- /content area -->
     <!-- /main content -->
+@endsection
 </x-app-layout>

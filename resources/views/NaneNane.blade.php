@@ -48,7 +48,7 @@
 
                                        
                                             <div class=" text-primary" style="font-size:4vmin;">
-                                              Karibu Kwenye Maonesho ya
+                                              {{ __('expo.nane_nane_welcome') }}
                                                kimataifa ya kilimo - 2024.<br>
                                               <q style="font-size: 3vmin">Chagua Viongozi Bora wa Serikali za Mitaa kwa Maendeleo ya  
                                                 Kilimo Mifugo na Uvuvi</q>
@@ -60,7 +60,7 @@
                                         {{-- <b class="animate-charcter"
                                         style="font-size:4vmin;font-family: monospace;color:black;">
                                             <b>
-                                               Chagua Viongozi Bora wa Serikali za Mitaa kwa Maendeleo ya Kilimo Mifugo
+                                               {{ __('expo.nane_nane_vote') }}
                                                 na Uvuvi
                                             </b>
                                         </b><br> --}}

@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 use Intervention\Image\Facades\Image;
-use Illuminate\Support\Facades\Log;
 
 class BadgesController extends Controller
 {
@@ -43,7 +42,7 @@ class BadgesController extends Controller
         //     'member_image'=>$path,
         //    ]);
         // }
-        if ($request->user()->cannot('View Badges List', Role::class)) {
+        if ($request->user()->cannot('View Badges List')) {
             return back()->with('fail', config('Messages.401'));
         }
         $companies = companies::orderBy('registrationDate', 'DESC')->where('status', 1)->paginate(config('global.DATA_LIMIT'), ['companyID', 'companyName', 'companyEmail', 'companyPhone', 'registrationID']);
@@ -63,7 +62,7 @@ class BadgesController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Create Exhibitors Badges', Role::class)) {
+        if ($request->user()->cannot('Create Exhibitors Badges')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -82,7 +81,7 @@ class BadgesController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Create Member Badges', Role::class)) {
+            if ($request->user()->cannot('Create Member Badges')) {
                 return response()->json(['status' => 2, 'fail' => 'You dont have permission to perform this Action']);
             }
 
@@ -108,13 +107,13 @@ class BadgesController extends Controller
             ############### CHECK BADGE AVAILABILITY ###############
             $availabeBadges = $this->BadgeChecking($company_id, session('liveEvent')); // Checking Company badge Availability.
             session(['availabeBadges' => $availabeBadges]);
-            if ($company_id != config('global.COMPANY_EXCEPTION')) {
+            if ($company_id != env('COMPANY_EXCEPTION')) {
                 if ($availabeBadges <= 0) {
                     return back()->with('fail', 'All badges have been used up!!');
                 }
             }
-            $image_name = $badgeId . "_" . date('Y') . "." . $request->member_image->extension(); # if available creates new sign name
-            $imageLink = "https://tradefair.tantrade.go.tz". '/public/Members/' . $image_name;
+            $image_name = $badgeId . "_" . date('Y') . "." . $request->member_image->extension(); # if available creates new sign name  
+            $imageLink = env('APP_URL') . '/public/Members/' . $image_name;
             CompanyMember::create([
                 'member_id' => $badgeId,
                 'company_id' => $company_id,
@@ -131,20 +130,12 @@ class BadgesController extends Controller
             ]);
 
             #---- RESIZE IMAGE -----#
-            @ini_set('memory_limit', '512M'); // large @2x/@4x PNGs need headroom for GD to decode before resize
-            $path = public_path('Members/');
-            if (!File::isDirectory($path)) {
-                File::makeDirectory($path, 0755, true);
-            }
             $image = Image::make($request->member_image)->resize(200, 200);
+            $path = public_path('Members/');
             $image->save($path . $image_name);
             #---- RESIZE IMAGE -----#
             return back()->with('success', config('Messages.200'));
         } catch (\Throwable $th) {
-            Log::error('Badge image upload (store) failed: ' . $th->getMessage(), [
-                'file' => $th->getFile(),
-                'line' => $th->getLine(),
-            ]);
             return back()->with('fail', config('Messages.500'));
         }
     }
@@ -157,7 +148,7 @@ class BadgesController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('View Member Badges', Role::class)) {
+        if ($request->user()->cannot('View Member Badges')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -176,7 +167,7 @@ class BadgesController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('View Member Badges', Role::class)) {
+        if ($request->user()->cannot('View Member Badges')) {
             return back()->with('fail', config('global.RESTRICTED_ACCESS'));
         }
         session(['companyID' => $id]);
@@ -233,7 +224,7 @@ class BadgesController extends Controller
         # ----- CONTROL BADGE OWNERS
         if ($request->source == 1) // block Member
         {
-            if ($request->user()->cannot('Block Member Badges', Role::class)) {
+            if ($request->user()->cannot('Block Member Badges')) {
                 return back()->with('fail', config('Messages.401'));
             }
             CompanyMember::find($id)->update([
@@ -243,7 +234,7 @@ class BadgesController extends Controller
             return back()->with('success', 'Member Badge blocked successfully!');
         } elseif ($request->source == 2) // unblock Member
         {
-            if ($request->user()->cannot('UnBlock Member Badges', Role::class)) {
+            if ($request->user()->cannot('UnBlock Member Badges')) {
                 return back()->with('fail', config('Messages.401'));
             }
             CompanyMember::find($id)->update([
@@ -269,19 +260,15 @@ class BadgesController extends Controller
                 $imageLink = $member->member_image;
                 if (!empty($request->member_image)) {
                     $badge = CompanyMember::find($id);
-                    $imageName = str_replace(config('app.url') . '/public/', '', $badge->member_image);
+                    $imageName = str_replace(env('APP_URL') . '/public/', '', $badge->member_image);
                     $path = public_path($imageName);
                     File::delete($path);
-                    $image_name = $id . "." . $request->member_image->extension(); # if available creates new sign name
-                    $imageLink = "https://tradefair.tantrade.go.tz". '/public/Members/' . $image_name;
+                    $image_name = $id . "." . $request->member_image->extension(); # if available creates new sign name  
+                    $imageLink = env('APP_URL') . '/public/Members/' . $image_name;
 
                     #---- RESIZE IMAGE -----#
-                    @ini_set('memory_limit', '512M'); // large @2x/@4x PNGs need headroom for GD to decode before resize
-                    $path = public_path('Members/');
-                    if (!File::isDirectory($path)) {
-                        File::makeDirectory($path, 0755, true);
-                    }
                     $image = Image::make($request->member_image)->resize(200, 200);
+                    $path = public_path('Members/');
                     $image->save($path . $image_name);
                     #---- RESIZE IMAGE -----#
                 }
@@ -305,10 +292,7 @@ class BadgesController extends Controller
                 ]);
                 return back()->with('success', $request->first_name . ' ' . $request->last_name . ' Details updated successfully!');
             } catch (\Throwable $th) {
-                Log::error('Badge image upload (update) failed: ' . $th->getMessage(), [
-                    'file' => $th->getFile(),
-                    'line' => $th->getLine(),
-                ]);
+                //throw $th;
                 return back()->with('fail', 'Something went wrong!');
             }
         }
@@ -324,7 +308,7 @@ class BadgesController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Member Badges', Role::class)) {
+        if ($request->user()->cannot('Delete Member Badges')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {

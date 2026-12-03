@@ -23,7 +23,7 @@ class adviceNoteDeadlineController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create AdviceNote Deadline', Role::class)) {
+        if ($request->user()->cannot('Create AdviceNote Deadline')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -57,7 +57,7 @@ class adviceNoteDeadlineController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Extend Deadline', Role::class)) {
+            if ($request->user()->cannot('Extend Deadline')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $request->validate([

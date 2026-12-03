@@ -1,8 +1,8 @@
 
 @php
-$booths=App\Models\booking\booked_booths::where('userID',Auth::user()->user_uuid)->where('advice_note_id',Null)->count();
-$space=App\Models\booking\booked_pavilions::where('userID',Auth::user()->user_uuid)->where('advice_note_id',Null)->count();
-$services=App\Models\advice_note\service_charges::where('user_id',Auth::user()->user_uuid)->where('advice_note_id',Null)->count();
+$booths=App\Models\booking\booked_booths::where('userID',optional(Auth::user())->user_uuid)->where('advice_note_id',Null)->count();
+$space=App\Models\booking\booked_pavilions::where('userID',optional(Auth::user())->user_uuid)->where('advice_note_id',Null)->count();
+$services=App\Models\advice_note\service_charges::where('user_id',optional(Auth::user())->user_uuid)->where('advice_note_id',Null)->count();
 $cat=$booths+$space+$services;
 @endphp
 {{--  --}}

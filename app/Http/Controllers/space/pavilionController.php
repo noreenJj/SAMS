@@ -32,7 +32,7 @@ class pavilionController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Spaces', Role::class)) {
+        if ($request->user()->cannot('Manage Spaces')) {
             return back()->with('fail', config('Messages.401'));
         }
         $pavilions = pavilions::orderBy('pavilions.updated_at', 'DESC')
@@ -64,7 +64,7 @@ class pavilionController extends Controller
     public function create(Request $request)
     {
         $search = $request->get('q');
-        if ($request->user()->cannot('Manage Spaces', Role::class)) {
+        if ($request->user()->cannot('Manage Spaces')) {
             return back()->with('fail', config('Messages.401'));
         }
         $categories = space_categories::orderBy('category_name', 'ASC')->get(['category_id', 'category_name', 'category_event']);
@@ -105,7 +105,7 @@ class pavilionController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces', Role::class)) {
+            if ($request->user()->cannot('Manage Spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -178,7 +178,7 @@ class pavilionController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Spaces', Role::class)) {
+        if ($request->user()->cannot('Manage Spaces')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -216,7 +216,7 @@ class pavilionController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Spaces', Role::class)) {
+        if ($request->user()->cannot('Manage Spaces')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -262,7 +262,7 @@ class pavilionController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces', Role::class)) {
+            if ($request->user()->cannot('Manage Spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -336,7 +336,7 @@ class pavilionController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete Spaces', Role::class)) {
+            if ($request->user()->cannot('Delete Spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //

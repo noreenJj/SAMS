@@ -28,7 +28,7 @@ class sponsorshipBookingController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Book Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Book Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -56,7 +56,7 @@ class sponsorshipBookingController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Book Sponsorship Package', Role::class)) {
+        if ($request->user()->cannot('Book Sponsorship Package')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -96,7 +96,7 @@ class sponsorshipBookingController extends Controller
     public function edit(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Book Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Book Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -131,7 +131,7 @@ class sponsorshipBookingController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('View Sponsorship Packages', Role::class)) {
+        if ($request->user()->cannot('View Sponsorship Packages')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -157,7 +157,7 @@ class sponsorshipBookingController extends Controller
     public function destroy(Request $request, $id)
     {
 
-        if ($request->user()->cannot('Delete Sponsorship Packages', Role::class)) {
+        if ($request->user()->cannot('Delete Sponsorship Packages')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         //

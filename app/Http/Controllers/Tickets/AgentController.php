@@ -22,7 +22,7 @@ class AgentController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Agent', Role::class)) {
+        if ($request->user()->cannot('Manage Agent')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -94,7 +94,7 @@ class AgentController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Agent', Role::class)) {
+        if ($request->user()->cannot('Manage Agent')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -106,10 +106,10 @@ class AgentController extends Controller
                 'mobileNumber' => $request->mobileNumber,
                 'asignedPos' => $request->asignedPos,
                 'asignedLocation' => $request->asignedLocation,
-                'asignedEvent' => session('liveEvent') ?? config('global.LIVE_EVENT_ID'),
+                'asignedEvent' => env('LIVE_EVENT_ID'),
                 'agentPassword' => md5($request->mobileNumber),
                 'agentToken' => Str::random(40),
-                'adminstrativeCompany' => config('global.ADMIN_COMPANY_ID') ?? optional(PosAgent::first())->adminstrativeCompany,
+                'adminstrativeCompany' => env('ADMIN_COMPANY_ID'),
                 'agentStatus' => 1,
             ]);
             return back()->with('success', 'Agent added successfully!');
@@ -187,7 +187,7 @@ class AgentController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Agent', Role::class)) {
+        if ($request->user()->cannot('Manage Agent')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -216,40 +216,20 @@ class AgentController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Agent', Role::class)) {
+        if ($request->user()->cannot('Manage Agent')) {
             return back()->with('fail', config('Messages.401'));
         }
-
-        $agent = PosAgent::find($id);
-        if (!$agent) {
-            return back()->with('fail', 'Agent not found.');
-        }
-
-        // An agent referenced by any transaction (as printer or updater) cannot
-        // be hard-deleted without losing sales history, so deactivate instead.
-        // Deactivated agents (agentStatus = 0) drop off the list, which only
-        // shows active agents.
-        $hasRecords = PosTransaction::where('printedBy', $id)
-            ->orWhere('updatedBy', $id)->exists();
-
-        if ($hasRecords) {
-            $agent->update(['agentStatus' => 0]);
-            return back()->with('success', 'Agent has recorded sales — deactivated and hidden from the list instead of deleted (history preserved).');
-        }
-
         try {
-            $agent->delete();
+            PosAgent::find($id)->delete();
             return back()->with('success', 'Agent deleted successfully!');
         } catch (\Throwable $th) {
-            // Any other constraint: fall back to deactivating rather than failing silently.
-            $agent->update(['agentStatus' => 0]);
-            return back()->with('success', 'Agent could not be fully deleted, so it was deactivated and hidden from the list instead.');
+            return back()->with('fail', 'something went wrong!');
         }
     }
 
     public function uploadTransactions(Request $request)
     {
-        if ($request->user()->cannot('Upload Ticket', Role::class)) {
+        if ($request->user()->cannot('Upload Ticket')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([

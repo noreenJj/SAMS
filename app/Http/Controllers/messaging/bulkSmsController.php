@@ -28,7 +28,7 @@ class bulkSmsController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Bulk Sms',Role::class))
+        if($request->user()->cannot('View Bulk Sms'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -50,7 +50,7 @@ class bulkSmsController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Bulk Sms',Role::class))
+        if($request->user()->cannot('Create Bulk Sms'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -142,7 +142,7 @@ class bulkSmsController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Bulk Sms',Role::class))
+        if($request->user()->cannot('Update Bulk Sms'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -180,7 +180,7 @@ class bulkSmsController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Bulk Sms',Role::class))
+        if($request->user()->cannot('Delete Bulk Sms'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

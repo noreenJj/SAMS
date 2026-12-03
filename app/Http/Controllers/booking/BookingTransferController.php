@@ -27,7 +27,7 @@ class BookingTransferController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('transfer-booking', Role::class)) {
+            if ($request->user()->cannot('transfer-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if ($request->eventName!= null) {
@@ -55,7 +55,7 @@ class BookingTransferController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('transfer-booking', Role::class)) {
+            if ($request->user()->cannot('transfer-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
             session('companyID');
@@ -105,13 +105,11 @@ class BookingTransferController extends Controller
                     'transferStatus',
                 ]);
             $booking = $pavilions->merge($booths);
-            // This query return the list of pavilions but must have boots
             $pavilions = pavilions::where('space_status', 'UNRESERVED')
                 ->whereIn('pavilionID', booths::where('bookingStatus', 'UNRESERVED')->get('pavilionID'))->get([
                     'pavilionID',
                     'pavilionName',
                 ]);
-
             $booths = booths::where('bookingStatus', 'UNRESERVED')
                 ->where('pavilionID', session('pavilionId'))
                 ->whereNotIn('boothID', booked_pavilions::where('exhibition_year', session('liveEvent'))->get(['pavilionID']))
@@ -137,7 +135,7 @@ class BookingTransferController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('transfer-booking', Role::class)) {
+            if ($request->user()->cannot('transfer-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -206,7 +204,7 @@ class BookingTransferController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('approve-transfer', Role::class)) {
+            if ($request->user()->cannot('approve-transfer')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $booking = booked_pavilions::find($id);

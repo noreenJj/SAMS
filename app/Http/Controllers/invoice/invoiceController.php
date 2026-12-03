@@ -17,7 +17,7 @@ class invoiceController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Any Invoice',Role::class))
+        if($request->user()->cannot('View Any Invoice'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

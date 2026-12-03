@@ -31,7 +31,7 @@ class offFairSpaceController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage OffFairSpace', Role::class)) {
+        if ($request->user()->cannot('Manage OffFairSpace')) {
             return back()->with('fail', config('Messages.401'));
         }
         $spaces = off_fair_spaces::leftJoin('off_fair_space_categories', 'off_fair_spaces.space_category', '=', 'off_fair_space_categories.space_category_id')
@@ -62,7 +62,7 @@ class offFairSpaceController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Manage OffFairSpace', Role::class)) {
+        if ($request->user()->cannot('Manage OffFairSpace')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -77,7 +77,7 @@ class offFairSpaceController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage OffFairSpace', Role::class)) {
+            if ($request->user()->cannot('Manage OffFairSpace')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -129,7 +129,7 @@ class offFairSpaceController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage OffFairSpace', Role::class)) {
+        if ($request->user()->cannot('Manage OffFairSpace')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -146,7 +146,7 @@ class offFairSpaceController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage OffFairSpace', Role::class)) {
+            if ($request->user()->cannot('Manage OffFairSpace')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -201,7 +201,7 @@ class offFairSpaceController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete OffFairSpace', Role::class)) {
+            if ($request->user()->cannot('Delete OffFairSpace')) {
                 return back()->with('fail', config('Messages.401'));
             }
             off_fair_spaces::find($id)->delete();

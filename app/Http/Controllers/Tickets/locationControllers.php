@@ -19,7 +19,7 @@ class locationControllers extends Controller
     {
 
         try {
-            if ($request->user()->cannot('Manage Location', Role::class)) {
+            if ($request->user()->cannot('Manage Location')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $locations = PointOfSale::get();
@@ -37,7 +37,7 @@ class locationControllers extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Location', Role::class)) {
+        if ($request->user()->cannot('Manage Location')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -63,7 +63,7 @@ class locationControllers extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Location', Role::class)) {
+        if ($request->user()->cannot('Manage Location')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -88,7 +88,7 @@ class locationControllers extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Location', Role::class)) {
+        if ($request->user()->cannot('Manage Location')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {

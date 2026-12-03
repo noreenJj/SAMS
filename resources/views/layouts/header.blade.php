@@ -22,7 +22,7 @@
 
             <li class="dropdown">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                    <i class="icon-grid6 text-white"></i>
+                    <i class="icon-grid6 text-white"> </i>
                     <span class="visible-xs-inline-block position-right">System Modules</span>
                     
                 </a>
@@ -43,20 +43,20 @@
                             </div>
 
                             <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('dashboard') }}">{{ config('global.MODULE_ONE') }}
-                                <div class="media-annotation"> {{ config('global.MODULE_ONE_DESCRIPTION') }}</div>
+                                 <a href="{{ route('dashboard') }}">{{ env('MODULE_ONE') }}
+                                <div class="media-annotation"> {{ env('MODULE_ONE_DESCRIPTION') }}</div>
                             </a>
                             </div>
                         </li>
 
                         <li class="media">
                             <div class="media-left">
-                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-certificate"></i></a>
+                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-certificate"></i> </a>
                             </div>
 
                             <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('permitDashboard') }}">{{ config('global.MODULE_TWO') }}
-                                <div class="media-annotation"> {{ config('global.MODULE_TWO_DESCRIPTION') }}</div>
+                                 <a href="{{ route('permitDashboard') }}">{{ env('MODULE_TWO') }}
+                                <div class="media-annotation"> {{ env('MODULE_TWO_DESCRIPTION') }}</div>
                             </a>
                             </div>
                         </li>
@@ -79,21 +79,23 @@
                     }
 
                 </style>
-                <li class="dropdown dropdown-user" id="profile">
+                @auth
+                        <li class="dropdown dropdown-user" id="profile">
                     <a class="dropdown-toggle text-bold" data-toggle="dropdown">
-                        @if(empty(Auth::user()->profile_image))
+                        @if(empty(optional(Auth::user())->profile_image))
                         <img src="{{ asset('assets/images/placeholder.jpg') }}">
                         @else
-                        <img src="{{ asset('profile_images/'.Auth::user()->profile_image) }}">
+                        <img src="{{ asset('profile_images/'.optional(Auth::user())->profile_image) }}">
                         @endif
                     <span class=" text-black">
-                        {{ Auth::user()->first_name }} {{ Auth::user()->last_name }}
+                        {{ optional(Auth::user())->first_name }} {{ optional(Auth::user())->last_name }}
                         </span>
                         <i class="caret "></i>
                     </a>
 
                     <ul class="dropdown-menu dropdown-menu-right">
                         <li><a href="{{ route('profiles.index')}}"><i class="icon-user-plus"></i> My profile</a></li>
+                    @endauth
                         <li class="divider"></li>
                         <li><a href="{{ route('profiles.show',['profile'])}}"><i class=" icon-user-lock"></i> Change Password</a></li>
                         <li class="divider"></li>

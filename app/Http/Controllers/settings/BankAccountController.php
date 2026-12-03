@@ -21,7 +21,7 @@ class BankAccountController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('view-bank-accounts',Role::class))
+        if($request->user()->cannot('view-bank-accounts'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -36,7 +36,7 @@ class BankAccountController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Bank Accounts',Role::class))
+        if($request->user()->cannot('Create Bank Accounts'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -77,7 +77,7 @@ class BankAccountController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('Create Bank Accounts',Role::class))
+        if($request->user()->cannot('Create Bank Accounts'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -92,7 +92,7 @@ class BankAccountController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Bank Accounts',Role::class))
+        if($request->user()->cannot('Update Bank Accounts'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -132,7 +132,7 @@ class BankAccountController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Bank Accounts',Role::class))
+        if($request->user()->cannot('Delete Bank Accounts'))
         {
             return back()->with('fail',config('Messages.401'));
         }

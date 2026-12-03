@@ -39,7 +39,7 @@ class BadgesAllocationController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('view-badge-allocation', Role::class)) {
+            if ($request->user()->cannot('view-badge-allocation')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $allocations = BadgesAllocation::leftJoin('companies', 'badges_allocations.company_id', '=', 'companies.companyID')
@@ -93,7 +93,7 @@ class BadgesAllocationController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('update-badges-allocations', Role::class)) {
+            if ($request->user()->cannot('update-badges-allocations')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -122,7 +122,7 @@ class BadgesAllocationController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Clear Badge Allocation', Role::class)) {
+        if ($request->user()->cannot('Clear Badge Allocation')) {
             return back()->with('fail', config('Messages.401'));
         }
     }

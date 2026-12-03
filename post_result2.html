@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- ===================== META ===================== -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description"
+        content="Trade Fair is a web application that manages and controls major trade fairs in Tanzania,
+          including Dar es Salaam International Trade Fair (DITF) and other national exhibitions.">
+
+    <meta name="keywords" content="trade fair, sabasaba, DITF, maonesho, viwanja vya maonesho, tradefair, tanzania">
+
+    <meta name="author" content="Tanzania Trade Development Authority (TanTrade)">
+
+    <!-- ===================== ICONS ===================== -->
+    <link rel="icon" href="http://tradefair.local/images/nembo.png" sizes="16x16">
+    <link rel="icon" href="http://tradefair.local/images/logo.jpg" sizes="16x16">
+
+    <!-- ===================== STYLES ===================== -->
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/icons/icomoon/styles.css">
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/bootstrap.css">
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/core.css">
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/components.css">
+    <link rel="stylesheet" href="http://tradefair.local/assets/css/colors.css">
+
+    <!-- ===================== CORE JS ===================== -->
+    <script src="http://tradefair.local/assets/js/plugins/loaders/pace.min.js"></script>
+    <script src="http://tradefair.local/assets/js/core/libraries/jquery.min.js"></script>
+    <script src="http://tradefair.local/assets/js/core/libraries/bootstrap.min.js"></script>
+    <script src="http://tradefair.local/assets/js/plugins/loaders/blockui.min.js"></script>
+
+    <!-- ===================== SWEETALERT2 (MODERN) ===================== -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- ===================== INLINE STYLES ===================== -->
+    <style>
+        #logo {
+            font-size: 250%;
+            padding: 5%;
+            text-shadow: 1px 1px 1px #000, 2px 2px 1px #000;
+            text-align: center;
+        }
+
+        .zoom {
+            transition: transform .5s;
+        }
+
+        .zoom:hover {
+            transform: scale(1.02);
+        }
+
+        .table-header {
+            background-color: rgb(222, 222, 228);
+            border: 0.5px solid rgb(163, 224, 219);
+        }
+
+        #h1 {
+            font-size: 250%;
+        }
+
+        #h2 {
+            font-size: 200%;
+        }
+
+        #h3 {
+            font-size: 150%;
+        }
+
+        #h4 {
+            font-size: 100%;
+        }
+
+        #h1,
+        #h2,
+        #h3,
+        #h4 {
+            text-shadow: 1px 1px 1px #000, 2px 2px 1px #000;
+        }
+    </style>
+    <!-- ===================== SAC CUSTOM STYLES ===================== -->
+    <style>
+        .content-wrapper {
+            background-color: #ffffff !important;
+            padding: 25px !important;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin: 20px;
+            min-height: 500px;
+        }
+
+        .card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .table {
+            background-color: #ffffff;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            border-top: none;
+        }
+
+        .form-control {
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 8px 12px;
+        }
+
+        .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .alert {
+            border-radius: 4px;
+            padding: 12px 20px;
+        }
+
+        /* Fix for forms inside content */
+        main {
+            background: transparent;
+        }
+
+        /* Ensure page-content has white background */
+        .page-content {
+            background-color: #f5f5f5;
+            min-height: calc(100vh - 100px);
+        }
+    </style>
+</head>
+
+<body class="navbar-top">
+
+    <!-- ===================== BACKGROUND ===================== -->
+    <img src="http://tradefair.local/images/tz-flag.jpg"
+        style="position:absolute;width:100%;height:100%;opacity:10%;z-index:-1;">
+
+    <!-- ===================== HEADER ===================== -->
+    <style>
+    #logo{
+    font-size:250%; padding:5%; text-shadow: 1px 1px 1px rgb(0, 0, 0), 2px 2px 1px rgb(0, 0, 0);
+    text-align: center;
+}
+</style>
+
+<!-- Main navbar -->
+<div class=" navbar navbar-default navbar-fixed-top header-highlight" style="background-color: rgb(16, 140, 230);">
+    <div class="navbar-header" style="background-color: rgb(16, 140, 230);">
+        <a class="navbar-brand text-bold text-white" href="http://tradefair.local/startApp" id="h1">SAMS</a>
+        <ul class="nav navbar-nav visible-xs-block">
+            <li><a data-toggle="collapse" data-target="#navbar-mobile"><i class=" icon-user"></i></a></li>
+            <li><a class="sidebar-mobile-main-toggle"><i class="icon-paragraph-justify3"></i></a></li>
+        </ul>
+    </div>
+
+    <div class="navbar-collapse collapse row" id="navbar-mobile">
+        <ul class="nav navbar-nav ">
+            <li><a class="sidebar-control sidebar-main-toggle hidden-xs text-white"><i class="icon-paragraph-justify3"></i></a></li>
+
+            <li class="dropdown">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                    <i class="icon-grid6 text-white"> </i>
+                    <span class="visible-xs-inline-block position-right">System Modules</span>
+                    
+                </a>
+                
+                <div class="dropdown-menu dropdown-content">
+                    <div class="dropdown-content-heading">
+                        System Modules
+                        <ul class="icons-list">
+                            <li><a href="#"><i class="icon-sync"></i></a></li>
+                        </ul>
+                    </div>
+
+                    <ul class="media-list dropdown-content-body width-350">
+                        
+                        <li class="media">
+                            <div class="media-left">
+                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-certificate"></i></a>
+                            </div>
+
+                            <div class="media-body" title="click to shift Module">
+                                 <a href="http://tradefair.local/dashboard">
+                                <div class="media-annotation"> </div>
+                            </a>
+                            </div>
+                        </li>
+
+                        <li class="media">
+                            <div class="media-left">
+                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-certificate"></i> </a>
+                            </div>
+
+                            <div class="media-body" title="click to shift Module">
+                                 <a href="http://tradefair.local/ePermit/permitDashboard">
+                                <div class="media-annotation"> </div>
+                            </a>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="dropdown-content-footer">
+                        <a href="http://tradefair.local/startApp" data-popup="tooltip" title="This shows the list of all Modules availabe in this system."><i class="icon-menu display-block"></i></a>
+                    </div>
+                </div>
+            </li>
+        </ul>
+       
+
+        
+        <div class=" ">
+            <ul class="nav navbar-nav navbar-right">
+                <style>
+                    #name:hover{
+                        color: black;
+                    }
+
+                </style>
+                                        <li class="dropdown dropdown-user" id="profile">
+                    <a class="dropdown-toggle text-bold" data-toggle="dropdown">
+                                                <img src="http://tradefair.local/assets/images/placeholder.jpg">
+                                            <span class=" text-black">
+                        Test Exhibitor
+                        </span>
+                        <i class="caret "></i>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-right">
+                        <li><a href="http://tradefair.local/account/profiles"><i class="icon-user-plus"></i> My profile</a></li>
+                                            <li class="divider"></li>
+                        <li><a href="http://tradefair.local/account/profiles/profile"><i class=" icon-user-lock"></i> Change Password</a></li>
+                        <li class="divider"></li>
+                        <li><a href="http://tradefair.local/logout" onclick=" event.preventDefault();document.getElementById('form').submit();"><i class="icon-switch2"></i> Logout </a>
+                            <form action="http://tradefair.local/logout" method="post" id="form"><input type="hidden" name="_token" value="x8RCbwPfxzxjGCMkXuWeh3byPToN1QbeYzbKqxFj">                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+        
+    </div>
+</div>
+<!-- /main navbar -->
+
+    <!-- ===================== PAGE CONTAINER ===================== -->
+    <div class="page-container">
+        <div class="page-content">
+
+            <!-- Sidebar -->
+            <!-- Main sidebar -->
+    <div class="sidebar sidebar-main sidebar-fixed" style="background-color: rgb(0, 143, 245);">
+        <div class="sidebar-content">
+            <!-- User menu -->
+            <div class="sidebar-user">
+                <div class="category-content">
+                    <div class="media">
+                        <a href="http://tradefair.local/account/profiles" class="media-left">
+                                                            <img src="http://tradefair.local/assets/images/placeholder.jpg" class="img-circle img-sm" alt="">
+                                                    </a>
+                        <div class="media-body">
+                            <span class="media-heading text-semibold">
+                                <i class="icon-phone-wave"></i>
+                                <a href="tel:255900009117" class="text-white">255900009117</a>
+                            </span>
+                            <div class="text-size-mini text-muted">
+                                &nbsp;test.exhibitor@tradefair.local
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /user menu -->
+
+            <!-- Main navigation -->
+            <div class="sidebar-category sidebar-category-visible">
+                <div class="category-content no-padding">
+                    <ul class="navigation navigation-main navigation-accordion mb-20">
+                        <li class="navigation-header"><span>Main</span> <i class="icon-menu" title="Main pages"></i></li>
+                        
+
+                                                    <li class="">
+                                <a href="http://tradefair.local/startApp" style="border:1px solid white">
+                                    <i class="icon-grid6" style="font-size:23px"></i> <span>Start System</span>
+                                </a>
+                            </li>
+                        
+                        
+                        
+                        
+                                                    
+
+                            
+                            <li class="navigation-header"><span>My Account</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/dashboard"><i class="icon-home4"></i> <span>My Dashboard</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/account/profiles"><i class="icon-user"></i> <span>My Profile</span></a>
+                            </li>
+                                                        <li class="">
+                                <a href="http://tradefair.local/customerReg/mycompanies"><i class="icon-office"></i> <span>My Company</span></a>
+                            </li>
+                            
+                            
+                            <li class="navigation-header"><span>Space Booking</span></li>
+                                                        <li class="">
+                                <a href="http://tradefair.local/exhibition_space_booking"><i class="icon-cart-add"></i> <span>Browse & Book Booth</span></a>
+                            </li>
+                                                        <li class="">
+                                <a href="http://tradefair.local/my-bookings"><i class="icon-list"></i> <span>My Bookings</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-pavilions"><i class="icon-office"></i> <span>My Pavilions</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Services</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/spaceAllocation/book-services"><i class="icon-cogs"></i> <span>Order Services</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-services"><i class="icon-file-text2"></i> <span>My Orders</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Payments</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-invoices"><i class="icon-file-text2"></i> <span>My Invoices</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/accountingManagement/invoice_with_balance"><i class="icon-warning2"></i> <span>Outstanding Balance</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/accountingManagement/payments"><i class="icon-coin-dollar"></i> <span>Payment History</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Exhibitor Info</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/sub-exhibitors"><i class="icon-users"></i> <span>Sub-Exhibitors</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibited_products"><i class="icon-box"></i> <span>My Products</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/contract/my/contracts"><i class="icon-file-text2"></i> <span>My Contracts</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/rules"><i class="icon-book"></i> <span>Rules & Terms</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-badges"><i class="icon-vcard"></i> <span>My Badges</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/my-stickers"><i class="icon-sticker"></i> <span>My Stickers</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>B2B Networking</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibitor/b2b"><i class="icon-users2"></i> <span>B2B Dashboard</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibitor/b2b/matches"><i class="icon-git-compare"></i> <span>My Matches</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibitor/b2b/meetings"><i class="icon-calendar"></i> <span>My Meetings</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/exhibitor/b2b/notifications"><i class="icon-bell2"></i> <span>Notifications</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Certificates & Awards</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/certificate/my-certificates"><i class="icon-certificate"></i> <span>My Certificates</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/certificate/my-awards"><i class="icon-trophy"></i> <span>My Awards</span></a>
+                            </li>
+
+                            
+                            <li class="navigation-header"><span>Map & Navigation</span></li>
+                            <li class="">
+                                <a href="http://tradefair.local/live-map"><i class="icon-location3"></i> <span>Live Map</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/sac/map"><i class="icon-grid-alt"></i> <span>Booth Map</span></a>
+                            </li>
+                            <li class="">
+                                <a href="http://tradefair.local/public/sac/search"><i class="icon-search4"></i> <span>Search Companies</span></a>
+                            </li>
+                            <li>
+                                <a href="http://tradefair.local/live-map?from=GATE-01"><i class="icon-pin"></i> <span>My Location (QR)</span></a>
+                            </li>
+                                            </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+            <!-- ===================== MAIN CONTENT ===================== -->
+            <div class="content-wrapper" style="background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <main>
+                                            <style>
+    .back-nav { margin-bottom: 18px; }
+    .back-nav a {
+        color: #1e3c72; text-decoration: none; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 18px; background: #f0f9ff; border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    .back-nav a:hover { background: #e0f2fe; color: #1e3c72; transform: translateX(-4px); text-decoration: none; }
+    .booking-hero {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7db9e8 100%);
+        color: #fff; padding: 40px; border-radius: 16px;
+        margin-bottom: 30px; position: relative; overflow: hidden;
+        box-shadow: 0 10px 30px rgba(30, 60, 114, 0.25);
+    }
+    .booking-hero::before {
+        content: ''; position: absolute; top: -50%; right: -20%;
+        width: 450px; height: 450px;
+        background: rgba(255, 255, 255, 0.06); border-radius: 50%;
+    }
+    .booking-hero-content { position: relative; z-index: 1; }
+    .booking-hero h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 8px; }
+    .booking-hero p { font-size: 1rem; opacity: 0.95; margin: 0; }
+    .form-card {
+        background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+        padding: 30px; margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .form-card h3 {
+        font-size: 1.15rem; font-weight: 700; color: #1e293b;
+        margin-bottom: 20px; padding-bottom: 12px;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .form-card h3 i { color: #1e3c72; }
+    .booth-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px; margin-top: 15px;
+    }
+    .booth-option { position: relative; cursor: pointer; }
+    .booth-option input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+    .booth-option-content {
+        padding: 15px 12px; border: 2px solid #e2e8f0;
+        border-radius: 10px; text-align: center;
+        transition: all 0.2s ease; background: #fff;
+    }
+    .booth-option-content:hover { border-color: #7db9e8; background: #f0f9ff; transform: translateY(-2px); }
+    .booth-option input[type="checkbox"]:checked + .booth-option-content {
+        border-color: #1e3c72;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: #fff; box-shadow: 0 6px 20px rgba(30, 60, 114, 0.3);
+    }
+    .booth-option-content .booth-no { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+    .booth-option-content .booth-size { font-size: 0.78rem; opacity: 0.85; }
+    .booth-option-content .booth-price { font-size: 0.85rem; font-weight: 600; margin-top: 6px; color: #1e3c72; }
+    .booth-option input[type="checkbox"]:checked + .booth-option-content .booth-price { color: #ffd700; }
+    .product-list { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+    .product-option {
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 16px; border: 1px solid #e2e8f0;
+        border-radius: 10px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .product-option:hover { background: #f8fafc; border-color: #7db9e8; }
+    .product-option input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: #1e3c72; }
+    .product-name { font-weight: 600; color: #1e293b; flex-grow: 1; }
+    .summary-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+        border: 2px solid #7db9e8; border-radius: 14px;
+        padding: 25px; position: sticky; top: 20px;
+    }
+    .summary-card h3 {
+        font-size: 1.15rem; font-weight: 700; color: #1e3c72;
+        margin-bottom: 18px; padding-bottom: 12px;
+        border-bottom: 2px solid #7db9e8;
+    }
+    .summary-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 0.92rem; }
+    .summary-row .label { color: #475569; }
+    .summary-row .value { font-weight: 600; color: #1e293b; }
+    .summary-row.total { border-top: 2px solid #cbd5e1; padding-top: 15px; margin-top: 10px; font-size: 1.1rem; color: #1e3c72; }
+    .summary-row.total .value { color: #1e3c72; font-weight: 700; }
+    .btn-submit {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: #fff; border: none; padding: 14px 24px;
+        border-radius: 12px; font-weight: 700; font-size: 1rem;
+        width: 100%; margin-top: 20px; cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-submit:hover { background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%); box-shadow: 0 8px 25px rgba(30, 60, 114, 0.35); transform: translateY(-2px); }
+    .btn-submit:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+    .empty-state {
+        text-align: center; padding: 50px 20px;
+        background: #f8fafc; border-radius: 14px;
+        border: 2px dashed #cbd5e1;
+    }
+    .empty-state i { font-size: 56px; color: #94a3b8; margin-bottom: 15px; }
+    .empty-state h4 { color: #475569; margin-bottom: 8px; }
+    .empty-state p { color: #94a3b8; margin: 0; }
+    .alert-info-soft {
+        background: #eff6ff; border-left: 4px solid #3b82f6;
+        padding: 14px 18px; border-radius: 8px;
+        color: #1e40af; font-size: 0.9rem; margin-bottom: 20px;
+    }
+    .alert-info-soft i { margin-right: 8px; }
+</style>
+
+<div class="content-wrapper">
+    <div class="content">
+
+        
+        <div class="back-nav">
+            <a href="http://tradefair.local/exhibition_space_booking/d4e56bfc-f70f-42b2-bdac-dabd94b55355">
+                <i class="fas fa-arrow-left"></i>
+                Back to International Halls
+            </a>
+        </div>
+
+        
+        <div class="booking-hero">
+            <div class="booking-hero-content">
+                <h1>
+                    <i class="fas fa-building" style="opacity: 0.85;"></i>
+                    Kilimanjaro Hall
+                </h1>
+                <p>
+                    <i class="fas fa-info-circle"></i>
+                    Select booths and products for your exhibition. Review the summary before submitting.
+                </p>
+            </div>
+        </div>
+
+        
+                    <form action="http://tradefair.local/customer_spaces" method="POST" id="bookingForm">
+                <input type="hidden" name="_token" value="x8RCbwPfxzxjGCMkXuWeh3byPToN1QbeYzbKqxFj">                <input type="hidden" name="pavilionID" value="175e45ae-7e89-4ade-8df4-ae11adeaa4ed">
+                <input type="hidden" name="booth" value="1">
+
+                <div class="row">
+                    <div class="col-lg-8">
+
+                        
+                        <div class="form-card">
+                            <h3>
+                                <i class="fas fa-cube"></i>
+                                Select Booth(s)
+                                <span class="badge badge-info ml-auto" style="font-size: 0.85rem;">
+                                    9 available
+                                </span>
+                            </h3>
+                            <div class="alert-info-soft">
+                                <i class="fas fa-info-circle"></i>
+                                Click on booths to select them. You can select multiple booths.
+                            </div>
+                            <div class="booth-grid" id="boothGrid">
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="d5d2167a-cb26-4e1d-b5f6-0e939a095f62"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-004</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="3fc64adc-8963-4800-9852-20a21a4099ce"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-015</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="ea28689b-00e1-4980-97b0-c198c1b6e785"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-016</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="27f331f9-2ff0-4631-b038-ec3b55ba5891"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-017</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="aa4dd769-5ab7-478d-b8aa-fa638f29158b"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-019</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="0e51ae2f-85c3-42fc-b369-4784f607d459"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-020</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="f9ab77fb-6ebb-4e1f-8019-1aae9651d381"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-021</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="1a6147fc-b183-459c-ba11-6e7e2009489d"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-030</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                                    <label class="booth-option">
+                                        <input type="checkbox"
+                                               name="booth_name[]"
+                                               value="058bfe93-a227-4975-9ee6-0e1f0ec3513a"
+                                               data-price="0"
+                                               data-size="9"
+                                               class="booth-checkbox">
+                                        <div class="booth-option-content">
+                                            <div class="booth-no">KLM-031</div>
+                                            <div class="booth-size">9 M&sup2;</div>
+                                            <div class="booth-price">
+                                                0
+                                                USD
+                                            </div>
+                                        </div>
+                                    </label>
+                                                            </div>
+                        </div>
+
+                        
+                                                    <div class="form-card">
+                                <h3>
+                                    <i class="fas fa-box-open"></i>
+                                    Select Products to Display
+                                </h3>
+                                <div class="alert-info-soft">
+                                    <i class="fas fa-info-circle"></i>
+                                    Choose products you will display at the exhibition. This is required.
+                                </div>
+                                <div class="product-list">
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="357e3476-0c00-4ead-8420-bdfb10ea9934">
+                                            <span class="product-name">Accessories</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="c3d6861d-12fe-4b1c-8985-cc372f90f288">
+                                            <span class="product-name">Agricultural Seed</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="d21725b7-0e40-45ad-b4e9-a6a67b468153">
+                                            <span class="product-name">Agriculture</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="6f498bd9-88bb-4c68-9141-7ec005415e1e">
+                                            <span class="product-name">Bakery products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="920e51f9-ab96-4036-bab6-477235bae4c0">
+                                            <span class="product-name">Banking Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="3638e054-e747-46aa-af1e-45b6edfa2248">
+                                            <span class="product-name">Cashewnut products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="7681c928-25fc-41f0-88dc-2159424bf4f3">
+                                            <span class="product-name">Cashewnut products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="8dedde02-c336-4be4-bc20-2da252e78473">
+                                            <span class="product-name">Clearing and Forwarding</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="346eaf3b-844b-4f59-aa5b-87076ad07a47">
+                                            <span class="product-name">Clothes</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="5b9dd9d2-2ab9-463f-af0e-2b7a3bf679fc">
+                                            <span class="product-name">Coffee product</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="39587ef7-a175-429c-8005-c58f6dadcc95">
+                                            <span class="product-name">Cosmetics</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="f9a55449-71cd-4001-a59e-e61eb27875d5">
+                                            <span class="product-name">Diary products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="1511bf0e-1243-4119-97db-f3be010d8e33">
+                                            <span class="product-name">Dog Food</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="8aa38533-73a0-4732-b1c0-f47e1045e3ac">
+                                            <span class="product-name">Drinks Products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="23913b55-d38f-4448-821e-e6a37ab9d0ab">
+                                            <span class="product-name">Education Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="a57200b6-796b-48da-b8af-5ae26f5aa04d">
+                                            <span class="product-name">Electrical Materials</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="ff39cc11-e553-4f99-b9b5-1c3f4d093f92">
+                                            <span class="product-name">Electronics and digital devices</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="76f7e828-80ec-4bbf-b5a0-60b55a9de017">
+                                            <span class="product-name">Energy and Minerals</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="5b4c05f6-2d8b-4ad8-964c-4ef12651778b">
+                                            <span class="product-name">Food and drinks</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="e4b8b063-a9dc-4c88-94e5-0462fbdcfa43">
+                                            <span class="product-name">Furnitures</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="f46441d0-acf3-4b32-abf0-f321dee79b80">
+                                            <span class="product-name">Games and Sports</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="3a2f8648-d61a-4987-a2b1-de8358c7b9a2">
+                                            <span class="product-name">Government Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="3a2a8e51-901c-4f87-bf4d-637471413a6c">
+                                            <span class="product-name">Health care Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="72982ccc-b66e-4053-8e1c-e435d2da486a">
+                                            <span class="product-name">Home appliance</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="de914d0b-73d5-4fad-aa15-69e6f00ce9a5">
+                                            <span class="product-name">Housing and Constraction services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="e40e0ca7-8efd-4a72-b862-8a2ce1f94d65">
+                                            <span class="product-name">Huduma za Tafiti, Ushauri wa Viwanda &amp; Mafuta Tete</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="3a1f01e0-57b7-4c6d-b2a3-14f9ed966dd4">
+                                            <span class="product-name">Information and Telecomunication Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="829c5ef6-cbb9-4e81-bf98-16bf28fc80b4">
+                                            <span class="product-name">Laundry Detergents</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="ac2b0f25-c317-41d9-bdc5-01043b049dc8">
+                                            <span class="product-name">Leather Products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="f18bee26-d1bb-4f24-a04a-79e4a5834da1">
+                                            <span class="product-name">Machines and Equipments</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="ac79a7b2-19c0-4e92-8783-a0199c7c117e">
+                                            <span class="product-name">Manufacture of Shoes slippers</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="af5aafe7-f006-44ce-87de-a0fb7d9ba32d">
+                                            <span class="product-name">Media Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="44e3189f-12f9-4181-87f7-5f14d6f9881d">
+                                            <span class="product-name">Mixed Products and Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="dd3221c5-5842-4706-b39c-af9890126eba">
+                                            <span class="product-name">Pads &amp; Cotton</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="b5cc89c8-1386-4d6a-8263-c719fb04e419">
+                                            <span class="product-name">Perfumes</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="36a40528-59c5-4507-8953-fc1b1e22b7f7">
+                                            <span class="product-name">Plastic Material</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="88294ecc-1a1c-4f9b-af64-2b75a188f0f8">
+                                            <span class="product-name">Processed Food</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="07a7a842-606a-41b2-b889-5a5ff16703cb">
+                                            <span class="product-name">Real Estate Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="3a196f11-e28e-4869-b5df-25b504a44aa6">
+                                            <span class="product-name">Sanitary pad</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="99007138-b692-4aba-a1ee-c5852a4f1797">
+                                            <span class="product-name">Sisal Products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="738dba84-2af8-47b8-bc65-1d3c24dddab5">
+                                            <span class="product-name">Snacks Products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="a23be2ab-1c21-4ad0-aa7a-39f38ced0b1f">
+                                            <span class="product-name">Social welfare Services</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="6c01ee18-c336-45ce-979c-6c99d42e099d">
+                                            <span class="product-name">spices Products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="b556e0a1-379d-4db1-a012-431b9a887754">
+                                            <span class="product-name">Sugar products</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="253820e4-d6e1-467a-9618-dd41e08a11e0">
+                                            <span class="product-name">Tourisim Service</span>
+                                        </label>
+                                                                            <label class="product-option">
+                                            <input type="checkbox" name="product[]" value="ed0085df-0265-4348-bf32-0f3ba633d5cc">
+                                            <span class="product-name">Vehicles</span>
+                                        </label>
+                                                                    </div>
+                            </div>
+                        
+                    </div>
+
+                    
+                    <div class="col-lg-4">
+                        <div class="summary-card">
+                            <h3><i class="fas fa-receipt"></i> Booking Summary</h3>
+                            <div class="summary-row">
+                                <span class="label">Pavilion</span>
+                                <span class="value">Kilimanjaro Hall</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="label">Category</span>
+                                <span class="value">International Halls</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="label">Booths Selected</span>
+                                <span class="value" id="boothCount">0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="label">Total Size</span>
+                                <span class="value" id="totalSize">0 M&sup2;</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span class="label">Estimated Total</span>
+                                <span class="value" id="totalCost">0 TZS</span>
+                            </div>
+                            <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                                <i class="fas fa-check-circle"></i>
+                                Confirm Booking
+                            </button>
+                            <p class="text-muted small mt-3" style="font-size: 0.8rem;">
+                                <i class="fas fa-info-circle"></i>
+                                By confirming, you agree to the exhibition rules and terms.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.booth-checkbox');
+    const boothCount = document.getElementById('boothCount');
+    const totalSize = document.getElementById('totalSize');
+    const totalCost = document.getElementById('totalCost');
+    const submitBtn = document.getElementById('submitBtn');
+    const currency = "USD";
+
+    function updateSummary() {
+        let count = 0, size = 0, cost = 0;
+        checkboxes.forEach(cb => {
+            if (cb.checked) {
+                count++;
+                size += parseFloat(cb.dataset.size || 0);
+                cost += parseFloat(cb.dataset.price || 0);
+            }
+        });
+        boothCount.textContent = count;
+        totalSize.innerHTML = size.toFixed(2) + ' M&sup2;';
+        totalCost.textContent = cost.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0}) + ' ' + currency;
+        submitBtn.disabled = count === 0;
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateSummary));
+    updateSummary();
+});
+</script>
+                                    </main>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===================== FOOTER ===================== -->
+    <div class="navbar navbar-default navbar-fixed-bottom bg-secondary" style="color:white">
+    <ul class="nav navbar-nav no-border visible-xs-block">
+        <li><a class="text-center collapsed" data-toggle="collapse" data-target="#navbar-second"><i class="icon-circle-up2"></i></a></li>
+    </ul>
+
+    <div class="navbar-collapse collapse" id="navbar-second">
+        <div class="navbar-text">
+            Copyright  &copy; 2022 - 2026. Developed and maintained by <a href="https://tantrade.go.tz" target="_blank" class=" text-primary">Tanzania Trade Development Authority.</a>
+        </div>
+
+        <div class="navbar-right">
+            <ul class="nav navbar-nav">
+                <li><a class=" text-bold text-muted"> </a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+<script src="http://tradefair.local/assets/js/pages/components_popups.js"></script>
+
+
+</body>
+
+</html>
+
+<!-- ===================== THEME JS ===================== -->
+<script src="http://tradefair.local/assets/js/core/app.js"></script>
+
+<!-- ===================== BUTTONS ===================== -->
+<script src="http://tradefair.local/assets/js/plugins/buttons/spin.min.js"></script>
+<script src="http://tradefair.local/assets/js/plugins/buttons/ladda.min.js">
+    < /cript> <
+    script src = "http://tradefair.local/assets/js/pages/components_buttons.js" >
+</script>
+
+<!-- ===================== DATATABLES ===================== -->
+<script src="http://tradefair.local/assets/js/plugins/tables/datatables/datatables.min.js"></script>
+<script src="http://tradefair.local/assets/js/plugins/forms/selects/select2.min.js"></script>
+<script src="http://tradefair.local/assets/js/pages/datatables_basic.js"></script>
+
+<!-- ===================== FORMS ===================== -->
+<script src="http://tradefair.local/assets/js/plugins/forms/selects/bootstrap_select.min.js"></script>
+
+<!-- ===================== UTILITIES ===================== -->
+<script src="http://tradefair.local/assets/js/core/instascan.min.js"></script>
+<script src="http://tradefair.local/assets/js/pages/layout_fixed_native.js"></script>
+
+<!-- ===================== LEGACY NOTIFICATION LIBS (SAFE TO KEEP) ===================== -->
+<script src="http://tradefair.local/assets/js/plugins/notifications/bootbox.min.js"></script>
+<script src="http://tradefair.local/assets/js/plugins/notifications/sweet_alert.min.js"></script>
+<script src="http://tradefair.local/assets/js/plugins/notifications/pnotify.min.js"></script>
+
+<!-- ===================== LARGE CENTER SWEET ALERTS ===================== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+                    Swal.fire({
+                icon: 'success',
+                title: 'Operation Successful',
+                html: `<p style="font-size:15px;line-height:1.6">Booth booked Successfully!</p>`,
+                width: 520,
+                padding: '2em',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#1e88e5',
+                allowOutsideClick: false
+            });
+        
+        
+        
+        
+    });
+</script>
+
+
+<!-- ===================== COMPANY REGISTRATION MODAL ===================== -->
+<div id="NoCompany" class="modal fade" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-full">
+        <div class="modal-content alert alert-info">
+            <div class="modal-body">
+                <p style="font-size:2vmax"><b>Company Registration</b></p>
+                <p style="font-size:1.8vmin">
+                    <b class="text-danger">Note!</b>
+                    If your company participated in Dar es Salaam International Trade Fair
+                    between 2022 and 2026,
+                    register using the <b>TSRN</b> issued.
+                </p>
+            </div>
+            <!-- ===================== STYLES ===================== -->
+<style>
+    .companyReg {
+        transition: background-color .25s ease;
+    }
+
+    .companyReg:hover {
+        background-color: rgba(47, 214, 214, 0.08);
+    }
+
+    /* Smooth animation */
+    .collapse-animate {
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+        transition: max-height 0.35s ease, opacity 0.25s ease;
+        pointer-events: none;
+    }
+
+    .collapse-animate.show {
+        max-height: 500px;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* Progressive enhancement */
+    .rotate-icon {
+        transition: transform .3s ease;
+    }
+
+    .rotate-icon.open {
+        transform: rotate(45deg);
+    }
+
+    .choice-hint {
+        background: rgba(47, 214, 214, 0.05);
+        border-left: 3px solid rgba(47, 214, 214, 0.6);
+        padding: 8px 12px;
+        margin-top: 10px;
+        font-size: .85rem;
+        color: #495057;
+    }
+</style>
+
+<!-- ===================== UI ===================== -->
+<div class="row">
+    <div class="col-lg-12">
+
+        <div class="card border-info">
+            <div class="card-body p-0">
+
+                <!-- Header -->
+                <div class="companyReg">
+                    <div class="media-link cursor-pointer p-4"
+                         data-toggle="collapse"
+                         data-target="#newCompany"
+                         style="border-bottom:1px solid rgba(47,214,214,.3)">
+                        <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <i class="icon-plus-circle2 text-primary mr-3 rotate-icon"
+                                   id="toggleIcon" style="font-size:22px"></i>
+                                <div>
+                                    <div class="text-bold text-primary">
+                                        You haven’t registered your Company or Institution with TanTrade
+                                    </div>
+                                    <small class="text-muted">
+                                        Click to begin registration using the appropriate option below
+                                    </small>
+                                </div>
+                            </div>
+                            <i class="icon-arrow-right13 text-primary"></i>
+                        </h5>
+                    </div>
+                </div>
+
+                <!-- Collapsible Content -->
+                <div class="collapse" id="newCompany">
+                    <div class="p-4">
+
+                        <!-- Originality -->
+                        <div class="row form-group">
+                            <div class="col-md-12">
+                                <label>
+                                    Company or Institution Registration Category
+                                    <i class="text-danger">*</i>
+                                </label>
+
+                                <small class="text-muted d-block mb-2">
+                                    Select how your company or institution is legally registered.
+                                    This determines the registration process and required documentation.
+                                </small>
+
+                                <select class="form-control" id="originality">
+                                    <option value="">Select registration category</option>
+                                    <option value="1">
+                                        Registered in Tanzania (Local Company / Institution)
+                                    </option>
+                                    <option value="0">
+                                        Registered Outside Tanzania (Foreign Company / Institution)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Foreign Company -->
+                        <div class="row form-group collapse-animate" id="foreignCompany">
+                            <div class="col-lg-12 text-center">
+                                <a class="btn btn-outline-info btn-rounded text-bold"
+                                   href="http://tradefair.local/customerReg/companies/create">
+                                    Register Foreign Company
+                                    <i class="icon-arrow-right13 ml-1"></i>
+                                </a>
+
+                                <div class="choice-hint collapse-animate" id="foreignHint">
+                                    Foreign companies must complete full registration before
+                                    participating in exhibitions.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Local Company -->
+                        <div class="row form-group collapse-animate" id="localCompany">
+                            <div class="col-lg-6">
+                                <div class="form-check">
+                                    <input type="checkbox" id="TSRN" class="form-check-input control-primary">
+                                    <label class="form-check-label" for="TSRN">
+                                        I already have a TanTrade Service Registration Number (TSRN)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="form-check">
+                                    <input type="checkbox" id="TIN" class="form-check-input control-primary" name="TIN">
+                                    <label class="form-check-label" for="TIN">
+                                        I want to register using my Tax Identification Number (TIN)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-12">
+                                <div class="choice-hint collapse-animate" id="localHint">
+                                    Choose <strong>TSRN</strong> if you have registered with TanTrade before.
+                                    Choose <strong>TIN</strong> if this is your first registration.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TSRN FIELD -->
+                <div class="p-4">
+                    <div class="row align-items-center collapse-animate" id="TSRNFIELD">
+                        <div class="col-md-10">
+                            <form action="http://tradefair.local/customerReg/company_profile/121112"
+                                  method="post" id="registerWithTsrn">
+                                <input type="hidden" name="_token" value="x8RCbwPfxzxjGCMkXuWeh3byPToN1QbeYzbKqxFj">                                <input type="hidden" name="_method" value="GET">                                <input type="text"
+                                       name="TSRN"
+                                       class="form-control"
+                                       placeholder="Enter TanTrade Service Registration Number">
+                            </form>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <button class="btn btn-primary btn-rounded"
+                                    onclick="event.preventDefault();document.getElementById('registerWithTsrn').submit();">
+                                Continue
+                                <i class="icon-arrow-right13"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TIN FIELD -->
+                    <div class="row align-items-center collapse-animate" id="tinField">
+                        <div class="col-md-10">
+                            <form action="http://tradefair.local/customerReg/company_profile/121112"
+                                  method="post" id="registerWithTin">
+                                <input type="hidden" name="_token" value="x8RCbwPfxzxjGCMkXuWeh3byPToN1QbeYzbKqxFj">                                <input type="hidden" name="_method" value="GET">                                <input type="text"
+                                       name="TIN"
+                                       id="numberInput"
+                                       maxlength="9"
+                                       class="form-control"
+                                       placeholder="Enter Tax Identification Number">
+                            </form>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <button class="btn btn-primary btn-rounded"
+                                    onclick="event.preventDefault();document.getElementById('registerWithTin').submit();">
+                                Continue
+                                <i class="icon-arrow-right13"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script>
+    const checkboxTSRN = document.getElementById('TSRN');
+    const checkboxTIN  = document.getElementById('TIN');
+
+    const TSRNDiv = document.getElementById('TSRNFIELD');
+    const TINDiv  = document.getElementById('tinField');
+
+    const foreignCompany = document.getElementById('foreignCompany');
+    const localCompany   = document.getElementById('localCompany');
+
+    const localHint  = document.getElementById('localHint');
+    const foreignHint = document.getElementById('foreignHint');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    function show(el) { el.classList.add('show'); }
+    function hide(el) { el.classList.remove('show'); }
+
+    // Collapse icon rotation
+    $('#newCompany').on('shown.bs.collapse', () => toggleIcon.classList.add('open'));
+    $('#newCompany').on('hidden.bs.collapse', () => toggleIcon.classList.remove('open'));
+
+    // Mutually exclusive TSRN / TIN
+    checkboxTSRN.addEventListener('change', function () {
+        if (this.checked) {
+            checkboxTIN.checked = false;
+            show(TSRNDiv);
+            hide(TINDiv);
+        } else {
+            hide(TSRNDiv);
+        }
+    });
+
+    checkboxTIN.addEventListener('change', function () {
+        if (this.checked) {
+            checkboxTSRN.checked = false;
+            show(TINDiv);
+            hide(TSRNDiv);
+        } else {
+            hide(TINDiv);
+        }
+    });
+
+    // Originality logic
+    $("#originality").change(function () {
+
+        checkboxTSRN.checked = false;
+        checkboxTIN.checked  = false;
+
+        hide(TSRNDiv);
+        hide(TINDiv);
+        hide(localHint);
+        hide(foreignHint);
+
+        if ($(this).val() === "1") {
+            show(localCompany);
+            hide(foreignCompany);
+            show(localHint);
+        }
+
+        if ($(this).val() === "0") {
+            show(foreignCompany);
+            hide(localCompany);
+            show(foreignHint);
+        }
+    });
+
+    // Numeric-only TIN
+    document.getElementById('numberInput').addEventListener('keypress', function (e) {
+        const char = String.fromCharCode(e.which);
+        if (!/^[0-9]+$/.test(char)) e.preventDefault();
+    });
+</script>
+        </div>
+    </div>
+</div>
+
+
+

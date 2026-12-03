@@ -1,4 +1,5 @@
 <x-app-layout>
+@section('content')
     <title>{{ env('APP_NAME') }} | Off Fair Booking</title>
     <!-- dashboard -->
     <div class="page-header">
@@ -183,8 +184,10 @@
                                                     @csrf
                                                     <div class="row form-group">
                                                         <div class=" col-md-12 form-group">
-                                                            <label>Select Space to be booked<i class=" text-danger">*</i></label>
-                                                            <select id="searchOffFairSpace" name="selectedSpace" class=" form-control" required>
+                                                            <label>Select Space to be booked<i
+                                                                    class=" text-danger">*</i></label>
+                                                            <select id="searchOffFairSpace" name="selectedSpace"
+                                                                class=" form-control" required>
                                                             </select>
                                                         </div>
                                                         <div class=" form-group col-md-6">
@@ -194,9 +197,10 @@
                                                                     class=" text-bold">Click Here</a> to
                                                                 Register</label>
 
-                                                                <select id="search-select" name="customer_name" class=" form-control">
-                                                                </select>
-                                                            
+                                                            <select id="search-select" name="customer_name"
+                                                                class=" form-control">
+                                                            </select>
+
                                                         </div>
                                                         <div class=" form-group col-md-6">
                                                             <label>Select Activities Which will be done<i
@@ -231,7 +235,7 @@
 
                                                         </div>
                                                     </div>
-                                                    
+
                                             </div>
                                             <div class=" modal-footer">
                                                 <div class="  form-group text-right">
@@ -252,6 +256,7 @@
             </div>
         </div>
         {{-- //user registration  --}}
+@endsection
 </x-app-layout>
 
 <script>
@@ -304,7 +309,8 @@
                         results: $.map(data, function(item) {
                             return {
                                 id: item.space_id,
-                                text: item.space_name+' || '+item.space_cost+' || '+ item.spaceCostWeekend,
+                                text: item.space_name + ' || ' + item.space_cost + ' || ' +
+                                    item.spaceCostWeekend,
                             };
                         })
                     };

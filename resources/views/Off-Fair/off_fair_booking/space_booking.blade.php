@@ -1,4 +1,5 @@
 <x-app-layout>
+@section('content')
     <title>{{ env('APP_NAME') }} | Space Booking</title>
     <!-- dashboard -->
     <div class="page-header">
@@ -78,14 +79,17 @@
                         </thead>
                         <tbody>
                             @foreach ($spaces as $value)
-                            <tr>
-                                <td>{{ $value->space_name }} <i class=" text-muted"> {{ $value->space_descriptions }} </i></td>
-                                <td>{{ number_format($value->space_size ,1)}} MSQ / Unit</td>
-                                <td>{{ number_format($value->space_cost ,1)}} TZS</td>
-                                <td class=" text-center">
-                                    <a href="{{ route('off-fair-space-booking.show',['off_fair_space_booking'=>$value->space_id]) }}" class=" btn btn-primary btn-rounded">Book Space <i class=" icon icon-arrow-right13"></i></a>
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td>{{ $value->space_name }} <i class=" text-muted">
+                                            {{ $value->space_descriptions }} </i></td>
+                                    <td>{{ number_format($value->space_size, 1) }} MSQ / Unit</td>
+                                    <td>{{ number_format($value->space_cost, 1) }} TZS</td>
+                                    <td class=" text-center">
+                                        <a href="{{ route('off-fair-space-booking.show', ['off_fair_space_booking' => $value->space_id]) }}"
+                                            class=" btn btn-primary btn-rounded">Book Space <i
+                                                class=" icon icon-arrow-right13"></i></a>
+                                    </td>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -94,4 +98,5 @@
             </div>
         </div>
         {{-- //user registration  --}}
+@endsection
 </x-app-layout>

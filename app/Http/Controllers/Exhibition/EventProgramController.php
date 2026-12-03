@@ -26,7 +26,7 @@ class EventProgramController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('View EventPrograms', Role::class)) {
+            if ($request->user()->cannot('View EventPrograms')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $programs = EventProgram::leftJoin('events', 'event_programs.event', '=', 'events.event_id')
@@ -45,7 +45,7 @@ class EventProgramController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Create EventPrograms', Role::class)) {
+        if ($request->user()->cannot('Create EventPrograms')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -58,7 +58,7 @@ class EventProgramController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create EventPrograms', Role::class)) {
+        if ($request->user()->cannot('Create EventPrograms')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -101,7 +101,7 @@ class EventProgramController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('View Event Programs', Role::class)) {
+        if ($request->user()->cannot('View Event Programs')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -115,7 +115,7 @@ class EventProgramController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Event Programs', Role::class)) {
+        if ($request->user()->cannot('Update Event Programs')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -163,7 +163,7 @@ class EventProgramController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Event Programs', Role::class)) {
+        if ($request->user()->cannot('Delete Event Programs')) {
             return back()->with('fail', config('Messages.401'));
         }
 

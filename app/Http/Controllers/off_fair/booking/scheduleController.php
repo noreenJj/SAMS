@@ -23,7 +23,7 @@ class scheduleController extends Controller
     public function index(Request $request)
     {
 
-        if ($request->user()->cannot('View Off Fair Booking Calender', Role::class)) {
+        if ($request->user()->cannot('View Off Fair Booking Calender')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 

@@ -1,119 +1,132 @@
+﻿@extends('layouts.app')
+
+@section('content')
 <style>
-    .zoom {
-        padding: 2%;
-        transition: transform .5s;
-        font-size: 20px;
+    .module-selector {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 0 15px;
     }
-
-    .zoom:hover {
-        -ms-transform: scale(1.1);
-        /* IE 9 */
-        -webkit-transform: scale(1.1);
-        /* Safari 3-8 */
-        transform: scale(1.1);
+    .module-header {
+        background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+        color: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 30px;
     }
-
-    .systemName {
-        font-size: 2vmax;
+    .module-header h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+        font-weight: 700;
     }
+    .module-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+    .module-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+    .module-card {
+        display: block;
+        background: #fff;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 30px 20px;
+        text-align: center;
+        text-decoration: none;
+        color: #111827;
+        transition: all 0.2s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .module-card:hover {
+        border-color: #1e3a8a;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(30, 58, 138, 0.15);
+        color: #1e3a8a;
+        text-decoration: none;
+    }
+    .module-card .icon {
+        font-size: 56px;
+        color: #1e3a8a;
+        margin-bottom: 15px;
+        display: block;
+    }
+    .module-card .title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .module-card .desc {
+        font-size: 13px;
+        color: #6b7280;
+        line-height: 1.5;
+    }
+    .module-card.active .icon { color: #c9a227; }
+    .module-card.active:hover { border-color: #c9a227; color: #c9a227; }
 </style>
 
-<x-app-layout>
-    <title>{{ env('APP_NAME') }} | Home</title>
-    {{-- page header --}}
-    <div class="page-header">
-        <div class="page-header-content">
-            @include('layouts.heading-elements')
-        </div>
-        <div class="breadcrumb-line breadcrumb-line-component">
-            <ul class="breadcrumb">
-                <li><a href="{{ route('startApp') }}"><i class=" icon-grid2 position-left"></i> Start App</a></li>
-                <li class="active">Start App Dashboard</li>
-            </ul>
-            <ul class="breadcrumb-elements">
-                {{-- @include('layouts.help') --}}
-            </ul>
-        </div>
+<div class="module-selector">
+    <div class="module-header">
+        <h1>Karibu, {{ auth()->user()->first_name ?? auth()->user()->email }}!</h1>
+        <p>Chagua moduli unayotaka kufanya kazi nayo</p>
     </div>
-    <!-- /page header -->
 
-    <!-- Content area -->
-    <div class="content">
+    <div class="module-grid">
+        {{-- SAMS Module (Space Allocation Management System) --}}
+        <a href="{{ url('/dashboard') }}" class="module-card" onclick="event.preventDefault(); fetch('{{ url('/startApp/select') }}/1', {method: 'POST', headers: {'X-CSRF-TOKEN': '{{ csrf_token() }}'}}).then(() => window.location.href = '{{ url('/dashboard') }}')">
+            <i class="icon-office icon"></i>
+            <div class="title">SAMS</div>
+            <div class="desc">
+                Space Allocation Management System<br>
+                Book space, manage invoices, view certificates, n.k.
+            </div>
+        </a>
 
-        <div class=" alert alert-info" style="font-size: 0.9vmax">
-            This system has two modules, <a href="{{ route('dashboard') }}">Trade Fair</a> and <a
-                href="{{ route('permitDashboard') }}">e-Permit</a>.<br>
-            <i class=" icon-arrow-right13 ml-20"></i> <b>Trade Fair</b> involves the management of the Sabasaba
-            Exhibition.<br>
-            <i class=" icon-arrow-right13 ml-20"></i> <b>e-Permit</b> involves managing the provision of Trade Promotion
-            Event Permits.
-        </div>
-
-        <div class="col-md-4 form-group zoom">
-            <a href="{{ route('dashboard') }}">
-                <div type="submit" @if (session('moduleNo') == 1) style="border-bottom: 10px solid black;" @endif
-                    class="btn btn-block btn-float btn-float-lg  text-bold border-primary bg-info"
-                    style="border-top: 10px solid green;border-radius:5%;color:black">
-                    <span class="systemName">TRADE FAIR</span>
-                    <hr>
-                    <div style="text-align: left; font-size:90%">
-                        <p class=" text-capitalize text-justify">
-                            The Space Allocation Management System (SAMS) used during the Sabasaba event in Tanzania is
-                            a digital platform designed to streamline the process of allocating exhibition spaces to
-                            various vendors and organizations. Sabasaba, which is conducted annually in July, is an
-                            important trade fair in Tanzania, covering various sectors including agriculture, industry,
-                            and services.
-                        </p>
-                    </div>
+        {{-- ePermit Module (kama user ana access) --}}
+        @if(auth()->user()->account_type == 1)
+            <a href="{{ url('/ePermit/permitDashboard') }}" class="module-card" onclick="event.preventDefault(); fetch('{{ url('/startApp/select') }}/2', {method: 'POST', headers: {'X-CSRF-TOKEN': '{{ csrf_token() }}'}}).then(() => window.location.href = '{{ url('/ePermit/permitDashboard') }}')">
+                <i class="icon-newspaper icon"></i>
+                <div class="title">ePermit</div>
+                <div class="desc">
+                    Electronic Permit System<br>
+                    Apply, review, and manage permits
                 </div>
             </a>
-        </div>
+        @endif
 
-        {{-- ETAC --}}
-        @if (Auth::user()->account_type == 1)
-            @can('view-etac-dashboard')
-                <div class="col-md-4 form-group zoom">
-                    <a href="{{ route('gate_Collections.index') }}">
-                        <button type="submit"
-                            @if (session('moduleNo') == 2) style="border-bottom: 10px solid black;" @endif
-                            class="btn btn-block btn-float btn-float-lg  text-bold border-primary bg-info"
-                            style="border-top: 10px solid green;border-radius:5%;color:black">
-                            <span class="systemName">eTAC</span>
-                            <hr>
-                            <div style="text-align: left;">
-                                <p class=" text-capitalize text-justify">
-                                    This module provides a comprehensive framework for managing all matters related to the Electronic Ticketing (eTAC) system, including ticket issuance, validation, transactions, system configuration, reporting, and operational support, ensuring secure, efficient, and reliable electronic ticketing services across all supported platforms and stakeholders.
-                                </p>
-                            </div>
-                        </button>
-                    </a>
+        {{-- Exhibitor B2B (kama exhibitor) --}}
+        @if(auth()->user()->account_type == 2)
+            <a href="{{ url('/exhibitor/b2b') }}" class="module-card">
+                <i class="icon-users2 icon"></i>
+                <div class="title">B2B Networking</div>
+                <div class="desc">
+                    Connect with other exhibitors<br>
+                    Request meetings, view matches
                 </div>
-            @endcan
+            </a>
+
+            <a href="{{ url('/sac/certificate/my-certificates') }}" class="module-card">
+                <i class="icon-certificate icon"></i>
+                <div class="title">My Certificates</div>
+                <div class="desc">
+                    View & download your certificates<br>
+                    and participation awards
+                </div>
+            </a>
+
+            <a href="{{ url('/live-map') }}" class="module-card">
+                <i class="icon-location3 icon"></i>
+                <div class="title">Live Map</div>
+                <div class="desc">
+                    Navigate the fairground<br>
+                    Find booths and companies
+                </div>
+            </a>
         @endif
-        {{-- END ETAC --}}
-
-        @if (config('global.PERMIT_STATUS') == 1)
-            <div class="col-md-4 form-group zoom">
-                <a href="{{ route('permitDashboard') }}">
-                    <button type="submit"
-                        @if (session('moduleNo') == 2) style="border-bottom: 10px solid black;" @endif
-                        class="btn btn-block btn-float btn-float-lg  text-bold border-primary bg-info"
-                        style="border-top: 10px solid green;border-radius:5%;color:black">
-                        <span class="systemName">e-Permit</span>
-                        <hr>
-                        <div style="text-align: left;">
-                            <p class=" text-capitalize text-justify">{{ config('global.MODULE_TWO_DESCRIPTION') }}</p>
-                        </div>
-                    </button>
-                </a>
-            </div>
-        @endif
-
-
-
-
     </div>
-    </div>
-</x-app-layout>
-<script type="text/javascript" src="{{ asset('assets/js/plugins/visualization/d3/d3.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets/js/plugins/visualization/c3/c3.min.js') }}"></script>
+</div>
+@endsection

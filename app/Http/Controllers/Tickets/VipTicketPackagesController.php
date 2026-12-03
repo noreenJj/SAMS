@@ -23,7 +23,7 @@ class VipTicketPackagesController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Vip Packages', Role::class)) {
+        if ($request->user()->cannot('View Vip Packages')) {
             return back()->with('fail', config('Messages.401'));
         }
         $packages = VipTicketPackage::get();
@@ -39,7 +39,7 @@ class VipTicketPackagesController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create Vip Packages', Role::class)) {
+        if ($request->user()->cannot('Create Vip Packages')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -82,7 +82,7 @@ class VipTicketPackagesController extends Controller
 
 
         try {
-            if ($request->user()->cannot('update-package', Role::class)) {
+            if ($request->user()->cannot('update-package')) {
                 return back()->with('fail', config('Messages.401'));
             }
             VipTicketPackage::find($id)->update([
@@ -108,7 +108,7 @@ class VipTicketPackagesController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Create Vip Packages', Role::class)) {
+        if ($request->user()->cannot('Create Vip Packages')) {
             return back()->with('fail', config('Messages.401'));
         }
         //

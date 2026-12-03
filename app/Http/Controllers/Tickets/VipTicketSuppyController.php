@@ -88,47 +88,21 @@ class VipTicketSuppyController extends Controller
                 'event_name',
                 'phone_number'
             ]);
-            // ---- Ticket delivery ----
-            // OFFICIAL: HTML ticket card (smooth QR + Download PDF/PNG/Print).
-            return view('Tickets.TicketCard', compact('tickets'));
+            $pdf = PDF::loadView('Tickets.DownloadableVipTicket',compact('tickets'))->setPaper('A6','portrait');
+                     $pdf->getDomPDF('A7')->setHttpContext(
+                stream_context_create([
+                    'ssl' => [
+                        'allow_self_signed'=> true,
+                        'verify_peer' => false,
+                        'verify_peer_name' => false,
+                    ]
+                ])
+            );
 
-            // To REVERT to the dompdf PDF, comment the line above and uncomment
-            // the block below:
-            // $pdf = PDF::loadView('Tickets.DownloadableVipTicketReceipt',compact('tickets'))->setPaper([0,0,298,457]);
-            // $pdf->getDomPDF('A7')->setHttpContext(stream_context_create([
-            //     'ssl' => ['allow_self_signed'=>true,'verify_peer'=>false,'verify_peer_name'=>false],
-            // ]));
-            // return $pdf->stream(date('d_m_Y').'_sabasaba_ticket'.'.pdf');
-            // ---- end ticket delivery ----
+            return $pdf->stream(date('d_m_Y').'_sabasaba_ticket'.'.pdf');
         }
         } catch (\Throwable $th) {
             return back()->with('fail',config('Messages.500'));
-        }
-    }
-
-    /**
-     * HTML ticket card (browser-rendered) with a smooth qr-code-styling QR and
-     * client-side Download PNG / Download PDF / Print. Additive — the PDF route
-     * show() above is untouched and stays as the fallback.
-     */
-    public function ticketCard($id)
-    {
-        try {
-            $exists = VipTicketBookings::where('ticket_booking_id', $id)->first();
-            if (!$exists) {
-                return back()->with('fail', 'Ticket not found');
-            }
-            $tickets = ProducedTicket::leftJoin('vip_ticket_bookings', 'produced_tickets.bookingId', '=', 'vip_ticket_bookings.ticket_booking_id')
-                ->leftJoin('events', 'vip_ticket_bookings.bookingEvent', '=', 'events.event_id')
-                ->where('bookingId', $id)
-                ->get([
-                    'customerName', 'ticketName', 'ticketAmount', 'ticketNo', 'control_number',
-                    'ticketDate', 'ticketStatus', 'ticketId', 'ticket_booking_id', 'serviceCode',
-                    'event_name', 'phone_number',
-                ]);
-            return view('Tickets.TicketCard', compact('tickets'));
-        } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500'));
         }
     }
 

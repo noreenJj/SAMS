@@ -27,7 +27,7 @@ class AssociateCompanyController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('view-associate-companies', Role::class)) {
+        if ($request->user()->cannot('view-associate-companies')) {
             return back()->with('fail', config('Messages.401'));
         }
         $associates = companies::where('associate_company', '!=', Null)->get();
@@ -43,7 +43,7 @@ class AssociateCompanyController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('view-associate-companies', Role::class)) {
+        if ($request->user()->cannot('view-associate-companies')) {
             return back()->with('fail', config('Messages.401'));
         }
         $sectors = sectors::orderBy('sectorName', 'ASC')
@@ -92,7 +92,7 @@ class AssociateCompanyController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('view-associate-companies', Role::class)) {
+        if ($request->user()->cannot('view-associate-companies')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -159,7 +159,7 @@ class AssociateCompanyController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('allocate-associates-badges', Role::class)) {
+            if ($request->user()->cannot('allocate-associates-badges')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [

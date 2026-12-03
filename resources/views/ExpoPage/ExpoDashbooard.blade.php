@@ -107,10 +107,10 @@
 
                                                     <td>
                                                         @if ($value->participantStatus == 'APPROVED')
-                                                            <a href="{{ route('expo.confirm_participation', ['participationId' => $value->participantId]) }}" class=" btn btn-success">Confirmed
+                                                            <a href="{{ route('confirm_participation', ['participationId' => $value->participantId]) }}" class=" btn btn-success">Confirmed
                                                                 Participation <i class=" icon icon-check2"></i></a>
                                                         @else
-                                                            <a href="{{ route('expo.confirm_participation', ['participationId' => $value->participantId]) }}"
+                                                            <a href="{{ route('confirm_participation', ['participationId' => $value->participantId]) }}"
                                                                 class=" btn btn-primary">Confirm Participation <i
                                                                     class=" icon icon-check2"></i></a>
                                                         @endif

@@ -80,6 +80,85 @@
             text-shadow: 1px 1px 1px #000, 2px 2px 1px #000;
         }
     </style>
+    <!-- ===================== SAC CUSTOM STYLES ===================== -->
+    <style>
+        .content-wrapper {
+            background-color: #ffffff !important;
+            padding: 25px !important;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin: 20px;
+            min-height: 500px;
+        }
+
+        .card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .table {
+            background-color: #ffffff;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            border-top: none;
+        }
+
+        .form-control {
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 8px 12px;
+        }
+
+        .form-control:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .alert {
+            border-radius: 4px;
+            padding: 12px 20px;
+        }
+
+        /* Fix for forms inside content */
+        main {
+            background: transparent;
+        }
+
+        /* Ensure page-content has white background */
+        .page-content {
+            background-color: #f5f5f5;
+            min-height: calc(100vh - 100px);
+        }
+    </style>
 </head>
 
 <body class="navbar-top">
@@ -99,9 +178,13 @@
             @include('layouts.sidebar')
 
             <!-- ===================== MAIN CONTENT ===================== -->
-            <div class="content-wrapper">
+            <div class="content-wrapper" style="background-color: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
                 <main>
-                    {{ $slot }}
+                    @hasSection('content')
+                        @yield('content')
+                    @else
+                        {{ $slot ?? '' }}
+                    @endif
                 </main>
             </div>
 
@@ -221,7 +304,7 @@
 </div>
 
 @php
-    $myCompanies = App\Models\Companies\CompanyAdmin::where('adminId', Auth::user()->user_uuid)->count();
+    $myCompanies = App\Models\Companies\CompanyAdmin::where('adminId', optional(Auth::user())->user_uuid)->count();
 
     $myUnupdatedCompanies = App\Models\companies::leftJoin(
         'company_admins',
@@ -229,14 +312,14 @@
         '=',
         'company_admins.companyId',
     )
-        ->where('company_admins.adminId', Auth::user()->user_uuid)
+        ->where('company_admins.adminId', optional(Auth::user())->user_uuid)
         ->where('companies.lastUpdatedOn', '!=', date('Y'))
         ->count();
 @endphp
 
 @if (
     $myCompanies == 0 &&
-        Auth::user()->account_type == 2 &&
+        optional(Auth::user())->account_type == 2 &&
         !request()->routeIs('companies.*') &&
         !request()->routeIs('company_profile*'))
     <script>
@@ -248,7 +331,7 @@
 
 @if (
     $myUnupdatedCompanies > 0 &&
-        Auth::user()->account_type == 2 &&
+        optional(Auth::user())->account_type == 2 &&
         !request()->routeIs('companies.*') &&
         !request()->routeIs('company_profile*'))
     <script>

@@ -48,7 +48,7 @@ class companyUserControllers extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('view-company-users', Role::class)) {
+        if ($request->user()->cannot('view-company-users')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -88,7 +88,7 @@ class companyUserControllers extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Update Company Users', Role::class)) {
+            if ($request->user()->cannot('Update Company Users')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $userId = User::where('user_uuid', $id)->first()->id;
@@ -124,7 +124,7 @@ class companyUserControllers extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Sunspend User Account', Role::class)) {
+            if ($request->user()->cannot('Sunspend User Account')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $user = User::where('user_uuid', $id)->first();

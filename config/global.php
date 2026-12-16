@@ -26,6 +26,7 @@ return[
     'APP_STATUS'=>env('APP_STATUS', 0),
     'APP_VASSION'=>env('APP_VASSION', 0),
     'BOOKING_STATUS'=>env('BOOKING_STATUS', 1),
+    'ALLOW_SAME_OFFICER_RELEASE'=>env('ALLOW_SAME_OFFICER_RELEASE', false),
     'ONLINE_TICKET_BOOKING'=>env('ONLINE_TICKET_BOOKING', 0),
     'BACKUP'=>env('BACKUP', 0),
     // External API credentials & URLs

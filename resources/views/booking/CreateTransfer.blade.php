@@ -32,26 +32,12 @@
             </div>
             <div class=" panel-body">
                 <div class=" row form-group">
-                    <div class=" col-md-6">
+                    <div class=" col-md-12">
                         <form action="{{ route('booking_transfer.create') }}" method="POST">
                             @csrf
                             @method('GET')
-                            <label for="search-select">Switch Company</label>
+                            <label for="search-select">Select Company</label>
                             <select id="search-select" name="companyName" onchange="this.form.submit()">
-                            </select>
-                        </form>
-                    </div>
-                    <div class=" col-md-6">
-                        <form action="{{ route('booking_transfer.create') }}" method="POST">
-                            @csrf
-                            @method('GET')
-                            <label for="search-select">Switch Company</label><br>
-                            <select name="pavilionId" class=" bootstrap-select" onchange="this.form.submit()">
-                                <option value=""> Select Pavilion</option>
-                                @foreach ($pavilions as $value)
-                                    <option value="{{ $value->pavilionID }}">
-                                        {{ $value->pavilionName }}</option>
-                                @endforeach
                             </select>
                         </form>
                     </div>
@@ -79,69 +65,37 @@
                                     <td>{{ $company->event_name }}</td>
 
                                     <td>
-                                        @if ($company->transferStatus == 'APPROVED')
-                                            <span class="label label-success">Transfer Approved</span>
-                                        @elseif ($company->transferStatus == 'UNDER REVIEW')
+                                        @if ($company->booking_status === 'RELEASED')
+                                            <span class="label label-default">Released</span>
+                                        @elseif ($company->booking_status === 'ON_HOLD')
+                                            <span class="label label-warning">On hold</span>
+                                            <a data-toggle="modal" data-target="#reinstate{{ $company->bookingID }}" class="btn btn-default btn-xs">Reinstate</a>
+                                            <a data-toggle="modal" data-target="#release{{ $company->bookingID }}" class="btn btn-danger btn-xs">Release space</a>
+                                        @elseif ($company->transferStatus === 'UNDER_REVIEW')
                                             <span class="label label-warning">Transfer Under Review</span>
                                         @else
-                                            <a data-toggle="modal" data-target="#transfer{{ $company->bookingID }}"
-                                                class="btn btn-primary">Transfer Exhibitor <i
-                                                    class=" icon-arrow-right13"></i></a>
+                                            @if ($company->transferStatus === 'APPROVED')
+                                                <span class="label label-success">Transfer Approved</span>
+                                            @endif
+                                            <a data-toggle="modal" data-target="#transferModal" data-booking="{{ $company->bookingID }}"
+                                                data-space="{{ $company->spaceName }}" data-size="{{ $company->spaceSize }}"
+                                                data-covered="{{ $company->covered }}" data-currency="{{ $company->currency }}"
+                                                class="btn btn-primary">Transfer Exhibitor <i class=" icon-arrow-right13"></i></a>
+                                        @endif
+                                        @if ($company->booking_status === 'ACTIVE')
+                                            <a data-toggle="modal" data-target="#hold{{ $company->bookingID }}" class="btn btn-warning">Put on hold</a>
                                         @endif
                                     </td>
 
-                                    <div id="transfer{{ $company->bookingID }}" class="modal fade" aria-modal="true">
-                                        <div class="modal-dialog modal-lg">
-                                            <div class="modal-content">
-                                                <div class="modal-header bg-primary">
-                                                    <button type="button" class="close"
-                                                        data-dismiss="modal">&times;</button>
-                                                    <h5 class="modal-title">INITIATE EXHIBITION SPACE TRANSFER</h5>
-                                                </div>
-
-                                                <div class="modal-body">
-                                                    <form action="{{ route('booking_transfer.store') }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        <div class=" row">
-                                                            <input type="hidden" name="bookingId"
-                                                                value="{{ $company->bookingID }}">
-                                                            <div class=" form-group col-md-12">
-                                                                <label>Please select the booth where you will be moving
-                                                                    your
-                                                                    customer<i class=" text-danger">*</i></label>
-                                                                <select name="newBoothId" class=" form-control select"
-                                                                    required>
-                                                                    <option value="">Select Booth / Partition
-                                                                    </option>
-                                                                    @foreach ($booths as $value)
-                                                                        <option value="{{ $value->boothID }}">
-                                                                            {{ $value->boothNo }}</option>
-                                                                    @endforeach
-                                                                </select>
-                                                            </div>
-                                                            <div class=" form-group col-md-12">
-                                                                <textarea name="transferReasons" class=" form-control" placeholder="Please state the reason for the transfer" required></textarea>
-                                                            </div>
-
-                                                            <div class="form-group col-md-12 text-right">
-                                                                <button type="button" class="btn btn-link"
-                                                                    data-dismiss="modal">Close</button>
-                                                                <button type="submit" class="btn btn-primary">Initiate
-                                                                    Transfer <i
-                                                                        class=" icon-arrow-right13"></i></button>
-
-                                                            </div>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
+                    {{-- Outside the table: a form inside a table row gets emptied by the browser's HTML parser. --}}
+                    @foreach ($booking as $company)
+                        @include('booking.partials.booking-status-modals')
+                    @endforeach
+                    @include('booking.partials.transfer-modal')
                 </div>
             </div>
         </div>
@@ -150,6 +104,53 @@
 
 
 </x-app-layout>
+<script>
+    document.addEventListener('change', function(event) {
+        if (event.target.name !== 'reason_type') {
+            return;
+        }
+        var form = event.target.closest('form');
+        var note = form.querySelector('.js-hold-note');
+        var selected = event.target.options[event.target.selectedIndex];
+        note.textContent = selected.getAttribute('data-note') || note.getAttribute('data-default');
+    });
+
+    $('#transferModal').on('show.bs.modal', function(event) {
+        var button = $(event.relatedTarget);
+        $(this).data('covered', button.data('covered'));
+        $(this).data('currency', button.data('currency'));
+        $('#transferBookingId').val(button.data('booking'));
+        $('#transferFrom').text(button.data('space') + ' (' + button.data('size') + ' m²)');
+        $('#transferSpace').val('').trigger('change');
+    });
+
+    $('#transferSpace').on('change', function() {
+        var option = $(this).find('option:selected');
+        var modal = $('#transferModal');
+        var money = function(amount) {
+            return Number(amount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        };
+        var note = '';
+
+        if (option.val()) {
+            var price = Number(option.data('price'));
+            var covered = Number(modal.data('covered'));
+            var currency = option.data('currency');
+            var extra = price - covered;
+
+            if (!price || !covered) {
+                note = 'One of these spaces has no price set, so this move cannot be submitted.';
+            } else if (currency !== modal.data('currency')) {
+                note = 'This space is priced in ' + currency + ' and the current one in ' + modal.data('currency') + ', so this move cannot be submitted.';
+            } else if (extra >= 0.01) {
+                note = 'New space: ' + currency + ' ' + money(price) + '. Already covered: ' + currency + ' ' + money(covered) + '. On approval, an invoice is created for ' + currency + ' ' + money(extra) + ' plus VAT.';
+            } else {
+                note = 'New space: ' + currency + ' ' + money(price) + '. Already covered: ' + currency + ' ' + money(covered) + '. No extra invoice, and TanTrade keeps any difference.';
+            }
+        }
+        $('#transferSizeNote').text(note);
+    });
+</script>
 <script>
     $(document).ready(function() {
         $('#search-select').select2({

@@ -1,4 +1,5 @@
 <x-app-layout>
+@section('content')
     <!-- dashboard -->
     <div class="page-header">
         <div class="page-header-content">
@@ -68,6 +69,7 @@
     </div>
     <!-- /event colors -->
 </div>
+@endsection
 </x-app-layout>
 {{-- <script type="text/javascript" src="{{ asset('assets/js/pages/extra_fullcalendar.js') }}"></script> --}}
 

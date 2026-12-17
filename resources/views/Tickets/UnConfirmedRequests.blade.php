@@ -150,7 +150,7 @@
                                                     data-dismiss="modal">&times;</button>
                                                 <h5 class="modal-title">Je!
                                                     una uhakika unataka
-                                                    kuthibitisha taarifa hizi ?</h5>
+                                                    {{ __('tickets.confirm_info') }}</h5>
                                             </div>
                                             <div class="modal-body">
                                                 <form
@@ -162,7 +162,7 @@
 
                                                         <p
                                                             class=" text-danger text-justify text-bold">
-                                                             Tutakutumia Control Numba na ticket baada ya malipo hivyo hakikisha namba ya simu ni Sahihi.
+                                                             {{ __('tickets.payment_hint') }}
                                                         </p>
                                                         <h6>Full Name <i
                                                                 class=" text-danger">*</i>
@@ -219,7 +219,7 @@
                                                         <button type="submit"
                                                             id="submitButton"
                                                             class="btn btn-primary ml-20"
-                                                            onclick="showLoader()">thibitisha</button>
+                                                            onclick="showLoader()">{{ __('tickets.confirm_btn') }}</button>
                                                     </div>
                                                 </form>
                                             </div>

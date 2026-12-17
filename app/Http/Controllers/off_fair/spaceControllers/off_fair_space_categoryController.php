@@ -26,7 +26,7 @@ class off_fair_space_categoryController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Spaces', Role::class)) {
+        if ($request->user()->cannot('Manage Spaces')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -43,7 +43,7 @@ class off_fair_space_categoryController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage OffFairSpaces', Role::class)) {
+            if ($request->user()->cannot('Manage OffFairSpaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -93,7 +93,7 @@ class off_fair_space_categoryController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Update Off Fair Space Categories', Role::class)) {
+            if ($request->user()->cannot('Update Off Fair Space Categories')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -146,7 +146,7 @@ class off_fair_space_categoryController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Space', Role::class)) {
+        if ($request->user()->cannot('Delete Space')) {
             return back()->with('fail', config('Messages.401'));
         }
         //

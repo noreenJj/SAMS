@@ -3,88 +3,86 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\logins;
-use App\Models\User;
-use App\Services\Auth\AuthAuditLogger;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class LoginRequest extends FormRequest
 {
-    public function authorize(): bool
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize()
     {
         return true;
     }
 
-    public function rules(): array
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    public function rules()
     {
         return [
-            'user_name' => ['required', 'string', 'max:100'],
-            'password' => ['required', 'string', 'max:100'],
+            'user_name' => ['required'],
+            'password' => ['required', 'string'],
         ];
     }
 
     /**
-     * @throws ValidationException
+     * Attempt to authenticate the request's credentials.
+     *
+     * @return void
+     *
+     * @throws \Illuminate\Validation\ValidationException
      */
-    public function authenticate(): void
+    public function authenticate()
     {
-        $this->ensureIsNotRateLimited();
-
-        $identifier = trim((string) $this->input('user_name'));
-        $user = User::query()
-            ->where(function ($query) use ($identifier) {
-                $query->where('email', $identifier)
-                    ->orWhere('phone_number', $identifier);
-            })
+        // Find user by email with active account status
+        $user = User::where('account_status', 1)
+            ->where('email', $this->user_name)
             ->first();
 
-        if (! $user || ! Hash::check($this->password, $user->password)) {
-            AuthAuditLogger::loginFailed($this, $identifier, 'invalid_credentials');
+        // Check user exists and password is correct
+        if (!$user || !Hash::check($this->password, $user->password)) {
             throw ValidationException::withMessages([
-                'password' => 'Incorrect username or password.',
+                'user_name' => trans('auth.failed'),
             ]);
         }
 
-        if ((int) $user->account_status === 0) {
-            AuthAuditLogger::loginFailed($this, $identifier, 'suspended');
-            throw ValidationException::withMessages([
-                'password' => 'Your account cannot be used to sign in at this time. Please contact the system administrator.',
-            ]);
-        }
+        // Clean up login attempts for this IP/email (if any)
+        // FIX: Check if $logins exists before trying to delete
+        $logins = logins::where('requesting_ip', $this->ip())
+            ->where('user_email', $this->user_name)
+            ->first();
 
-        if ((int) $user->account_status === 2) {
-            AuthAuditLogger::loginFailed($this, $identifier, 'not_activated');
-            throw ValidationException::withMessages([
-                'password' => 'Your account is not yet activated. Please check your email for activation instructions.',
-            ]);
-        }
-
-        if ((int) $user->account_status !== 1) {
-            AuthAuditLogger::loginFailed($this, $identifier, 'inactive');
-            throw ValidationException::withMessages([
-                'password' => 'Incorrect username or password.',
-            ]);
-        }
-
-        $logins = logins::where('requesting_ip', $this->ip())->where('user_email', $identifier)->first();
         if ($logins) {
-            logins::find($logins->id)?->delete();
+            $logins->delete();
         }
 
+        // Log the user in
         Auth::login($user, $this->boolean('remember'));
+
+        // Clear rate limiter
         RateLimiter::clear($this->throttleKey());
-        AuthAuditLogger::loginSuccess($this, $user->email);
     }
 
     /**
-     * @throws ValidationException
+     * Ensure the login request is not rate limited.
+     *
+     * @return void
+     *
+     * @throws \Illuminate\Validation\ValidationException
      */
-    public function ensureIsNotRateLimited(): void
+    public function ensureIsNotRateLimited()
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
@@ -95,20 +93,20 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'password' => trans('auth.throttle', [
+            'user_name' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
         ]);
     }
 
-    public function throttleKey(): string
+    /**
+     * Get the rate limiting throttle key for the request.
+     *
+     * @return string
+     */
+    public function throttleKey()
     {
-        return Str::lower($this->input('user_name')).'|'.$this->ip();
-    }
-
-    public function hitRateLimiter(): void
-    {
-        RateLimiter::hit($this->throttleKey(), 60);
+        return Str::lower($this->input('user_name')) . '|' . $this->ip();
     }
 }

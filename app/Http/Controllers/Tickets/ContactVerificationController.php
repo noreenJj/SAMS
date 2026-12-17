@@ -54,7 +54,7 @@ class ContactVerificationController extends Controller
         $phone_number=$ticket->phone_number;
         $email=$ticket->email_address;
         $status=0;
-        if(config('global.APP_STATUS')==1){
+        if(env('APP_STATUS')==1){
             $status=$this->customer_registration_api($company_id,$firstName,$phone_number,$email); // register user as customer in billing.
         }
         else

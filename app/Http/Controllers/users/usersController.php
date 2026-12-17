@@ -143,7 +143,7 @@ class usersController extends Controller
          //    end of registration
 
              #if User creation EmailPasswordNotification with default password.
-             if (config('global.APP_STATUS')==1) {
+             if (env('APP_STATUS')==1) {
                 $email=$request->email;  $first_name=$request->first_name; $last_name=$request->last_name;
                 $this->EmailPasswordNotification($email,$first_name,$last_name,$default_password); // send email.
                 $recipients=$request->phone_number;

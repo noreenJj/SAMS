@@ -23,14 +23,14 @@ class CanceledInvoiceController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Canceled Invoice',Role::class))
+        if($request->user()->cannot('View Canceled Invoice'))
         {
             return back()->with('fail',config('Messages.401'));
         }
         //
          #---------------------------------- INTERNAL USERS--------------------------#
          if (Auth::user()->account_type == 1) {
-            if ($request->user()->cannot('View Canceled Invoice', Role::class)) {
+            if ($request->user()->cannot('View Canceled Invoice')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -56,7 +56,7 @@ class CanceledInvoiceController extends Controller
 
         #------------------------- EXTERNAL USERS----------------------------#
         elseif (Auth::user()->account_type == 2) {
-            if ($request->user()->cannot('View Canceled Invoice', Role::class)) {
+            if ($request->user()->cannot('View Canceled Invoice')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //CURRENT EVENT INVOICES

@@ -21,7 +21,7 @@ class TextAdvertisementController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Advatisment', Role::class)) {
+        if ($request->user()->cannot('Manage Advatisment')) {
             return back()->with('fail', config('Messages.401'));
         }
         $advertisements = TextAdvertisement::get();
@@ -36,7 +36,7 @@ class TextAdvertisementController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Advatisment', Role::class)) {
+        if ($request->user()->cannot('Manage Advatisment')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -76,7 +76,7 @@ class TextAdvertisementController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Advatisments', Role::class)) {
+        if ($request->user()->cannot('Manage Advatisments')) {
             return back()->with('fail', config('Messages.401'));
         }
 

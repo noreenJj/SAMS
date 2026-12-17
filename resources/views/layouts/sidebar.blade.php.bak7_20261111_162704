@@ -1,0 +1,231 @@
+@auth
+    <!-- Main sidebar -->
+    <div class="sidebar sidebar-main sidebar-fixed" style="background-color: rgb(0, 143, 245);">
+        <div class="sidebar-content">
+            <!-- User menu -->
+            <div class="sidebar-user">
+                <div class="category-content">
+                    <div class="media">
+                        <a href="{{ url('/account/profiles') }}" class="media-left">
+                            @if (empty(optional(Auth::user())->profile_image))
+                                <img src="{{ asset('assets/images/placeholder.jpg') }}" class="img-circle img-sm" alt="">
+                            @else
+                                <img src="{{ asset('profile_images/'.optional(Auth::user())->profile_image) }}" class="img-circle">
+                            @endif
+                        </a>
+                        <div class="media-body">
+                            <span class="media-heading text-semibold">
+                                <i class="icon-phone-wave"></i>
+                                <a href="tel:{{ optional(Auth::user())->phone_number }}" class="text-white">{{ optional(Auth::user())->phone_number }}</a>
+                            </span>
+                            <div class="text-size-mini text-muted">
+                                &nbsp;{{ optional(Auth::user())->email }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /user menu -->
+
+            <!-- Main navigation -->
+            <div class="sidebar-category sidebar-category-visible">
+                <div class="category-content no-padding">
+                    <ul class="navigation navigation-main navigation-accordion mb-20">
+                        <li class="navigation-header"><span>Main</span> <i class="icon-menu" title="Main pages"></i></li>
+                        
+
+                        @if (session('moduleNo') == false)
+                            <li class="@if(request()->is('startApp')) active @endif">
+                                <a href="{{ route('startApp') }}" style="border:1px solid white">
+                                    <i class="icon-grid6" style="font-size:23px"></i> <span>Start System</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        @if (session('moduleNo') == 1)
+                            <li class="@if(request()->is('dashboard')) active @endif">
+                                <a href="{{ route('dashboard') }}" style="border:1px solid white">
+                                    <i class="icon-home4" style="font-size:23px"></i> <span>SAMS Dashboard</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        @if (session('moduleNo') == 2)
+                            <li class="@if(request()->is('ePermit/permitDashboard')) active @endif">
+                                <a href="{{ route('permitDashboard') }}" style="border:1px solid white">
+                                    <i class="icon-home4" style="font-size:23px"></i> <span>ePermit Dashboard</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        @php
+                            $sidebarUser = auth()->user();
+                            $sidebarIsAdmin = $sidebarUser && (int) $sidebarUser->account_type === 1;
+                        @endphp
+
+                        @if($sidebarIsAdmin)
+                            {{-- ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ADMIN SIDEBAR (gate-filtered) ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â --}}
+                            @php
+                                $adminLevelOne = \App\Models\setting\level_one_menus::orderBy('level_one_common_name', 'ASC')
+                                    ->where('level_one_menu_status', 1)
+                                    ->where('moduleNo', session('moduleNo'))
+                                    ->get()
+                                    ->filter(function ($item) use ($sidebarUser) {
+                                        $gate = $item->level_one_gate_name;
+                                        if (empty($gate) || $gate === '#') return true;
+                                        try { return $sidebarUser->can($gate); } catch (\Throwable $e) { return false; }
+                                    });
+                                
+                                $adminLevelTwo = \App\Models\setting\level_two_menus::orderBy('level_two_common_name', 'ASC')
+                                    ->where('level_two_menu_status', 1)
+                                    ->get()
+                                    ->filter(function ($sub) use ($sidebarUser) {
+                                        $gate = $sub->level_two_gate_name;
+                                        if (empty($gate) || $gate === '#') return true;
+                                        try { return $sidebarUser->can($gate); } catch (\Throwable $e) { return false; }
+                                    });
+                            @endphp
+
+                            @foreach ($adminLevelOne as $item)
+                                @php $subMenus = $adminLevelTwo->where('upper_level_id', $item->level_one_menu_id); @endphp
+                                <li class="@if($subMenus->count() > 0) navigation-item @endif">
+                                    <a href="{{ $item->level_one_menu_link === '#' ? '#' : menu_link_url($item->level_one_menu_link) }}">
+                                        <i class="{{ $item->level_one_icon_name }}"></i>
+                                        <span>{{ $item->level_one_common_name }}</span>
+                                        @if($subMenus->count() > 0)
+                                            <span class="badge badge-info">{{ $subMenus->count() }}</span>
+                                        @endif
+                                    </a>
+                                    @if($subMenus->count() > 0)
+                                        <ul>
+                                            @foreach ($subMenus as $sub)
+                                                <li class="@if(request()->is(trim($sub->level_two_menu_link, '/')) || request()->is(trim($sub->level_two_menu_link, '/').'/*')) active @endif">
+                                                    <a href="{{ $sub->level_two_menu_link === '#' ? '#' : menu_link_url($sub->level_two_menu_link) }}">
+                                                        <i class="{{ $sub->level_two_icon_name }}"></i>
+                                                        {{ $sub->level_two_common_name }}
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </li>
+                            @endforeach
+
+                        @else
+                            {{-- ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â EXHIBITOR SELF-SERVICE SIDEBAR ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â --}}
+
+                            {{-- MY ACCOUNT --}}
+                            <li class="navigation-header"><span>My Account</span></li>
+                            <li class="@if(request()->is('dashboard')) active @endif">
+                                <a href="{{ route('dashboard') }}"><i class="icon-home4"></i> <span>My Dashboard</span></a>
+                            </li>
+                            <li class="@if(request()->is('profiles/*')) active @endif">
+                                <a href="{{ url('/account/profiles') }}"><i class="icon-user"></i> <span>My Profile</span></a>
+                            </li>
+                            @if(Auth::check() && (int) Auth::user()->account_type === 2)
+                            <li class="@if(request()->is('customerReg/mycompanies') || request()->is('customerReg/company_profile/*')) active @endif">
+                                <a href="{{ url('/customerReg/mycompanies') }}"><i class="icon-office"></i> <span>My Company</span></a>
+                            </li>
+                            @endif
+
+                            {{-- SPACE BOOKING --}}
+                            <li class="navigation-header"><span>Space Booking</span></li>
+                            @if(Auth::check() && (int) Auth::user()->account_type === 2)
+                            <li class="@if(request()->is('spaceManagement/booths') || request()->is('spaceManagement/booths/*')) active @endif">
+                                <a href="{{ url('/spaceManagement/booths') }}"><i class="icon-cart-add"></i> <span>Browse & Book Booth</span></a>
+                            </li>
+                            @endif
+                            <li class="@if(request()->is('my-bookings')) active @endif">
+                                <a href="{{ url('/my-bookings') }}"><i class="icon-list"></i> <span>My Bookings</span></a>
+                            </li>
+                            <li class="@if(request()->is('my-pavilions')) active @endif">
+                                <a href="{{ url('/my-pavilions') }}"><i class="icon-office"></i> <span>My Pavilions</span></a>
+                            </li>
+
+                            {{-- SERVICES --}}
+                            <li class="navigation-header"><span>Services</span></li>
+                            <li class="@if(request()->is('spaceAllocation/book-services') || request()->is('spaceAllocation/book-services/*')) active @endif">
+                                <a href="{{ url('/spaceAllocation/book-services') }}"><i class="icon-cogs"></i> <span>Order Services</span></a>
+                            </li>
+                            <li class="@if(request()->is('my-services')) active @endif">
+                                <a href="{{ url('/my-services') }}"><i class="icon-file-text2"></i> <span>My Orders</span></a>
+                            </li>
+
+                            {{-- PAYMENTS --}}
+                            <li class="navigation-header"><span>Payments</span></li>
+                            <li class="@if(request()->is('my-invoices')) active @endif">
+                                <a href="{{ url('/my-invoices') }}"><i class="icon-file-text2"></i> <span>My Invoices</span></a>
+                            </li>
+                            <li class="@if(request()->is('accountingManagement/invoice_with_balance')) active @endif">
+                                <a href="{{ url('/accountingManagement/invoice_with_balance') }}"><i class="icon-warning2"></i> <span>Outstanding Balance</span></a>
+                            </li>
+                            <li class="@if(request()->is('accountingManagement/payments')) active @endif">
+                                <a href="{{ url('/accountingManagement/payments') }}"><i class="icon-coin-dollar"></i> <span>Payment History</span></a>
+                            </li>
+
+                            {{-- EXHIBITOR INFO --}}
+                            <li class="navigation-header"><span>Exhibitor Info</span></li>
+                            <li class="@if(request()->is('sac/sub-exhibitors') || request()->is('sac/sub-exhibitors/*')) active @endif">
+                                <a href="{{ url('/sac/sub-exhibitors') }}"><i class="icon-users"></i> <span>Sub-Exhibitors</span></a>
+                            </li>
+                            <li class="@if(request()->is('exhibited_products') || request()->is('exhibited_products/*')) active @endif">
+                                <a href="{{ url('/exhibited_products') }}"><i class="icon-box"></i> <span>My Products</span></a>
+                            </li>
+                            <li class="@if(request()->is('sac/contract/my/contracts')) active @endif">
+                                <a href="{{ url('/sac/contract/my/contracts') }}"><i class="icon-file-text2"></i> <span>My Contracts</span></a>
+                            </li>
+                            <li class="@if(request()->is('sac/rules')) active @endif">
+                                <a href="{{ url('/sac/rules') }}"><i class="icon-book"></i> <span>Rules & Terms</span></a>
+                            </li>
+                            <li class="@if(request()->is('my-badges')) active @endif">
+                                <a href="{{ url('/my-badges') }}"><i class="icon-vcard"></i> <span>My Badges</span></a>
+                            </li>
+                            <li class="@if(request()->is('my-stickers')) active @endif">
+                                <a href="{{ url('/my-stickers') }}"><i class="icon-sticker"></i> <span>My Stickers</span></a>
+                            </li>
+
+                            {{-- B2B NETWORKING --}}
+                            <li class="navigation-header"><span>B2B Networking</span></li>
+                            <li class="@if(request()->is('exhibitor/b2b') && !request()->is('exhibitor/b2b/*')) active @endif">
+                                <a href="{{ url('/exhibitor/b2b') }}"><i class="icon-users2"></i> <span>B2B Dashboard</span></a>
+                            </li>
+                            <li class="@if(request()->is('exhibitor/b2b/matches')) active @endif">
+                                <a href="{{ url('/exhibitor/b2b/matches') }}"><i class="icon-git-compare"></i> <span>My Matches</span></a>
+                            </li>
+                            <li class="@if(request()->is('exhibitor/b2b/meetings') || request()->is('exhibitor/b2b/meetings/*')) active @endif">
+                                <a href="{{ url('/exhibitor/b2b/meetings') }}"><i class="icon-calendar"></i> <span>My Meetings</span></a>
+                            </li>
+                            <li class="@if(request()->is('exhibitor/b2b/notifications')) active @endif">
+                                <a href="{{ url('/exhibitor/b2b/notifications') }}"><i class="icon-bell2"></i> <span>Notifications</span></a>
+                            </li>
+
+                            {{-- CERTIFICATES & AWARDS --}}
+                            <li class="navigation-header"><span>Certificates & Awards</span></li>
+                            <li class="@if(request()->is('sac/certificate/my-certificates')) active @endif">
+                                <a href="{{ url('/sac/certificate/my-certificates') }}"><i class="icon-certificate"></i> <span>My Certificates</span></a>
+                            </li>
+                            <li class="@if(request()->is('sac/certificate/my-awards') || request()->is('sac/my-awards')) active @endif">
+                                <a href="{{ url('/sac/certificate/my-awards') }}"><i class="icon-trophy"></i> <span>My Awards</span></a>
+                            </li>
+
+                            {{-- MAP & NAVIGATION --}}
+                            <li class="navigation-header"><span>Map & Navigation</span></li>
+                            <li class="@if(request()->is('live-map') && !request()->has('from')) active @endif">
+                                <a href="{{ url('/live-map') }}"><i class="icon-location3"></i> <span>Live Map</span></a>
+                            </li>
+                            <li class="@if(request()->is('sac/map')) active @endif">
+                                <a href="{{ url('/sac/map') }}"><i class="icon-grid-alt"></i> <span>Booth Map</span></a>
+                            </li>
+                            <li class="@if(request()->is('public/sac/search')) active @endif">
+                                <a href="{{ url('/public/sac/search') }}"><i class="icon-search4"></i> <span>Search Companies</span></a>
+                            </li>
+                            <li>
+                                <a href="{{ url('/live-map?from=GATE-01') }}"><i class="icon-pin"></i> <span>My Location (QR)</span></a>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+@endauth

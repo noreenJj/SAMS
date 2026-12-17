@@ -78,7 +78,7 @@ TSRN:' . $value->TSRN;
 
                 if ($d1 != $d2) // chech if not same date
                 {
-                    if (config('global.APP_STATUS') == 1) {
+                    if (env('APP_STATUS') == 1) {
                         $this->SaveSendSmsJobs($phone_number, $sms_content, $sent_on, $customer_name); // saving message to jobs
                     }
                     advice_notes::find($value->advice_note_id)->update(['notification_date' => date('Y-m-d h:i:s')]);

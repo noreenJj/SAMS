@@ -26,7 +26,7 @@ class offFaircustomerController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Off Fair Customers',Role::class))
+        if($request->user()->cannot('View Off Fair Customers'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -47,7 +47,7 @@ class offFaircustomerController extends Controller
      */
     public function create(Request $request)
     {
-        if($request->user()->cannot('View Off Fair Customers',Role::class))
+        if($request->user()->cannot('View Off Fair Customers'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -67,7 +67,7 @@ class offFaircustomerController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Off Fair Customers',Role::class))
+        if($request->user()->cannot('Create Off Fair Customers'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -96,7 +96,7 @@ class offFaircustomerController extends Controller
                 'customer_home_location'=>$request->customer_home_location,
                 'customer_registered_by'=>Auth::user()->user_uuid,
             ]);
-            if (config('global.APP_STATUS')==1) {
+            if (env('APP_STATUS')==1) {
                 $this->customer_registration_api($company_id,$firstName,$phone_number,$email); // register customer to billing system
             }
             return back()->with('success','Customer registered successfully!');
@@ -113,7 +113,7 @@ class offFaircustomerController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('View Off-Fair Customer',Role::class))
+        if($request->user()->cannot('View Off-Fair Customer'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -129,7 +129,7 @@ class offFaircustomerController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Off Fair Customer',Role::class))
+        if($request->user()->cannot('Update Off Fair Customer'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -185,7 +185,7 @@ class offFaircustomerController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Off Fair Customer',Role::class))
+        if($request->user()->cannot('Delete Off Fair Customer'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

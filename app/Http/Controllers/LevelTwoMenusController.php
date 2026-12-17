@@ -24,7 +24,7 @@ class LevelTwoMenusController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View All Menu',Role::class))
+        if($request->user()->cannot('View All Menu'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -45,7 +45,7 @@ class LevelTwoMenusController extends Controller
      */
     public function create(Request $request)
     {
-        if($request->user()->cannot('Create Menu',Role::class))
+        if($request->user()->cannot('Create Menu'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -63,7 +63,7 @@ class LevelTwoMenusController extends Controller
      */
     public function store(Storelevel_two_menusRequest $request)
     {
-        if($request->user()->cannot('Create Menu',Role::class))
+        if($request->user()->cannot('Create Menu'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -102,7 +102,7 @@ class LevelTwoMenusController extends Controller
      */
     public function edit(level_two_menus $level_two_menus,Request $request,$id)
     {
-        if($request->user()->cannot('Update Menu',Role::class))
+        if($request->user()->cannot('Update Menu'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -126,7 +126,7 @@ class LevelTwoMenusController extends Controller
     public function update(Updatelevel_two_menusRequest $request, level_two_menus $level_two_menus,$id)
     {
         //
-        if($request->user()->cannot('Update Menu',Role::class))
+        if($request->user()->cannot('Update Menu'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -167,7 +167,7 @@ class LevelTwoMenusController extends Controller
      */
     public function destroy(level_two_menus $level_two_menus,Request $request, $id)
     {
-        if($request->user()->cannot('Delete Menu',Role::class))
+        if($request->user()->cannot('Delete Menu'))
         {
             return back()->with('fail',config('Messages.401'));
         }

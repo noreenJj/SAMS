@@ -43,8 +43,6 @@ $app->singleton(
 
 $app->register(OwenIt\Auditing\AuditingServiceProvider::class);
 
-$app->singleton(\Barryvdh\DomPDF\ServiceProvider::class);
-
 /*
 |--------------------------------------------------------------------------
 | Return The Application
@@ -57,4 +55,3 @@ $app->singleton(\Barryvdh\DomPDF\ServiceProvider::class);
 */
 
 return $app;
-

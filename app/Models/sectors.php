@@ -15,7 +15,7 @@ class sectors extends Model implements Auditable
     public $incrementing=false;
     protected $keyType='string';
     public $fillable=[
-        'sectorID','userID','sectorName','sectorDescription','sectorImage','sectorStatus','updated_at',
+        'sectorID','userID','sectorName','sectorDescription','sectorImage','sectorStatus'
     ];
 
 }

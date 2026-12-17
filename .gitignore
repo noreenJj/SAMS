@@ -13,4 +13,49 @@ public/ePermitFiles/uploadedFiles/*
 public/ProgramFiles/*
 public/uploadedFiles/*
 public/ExpoFolder/UploadedFile/*
+.envgenerate-grid-coords.php
 .env
+booths-coordinates-template.csv
+# Environment files
+/.env
+/.env.*
+!/.env.example
+
+# Composer dependencies
+/vendor/
+
+# Node dependencies
+/node_modules/
+
+# Database backups
+*.sql
+*.sql.gz
+
+# Backup files
+*.bak
+*.bak_*
+*.backup
+*.backup*
+*.old
+
+# Temporary diagnostic files
+cookies*.txt
+*_error.html
+error_*.html
+diagnose.php
+check_*.php
+fix_*.php
+verify_*.php
+test_*.php
+
+# Laravel temporary files
+/storage/framework/sessions/*
+/storage/framework/cache/*
+/storage/framework/views/*
+/storage/logs/*
+/storage/backups/
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db

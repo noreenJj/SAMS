@@ -26,7 +26,7 @@ class SponsorshipSpacesController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Sponsorship Spaces', Role::class)) {
+        if ($request->user()->cannot('View Sponsorship Spaces')) {
             return back()->with('fail', config('Messages.401'));
         }
         $packages = sponsorship_packages::leftJoin('package_groups', 'sponsorship_packages.packageGroup', '=', 'package_groups.packageGroupId')
@@ -61,7 +61,7 @@ class SponsorshipSpacesController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Create Sponsorship Spaces', Role::class)) {
+            if ($request->user()->cannot('Create Sponsorship Spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -92,7 +92,7 @@ class SponsorshipSpacesController extends Controller
     public function show(Request $request, $id)
     {
 
-        if ($request->user()->cannot('View Sponsorship Spaces', Role::class)) {
+        if ($request->user()->cannot('View Sponsorship Spaces')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -114,7 +114,7 @@ class SponsorshipSpacesController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete Sponsorship Spaces', Role::class)) {
+            if ($request->user()->cannot('Delete Sponsorship Spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $booking = SponsorSpace::find($id);

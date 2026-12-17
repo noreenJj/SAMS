@@ -15,7 +15,7 @@ class pavilionInvoiceController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View All Advice Note', Role::class)) {
+        if ($request->user()->cannot('View All Advice Note')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         

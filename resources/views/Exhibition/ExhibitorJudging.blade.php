@@ -70,7 +70,7 @@
                                     {{ date('M d, Y', strtotime($item->served_at)) }}
                                 </td>
                                 <td>
-                                    @if (0)
+                                    @if (1)
                                     <div class=" alert alert-danger">
                                         <b>Registration Has been closed!</b>
                                     </div>

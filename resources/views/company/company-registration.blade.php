@@ -1,5 +1,5 @@
 <x-app-layout>
-    <title>{{ config('global.MODULE_TWO') }} | Company Profile</title>
+    <title>{{ env('MODULE_TWO') }} | Company Profile</title>
     {{-- page header --}}
     <div class="page-header">
         <div class="page-header-content">

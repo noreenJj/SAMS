@@ -1,4 +1,5 @@
 <x-app-layout>
+@section('content')
     <!-- dashboard -->
     <div class="page-header">
         <div class="page-header-content">
@@ -230,4 +231,5 @@
 <script>
 
 </script>
+@endsection
 </x-app-layout>

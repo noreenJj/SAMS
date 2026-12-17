@@ -22,7 +22,7 @@ class CustomerRegistrationController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Sms Customer',Role::class))
+        if($request->user()->cannot('View Sms Customer'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -49,7 +49,7 @@ class CustomerRegistrationController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Sms Customer',Role::class))
+        if($request->user()->cannot('Create Sms Customer'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -80,7 +80,7 @@ class CustomerRegistrationController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Sms Customer',Role::class))
+        if($request->user()->cannot('Update Sms Customer'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -111,7 +111,7 @@ class CustomerRegistrationController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Sms Customer',Role::class))
+        if($request->user()->cannot('Delete Sms Customer'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

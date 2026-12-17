@@ -64,8 +64,7 @@
                     <br><br>
                     <h5> Select a package group below suitable for your corporate visibility</h5>
                 </div>
-                @forelse($spaceCategories as $item)
-                {{-- @foreach ($spaceCategories as $item) --}}
+                @foreach ($spaceCategories as $item)
                     <div class="col-lg-12 col-md-6 col-12 zoom ml-3 mt-3"
                         style="background-color: {{ $item->backgroundColor }};color:{{ $item->textColor }}">
                         <!-- Single Blog -->
@@ -87,10 +86,7 @@
                         </div>
                         <!-- End Single Blog -->
                     </div>
-                {{-- @endforeach --}}
-                @empty
-                <p>No records found.</p>
-                @endforelse
+                @endforeach
             </div>
             <br><br>
         </div>

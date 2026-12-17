@@ -157,7 +157,7 @@
                                         <tbody>
                                             <tr>
                                                 <td class=" text-left" style="font-size: 1vmax"> Ticket Type:<br>
-                                                    <select name="tickets[0][type]" class="ticket-type form-control" required>
+                                                    <select name="tickets[0][type]" class="ticket-type form-control">
                                                         <option value="">Select Type</option>
                                                         @foreach ($tickets as $type)
                                                             <option value="{{ $type->vip_package_id }}"
@@ -197,18 +197,7 @@
                                     <button type="submit"
                                         class=" btn btn-primary btn-ladda btn-ladda-spinner">Request Control Number<i
                                             class=" icon-arrow-right13"></i></button>
-                                    @php $isYasNumber = preg_match('/^255(?:(?:65|67|71|77)\d{7}|705\d{6})$/', (string) session('phoneNumber')); @endphp
-                                    @if ($isYasNumber)
-                                        <button type="button" id="payWithYas" class=" btn btn-warning">Pay with Yas (Mixx)
-                                            <i class=" icon-mobile"></i></button>
-                                    @endif
                                 </div>
-
-                                @if ($isYasNumber ?? false)
-                                    <div id="yasStatusBox" class=" col-md-12" style="display:none; margin-top:15px;">
-                                        <div class="alert" id="yasStatusAlert" role="alert"></div>
-                                    </div>
-                                @endif
 
 
 
@@ -251,7 +240,7 @@
                     const newRow = `
             <tr >
                 <td>Ticket: 
-                    <select name="tickets[${rowCount}][type]" class="ticket-type form-control" required>
+                    <select name="tickets[${rowCount}][type]" class="ticket-type form-control">
                         <option value="">Select Type</option>
                         @foreach ($tickets as $type)
                             <option value="{{ $type->vip_package_id }}" data-cost="{{ $type->package_cost }}">
@@ -337,86 +326,4 @@
             }
         }
     }
-</script>
-
-<!-- YAS (Mixx) pay-by-push: fire the prompt, poll, show the ticket on success. -->
-<script>
-    (function () {
-        var payBtn = document.getElementById('payWithYas');
-        if (!payBtn) return; // only on Yas numbers
-        var form = document.getElementById('ticketForm');
-        var box = document.getElementById('yasStatusBox');
-        var alertEl = document.getElementById('yasStatusAlert');
-        var tokenInput = form.querySelector('input[name=_token]');
-
-        function show(cls, msg) {
-            box.style.display = 'block';
-            alertEl.className = 'alert ' + cls;
-            alertEl.innerHTML = msg;
-        }
-
-        payBtn.addEventListener('click', function () {
-            if (typeof form.reportValidity === 'function' && !form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
-            payBtn.disabled = true;
-            show('alert-info', 'Sending Yas prompt to your phone…');
-
-            fetch("{{ route('buy_ticket_yas') }}", {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                body: new FormData(form)
-            })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-                if (res.status === 1 && res.referenceId) {
-                    var amt = res.amount ? (Number(res.amount).toLocaleString() + ' TZS') : '';
-                    show('alert-warning', '&#128241; Approve the Yas prompt on your phone ' + amt + '. Waiting for confirmation…');
-                    poll(res.referenceId, 0);
-                } else {
-                    payBtn.disabled = false;
-                    show('alert-danger', res.message || 'Failed to send the Yas prompt.');
-                }
-            })
-            .catch(function () {
-                payBtn.disabled = false;
-                show('alert-danger', 'Network error. Please try again.');
-            });
-        });
-
-        function poll(ref, tries) {
-            if (tries >= 30) { // ~90 seconds
-                payBtn.disabled = false;
-                show('alert-danger', 'Payment timed out. If you approved on your phone, your ticket will still arrive by SMS. Otherwise please try again.');
-                return;
-            }
-            setTimeout(function () {
-                var d = new FormData();
-                d.append('_token', tokenInput.value);
-                d.append('referenceId', ref);
-                fetch("{{ route('yas_online_status') }}", {
-                    method: 'POST',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    body: d
-                })
-                .then(function (r) { return r.json(); })
-                .then(function (res) {
-                    var st = res.paymentStatus;
-                    if (st === 'SUCCESS') {
-                        var link = res.download
-                            ? '<br><a href="' + res.download + '" class="btn btn-success btn-sm" target="_blank">Download your ticket</a>'
-                            : '';
-                        show('alert-success', '&#9989; Payment received! Your ticket has been issued and sent by SMS.' + link);
-                    } else if (st === 'FAILED') {
-                        payBtn.disabled = false;
-                        show('alert-danger', '&#10060; ' + (res.description || 'Payment was declined or cancelled.') + ' Please try again.');
-                    } else {
-                        poll(ref, tries + 1);
-                    }
-                })
-                .catch(function () { poll(ref, tries + 1); });
-            }, 3000);
-        }
-    })();
 </script>

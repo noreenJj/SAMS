@@ -28,7 +28,7 @@ class CompanyRegistrationController extends Controller
     public function myCompanyList(Request $request)
     {
         try {
-            if ($request->user()->cannot('Company Registration', Role::class)) {
+            if ($request->user()->cannot('Company Registration')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $myCompanies = CompanyAdmin::leftJoin('companies', 'company_admins.companyId', '=', 'companies.companyID')
@@ -52,76 +52,34 @@ class CompanyRegistrationController extends Controller
     {
         try {
 
-            if ($request->user()->cannot('Company Registration', Role::class)) {
+            if ($request->user()->cannot('Company Registration')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if ($request->TSRN) {
-                $localCompany = companies::where('registrationID', $request->TSRN)->first();
-                if (!$localCompany) {
-                    return back()->with('fail', 'TSRN not found. If your TSRN was recently issued, please register using your TIN number instead.');
+                $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
+                    ->where('registrationID', $request->TSRN)->get();
+                if (!companies::where('registrationID', $request->TSRN)->exists()) {
+                    return back()->with('fail', config('Messages.404'));
                 }
-                session(['tinStatus' => $localCompany->tinStatus]);
-                $exists = CompanyAdmin::where('companyId', $localCompany->companyID)
+                session(['tinStatus' => companies::where('registrationID', $request->TSRN)->first()->tinStatus]);
+
+                $exists = CompanyAdmin::where('companyId', companies::where('registrationID', $request->TSRN)->first()->companyID)
                     ->where('adminId', Auth::user()->user_uuid)->first();
                 if (!$exists && Auth::user()->account_type == 2) {
                     CompanyAdmin::create([
                         'referenceId' => Str::uuid(),
                         'adminId' => Auth::user()->user_uuid,
-                        'companyId' => $localCompany->companyID,
+                        'companyId' => companies::where('registrationID', $request->TSRN)->first()->companyID
                     ]);
                 }
-                $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
-                    ->where('registrationID', $request->TSRN)->get();
             } elseif ($request->TIN) {
-                $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
-                    ->where('tinNo', $request->TIN)->get();
-                $exists = companies::where('tinNo', $request->TIN)->first();
-                if ($exists) {
-                    session(['tinStatus' => $exists->tinStatus]);
-                    $exist = CompanyAdmin::where('companyId', $exists->companyID)
-                        ->where('adminId', Auth::user()->user_uuid)->first();
-                    if (!$exist && Auth::user()->account_type == 2) {
-                        CompanyAdmin::create([
-                            'referenceId' => Str::uuid(),
-                            'adminId' => Auth::user()->user_uuid,
-                            'companyId' => $exists->companyID,
-                        ]);
-                    }
-                } else {
-                    $response = Http::withToken(config('global.MARKET_INFO_TOKEN'))->post(config('global.MARKET_INFO_BASE_URL') . 'tra_info', [
-                        'tinNo' => $request->TIN,
-                    ]);
-                    foreach ($response['data'] as  $value) {
-                        $companyID = Str::uuid();
-                        companies::create([
-                            'companyID' => $companyID,
-                            'registrationID' => $value['TSRN'],
-                            'companyName' => $value['traderName'],
-                            'companyEmail' => $value['traderEmail'],
-                            'companyPhone' => $value['traderPhone'],
-                            'companyAddress' => $value['traderAddress'] . ', ' . $value['traderStreet'],
-                            'tinNo' => $value['TIN'],
-                            'tinStatus' => 'VERIFIED',
-                            'status' => 1,
-                            'registrationNo' => $value['BRN'],
-                            'companyCategory' => $value['businessType'],
-                            'brnStatus' => 'VERIFIED'
-                        ]);
-
-                        $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
-                            ->where('registrationID', $value['TSRN'])->get();
-                        session(['tinStatus' => 'VERIFIED']);
-                        $exist = CompanyAdmin::where('companyId', $companyID)
-                            ->where('adminId', Auth::user()->user_uuid)->first();
-                        if (!$exist && Auth::user()->account_type == 2) {
-                            CompanyAdmin::create([
-                                'referenceId' => Str::uuid(),
-                                'adminId' => Auth::user()->user_uuid,
-                                'companyId' => $companyID,
-                            ]);
-                        }
-                    }
+                if ($request->user()->cannot('Company Registration')) {
+                    return back()->with('fail', config('Messages.401'));
                 }
+                $countries = Country::get(['country_name', 'country_short_code']);
+                $sectors = sectors::get(['sectorID', 'sectorName']);
+                $myCompany = [];
+                return view('company.company-registration', compact('sectors', 'countries', 'myCompany'));
             } elseif ($companyId == date('dmd')) {
                 return back()->with('fail', 'Please, Enter the required number to proceed!');
             } else {
@@ -141,7 +99,7 @@ class CompanyRegistrationController extends Controller
     {
 
         try {
-            if ($request->user()->cannot('Company Registration', Role::class)) {
+            if ($request->user()->cannot('Company Registration')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -319,7 +277,7 @@ class CompanyRegistrationController extends Controller
     {
         try {
             $company = companies::where('tinNo', $request->TIN)->where('status', 1)->first();
-            $response = Http::withToken(config('global.MARKET_INFO_TOKEN'))->post(config('global.MARKET_INFO_BASE_URL') . 'tra_info', [
+            $response = Http::withToken(env('MARKET_INFO_TOKEN'))->post(env('MARKET_INFO_BASE_URL') . 'tra_info', [
                 'tinNo' => $request->TIN,
                 'TSRN' => $company->registrationID,
             ]);

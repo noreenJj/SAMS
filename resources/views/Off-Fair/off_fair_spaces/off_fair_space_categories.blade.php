@@ -1,4 +1,5 @@
 <x-app-layout>
+@section('content')
     <title>{{ env('APP_NAME') }} | Spaces</title>
     <!-- dashboard -->
     <div class="page-header">
@@ -249,4 +250,5 @@
 <script>
 
 </script>
+@endsection
 </x-app-layout>

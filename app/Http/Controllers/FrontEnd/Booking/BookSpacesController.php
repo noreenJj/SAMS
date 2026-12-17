@@ -89,7 +89,7 @@ class BookSpacesController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('Book Space', Role::class)) {
+        if ($request->user()->cannot('Book Space')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         //
@@ -104,7 +104,7 @@ class BookSpacesController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Book Space', Role::class)) {
+        if ($request->user()->cannot('Book Space')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         //
@@ -118,7 +118,7 @@ class BookSpacesController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Book Space', Role::class)) {
+        if ($request->user()->cannot('Book Space')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
     }

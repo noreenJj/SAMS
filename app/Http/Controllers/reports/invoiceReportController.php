@@ -32,7 +32,7 @@ class invoiceReportController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage InvoiceReports', Role::class)) {
+        if ($request->user()->cannot('Manage InvoiceReports')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -187,7 +187,7 @@ class invoiceReportController extends Controller
 
     public function collectionReport(Request $request)
     {
-        if ($request->user()->cannot('Manage CollectionReports', Role::class)) {
+        if ($request->user()->cannot('Manage CollectionReports')) {
             return back()->with('fail', config('Messages.401'));
         }
         $events = events::orderBy('event_status', 'DESC')

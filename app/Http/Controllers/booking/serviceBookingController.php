@@ -28,7 +28,7 @@ class serviceBookingController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Book Services', Role::class)) {
+            if ($request->user()->cannot('Book Services')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -41,7 +41,7 @@ class serviceBookingController extends Controller
                 $currency = $key->type_of_currency;
                 $i++;
             }
-            if ($request->user()->cannot('Book-all-service', Role::class)) {
+            if ($request->user()->cannot('Book-all-service')) {
                 if ($i > 0) {
                     $services = additional_services::orderBy('serviceName', 'ASC')->where('service_event', session('liveEvent'))
                         ->where('type_of_currency', $currency)->where('gfs_code', '!=', Null)->where('self_booking', 1)
@@ -83,7 +83,7 @@ class serviceBookingController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Book Services', Role::class)) {
+        if ($request->user()->cannot('Book Services')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -116,11 +116,11 @@ class serviceBookingController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Book Services', Role::class)) {
+            if ($request->user()->cannot('Book Services')) {
                 return back()->with('fail', config('Messages.401'));
             }
-            if (config('global.BOOKING_STATUS') == 0) {
-                return back()->with('fail', 'Exciting news! Our bookings aren’t open just yet, but stay tuned—reserve your spot soon for an unforgettable experience!');
+            if (env('BOOKING_STATUS') == 0) {
+                return back()->with('fail', 'Exciting news! Our bookings arenâ€™t open just yet, but stay tunedâ€”reserve your spot soon for an unforgettable experience!');
             }
             $validator = Validator::make($request->all(), [
                 'customer_name' => 'required',
@@ -152,7 +152,7 @@ class serviceBookingController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Book Services', Role::class)) {
+        if ($request->user()->cannot('Book Services')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -204,7 +204,7 @@ class serviceBookingController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Cancel Service Booking', Role::class)) {
+        if ($request->user()->cannot('Cancel Service Booking')) {
             return back()->with('fail', config('Messages.401'));
         }
         //

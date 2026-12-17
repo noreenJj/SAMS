@@ -22,7 +22,7 @@ class EventTypeController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage EventTypes', Role::class)) {
+            if ($request->user()->cannot('Manage EventTypes')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $eventTypes = PromotionEventType::get();
@@ -39,7 +39,7 @@ class EventTypeController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage EventTypes', Role::class)) {
+            if ($request->user()->cannot('Manage EventTypes')) {
                 return back()->with('fail', config('Messages.401'));
             }
             return view('ePermit.eventTypes.CreateEventType');
@@ -57,7 +57,7 @@ class EventTypeController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage EventTypes', Role::class)) {
+            if ($request->user()->cannot('Manage EventTypes')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -97,7 +97,7 @@ class EventTypeController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage EventTypes', Role::class)) {
+        if ($request->user()->cannot('Manage EventTypes')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -111,7 +111,7 @@ class EventTypeController extends Controller
     public function edit(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage EventTypes', Role::class)) {
+            if ($request->user()->cannot('Manage EventTypes')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $eventType = PromotionEventType::where('eventTypeId', $id)->get();
@@ -131,7 +131,7 @@ class EventTypeController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage EventTypes', Role::class)) {
+            if ($request->user()->cannot('Manage EventTypes')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -182,7 +182,7 @@ class EventTypeController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage EventTypes', Role::class)) {
+            if ($request->user()->cannot('Manage EventTypes')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $eventType = PromotionEventType::find($id);

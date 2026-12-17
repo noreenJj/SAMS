@@ -1,350 +1,209 @@
 <x-app-layout>
-    <title>{{ env('APP_NAME') }} | Sectors</title>
-
-    <style>
-        .sector-card {
-            background: #fff;
-            border-radius: 8px;
-        }
-
-        .sector-table thead th {
-            background: #f5f7fa;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .sector-table tbody td {
-            vertical-align: middle !important;
-        }
-
-        .sector-name {
-            font-weight: 600;
-            color: #1a237e;
-        }
-
-        .sector-desc {
-            color: #666;
-            max-width: 320px;
-            white-space: normal;
-        }
-
-        .status-pill {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .status-pill--active {
-            background: #e8f5e9;
-            color: #2e7d32;
-        }
-
-        .status-pill--suspended {
-            background: #ffebee;
-            color: #c62828;
-        }
-
-        .sector-actions a,
-        .sector-actions button {
-            margin: 0 4px;
-        }
-
-        .sector-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .sector-search-form {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            gap: 10px;
-            flex: 1 1 320px;
-        }
-
-        .sector-search-form .form-group {
-            margin-bottom: 0;
-        }
-
-        .sector-pagination {
-            margin-top: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .sector-empty {
-            text-align: center;
-            padding: 40px 20px;
-            color: #888;
-        }
-    </style>
-
+    <title>{{ env('APP_NAME') }} | Company</title>
+    <!-- dashboard -->
     <div class="page-header">
         <div class="page-header-content">
             @include('layouts.heading-elements')
         </div>
         <div class="breadcrumb-line breadcrumb-line-component">
             <ul class="breadcrumb">
-                <li>
-                    <a href="{{ route('dashboard') }}">
-                        <i class="icon-home2 position-left"></i> Home
-                    </a>
-                </li>
-                <li class="active">Sectors</li>
+                <li><a href="{{ route('permissions.index') }}"><i class="icon-home2 position-left"></i>SECTORS</a></li>
+                <li class="active">View All sector</li>
             </ul>
+
             <ul class="breadcrumb-elements">
-                @include('layouts.help')
+                @include('layouts.help');
             </ul>
         </div>
     </div>
+    <!-- /page header -->
 
+    <!-- Content area -->
     <div class="content">
-        <div class="panel panel-white sector-card">
-            <div class="panel-heading border-bottom">
-                <h6 class="panel-title text-bold">Company Sectors</h6>
-                <span class="text-muted">Register and manage exhibitor sectors without requiring an image</span>
-            </div>
 
-            <div class="panel-body table-responsive">
+        <div class="panel panel-flat">
+            <div class=" panel-body table-responsive">
+                <span class=" text-danger">
+                    @error('sector_name')
+                        {{ $message }}
+                    @enderror
+                </span>
 
-                @if (session('success'))
-                    <div class="alert alert-success alert-styled-left">{{ session('success') }}</div>
-                @endif
-                @if (session('fail'))
-                    <div class="alert alert-danger alert-styled-left">{{ session('fail') }}</div>
-                @endif
 
-                <div class="sector-toolbar">
-                    <form method="GET" action="{{ route('sectors.index') }}" class="sector-search-form">
-                        <div class="form-group">
-                            <label class="text-muted text-size-mini">Search</label>
-                            <input type="text"
-                                   name="search"
-                                   class="form-control"
-                                   placeholder="Search by name or description..."
-                                   value="{{ $search ?? request('search') }}">
-                        </div>
-                        <div class="form-group">
-                            <label class="text-muted text-size-mini">Status</label>
-                            <select name="status" class="form-control">
-                                <option value="">All</option>
-                                <option value="1" @selected(request('status') === '1')>Active</option>
-                                <option value="0" @selected(request('status') === '0')>Suspended</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="icon-search4"></i> Search
-                            </button>
-                            @if (request()->hasAny(['search', 'status']))
-                                <a href="{{ route('sectors.index') }}" class="btn btn-default">Clear</a>
-                            @endif
-                        </div>
-                    </form>
-                    <button type="button" class="btn btn-success" data-toggle="modal" data-target="#add_sector">
-                        <i class="icon-add-to-list position-left"></i> Add Sector
-                    </button>
+                <div class=" form-group text-right">
+                    <button type="submit" class=" btn btn-success" data-toggle="modal" data-target="#add_sector">Add
+                        sector <i class=" icon-add-to-list"></i></button>
                 </div>
 
-                <p class="text-muted text-size-small">
-                    Showing {{ $sectors->firstItem() ?? 0 }}–{{ $sectors->lastItem() ?? 0 }}
-                    of {{ $sectors->total() }} sector(s)
-                </p>
-
-                <table class="table table-hover table-bordered sector-table">
+                <table class="table datatable-button-html5-columns table-responsive table-bordered table-striped">
                     <thead>
                         <tr>
-                            <th class="text-center" style="width:60px">#</th>
+                            <th>S/N</th>
                             <th>Sector Name</th>
-                            <th>Description</th>
-                            <th class="text-center" style="width:110px">Status</th>
-                            <th class="text-center" style="width:120px">Actions</th>
+                            <th>Created On</th>
+                            <th>Updated On</th>
+                            <th class=" text-center">Edit</th>
+                            <th>Delete</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($sectors as $item)
+                        @php
+                            $i = 1;
+                        @endphp
+                        @foreach ($sectors as $item)
                             <tr>
-                                <td class="text-center text-muted">
-                                    {{ ($sectors->currentPage() - 1) * $sectors->perPage() + $loop->iteration }}
+                                <td>{{ $i }}</td>
+                                <th>{{ $item->sectorName }}</th>
+                                <td>{{ $item->sectorDescription }}</td>
+                                <td class=" text-center">
+                                    
+                                    <img src="{{ asset('VirtualImages/'.$item->sectorImage) }}" height="50" width="50">
                                 </td>
-                                <td>
-                                    <span class="sector-name">{{ $item->sectorName }}</span>
+                                <td class=" text-center">
+                                    <a data-toggle="modal" data-target="#e{{ $item->sectorID }}"><i
+                                            class=" icon-pencil7"></i></a>
                                 </td>
-                                <td>
-                                    <span class="sector-desc">
-                                        {{ $item->sectorDescription ?: '—' }}
-                                    </span>
+                                <td class=" text-center">
+                                    <a href="" data-toggle="modal" data-target="#d{{ $item->sectorID }}"
+                                        class="text-danger"> <i class=" icon-bin"></i></a>
                                 </td>
-                                <td class="text-center">
-                                    @if ((int) $item->sectorStatus === 1)
-                                        <span class="status-pill status-pill--active">Active</span>
-                                    @else
-                                        <span class="status-pill status-pill--suspended">Suspended</span>
-                                    @endif
-                                </td>
-                                <td class="text-center sector-actions">
-                                    <a href="#"
-                                       data-toggle="modal"
-                                       data-target="#edit-{{ $item->sectorID }}"
-                                       class="text-primary"
-                                       title="Edit">
-                                        <i class="icon-pencil7"></i>
-                                    </a>
-                                    <a href="#"
-                                       data-toggle="modal"
-                                       data-target="#delete-{{ $item->sectorID }}"
-                                       class="text-danger"
-                                       title="Delete">
-                                        <i class="icon-bin"></i>
-                                    </a>
-                                </td>
+                                {{-- edit role modal --}}
+                                <div id="e{{ $item->sectorID }}" class="modal fade" aria-modal="true">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary">
+                                                <button type="button" class="close"
+                                                    data-dismiss="modal">&times;</button>
+                                                <h5 class="modal-title">EDIT SECTOR.</h5>
+                                            </div>
+
+                                            <div class="modal-body">
+                                                <form
+                                                    action="{{ route('sectors.update', ['sector' => $item->sectorID]) }}"
+                                                    method="POST" enctype="multipart/form-data">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <div class=" form-group">
+                                                        <label>Sector name<i class=" text-danger">*</i></label>
+                                                        <input type="text" name="sector_name" class=" form-control"
+                                                            placeholder=" Permission Name"
+                                                            value="{{ $item->sectorName }}">
+                                                    </div>
+                                                    <div class=" form-group">
+                                                        <label>Sector Description </label>
+                                                        <textarea name="sectorDescription" class=" form-control" placeholder="Sector Descriptions">{{ $item->sectorDescription }}</textarea>   
+                                                    </div>
+                                                    <div class=" form-group">
+                                                        <label>Sector Image<i class=" text-danger">*</i></label>
+                                                        <input type="file" name="sectorImage" class=" form-control">
+                                                    </div>
+                                                    <div class=" form-group">
+                                                        <label>Sector Status<i class=" text-danger">*</i></label>
+                                                        <select name="sectorStatus" class=" form-control">
+                                                            <option value="1">ACTIVATE SECTOR</option>
+                                                            <option value="0">SUSPEND SECTOR</option>
+                                                        </select>
+                                                    </div>
+                                            </div>
+
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-link"
+                                                    data-dismiss="modal">Close</button>
+                                                <button type="submit"
+                                                    class="btn btn-primary btn-ladda btn-ladda-spinner">Save
+                                                    changes</button>
+                                            </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- /edit role modal -->
+
+                                {{-- delete modal --}}
+                                <div id="d{{ $item->sectorID }}" class="modal fade" aria-modal="true">
+                                    <div class="modal-dialog modal-md">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger">
+                                                <button type="button" class="close"
+                                                    data-dismiss="modal">&times;</button>
+                                                <h5 class="modal-title">Are you sure you whant to delete this Sector ?
+                                                </h5>
+                                            </div>
+
+                                            <div class="modal-body">
+                                                <form
+                                                    action="{{ route('sectors.destroy', ['sector' => $item->sectorID]) }}"
+                                                    method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <div class=" text-right">
+                                                        <button type="button" data-dismiss="modal"
+                                                            class=" btn btn-secondary">Close</button>
+                                                        <button type="submit"
+                                                            class="btn btn-danger ml-20 btn-ladda btn-ladda-spinner">Yes,
+                                                            Delete</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {{-- delete modal --}}
+
+
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="sector-empty">
-                                    @if (request()->hasAny(['search', 'status']))
-                                        No sectors match your search. Try different keywords or
-                                        <a href="{{ route('sectors.index') }}">clear filters</a>.
-                                    @else
-                                        No sectors registered yet. Click <strong>Add Sector</strong> to create one.
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforelse
+                            @php
+                                $i++;
+                            @endphp
+                        @endforeach
                     </tbody>
+
                 </table>
 
-                <div class="sector-pagination">
-                    <span class="text-muted text-size-small">
-                        Page {{ $sectors->currentPage() }} of {{ $sectors->lastPage() ?: 1 }}
-                    </span>
-                    {{ $sectors->links() }}
-                </div>
             </div>
+
+            {{-- //data here --}}
         </div>
     </div>
+    <!-- /dashboard content -->
 
-    {{-- Add sector --}}
-    <div id="add_sector" class="modal fade">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form action="{{ route('sectors.store') }}" method="POST">
-                    @csrf
-                    <div class="modal-header bg-success">
+    {{-- add role modal --}}
+    <form action="{{ route('sectors.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div id="add_sector" class="modal fade" aria-modal="true">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header bg-blue">
                         <button type="button" class="close" data-dismiss="modal">&times;</button>
-                        <h5 class="modal-title">Add Sector</h5>
+                        <h5 class="modal-title">ADD SECTORS.</h5>
                     </div>
+
                     <div class="modal-body">
-                        <div class="form-group">
-                            <label>Sector Name <span class="text-danger">*</span></label>
-                            <input type="text"
-                                   name="sector_name"
-                                   class="form-control"
-                                   placeholder="e.g. Agriculture"
-                                   value="{{ old('sector_name') }}"
-                                   required>
-                        </div>
-                        <div class="form-group">
-                            <label>Description</label>
-                            <textarea name="sectorDescription"
-                                      class="form-control"
-                                      rows="3"
-                                      placeholder="Short description (optional)">{{ old('sectorDescription') }}</textarea>
-                        </div>
+
+                        @csrf
+                        
+                            <div class=" form-group">
+                                <label>Sector Name<i class=" text-danger">*</i></label>
+                                <input type="text" name="sector_name" class=" form-control"
+                                    placeholder=" Sector Name" value="{{ old('sector_name') }}">
+                            </div>
+                        
+                            <div class=" form-group">
+                                <label>Sector Description</label>
+                                <textarea name="sectorDescription" class=" form-control" placeholder="Sector Descriptions"></textarea>   
+                            </div>
+                            <div class=" form-group">
+                                <label>Sector Image<i class=" text-danger">*</i></label>
+                                <input type="file" name="sectorImage" class=" form-control" required>
+                            </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success btn-ladda btn-ladda-spinner">Save Sector</button>
+                        <button type="button" class="btn btn-link" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary btn-ladda btn-ladda-spinner"><span
+                                class="ladda-label">Add Sector</span></button>
                     </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    {{-- Edit / delete modals (outside table) --}}
-    @foreach ($sectors as $item)
-        <div id="edit-{{ $item->sectorID }}" class="modal fade">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form action="{{ route('sectors.update', ['sector' => $item->sectorID]) }}" method="POST">
-                        @csrf
-                        @method('PUT')
-                        <div class="modal-header bg-primary">
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
-                            <h5 class="modal-title">Edit Sector</h5>
-                        </div>
-                        <div class="modal-body">
-                            <div class="form-group">
-                                <label>Sector Name <span class="text-danger">*</span></label>
-                                <input type="text"
-                                       name="sector_name"
-                                       class="form-control"
-                                       value="{{ $item->sectorName }}"
-                                       required>
-                            </div>
-                            <div class="form-group">
-                                <label>Description</label>
-                                <textarea name="sectorDescription"
-                                          class="form-control"
-                                          rows="3">{{ $item->sectorDescription }}</textarea>
-                            </div>
-                            <div class="form-group">
-                                <label>Status <span class="text-danger">*</span></label>
-                                <select name="sectorStatus" class="form-control" required>
-                                    <option value="1" @selected((int) $item->sectorStatus === 1)>Active</option>
-                                    <option value="0" @selected((int) $item->sectorStatus === 0)>Suspended</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary btn-ladda btn-ladda-spinner">Save Changes</button>
-                        </div>
-                    </form>
                 </div>
             </div>
         </div>
-
-        <div id="delete-{{ $item->sectorID }}" class="modal fade">
-            <div class="modal-dialog modal-sm">
-                <div class="modal-content">
-                    <form action="{{ route('sectors.destroy', ['sector' => $item->sectorID]) }}" method="POST">
-                        @csrf
-                        @method('DELETE')
-                        <div class="modal-header bg-danger">
-                            <button type="button" class="close" data-dismiss="modal">&times;</button>
-                            <h5 class="modal-title">Delete Sector</h5>
-                        </div>
-                        <div class="modal-body">
-                            <p>Delete sector <strong>{{ $item->sectorName }}</strong>? This cannot be undone.</p>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger btn-ladda btn-ladda-spinner">Delete</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    @endforeach
-
-    @if ($errors->any() || (session('fail') && old('sector_name')))
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                if (typeof $ !== 'undefined' && $('#add_sector').length) {
-                    $('#add_sector').modal('show');
-                }
-            });
-        </script>
-    @endif
+    </form>
 </x-app-layout>

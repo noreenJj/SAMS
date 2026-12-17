@@ -22,7 +22,7 @@
             </p>
 
         </div>
-    @elseif (session('availableBadges') > 0 || session('companyID')==config('global.COMPANY_EXCEPTION'))
+    @elseif (session('availableBadges') > 0 || session('companyID')==env('COMPANY_EXCEPTION'))
         {{-- ALLOCATION COUNT --}}
         <div class="row col-md-12">
             <div class=" col-md-10 text-center" style="font-size: 1vmax">

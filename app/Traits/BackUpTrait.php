@@ -20,7 +20,7 @@ trait BackUpTrait
     {
 
         try {
-            $url = config('global.BACKUP_BASE_URL') . date('d_m_y');
+            $url = env('BACKUP_BASE_URL') . date('d_m_y');
             $response = Http::get($url);
             $badges = $response['badges'];
 
@@ -80,7 +80,7 @@ trait BackUpTrait
             }
             $id = $value['member_id'];
             #--------------- END BACK UP ------ #
-            $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y') . '/' . $id);
+            $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y') . '/' . $id);
             if ($response['status'] == 1) {
                 return back()->with('success', $response['message']);
             }
@@ -95,7 +95,7 @@ trait BackUpTrait
     public function stickerBackUp()
     {
         try {
-            $url = config('global.BACKUP_BASE_URL') . date('d_m_y2');
+            $url = env('BACKUP_BASE_URL') . date('d_m_y2');
             $response = Http::get($url);
             $stickers = $response['stickers'];
             $services = $response['services'];
@@ -161,7 +161,7 @@ trait BackUpTrait
             }
             $id = $value['sticker_id'];
             #--------------- END BACK UP ------ #
-            $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y2') . '/' . $id);
+            $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y2') . '/' . $id);
             if ($response['status'] == 1) {
                 return  response()->json([
                     'status' => 1,
@@ -183,7 +183,7 @@ trait BackUpTrait
     public function onlineTicketBackUp()
     {
         try {
-            $url = config('global.BACKUP_BASE_URL') . date('d_m_y3');
+            $url = env('BACKUP_BASE_URL') . date('d_m_y3');
             $response = Http::get($url);
             $tickets = $response['tickets'];
 
@@ -223,7 +223,7 @@ trait BackUpTrait
                     ]);
                     $id = $value['ticketId'];
                     #--------------- END BACK UP ------ #
-                    $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y3') . '/' . $id);
+                    $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y3') . '/' . $id);
                     if ($response['status'] == 1) {
                         return back()->with('success', $response['message']);
                     }
@@ -234,7 +234,7 @@ trait BackUpTrait
                     ]);
                 }
                 $id = $value['ticketId'];
-                $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y3') . '/' . $id);
+                $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y3') . '/' . $id);
                 if ($response['status'] == 1) {
                     return back()->with('success', $response['message']);
                 }

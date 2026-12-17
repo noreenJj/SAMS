@@ -127,7 +127,7 @@ class TicketsApiControllerVoda extends Controller
                         'event' => $eventId,
                         'quantity' => $quantity,
                         'requestStatus' => 1,
-                        'visitDate' => $request->dateOfVisit,
+                        'visitDate' => $request->visitDate,
                         'plateNumber' => $request->plateNumber,
                     ]);
                 }
@@ -194,9 +194,9 @@ class TicketsApiControllerVoda extends Controller
             ]);
 
             ##### CHANGES STATUS FROM HERE ###### 
-            if (config('global.APP_VASSION') == 1) {
+            if (env('APP_VASSION') == 1) {
                 $this->generateTickets($customerId); // C3
-                $tickets = rtrim(config('app.url'), '/') . '/myTicket/' . $customerId;
+                $tickets = env('APP_URL') . '/myTicket/' . $customerId;
                 $ticketNumber = ProducedTicket::where('bookingId', $customerId)
                     ->get(['ticketNo'])
                     ->pluck('ticketNo')               
@@ -212,7 +212,7 @@ class TicketsApiControllerVoda extends Controller
             ####### END CHANGES ########
             else {
                 $company_id = $customerId;
-                if (!$exist && config('global.APP_STATUS') == 1) {
+                if (!$exist && env('APP_STATUS') == 1) {
                     $status = $this->customer_registration_api($company_id, $firstName, $phone_number, $email); // register user as customer in billing.
                 } else {
                     $newBooking = VipTicketBookings::where('ticket_booking_id', $company_id)
@@ -334,7 +334,7 @@ class TicketsApiControllerVoda extends Controller
                 #********* GENERATE TICKET **********#
 
                 #********** AND GENERATE TICKET ******#
-                $tickets = rtrim(config('app.url'), '/') . '/myTicket/' . $booking->ticket_booking_id;
+                $tickets = env('APP_URL') . '/myTicket/' . $booking->ticket_booking_id;
                 return response()->json([
                     'status' => 1,
                     'bookingId' => $booking->ticket_booking_id,

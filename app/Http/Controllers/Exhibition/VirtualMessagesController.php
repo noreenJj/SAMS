@@ -23,7 +23,7 @@ class VirtualMessagesController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Virtual Messages',Role::class))
+        if($request->user()->cannot('View Virtual Messages'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -43,7 +43,7 @@ class VirtualMessagesController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Send Virtual Messages',Role::class))
+        if($request->user()->cannot('Send Virtual Messages'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -101,7 +101,7 @@ class VirtualMessagesController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('View Virtual Message',Role::class))
+        if($request->user()->cannot('View Virtual Message'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -125,7 +125,7 @@ class VirtualMessagesController extends Controller
      */
     public function destroy(Request $request ,$id)
     {
-        if($request->user()->cannot('Delete Virtual Messages',Role::class))
+        if($request->user()->cannot('Delete Virtual Messages'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

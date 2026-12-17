@@ -33,7 +33,7 @@ class InvoiceController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View My Invoice',Role::class))
+        if($request->user()->cannot('View My Invoice'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -62,7 +62,7 @@ class InvoiceController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create My Invoice',Role::class))
+        if($request->user()->cannot('Create My Invoice'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -117,7 +117,7 @@ class InvoiceController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('View My Invoice',Role::class))
+        if($request->user()->cannot('View My Invoice'))
         {
             return response()->json(['status'=>2,'fail'=>'You do not have permission to perform this Action']);
         }
@@ -198,7 +198,7 @@ class InvoiceController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('View My Invoice',Role::class))
+        if($request->user()->cannot('View My Invoice'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -237,7 +237,7 @@ class InvoiceController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete My Invoice',Role::class))
+        if($request->user()->cannot('Delete My Invoice'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

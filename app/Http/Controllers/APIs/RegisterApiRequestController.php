@@ -25,7 +25,7 @@ class RegisterApiRequestController extends Controller
 
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View All Api Requests', Role::class)) {
+        if ($request->user()->cannot('View All Api Requests')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -41,7 +41,7 @@ class RegisterApiRequestController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create Api Requests', Role::class)) {
+        if ($request->user()->cannot('Create Api Requests')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -94,7 +94,7 @@ class RegisterApiRequestController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Api Requests', Role::class)) {
+        if ($request->user()->cannot('Update Api Requests')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -120,7 +120,7 @@ class RegisterApiRequestController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Api Requests', Role::class)) {
+        if ($request->user()->cannot('Delete Api Requests')) {
             return back()->with('fail', config('Messages.401'));
         }
 

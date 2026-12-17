@@ -1,81 +1,35 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="utf-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Error | 404</title>
-	<link rel="icon" href="{{ asset('images/logo.jpg') }}" type="image/gif" sizes="16x16">
-	<!-- Global stylesheets -->
-	<link href="https://fonts.googleapis.com/css?family=Roboto:400,300,100,500,700,900" rel="stylesheet" type="text/css">
-	<link href="{{ asset('assets/css/icons/icomoon/styles.css') }}" rel="stylesheet" type="text/css">
-	<link href="{{ asset('assets/css/bootstrap.css') }}" rel="stylesheet" type="text/css">
-	<link href="{{ asset('assets/css/core.css') }}" rel="stylesheet" type="text/css">
-	<link href="{{ asset('assets/css/components.css') }}" rel="stylesheet" type="text/css">
-	<link href="{{ asset('assets/css/colors.css') }}" rel="stylesheet" type="text/css">
-	<!-- /global stylesheets -->
+@section('title', 'Page Not Found')
 
-	<!-- Core JS files -->
-	<script type="text/javascript" src="{{ asset('assets/js/plugins/loaders/pace.min.js') }}"></script>
-	<script type="text/javascript" src="{{ asset('assets/js/core/libraries/jquery.min.js') }}"></script>
-	<script type="text/javascript" src="{{ asset('assets/js/core/libraries/bootstrap.min.js') }}"></script>
-	<script type="text/javascript" src="{{ asset('assets/js/plugins/loaders/blockui.min.js') }}"></script>
-	<!-- /core JS files -->
-
-	<!-- Theme JS files -->
-	<script type="text/javascript" src="{{ asset('assets/js/core/app.js') }}"></script>
-	<!-- /theme JS files -->
-</head>
-
-
-<body class="login-container">
-
-	<!-- Page container -->
-	<div class="page-container">
-
-		<!-- Page content -->
-		<div class="page-content">
-
-			<!-- Main content -->
-			<div class="content-wrapper">
-
-				<!-- Content area -->
-				<div class="content">
-
-					<!-- Error title -->
-					<div class="text-center content-group">
-						<h1 class="error-title">404</h1>
-						<h5>Oops, an error has occurred. Page not found!</h5>
-					</div>
-					<!-- /error title -->
-					<!-- Error content -->
-					<div class="row">
-						<div class="col-lg-4 col-lg-offset-4 col-sm-6 col-sm-offset-3">
-							<form action="#" class="main-search">
-								<div class="row">
-									{{-- <div class="col-sm-6"> --}}
-										<a href="{{ url()->previous() }}" class="btn btn-primary btn-block content-group"><i class="icon-circle-left2 position-left"></i> Go Back</a>
-									{{-- </div> --}}
-								</div>
-							</form>
-						</div>
-					</div>
-					<!-- /error wrapper -->
-					<div class=" text-center">
-                        @include('layouts.footer');
+@section('content')
+<div class="content-wrapper">
+    <div class="content">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-exclamation-triangle text-warning" style="font-size: 80px;"></i>
+                        </div>
+                        <h1 class="display-1 font-weight-bold text-primary">404</h1>
+                        <h2 class="mb-3">Page Not Found</h2>
+                        <p class="text-muted mb-4">
+                            The page you are looking for might have been removed,
+                            had its name changed, or is temporarily unavailable.
+                        </p>
+                        <div class="mt-4">
+                            <a href="{{ url('/dashboard') }}" class="btn btn-primary">
+                                <i class="fas fa-home"></i> Go to Dashboard
+                            </a>
+                            <a href="{{ url()->previous() }}" class="btn btn-secondary ml-2">
+                                <i class="fas fa-arrow-left"></i> Go Back
+                            </a>
+                        </div>
                     </div>
-				</div>
-				<!-- /content area -->
-
-			</div>
-			<!-- /main content -->
-
-		</div>
-		<!-- /page content -->
-
-	</div>
-	<!-- /page container -->
-
-</body>
-</html>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

@@ -28,10 +28,6 @@ class Kernel extends ConsoleKernel
         commands\BulkSmsCron::class,
         commands\PaymentBalanceNotification::class,
         commands\AutomaticActionCommand::class,
-        Commands\YasConnectivityTest::class,
-        Commands\YasPushTest::class,
-        Commands\YasSweepAbandoned::class,
-        Commands\YasReconcile::class,
     ];
 
     /**
@@ -42,6 +38,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        $schedule->command('ads:expire')->dailyAt('00:15');
+
         // schedule to send emails to user
         // if (CreatedEmails::where('emailStatus','PENDING')->exists()) {
         //     $schedule->command('Email:Send')->cron('* * * * *');
@@ -59,15 +57,6 @@ class Kernel extends ConsoleKernel
             }
         }
         // end sending bulk sms
-
-        #*********** CONFIRM YAS PAYMENTS VIA TQS ************#
-        // YAS success callbacks are unreliable, so poll TQS every minute and
-        // issue tickets for any paid-but-unsettled transaction.
-        $schedule->command('yas:reconcile')->everyMinute()->withoutOverlapping();
-
-        #*********** SWEEP ABANDONED YAS BOOKINGS ************#
-        // Remove unpaid MIXX-YAS bookings whose USSD push was never approved.
-        $schedule->command('yas:sweep')->everyTenMinutes()->withoutOverlapping();
 
         #**************** RUN BACKUP *****************#
         $schedule->command('backup:run')->daily()->at('23:59');

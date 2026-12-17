@@ -1,0 +1,42 @@
+<?php
+return [
+    'ad_approved' => [
+        'subject'       => 'Your Ad is Now Live',
+        'title'         => 'Your Ad is Now Live',
+        'greeting'      => 'Hello',
+        'intro'         => 'Great news! Your advertisement has been approved and is now live on our homepage.',
+        'ad_id'         => 'Ad ID',
+        'live_from'     => 'Live from',
+        'to'            => 'to',
+        'view_homepage' => 'View on Homepage',
+        'thanks'        => 'Thank you for advertising with TanTrade.',
+        'footer'        => 'Tanzania Trade Development Authority',
+    ],
+    'ad_rejected' => [
+        'subject'       => 'Your Ad Was Not Approved',
+        'title'         => 'Ad Not Approved',
+        'greeting'      => 'Hello',
+        'intro'         => 'Unfortunately, your advertisement was not approved.',
+        'reason'        => 'Reason',
+        'no_reason'     => 'No reason provided.',
+        'contact_hint'  => 'If you believe this is an error, contact us at',
+    ],
+    'payment_verified' => [
+        'subject'       => 'Payment Verified',
+        'title'         => 'Payment Verified',
+        'greeting'      => 'Hello',
+        'intro'         => 'We have verified your payment for:',
+        'amount'        => 'Amount',
+        'ref'           => 'Ref',
+        'next_step'     => 'Your ad is now awaiting final approval from our team. You will receive another email once it goes live.',
+    ],
+    'ad_expired' => [
+        'subject'       => 'Your Ad Has Expired',
+        'title'         => 'Your Ad Has Expired',
+        'greeting'      => 'Hello',
+        'intro'         => 'Your advertisement has reached its end date and is no longer displayed on the homepage:',
+        'ended'         => 'Ended',
+        'renew_text'    => 'Want to renew? Post a new ad anytime:',
+        'post_new'      => 'Post New Ad',
+    ],
+];

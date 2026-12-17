@@ -26,7 +26,7 @@ class PaymentReceiptsController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Payments', Role::class)) {
+            if ($request->user()->cannot('Manage Payments')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -76,7 +76,7 @@ class PaymentReceiptsController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Payments', Role::class)) {
+            if ($request->user()->cannot('Manage Payments')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $search = $request->get('q');
@@ -135,7 +135,7 @@ class PaymentReceiptsController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Payment Receipt', Role::class)) {
+        if ($request->user()->cannot('Update Payment Receipt')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -201,7 +201,7 @@ class PaymentReceiptsController extends Controller
     {
 
         try {
-            if ($request->user()->cannot('Manage Payments', Role::class)) {
+            if ($request->user()->cannot('Manage Payments')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -261,7 +261,7 @@ class PaymentReceiptsController extends Controller
     {
 
         try {
-            if ($request->user()->cannot('Manage Payments', Role::class)) {
+            if ($request->user()->cannot('Manage Payments')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $payments = PaymentDetails::orderBy('payment_made_on', 'DESC')

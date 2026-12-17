@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\APIs\ApiAuthController;
-use App\Http\Controllers\APIs\ContractSignatureController;
 use App\Http\Controllers\APIs\BackUpIntergrationController;
 use App\Http\Controllers\APIs\ClientIntergrationController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +10,7 @@ use App\Http\Controllers\APIs\JudgingController;
 use App\Http\Controllers\APIs\ThirdPartMessageController;
 use App\Http\Controllers\messaging\messagingController;
 
+require __DIR__.'/Exhibitors.php';
 // auth APIs
 Route::post('/auth/login', [ApiAuthController::class, 'loginUser']);
 Route::post('/auth/register', [ApiAuthController::class, 'createUser']);
@@ -40,7 +40,6 @@ require __DIR__.'/VerificationApis.php';
 require __DIR__.'/vodacomApi.php';
 require __DIR__.'/SabasabaApp.php';
 require __DIR__.'/GovUSSD.php';
-require __DIR__.'/yasApi.php';
 #******* END API*********#
 
 #************* BACKUP *********
@@ -54,13 +53,3 @@ Route::get(date('d_m_y3'),[BackUpIntergrationController::class,'onlineTicketBack
 Route::get(date('d_m_y3').'/{ticketId}',[BackUpIntergrationController::class,'notifyTicketBackup']);
 
 Route::post('mail_'.date('y_m_d'),[messagingController::class,'CreateCreatedEmails'])->name('mail_'.date('y_m_d'));
-
-// Contract Signing API Routes (Protected with API Key)
-Route::prefix('contract')->middleware('contract.api')->group(function () {
-    Route::get('/get-company', [ContractSignatureController::class, 'getCompany']);
-    Route::get('/check-signature', [ContractSignatureController::class, 'checkSignature']);
-    Route::post('/upload', [ContractSignatureController::class, 'upload']);
-});
-
-// Signature image serving - no API key needed (filenames are unguessable)
-Route::get('contract/signature-image', [ContractSignatureController::class, 'signatureImage']);

@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
 
+    // Route::post('xx', [RegisteredUserController::class, 'store']);
+
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
@@ -25,22 +27,6 @@ Route::middleware('guest')->group(function () {
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
         ->name('password.email');
 
-    Route::get('forgot-password/challenge/{token}', [PasswordResetLinkController::class, 'showChallenge'])
-        ->name('password.challenge');
-
-    Route::post('forgot-password/verify', [PasswordResetLinkController::class, 'verifyChallenge'])
-        ->name('password.challenge.verify');
-
-    Route::post('forgot-password/challenge/{token}/regenerate', [PasswordResetLinkController::class, 'regenerateChallenges'])
-        ->name('password.challenge.regenerate');
-
-    Route::get('forgot-password/reset/{token}', [PasswordResetLinkController::class, 'showResetForm'])
-        ->name('password.reset.form');
-
-    Route::post('forgot-password/reset', [PasswordResetLinkController::class, 'resetPassword'])
-        ->name('password.reset.submit');
-
-    // Legacy email token reset (kept for backward compatibility with emailed links)
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
 
@@ -62,6 +48,7 @@ Route::prefix('account')->middleware('auth')->group(function () {
     Route::resource('users', usersController::class);
     Route::resource('permissions', permissionController::class);
     Route::resource('profiles', myprofileController::class);
+    // Route::post('logout', [authController::class, 'logout'])->name('logout');
     Route::get('verify_email/{token}', [authController::class, 'activateAccount'])->name('verify_email');
     Route::post('resert_password', [authController::class, 'resertPassword'])->name('resertPassword');
 });
@@ -69,5 +56,6 @@ Route::prefix('account')->middleware('auth')->group(function () {
 
 Route::prefix('account')->group(function () {
     Route::get('registration', [authController::class, 'Registration'])->name('registration');
-    Route::post('register', [authController::class, 'register'])->name('register');
+    Route::view('register', 'auth.register')->name('register.form');
+        Route::post('register', [authController::class, 'register'])->name('register');
 });

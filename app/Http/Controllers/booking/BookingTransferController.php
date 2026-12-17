@@ -36,7 +36,7 @@ class BookingTransferController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('transfer-booking', Role::class)) {
+            if ($request->user()->cannot('transfer-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if ($request->eventName!= null) {
@@ -75,7 +75,7 @@ class BookingTransferController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('transfer-booking', Role::class)) {
+            if ($request->user()->cannot('transfer-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
             // Its own key: badges and catalogues also write companyID, which would preselect their company here.
@@ -127,6 +127,20 @@ class BookingTransferController extends Controller
                     'booked_pavilions.booking_status',
                 ]);
             $booking = $pavilions->merge($booths);
+            $pavilions = pavilions::where('space_status', 'UNRESERVED')
+                ->whereIn('pavilionID', booths::where('bookingStatus', 'UNRESERVED')->get('pavilionID'))->get([
+                    'pavilionID',
+                    'pavilionName',
+                ]);
+            $booths = booths::where('bookingStatus', 'UNRESERVED')
+                ->where('pavilionID', session('pavilionId'))
+                ->whereNotIn('boothID', booked_pavilions::where('exhibition_year', session('liveEvent'))->get(['pavilionID']))
+                ->orderBy('boothNo', 'ASC')
+                ->get([
+                    'boothID',
+                    'boothNo',
+                ]);
+
             $holds = BookingMovement::whereIn('booking_id', $booking->where('booking_status', booked_pavilions::ON_HOLD)->pluck('bookingID'))
                 ->where('action', 'ON_HOLD')
                 ->orderBy('created_at')
@@ -154,7 +168,7 @@ class BookingTransferController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('transfer-booking', Role::class)) {
+            if ($request->user()->cannot('transfer-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -248,7 +262,7 @@ class BookingTransferController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('approve-transfer', Role::class)) {
+            if ($request->user()->cannot('approve-transfer')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if (! in_array($request->transferStatus, ['APPROVED', 'REJECTED'], true)) {

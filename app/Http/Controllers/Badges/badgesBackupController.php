@@ -25,7 +25,7 @@ class badgesBackupController extends Controller
     public function index()
     {
         try {
-        $url=config('global.BACKUP_BASE_URL').date('d_m_y');
+        $url=env('BACKUP_BASE_URL').date('d_m_y');
         $response=Http::get($url);
         $badges=$response['badges'];
         $totaltBadges=$response['totaltBadges'];   
@@ -44,7 +44,7 @@ class badgesBackupController extends Controller
     public function create()
     {
         try {
-            $url = config('global.BACKUP_BASE_URL') . date('d_m_y2');
+            $url = env('BACKUP_BASE_URL') . date('d_m_y2');
             $response = Http::get($url);
             $stickers = $response['stickers'];
             $services = $response['services'];
@@ -110,7 +110,7 @@ class badgesBackupController extends Controller
             }
             $id = $value['sticker_id'];
             #--------------- END BACK UP ------ #
-            $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y2') . '/' . $id);
+            $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y2') . '/' . $id);
             if ($response['status'] == 1) {
                 return  response()->json([
                     'status' => 1,
@@ -145,9 +145,9 @@ class badgesBackupController extends Controller
     public function show($id)
     { 
 
-        if (config('global.BACKUP')==1) {
+        if (env('BACKUP')==1) {
             try {
-                $url=config('global.BACKUP_BASE_URL').date('d_m_y');
+                $url=env('BACKUP_BASE_URL').date('d_m_y');
                 $response=Http::get($url);
                 $badges=$response['badges'];
         
@@ -211,7 +211,7 @@ class badgesBackupController extends Controller
                 }
         
                 #--------------- END BACK UP ------ #
-                    $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y') . '/' . $id);
+                    $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y') . '/' . $id);
                     if ($response['status'] == 1) {
                         return back()->with('success', $response['message']);
                     }
@@ -234,7 +234,7 @@ class badgesBackupController extends Controller
     public function edit($id)
     {
         try {
-            $url = config('global.BACKUP_BASE_URL') . date('d_m_y3');
+            $url = env('BACKUP_BASE_URL') . date('d_m_y3');
             $response = Http::get($url);
             $tickets = $response['tickets'];
             $balance=$response['pending'];
@@ -276,7 +276,7 @@ class badgesBackupController extends Controller
                     ]);
                     $id = $value['ticketId'];
                     #--------------- END BACK UP ------ #
-                    $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y3') . '/' . $id);
+                    $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y3') . '/' . $id);
                     if ($response['status'] == 1) {
                          $response['message'];
                     }
@@ -285,7 +285,7 @@ class badgesBackupController extends Controller
                         'ticketStatus' => $value['ticketStatus'],
                     ]);
                 }
-              return  $response = Http::get(config('global.BACKUP_BASE_URL') . date('d_m_y3') . '/' . $id);
+              return  $response = Http::get(env('BACKUP_BASE_URL') . date('d_m_y3') . '/' . $id);
             }
         } catch (\Throwable $th) {
             return response()->json([

@@ -25,7 +25,7 @@ class ApplicationInvoiceController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Invoices', Role::class)) {
+            if ($request->user()->cannot('Manage Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if (Auth::user()->account_type==1) {
@@ -62,7 +62,7 @@ class ApplicationInvoiceController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Manage Invoices', Role::class)) {
+        if ($request->user()->cannot('Manage Invoices')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -75,7 +75,7 @@ class ApplicationInvoiceController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Invoices', Role::class)) {
+        if ($request->user()->cannot('Manage Invoices')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -89,7 +89,7 @@ class ApplicationInvoiceController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Invoices', Role::class)) {
+            if ($request->user()->cannot('Manage Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $invoices = ApplicationInvoice::leftJoin('e_permit_applications', 'application_invoices.referenceApplication', '=', 'e_permit_applications.applicationId')
@@ -129,7 +129,7 @@ class ApplicationInvoiceController extends Controller
     public function edit(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Invoices', Role::class)) {
+            if ($request->user()->cannot('Manage Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -164,7 +164,7 @@ class ApplicationInvoiceController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Invoices', Role::class)) {
+        if ($request->user()->cannot('Manage Invoices')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -178,7 +178,7 @@ class ApplicationInvoiceController extends Controller
     public function destroy(Request $request,$id)
     {
         try {
-            if ($request->user()->cannot('Delete Invoices', Role::class)) {
+            if ($request->user()->cannot('Delete Invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator=Validator::make($request->all(),[
@@ -191,7 +191,7 @@ class ApplicationInvoiceController extends Controller
             if ($invoice) {
                $company=companies::where('companyID',$invoice->customerId)->first();
                 $data=array('customer_no' => $company->sp_customer_no, 'invoice_no' => $invoice->spInvoiceNo, 'reference' => $invoice->invoiceNo, 'cancelledby' =>Auth::user()->first_name, 'reason' => $request->cancelReasons);
-                if (config('global.APP_STATUS') == 1 && $invoice->controlNumber!=null) {
+                if (env('APP_STATUS') == 1 && $invoice->controlNumber!=null) {
                     $status = $this->CancelInvoiceFromSp($data, $id); // if their is control number in invoice, cancel control number first from billing system.
                 } else {
                     $status = 1;

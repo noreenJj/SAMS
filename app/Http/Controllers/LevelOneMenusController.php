@@ -23,7 +23,7 @@ class LevelOneMenusController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View All Menu', Role::class)) {
+        if ($request->user()->cannot('View All Menu')) {
             return back()->with(config('Messages.401'));
         }
         //
@@ -38,7 +38,7 @@ class LevelOneMenusController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Create Menu', Role::class)) {
+        if ($request->user()->cannot('Create Menu')) {
             return back()->with(config('Messages.401'));
         }
         //
@@ -53,7 +53,7 @@ class LevelOneMenusController extends Controller
      */
     public function store(Storelevel_one_menusRequest $request)
     {
-        if ($request->user()->cannot('Create Menu', Role::class)) {
+        if ($request->user()->cannot('Create Menu')) {
             return back()->with(config('Messages.401'));
         }
         //
@@ -94,7 +94,7 @@ class LevelOneMenusController extends Controller
     public function edit(level_one_menus $level_one_menus, Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Update Menu', Role::class)) {
+            if ($request->user()->cannot('Update Menu')) {
                 return back()->with(config('Messages.401'));
             }
             //
@@ -114,7 +114,7 @@ class LevelOneMenusController extends Controller
      */
     public function update(Updatelevel_one_menusRequest $request, $id)
     {
-        if ($request->user()->cannot('Create Menu', Role::class)) {
+        if ($request->user()->cannot('Create Menu')) {
             return back()->with(config('Messages.401'));
         }
         //
@@ -150,7 +150,7 @@ class LevelOneMenusController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Create Menu', Role::class)) {
+            if ($request->user()->cannot('Create Menu')) {
                 return back()->with(config('Messages.401'));
             }
             level_one_menus::find($id)->delete();

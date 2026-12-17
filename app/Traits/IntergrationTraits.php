@@ -38,7 +38,7 @@ trait IntergrationTraits
     $data = array('sp_customer_no' => $company_id, 'customer_name' => $firstName, 'mobile' => $phone_number, 'email' => $email, 'currency' => 'TZS'); // data array
 
     #----- Register Demo to Remote ----- #
-    if (config('global.APP_STATUS') == 1) {
+    if (env('APP_STATUS') == 1) {
       $response = Http::withOptions(["verify" => false])->post($url, ['auth' => $auth, 'data' => $data,]);
       ApiLogs::create(['response' => $response, 'reminder' => $company_id]); // save the response for moment
       $customer_no = $response['data']['customer_no']; // customer no from billing (response results)
@@ -70,12 +70,12 @@ trait IntergrationTraits
   function RequestInvoiceToBilling($id, $data)
   {
     $control_no = Null;
-    if (config('global.APP_STATUS') == 0) {
+    if (env('APP_STATUS') == 0) {
       $id = $id;
       $invoice_no = 'DEMO-' . random_int(1000, 5000); // Dammy invoice Id
       $control_no = '99967382' . random_int(1000, 9999);
       $reference = $id;
-    } elseif (config('global.APP_STATUS') == 1) {
+    } elseif (env('APP_STATUS') == 1) {
       $url = $this->APIs()['base_url'] . 'api_customer_invoice'; // get invoice api end point
       $auth = $this->APIs()['auth']; // authentication details (code & token)
       $response = Http::withOptions(["verify" => false])->post($url, ['auth' => $auth, 'data' => $data]); // sending Request to API
@@ -108,7 +108,7 @@ trait IntergrationTraits
         'sp_invoice_no' => $invoice_no,
         'control_number' => $control_no,
       ]);
-      if (config('global.APP_STATUS') == 0) {
+      if (env('APP_STATUS') == 0) {
         // $this->VipInvoiceEmailNotification($reference); // Email
         // $this->SentControlNoNotification($reference); //SMS
       }

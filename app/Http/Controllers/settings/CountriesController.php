@@ -22,7 +22,7 @@ class CountriesController extends Controller
     public function index(Request $request)
     {
 
-        if($request->user()->cannot('Company Registration',Role::class))
+        if($request->user()->cannot('Company Registration'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -48,7 +48,7 @@ class CountriesController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Company Registration',Role::class))
+        if($request->user()->cannot('Company Registration'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -81,7 +81,7 @@ class CountriesController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Countries',Role::class))
+        if($request->user()->cannot('Update Countries'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -111,7 +111,7 @@ class CountriesController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Countries',Role::class))
+        if($request->user()->cannot('Delete Countries'))
         {
             return back()->with('fail',config('Messages.401'));
         }

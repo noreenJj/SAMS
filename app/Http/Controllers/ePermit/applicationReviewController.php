@@ -29,10 +29,10 @@ class applicationReviewController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Review Applications', Role::class)) {
+            if ($request->user()->cannot('Review Applications')) {
                 return back()->with('fail', config('Messages.401'));
             }
-            if ($request->user()->cannot('Review AllApplications', Role::class)) {
+            if ($request->user()->cannot('Review AllApplications')) {
                 if (!$request->applicationStatus) {
                     $applications = ePermitApplication::orderBy('applicationStatus', 'ASC')
                         ->orderBy('applicationDate', 'DESC')
@@ -105,7 +105,7 @@ class applicationReviewController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Review Applications', Role::class)) {
+        if ($request->user()->cannot('Review Applications')) {
             return back()->with('fail', config('Messages.401'));
         }
         $query = $request->get('q');
@@ -130,7 +130,7 @@ class applicationReviewController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Review Applications', Role::class)) {
+            if ($request->user()->cannot('Review Applications')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -169,7 +169,7 @@ class applicationReviewController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Review Applications', Role::class)) {
+            if ($request->user()->cannot('Review Applications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $sectors = sectors::get(['sectorID', 'sectorName']);
@@ -200,13 +200,13 @@ class applicationReviewController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Review Applications', Role::class)) {
+            if ($request->user()->cannot('Review Applications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $application = ePermitApplication::find($id);
 
             if ($request->decision == 1) {
-                if ($request->user()->cannot('Return Application', Role::class)) {
+                if ($request->user()->cannot('Return Application')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 $application->update([
@@ -216,7 +216,7 @@ class applicationReviewController extends Controller
                     'allowedToEdit' => 1,
                 ]);
             } elseif ($request->decision == 2) {
-                if ($request->user()->cannot('Verify Application', Role::class)) {
+                if ($request->user()->cannot('Verify Application')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 $application->update([
@@ -225,7 +225,7 @@ class applicationReviewController extends Controller
                     'applicationStatus' => $request->decision
                 ]);
             } elseif ($request->decision == 3) {
-                if ($request->user()->cannot('Review StageTwo', Role::class)) {
+                if ($request->user()->cannot('Review StageTwo')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 $application->update([
@@ -234,7 +234,7 @@ class applicationReviewController extends Controller
                     'applicationStatus' => $request->decision
                 ]);
             } elseif ($request->decision == 4) {
-                if ($request->user()->cannot('Review StageThree', Role::class)) {
+                if ($request->user()->cannot('Review StageThree')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 $application->update([
@@ -243,7 +243,7 @@ class applicationReviewController extends Controller
                     'applicationStatus' => $request->decision
                 ]);
             } elseif ($request->decision == 5) {
-                if ($request->user()->cannot('Review StageFour', Role::class)) {
+                if ($request->user()->cannot('Review StageFour')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 #---------- CREATE INVOICE TO CUSTOMER --------#
@@ -319,7 +319,7 @@ class applicationReviewController extends Controller
     public function permitList(Request $request)
     {
         try {
-            if ($request->user()->cannot('Review Applications', Role::class)) {
+            if ($request->user()->cannot('Review Applications')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $applications = ePermitApplication::orderBy('applicationStatus', 'ASC')

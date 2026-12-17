@@ -20,7 +20,7 @@ trait AutomaticActionTraits
     public function AutocancelationOfExpiredInvoices($id)
     {
         $reasons = 'The system has automatically canceled this invoice upon expiration as per the regulations of the Dar es Salaam International Trade Fair.';
-        if (config('global.APP_STATUS') == 1) {
+        if (env('APP_STATUS') == 1) {
             $value = advice_notes::leftJoin('companies', 'advice_notes.company_id', '=', 'companies.companyID')
                 ->where('advice_note_id', $id)
                 ->first();
@@ -44,7 +44,7 @@ trait AutomaticActionTraits
             $this->RemoveAdviceNoteFromList($id);
             $this->ClearBadgeAllocated($id);
             #----- SEND NOTIFICATION TO CUSTOMER ----#
-            if (config('global.APP_STATUS') == 1) {
+            if (env('APP_STATUS') == 1) {
                 $company = companies::where('companyID', $invoice->company_id)
                     ->where('companyEmail', '!=', Null)->first();
                 if ($company) {

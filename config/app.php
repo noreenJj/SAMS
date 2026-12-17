@@ -54,7 +54,7 @@ return [
 
     'url' => env('APP_URL', 'https://tradefair.tantrade.go.tz.public'),
 
-    'asset_url' => env('ASSET_URL','https://tradefair.tantrade.go.tz/public'),
+    'asset_url' => env('ASSET_URL'),
     /*g
     |--------------------------------------------------------------------------
     | Application Timezone

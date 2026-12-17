@@ -24,7 +24,7 @@ class PackageGroupController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage PackageGroups', Role::class)) {
+            if ($request->user()->cannot('Manage PackageGroups')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $packageCategories = PackageGroup::get();
@@ -43,7 +43,7 @@ class PackageGroupController extends Controller
     public function edit(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage PackageGroups', Role::class)) {
+            if ($request->user()->cannot('Manage PackageGroups')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $packageCategories = PackageGroup::where('packageGroupId', $id)->get();
@@ -62,7 +62,7 @@ class PackageGroupController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage PackageGroups', Role::class)) {
+        if ($request->user()->cannot('Manage PackageGroups')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([

@@ -15,14 +15,11 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Traits\IntergrationTraits;
 use App\Traits\VistorsTrait;
-use App\Traits\YasMandateTrait;
-use App\Models\Collections\YasTransaction;
 
 class OnlineTicketsController extends Controller
 {
     use IntergrationTraits;
     use VistorsTrait;
-    use YasMandateTrait; // getYasToken(), yasPushBillPay(), makeYasReference()
     /**
      * Display a listing of the resource.
      *
@@ -52,27 +49,6 @@ class OnlineTicketsController extends Controller
             if (session('phoneNumber') == null) {
                 return back()->with('fail', 'Please verify your phone number before booking tickets');
             }
-
-            $validator = Validator::make($request->all(), [
-                'tickets' => 'required|array|min:1',
-                'tickets.*.type' => 'required|exists:vip_ticket_packages,vip_package_id',
-                'tickets.*.quantity' => 'required|integer|min:1',
-                'tickets.*.ticketFor' => 'required|string',
-            ], [
-                'tickets.*.type.required' => 'Please select a ticket type for each row.',
-                'tickets.*.type.exists' => 'The selected ticket type is invalid.',
-                'tickets.*.ticketFor.required' => 'Please enter a name or plate number for each ticket.',
-            ]);
-            if ($validator->fails()) {
-                return back()->withErrors($validator)->withInput()
-                    ->with('fail', $validator->errors()->first());
-            }
-
-            $liveEvent = events::where('event_status', 1)->first();
-            if (!$liveEvent) {
-                return back()->with('fail', 'Ticket sales are not open at the moment. Please try again later.');
-            }
-
             $unpaidTickets = VipTicketBookings::where('phone_number', session('phoneNumber'))
                 ->where('ticket_booked_on', 'LIKE', '%' . date('Y') . '%')
                 ->where('amount_paid', 0)->first();
@@ -81,17 +57,7 @@ class OnlineTicketsController extends Controller
                 session(['unPayedTicket' => $unpaidTickets->ticket_booking_id]);
                 return back()->with('fail', 'You have Pending payment of TZS ' . number_format($unpaidTickets->ticket_amount) . ', Control Number: ' . $unpaidTickets->control_number . ' for the previous booking. Please pay before booking new tickets.');
             }
-            session(['liveEvent' => $liveEvent->event_id]);
-
-            # Payment deadline = event end date, but never in the past
-            # (billing rejects past expire dates with code 112 "Invalid Date/Expire Date").
-            $paymentDeadline = $liveEvent->event_end_date;
-            if (!$paymentDeadline || strtotime($paymentDeadline) < strtotime('today')) {
-                $paymentDeadline = date('Y-m-d', strtotime('+14 days'));
-            } else {
-                $paymentDeadline = date('Y-m-d', strtotime($paymentDeadline));
-            }
-
+            session(['liveEvent' => events::where('event_status', 1)->first()->event_id]);
             $description = array();
             $ticketAmount = 0;
             $requestNo = Str::uuid();
@@ -124,7 +90,7 @@ class OnlineTicketsController extends Controller
                 'email_address' => 'noreply@tantrade.go.tz',
                 'phone_number' => session('phoneNumber'),
                 'total_amount' => $ticketAmount,
-                'payment_deadline' => $paymentDeadline,
+                'payment_deadline' => date('2025-07-13'),
                 'booked_package' => $ticket->vip_package_id,
                 'ticket_amount' => $ticketAmount*$value['quantity'],
                 'currency' => 'TZS',
@@ -136,17 +102,11 @@ class OnlineTicketsController extends Controller
                 'requestId' => $requestNo,
                 'serviceCode' => 'TANTRADE',
                 'bookingEvent' => session('liveEvent'),
-                'sp_customer_no' => config('global.TICKET_SP_CUSTOMER_NO'),
+                'sp_customer_no' => env('TICKET_SP_CUSTOMER_NO'),
             ]);
             $this->OrganizeInvoice($customerId);
             return back()->with('success', 'We have received your request, we will send you control number and payment details to your phone number: ' . session('phoneNumber') . ' shortly.');
         } catch (\Throwable $th) {
-            \Log::error('Online ticket store() failed', [
-                'message' => $th->getMessage(),
-                'file' => $th->getFile(),
-                'line' => $th->getLine(),
-                'phone' => session('phoneNumber'),
-            ]);
             return back()->with('fail', config('Messages.500'));
         }
     }
@@ -157,7 +117,7 @@ class OnlineTicketsController extends Controller
         try {
             $this->Vistors($ip = $request->ip()); // save new vistor
 
-            if (config('global.ONLINE_TICKET_BOOKING') == 0) {
+            if (env('ONLINE_TICKET_BOOKING') == 0) {
                 return back()->with('fail', 'Online Ticket Booking will be opened on 25th June, 2024.');
             }
             if (!session('ticketRequest')) {
@@ -395,7 +355,7 @@ class OnlineTicketsController extends Controller
             $sms_content = 'Verification code is: ' . $code;
             session(['verificationCode' => $code]);
             $datetime = date('Y-m-d H:i:s');
-            if (config('global.APP_STATUS') == 1) {
+            if (env('APP_STATUS') == 1) {
                 $this->Notification($recipients, $sms_content, $datetime);
             }
             session(['page' => 'verifyPhone']);
@@ -427,167 +387,5 @@ class OnlineTicketsController extends Controller
     {
         session(['page' => null]);
         return back()->with('success', 'You can change phone number or resend code now!');
-    }
-
-    /**
-     * Pay an online booking via the YAS (Mixx) USSD push instead of a control
-     * number. Creates the booking + OnlineTicket rows (tagged MIXX-YAS) and
-     * fires the push linked to the booking; the YAS callback then settles the
-     * booking and issues the tickets. Returns JSON for the portal to poll.
-     *
-     * Additive: the control-number / M-Pesa flow in store() is untouched. This
-     * only runs when the customer chooses "Pay with Yas".
-     */
-    public function buyTicketYas(Request $request)
-    {
-        try {
-            if (session('phoneNumber') == null) {
-                return response()->json(['status' => 0, 'message' => 'Please verify your phone number first']);
-            }
-            $phone = session('phoneNumber'); // verified, 255XXXXXXXXX
-
-            // Only YAS/Tigo numbers: whole operator codes 065/067/071/077
-            // (=> 255 65/67/71/77) PLUS finer Yas sub-blocks under another
-            // operator, e.g. 0705 (=> 255705...). Add new Yas blocks to the
-            // 705-style branch as Yas confirms them.
-            if (!preg_match('/^255(?:(?:65|67|71|77)\d{7}|705\d{6})$/', (string) $phone)) {
-                return response()->json(['status' => 0, 'message' => 'This number is not a Yas (Mixx) number. Please use control number / M-Pesa.']);
-            }
-
-            $validator = Validator::make($request->all(), [
-                'tickets' => 'required|array|min:1',
-                'tickets.*.type' => 'required|exists:vip_ticket_packages,vip_package_id',
-                'tickets.*.quantity' => 'required|integer|min:1',
-                'tickets.*.ticketFor' => 'required|string',
-            ]);
-            if ($validator->fails()) {
-                return response()->json(['status' => 0, 'message' => $validator->errors()->first()]);
-            }
-
-            $liveEvent = events::where('event_status', 1)->first();
-            if (!$liveEvent) {
-                return response()->json(['status' => 0, 'message' => 'Ticket sales are not open at the moment.']);
-            }
-            session(['liveEvent' => $liveEvent->event_id]);
-
-            $paymentDeadline = $liveEvent->event_end_date;
-            if (!$paymentDeadline || strtotime($paymentDeadline) < strtotime('today')) {
-                $paymentDeadline = date('Y-m-d', strtotime('+14 days'));
-            } else {
-                $paymentDeadline = date('Y-m-d', strtotime($paymentDeadline));
-            }
-
-            $description = [];
-            $ticketAmount = 0;
-            $requestNo = Str::uuid();
-            $lastTicket = null;
-            $ticketType = 1;
-            foreach ($request['tickets'] as $value) {
-                $ticket = VipTicketPackage::find($value['type']);
-                $lastTicket = $ticket;
-                OnlineTicket::create([
-                    'requestId' => Str::uuid(),
-                    'packageId' => $ticket->vip_package_id,
-                    'requestedBy' => $value['ticketFor'],
-                    'phoneNumber' => $phone,
-                    'requestNo' => $requestNo,
-                    'event' => session('liveEvent'),
-                    'quantity' => $value['quantity'],
-                    'requestStatus' => 1,
-                    'plateNumber' => $value['ticketFor'],
-                ]);
-                $description[] = $ticket->package_discriptions . ' (' . $value['quantity'] . ' @ ' . number_format($ticket->package_cost) . ' TZS)';
-                $ticketAmount += $ticket->package_cost * $value['quantity'];
-                if ($ticket->package_cost > 10000) {
-                    $ticketType = 2;
-                }
-            }
-
-            $customerId = Str::uuid();
-            VipTicketBookings::create([
-                'ticket_booking_id' => $customerId,
-                'customer_name' => 'Online Ticket',
-                'email_address' => 'noreply@tantrade.go.tz',
-                'phone_number' => $phone,
-                'total_amount' => $ticketAmount,
-                'payment_deadline' => $paymentDeadline,
-                'booked_package' => $lastTicket->vip_package_id,
-                'ticket_amount' => $ticketAmount,
-                'currency' => 'TZS',
-                'gfs_code_mapping' => $lastTicket->gfs_code,
-                'ticket_status' => 1,
-                'ticketDescription' => implode(',', $description),
-                'TicketTitle' => 'Online Ticket',
-                'ticketType' => $ticketType,
-                'requestId' => $requestNo,
-                'serviceCode' => 'MIXX-YAS',
-                'bookingEvent' => session('liveEvent'),
-                'sp_customer_no' => config('global.TICKET_SP_CUSTOMER_NO'),
-            ]);
-
-            // Fire the YAS push, linked to this booking. The existing callback
-            // (YasPaymentController::callback) settles the booking + issues tickets.
-            $referenceId = $this->makeYasReference();
-            $txn = YasTransaction::create([
-                'reference_id'    => $referenceId,
-                'booking_id'      => $customerId,
-                'customer_msisdn' => $phone,
-                'biller_msisdn'   => config('yas.biller_msisdn'),
-                'amount'          => $ticketAmount,
-                'currency'        => 'TZS',
-                'remarks'         => 'DITF online ticket',
-                'status'          => YasTransaction::STATUS_PENDING,
-            ]);
-
-            $result = $this->yasPushBillPay($phone, (float) $ticketAmount, $referenceId, 'DITF online ticket');
-
-            $txn->update([
-                'status'           => $result['ok'] ? YasTransaction::STATUS_PUSHED : YasTransaction::STATUS_FAILED,
-                'request_payload'  => ['CustomerMSISDN' => $phone, 'Amount' => $ticketAmount, 'ReferenceID' => $referenceId],
-                'response_payload' => $result['body'],
-                'response_code'    => $result['code'],
-                'error'            => $result['ok'] ? null : ($result['description'] ?? 'Push failed'),
-            ]);
-
-            if (!$result['ok']) {
-                return response()->json([
-                    'status'      => 0,
-                    'message'     => $result['description'] ?: 'Failed to send the Yas prompt. Please try again.',
-                    'referenceId' => $referenceId,
-                ]);
-            }
-
-            return response()->json([
-                'status'      => 1,
-                'message'     => 'Approve the Yas prompt on your phone to receive your ticket.',
-                'referenceId' => $referenceId,
-                'amount'      => $ticketAmount,
-            ]);
-        } catch (\Throwable $th) {
-            \Log::error('Online Yas buyTicket failed', ['message' => $th->getMessage(), 'line' => $th->getLine()]);
-            return response()->json(['status' => 0, 'message' => config('Messages.500')]);
-        }
-    }
-
-    /**
-     * Poll the status of an online YAS payment. Returns the ticket download
-     * link once the callback has settled the booking.
-     */
-    public function yasOnlineStatus(Request $request)
-    {
-        $txn = YasTransaction::where('reference_id', $request['referenceId'])->first();
-        if (!$txn) {
-            return response()->json(['status' => 0, 'paymentStatus' => 'UNKNOWN']);
-        }
-        $download = null;
-        if ($txn->status === YasTransaction::STATUS_SUCCESS && $txn->booking_id) {
-            $download = url('/myTicket/' . $txn->booking_id);
-        }
-        return response()->json([
-            'status'        => 1,
-            'paymentStatus' => $txn->status, // PENDING | PUSHED | SUCCESS | FAILED
-            'description'   => $txn->error ?? ($txn->status === YasTransaction::STATUS_SUCCESS ? 'Payment completed' : null),
-            'download'      => $download,
-        ]);
     }
 }

@@ -42,7 +42,7 @@ class companyController extends Controller
     public function index(Request $request)
     {
 
-        if ($request->user()->cannot('Company Registration', Role::class)) {
+        if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->session()->forget('TSRN');
@@ -64,7 +64,7 @@ class companyController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Company Registration', Role::class)) {
+        if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }
         $countries = Country::get(['country_name', 'country_short_code']);
@@ -82,7 +82,7 @@ class companyController extends Controller
 
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Company Registration', Role::class)) {
+        if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -152,7 +152,7 @@ class companyController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Company Registration', Role::class)) {
+        if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -194,7 +194,7 @@ class companyController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('Company Registration', Role::class)) {
+        if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -246,7 +246,7 @@ class companyController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Company Registration', Role::class)) {
+        if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -300,7 +300,7 @@ class companyController extends Controller
                 $email = strtolower(str_replace(' ', '', $request->company_name . "@gmail.com")); # removing space for email comp
             }
             #Update Billing Too
-            if (config('global.APP_STATUS') == 1) {
+            if (env('APP_STATUS') == 1) {
                 $this->customer_registration_api($company_id, $firstName, $phone_number, $email); # register customer to billing
             }
             #Updating Billing with new information account for this company
@@ -358,7 +358,7 @@ class companyController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Company', Role::class)) {
+        if ($request->user()->cannot('Delete Company')) {
             return back()->with('fail', config('Messages.401'));
         }
         //

@@ -55,34 +55,14 @@
                 </div>
 
                 <div class="col-lg-8 col-12">
-                    <h3>KUHUSU EXPO</h3>
+                    <h3>{{ __('expo.heading_pavilion') }}</h3>
+<p class="text-justify">{{ __('expo.pavilion_intro') }}</p>
+<p class="text-justify"><strong>{{ __('expo.pavilion_theme') }}</strong></p>
+<p class="text-justify">{{ __('expo.pavilion_products') }}</p>
+<p class="text-justify">{{ __('expo.pavilion_sectors') }}</p>
+<p class="text-justify">{{ __('expo.pavilion_contact') }}</p>
                     <p class=" text-justify">
-                        <b>EXPO</b> Ni Maonesho makubwa ya Dunia ambayo yanalenga kuunganisha Dunia pamoja ili kutafuta
-                        ufumbuzi
-                        wa changamoto zinazoikabili dunia (solutions to universal challenges of our time).
-                        Changamoto hizo huainishwa na Kauli mbiu ya <b>EXPO</b> husika na Dunia nzima huungana na
-                        Waandaaji wa
-                        <b>EXPO</b>
-                        kutafuta/kutoa ufumbuzi kwa mfumo wa Maonesho.<br> <b>EXPO</b> hufanyika kwa muda wa Miezi
-                        mitatu (3) hadi sita (6) na huratibiwa na Shirikisho la Maonesho
-                        Duniani (Bureau of International Exposition-BIE)
-                    </p>
-
-
-                    <p>
-                    <h3 class=" text-uppercase">
-                        Kuchagua nchi itakayokuwa mwenyeji wa EXPO
-                    </h3>
-                    </p>
-                    <p class=" text-justify">
-                        Nchi Wanachama wa BIE hupiga kura na kuchagua nchi ambayo itakuwa mwenyeji.
-                        <b>TanTrade</b> hupiga kura kwa niaba ya Jamhuri ya Muungano wa Tanzania kutokana na kuwa
-                        mwanachama wa BIE.<br>
-                        Mwaka 2020 nchi ya Japan ilipata kura nyingi na kutangazwa kuwa mwenyeji wa Expo 2025 Osaka,
-                        Japan.
-                    </p>
-                    <p class=" text-justify">
-                        <b>Tanzania</b> imekuwa ikishiriki katika EXPO toka mwaka 1967
+                        {!! __('expo.about_intro') !!}<br><br>{!! __('expo.about_voting') !!}<br><br>{!! __('expo.about_tanzania') !!}
                         <b>BET/TanTrade</b> imefanikiwa kuratibu ushiriki wa Tanzania katika EXPO mbalimbali:-<br>
                         <div class=" row">
                         <div class=" col-md-3">

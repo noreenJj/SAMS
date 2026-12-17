@@ -8,9 +8,11 @@
 
     <link rel="icon" href="{{ asset('images/nembo.png') }}">
 
+    <!-- Core CSS -->
     <link href="{{ asset('assets/css/bootstrap.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/icons/icomoon/styles.css') }}" rel="stylesheet">
 
+    <!-- Core JS -->
     <script src="{{ asset('assets/js/core/libraries/jquery.min.js') }}"></script>
     <script src="{{ asset('assets/js/core/libraries/bootstrap.min.js') }}"></script>
 
@@ -107,7 +109,7 @@
 <canvas id="networkCanvas"></canvas>
 
 <div class="recovery-wrapper">
-<form action="{{ route('password.email') }}" method="POST" id="recoveryForm" class="recovery-card">
+<form action="{{ route('auth.resertPassword') }}" method="POST" id="recoveryForm" class="recovery-card">
 @csrf
 
 <div class="recovery-header">
@@ -116,7 +118,7 @@
     </div>
     <h4>Password Recovery</h4>
     <p class="text-muted">
-        Enter the <strong>email address</strong> or <strong>phone number</strong> registered on your account. If a match is found, you will answer three verification questions.
+        We will send reset instructions to your email if it exists.
     </p>
 </div>
 
@@ -124,26 +126,24 @@
     <div class="alert alert-danger">{{ Session::get('fail') }}</div>
 @endif
 
-@if (Session::get('status'))
-    <div class="alert alert-info">{{ Session::get('status') }}</div>
+@if (Session::get('success'))
+    <div class="alert alert-success">{{ Session::get('success') }}</div>
 @endif
 
 <div class="form-group form-floating">
-    <input type="text"
-           name="identifier"
-           id="identifierInput"
+    <input type="email"
+           name="email"
            class="form-control required-field"
            placeholder=" "
-           value="{{ old('identifier') }}"
-           required
-           autocomplete="username">
-    <label>Email address or phone number *</label>
-    <span class="text-danger">@error('identifier') {{ $message }} @enderror</span>
+           value="{{ old('email') }}"
+           required>
+    <label>Email Address *</label>
+    <span class="text-danger">@error('email') {{ $message }} @enderror</span>
 </div>
 
 <div class="recovery-actions">
     <button type="submit" id="resetBtn" class="btn btn-primary btn-block" disabled>
-        Continue <i class="icon-arrow-right14"></i>
+        Reset Password <i class="icon-arrow-right14"></i>
     </button>
 
     <a href="{{ route('login') }}" class="btn btn-default btn-block" style="margin-top:10px;">
@@ -155,6 +155,7 @@
 </div>
 
 <script>
+/* ===== NETWORK BACKGROUND ===== */
 const canvas = document.getElementById('networkCanvas');
 const ctx = canvas.getContext('2d');
 let nodes = [];
@@ -177,12 +178,14 @@ for (let i = 0; i < 60; i++) {
 
 function animateNetwork() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
+
     nodes.forEach(n => {
         n.x += n.vx;
         n.y += n.vy;
         if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
         if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
     });
+
     for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
             const dx = nodes[i].x - nodes[j].x;
@@ -201,6 +204,7 @@ function animateNetwork() {
 }
 animateNetwork();
 
+/* ===== FRONTEND VALIDATION (UI ONLY) ===== */
 function validateRecovery() {
     let valid = true;
     $('.required-field').each(function () {
@@ -210,9 +214,11 @@ function validateRecovery() {
 }
 
 $('.required-field').on('input', validateRecovery);
+
 $(document).ready(validateRecovery);
+
 $('#recoveryForm').on('submit', function () {
-    $('#resetBtn').prop('disabled', true).text('Please wait...');
+    $('#resetBtn').prop('disabled', true);
 });
 </script>
 

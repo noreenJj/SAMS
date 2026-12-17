@@ -22,15 +22,13 @@ class IntergrationMappingController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Intergration Mapping',Role::class))
+        if($request->user()->cannot('View Intergration Mapping'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
         $intergrationMapping=Intergration::get();
         return view('settings.IntergrationMapping',compact('intergrationMapping'));
     }
-
-
     /**
      * Store a newly created resource in storage.
      *
@@ -39,7 +37,7 @@ class IntergrationMappingController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Intergration Mapping',Role::class))
+        if($request->user()->cannot('Create Intergration Mapping'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

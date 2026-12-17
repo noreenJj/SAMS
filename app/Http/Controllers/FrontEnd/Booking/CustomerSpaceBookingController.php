@@ -52,6 +52,12 @@ class CustomerSpaceBookingController extends Controller
      */
     public function show(Request $request, $id)
     {
+        // FIX: Validate category exists before processing
+        $category = space_categories::where('category_id', $id)->first();
+        if (!$category) {
+            abort(404, 'Space category not found.');
+        }
+
         $spaceCategories = space_categories::leftJoin('events', 'space_categories.category_event', '=', 'events.event_id')
             ->orderBy('category_name', 'ASC')
             ->where('category_id', '!=', $id)

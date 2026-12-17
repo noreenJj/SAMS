@@ -33,7 +33,7 @@ class myprofileController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Profile', Role::class)) {
+        if ($request->user()->cannot('Manage Profile')) {
             return back()->with('fail', config('Messages.401'));
         }
         $user = User::find(Auth::user()->id);
@@ -69,7 +69,7 @@ class myprofileController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Change My Password', Role::class)) {
+        if ($request->user()->cannot('Change My Password')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -105,7 +105,7 @@ class myprofileController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Change My Password', Role::class)) {
+        if ($request->user()->cannot('Change My Password')) {
             return back()->with('fail', config('Messages.401'));
         }
         $user = User::find(Auth::user()->id);
@@ -124,7 +124,7 @@ class myprofileController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Profile', Role::class)) {
+        if ($request->user()->cannot('Manage Profile')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([

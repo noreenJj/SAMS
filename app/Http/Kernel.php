@@ -24,7 +24,7 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \App\Http\Middleware\XFrameHeadersMiddleware::class, // X-FRAME-OPTIONS HEADER
-        \App\Http\Middleware\NetworkMaintenance::class,
+        // \\App\\Http\\Middleware\\NetworkMaintenance::class, // TEMPORARILY DISABLED
     ];
 
     /**
@@ -41,6 +41,7 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\SetLocale::class,
         ],
 
         'api' => [
@@ -71,10 +72,6 @@ class Kernel extends HttpKernel
         'role' => \Spatie\Permission\Middlewares\RoleMiddleware::class,
         'permission' => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
         'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
-
-        'contract.api' => \App\Http\Middleware\ValidateContractApiKey::class,
-        'contract.ratelimit' => \App\Http\Middleware\ContractApiRateLimiter::class,
-        'contract.signature' => \App\Http\Middleware\ValidateContractSignature::class,
     ];
 
   }

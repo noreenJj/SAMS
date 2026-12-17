@@ -20,7 +20,7 @@ class ProductReportController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Product Reports',Role::class))
+        if($request->user()->cannot('View Product Reports'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -58,7 +58,7 @@ class ProductReportController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Product Reports',Role::class))
+        if($request->user()->cannot('Delete Product Reports'))
         {
             return back()->with('fail',config('Messages.401'));
         }

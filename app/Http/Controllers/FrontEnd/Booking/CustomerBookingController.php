@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\space\pavilions;
 use App\Models\space\booths;
+use App\Models\space\space_categories;
 use App\Models\companies;
 use Illuminate\Support\Facades\Auth;
 use App\Models\exhibition\Product;
@@ -32,7 +33,7 @@ class CustomerBookingController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('Book Space',Role::class))
+        if($request->user()->cannot('Book Space'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -45,10 +46,36 @@ class CustomerBookingController extends Controller
      */
     public function create(Request $request)
     {
-        if($request->user()->cannot('Book Space',Role::class))
+
+        if($request->user()->cannot('Book Space'))
         {
             return back()->with('fail',config('Messages.401'));
         }
+
+        // Validate pavilion
+        $pavilionID = $request->pavilionID ?? $request->input('pavilionID');
+        if (!$pavilionID) {
+            return back()->with('fail', 'No pavilion specified.');
+        }
+
+        $pavilion = pavilions::where('pavilionID', $pavilionID)->first();
+        if (!$pavilion) {
+            abort(404, 'Pavilion not found.');
+        }
+
+        $category = space_categories::where('category_id', $pavilion->pavilionCategory)->first();
+
+        $bookedBoothIds = booked_booths::whereNotNull('userID')->pluck('boothID')->toArray();
+
+        $booths = booths::where('pavilionID', $pavilionID)
+            ->whereNotIn('boothID', $bookedBoothIds)
+            ->orderBy('boothNo', 'ASC')
+            ->get();
+
+        $products = Product::orderBy('product_name', 'ASC')->get();
+
+        return view('FrontEnd.Public_Pages.OnFairBookings.BookBooth',
+            compact('pavilion', 'category', 'booths', 'products'));
     }
 
     /**
@@ -59,12 +86,12 @@ class CustomerBookingController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Book Space',Role::class))
+        if($request->user()->cannot('Book Space'))
         {
             return back()->with('fail',config('Messages.401'));
         }
 
-        $event=session('event_id'); // get event selected
+        $event = session('liveEvent') ?? session('event_id'); // FIX: liveEvent
         $user_id=Auth::user()->user_uuid; // user id
 
 
@@ -72,9 +99,10 @@ class CustomerBookingController extends Controller
         {
             $request->validate(['product'=>'required','booth_name'=>'required']); // validates if products checked
 
-        try {
+                try {
               // this calculates booked space size
         $space_size=0;
+        $boothCounter = count($request->booth_name); // FIX: count booths
         foreach ($request->booth_name as $data) {
            $booths=booths::leftJoin('booth_categories','booths.booth_category','=','booth_categories.booth_category_id')->where('boothID',$data)->get();
             foreach ($booths as $value) {  $space_size=$space_size+$value->boothSize;
@@ -85,7 +113,7 @@ class CustomerBookingController extends Controller
         // end of calculating booked space size
 
         $company_id=Auth::user()->user_uuid; // user uuid is the same as companyID
-        $this->AddMandatoryServices($space_size,$currency,$company_id);  // this methode add all mandatory service to the booked bill
+        $this->AddMandatoryServices($space_size, $currency, $company_id, $event, $boothCounter);  // FIX: args 5  // this methode add all mandatory service to the booked bill
 
         // add booked booth to the booked booths table
             foreach ($request->booth_name as $data) {
@@ -108,7 +136,7 @@ class CustomerBookingController extends Controller
              $this->RegisterExhibitedProducts($company_id,$user_id,$product_name,$event);
          }
          //end product exhibited
-         return back()->with('success','Booth booked Successfully!');
+         return redirect()->route('exhibitor.my-bookings')->with('success','Booth booked Successfully!');
         } catch (\Throwable $th) {
             //throw $th;
             return back()->with('fail','Something went wrong, please contact system adminstrator for your concern'.$th->getMessage());
@@ -148,7 +176,7 @@ class CustomerBookingController extends Controller
                session(['currency'=>$key->type_of_currency]);
                $currency=session('currency');
             }
-            $this->AddMandatoryServices($space_size,$currency,$company_id);
+            $this->AddMandatoryServices($space_size, $currency, $company_id, $event, 1); // FIX: args 5
             // for whole space (pavilion)
         $this->BookWholeSpace($company_id,$user_id,$booked_space,$event);
 
@@ -159,7 +187,7 @@ class CustomerBookingController extends Controller
        //end product exhibited
         // whole pavilion booking
 
-        return back()->with('success','Space booked successfully!');
+        return redirect()->route('exhibitor.my-pavilions')->with('success','Space booked successfully!');
              } catch (\Throwable $th) {
                return back()->with('fail','something went wrong!');
              }
@@ -215,7 +243,7 @@ class CustomerBookingController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('Book Space',Role::class))
+        if($request->user()->cannot('Book Space'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -270,7 +298,7 @@ class CustomerBookingController extends Controller
      */
     public function edit(Request $request,$id)
     {
-        if($request->user()->cannot('Book Space',Role::class))
+        if($request->user()->cannot('Book Space'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -319,7 +347,7 @@ class CustomerBookingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Book Space',Role::class))
+        if($request->user()->cannot('Book Space'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -333,7 +361,7 @@ class CustomerBookingController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Book Space',Role::class))
+        if($request->user()->cannot('Book Space'))
         {
             return back()->with('fail',config('Messages.401'));
         }

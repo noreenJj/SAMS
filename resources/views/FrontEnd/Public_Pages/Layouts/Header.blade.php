@@ -332,7 +332,7 @@
                         <a href="#">Trade Promotion Events <i class="fa fa-angle-down"></i></a>
                         <div class="dropdown">
                             <ul>
-                                <li><a href="{{ route('/') }}">Apply Event Permit</a></li>
+                                <li><a href="{{ route('index') }}">Apply Event Permit</a></li>
                                 <li><a href="{{ route('approved_events') }}">Approved Events</a></li>
                             </ul>
                         </div>
@@ -398,7 +398,7 @@
             <i class="fa fa-angle-down"></i>
         </div>
         <div class="sidebar-submenu">
-            <a href="{{ route('/') }}" class="sidebar-item">Apply Event Permit</a>
+            <a href="{{ route('index') }}" class="sidebar-item">Apply Event Permit</a>
             <a href="{{ route('approved_events') }}" class="sidebar-item">Approved Events</a>
         </div>
 

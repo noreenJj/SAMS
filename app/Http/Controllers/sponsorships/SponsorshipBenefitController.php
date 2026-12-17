@@ -21,7 +21,7 @@ class SponsorshipBenefitController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Manage Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $benefits = SponsorshipBenefit::get();
@@ -40,7 +40,7 @@ class SponsorshipBenefitController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Manage Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [
@@ -71,7 +71,7 @@ class SponsorshipBenefitController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Sponsorship', Role::class)) {
+            if ($request->user()->cannot('Manage Sponsorship')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [

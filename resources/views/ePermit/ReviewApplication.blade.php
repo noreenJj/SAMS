@@ -1,5 +1,5 @@
 <x-app-layout>
-    <title>{{ config('global.MODULE_TWO') }} | Application Review</title>
+    <title>{{ env('MODULE_TWO') }} | Application Review</title>
 
     {{-- page header --}}
     <div class="page-header">

@@ -21,7 +21,7 @@ class ProductsController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Products',Role::class))
+        if($request->user()->cannot('View Products'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -41,7 +41,7 @@ class ProductsController extends Controller
     public function store(Request $request)
     {
         //
-        if($request->user()->cannot('Create Products',Role::class))
+        if($request->user()->cannot('Create Products'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -70,7 +70,7 @@ class ProductsController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Products',Role::class))
+        if($request->user()->cannot('Update Products'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -99,7 +99,7 @@ class ProductsController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Products',Role::class))
+        if($request->user()->cannot('Delete Products'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

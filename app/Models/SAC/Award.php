@@ -11,13 +11,17 @@ class Award extends Model
     use HasFactory;
 
     protected $table = 'awards';
+
     protected $primaryKey = 'award_id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
         'award_id',
         'companyID',
+        'award_category_id',
         'userID',
         'exhibition_year',
         'award_name',
@@ -31,6 +35,7 @@ class Award extends Model
     protected static function boot()
     {
         parent::boot();
+
         static::creating(function ($model) {
             if (empty($model->award_id)) {
                 $model->award_id = (string) Str::uuid();
@@ -38,13 +43,30 @@ class Award extends Model
         });
     }
 
+    public function awardCategory()
+    {
+        return $this->belongsTo(
+            AwardCategory::class,
+            'award_category_id',
+            'award_category_id'
+        );
+    }
+
     public function company()
     {
-        return $this->belongsTo(\App\Models\companies::class, 'companyID', 'companyID');
+        return $this->belongsTo(
+            \App\Models\companies::class,
+            'companyID',
+            'companyID'
+        );
     }
 
     public function user()
     {
-        return $this->belongsTo(\App\Models\User::class, 'userID', 'id');
+        return $this->belongsTo(
+            \App\Models\User::class,
+            'userID',
+            'id'
+        );
     }
 }

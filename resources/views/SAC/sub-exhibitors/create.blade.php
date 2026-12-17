@@ -50,6 +50,10 @@
                     <label>Sub-Exhibitor Name <span class="text-danger">*</span></label>
                     <input type="text" name="company_name" class="form-control" value="{{ old('company_name') }}" placeholder="e.g., ABC Trading Co." required>
                 </div>
+                <div class="form-group">
+                    <label>Location <span class="text-danger">*</span></label>
+                    <input type="text" name="asscompany_location" class="form-control" value="{{ old('asscompany_location') }}" placeholder="e.g., Dar es Salaam" required>
+                </div>
 
                 <div class="row">
                     <div class="col-md-6">

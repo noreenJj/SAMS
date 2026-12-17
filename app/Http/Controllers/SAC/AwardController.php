@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SAC\Award;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\SAC\AwardCategory;
 
 class AwardController extends Controller
 {
@@ -13,6 +14,7 @@ class AwardController extends Controller
     {
         $this->middleware('auth');
     }
+    
 
     /**
      * Display a listing of awards (admin).
@@ -23,7 +25,7 @@ class AwardController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $query = Award::with(['company', 'user']);
+        $query = Award::with(['company', 'user', 'awardCategory']);
 
         if ($request->has('year') && $request->year != '') {
             $query->where('exhibition_year', $request->year);
@@ -37,69 +39,103 @@ class AwardController extends Controller
     /**
      * Show form for creating a new award.
      */
-    public function create()
-    {
-        if (Auth::user()->account_type != 1) {
-            abort(403, 'Unauthorized');
-        }
-
-        $companies = \App\Models\companies::orderBy('companyName', 'ASC')
-            ->where('status', 1)
-            ->get();
-
-        return view('SAC.award.create', compact('companies'));
+   public function create()
+{
+    if (Auth::user()->account_type != 1) {
+        abort(403, 'Unauthorized');
     }
+
+    $companies = \App\Models\companies::orderBy('companyName', 'ASC')
+        ->where('status', 1)
+        ->get();
+
+    $categories = AwardCategory::orderBy('category_name', 'ASC')
+        ->get();
+
+    return view('SAC.award.create', compact(
+        'companies',
+        'categories'
+    ));
+}
 
     /**
      * Store a new award (admin only).
      */
-    public function store(Request $request)
-    {
-        if (Auth::user()->account_type != 1) {
-            abort(403, 'Unauthorized');
+    
+public function store(Request $request)
+{
+    \Log::info('AWARD STORE METHOD REACHED', [
+    'data' => $request->except([
+        'certificate_file',
+        'award_photo',
+        '_token'
+    ])
+]);
+    if (Auth::user()->account_type != 1) {
+        abort(403, 'Unauthorized');
+    }
+
+    $validated = $request->validate([
+        'companyID' => 'required|exists:companies,companyID',
+        'userID' => 'nullable|exists:users,id',
+        'exhibition_year' => 'required',
+        'award_category_id' => 'required|exists:awardcategories,award_category_id',
+        'award_position' => 'nullable|string|max:100',
+        'award_description' => 'nullable|string|max:2000',
+        'certificate_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+        'award_photo' => 'nullable|file|mimes:jpg,jpeg,png|max:5120',
+    ]);
+
+    try {
+        $certificatePath = null;
+        $photoPath = null;
+
+        if ($request->hasFile('certificate_file')) {
+            $certificatePath = $request->file('certificate_file')
+                ->store('awards/certificates/' . date('Y/m'), 'public');
         }
 
-        $request->validate([
-            'companyID' => 'required|exists:companies,companyID',
-            'userID' => 'nullable|exists:users,id',
-            'exhibition_year' => 'required',
-            'award_name' => 'required|string|max:255',
-            'award_position' => 'nullable|string|max:100',
-            'award_description' => 'nullable|string|max:2000',
-            'certificate_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-            'award_photo' => 'nullable|file|mimes:jpg,jpeg,png|max:5120',
+        if ($request->hasFile('award_photo')) {
+            $photoPath = $request->file('award_photo')
+                ->store('awards/photos/' . date('Y/m'), 'public');
+        }
+
+        // Get selected category
+        $category = AwardCategory::findOrFail(
+            $validated['award_category_id']
+        );
+
+        Award::create([
+            'companyID' => $validated['companyID'],
+            'userID' => $validated['userID'] ?? null,
+            'exhibition_year' => $validated['exhibition_year'],
+
+            // Save category ID
+            'award_category_id' => $category->award_category_id,
+
+            // Keep award_name for existing certificate functionality
+            'award_name' => $category->category_name,
+
+            'award_position' => $validated['award_position'] ?? null,
+            'award_description' => $validated['award_description'] ?? null,
+            'certificate_path' => $certificatePath,
+            'award_photo_path' => $photoPath,
+            'created_by' => Auth::user()->id,
         ]);
 
-        try {
-            $certificatePath = null;
-            $photoPath = null;
+        return redirect()
+            ->route('award.index')
+            ->with('success', 'Award created successfully!');
 
-            if ($request->hasFile('certificate_file')) {
-                $certificatePath = $request->file('certificate_file')->store('awards/certificates/' . date('Y/m'), 'public');
-            }
+    } catch (\Throwable $th) {
 
-            if ($request->hasFile('award_photo')) {
-                $photoPath = $request->file('award_photo')->store('awards/photos/' . date('Y/m'), 'public');
-            }
+        \Log::error('Award creation failed: ' . $th->getMessage());
 
-            Award::create([
-                'companyID' => $request->companyID,
-                'userID' => $request->userID,
-                'exhibition_year' => $request->exhibition_year,
-                'award_name' => $request->award_name,
-                'award_position' => $request->award_position,
-                'award_description' => $request->award_description,
-                'certificate_path' => $certificatePath,
-                'award_photo_path' => $photoPath,
-                'created_by' => Auth::user()->id,
-            ]);
-
-            return redirect()->route('award.index')
-                ->with('success', 'Award created successfully!');
-        } catch (\Throwable $th) {
-            return back()->with('fail', 'Error: ' . $th->getMessage())->withInput();
-        }
+        return back()
+            ->with('fail', 'Error: ' . $th->getMessage())
+            ->withInput();
     }
+}
 
     /**
      * Display the specified award.

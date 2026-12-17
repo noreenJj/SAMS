@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SACReportController extends Controller
 {
@@ -113,55 +116,287 @@ class SACReportController extends Controller
     /**
      * 1.1.2.3 — Main and sub-exhibitors
      */
-    public function mainSubExhibitors(Request $request)
-    {
-        if (Auth::user()->account_type != 1) {
-            abort(403, 'Unauthorized');
-        }
+    
 
-        $year = $request->input('year', date('Y'));
 
-        $mainExhibitors = DB::table('companies')
-            ->where(function ($q) {
-                $q->whereNull('associate_company')->orWhere('associate_company', '');
+/**
+ * Get main company IDs with successful (fully paid) bookings
+ * for the selected event.
+ */
+private function bookedMainCompanyIds($eventId)
+{
+    return DB::table('companies as c')
+        ->select('c.companyID')
+        ->where(function ($query) use ($eventId) {
+
+            // Successful booth booking
+            $query->whereExists(function ($subQuery) use ($eventId) {
+                $subQuery->select(DB::raw(1))
+                    ->from('booked_booths as bb')
+                    ->join('advice_notes as an', 'bb.advice_note_id', '=', 'an.advice_note_id')
+                    ->whereColumn('bb.companyID', 'c.companyID')
+                    ->where('bb.exhibition_year', $eventId)
+                    ->where('an.event', $eventId)
+                    ->where('an.advice_note_status', 'APPROVED')
+                    ->whereNotNull('an.balance')
+                    ->whereRaw('CAST(an.balance AS DECIMAL(15,2)) = 0')
+                    ->whereNotExists(function ($cancelQuery) {
+                        $cancelQuery->select(DB::raw(1))
+                            ->from('canceled_advice_notes as can')
+                            ->whereColumn('can.advice_note_id', 'an.advice_note_id');
+                    });
             })
-            ->where('status', 1)
-            ->count();
 
-        $subExhibitors = DB::table('companies')
-            ->whereNotNull('associate_company')
-            ->where('associate_company', '!=', '')
-            ->where('status', 1)
-            ->count();
+            // OR successful pavilion booking
+            ->orWhereExists(function ($subQuery) use ($eventId) {
+                $subQuery->select(DB::raw(1))
+                    ->from('booked_pavilions as bp')
+                    ->join('advice_notes as an', 'bp.advice_note_id', '=', 'an.advice_note_id')
+                    ->whereColumn('bp.companyID', 'c.companyID')
+                    ->where('bp.exhibition_year', $eventId)
+                    ->where('an.event', $eventId)
+                    ->where('an.advice_note_status', 'APPROVED')
+                    ->whereNotNull('an.balance')
+                    ->whereRaw('CAST(an.balance AS DECIMAL(15,2)) = 0')
+                    ->whereNotExists(function ($cancelQuery) {
+                        $cancelQuery->select(DB::raw(1))
+                            ->from('canceled_advice_notes as can')
+                            ->whereColumn('can.advice_note_id', 'an.advice_note_id');
+                    });
+            });
+        });
+}
 
-        $mainList = DB::table('companies')
-            ->where(function ($q) {
-                $q->whereNull('associate_company')->orWhere('associate_company', '');
-            })
-            ->where('status', 1)
-            ->select('companyID', 'companyName', 'region', 'originality')
-            ->limit(100)
-            ->get();
 
-        $subList = DB::table('companies as c')
-            ->leftJoin('companies as p', 'c.associate_company', '=', 'p.companyID')
-            ->whereNotNull('c.associate_company')
-            ->where('c.associate_company', '!=', '')
-            ->where('c.status', 1)
-            ->select(
-                'c.companyID',
-                'c.companyName',
-                'c.associate_company',
-                'p.companyName as main_company_name',
-                'c.region'
-            )
-            ->limit(100)
-            ->get();
+private function mainExhibitorsQuery($eventId)
+{
+    return DB::table('companies')
+        ->whereIn('companyID', $this->bookedMainCompanyIds($eventId))
+        ->where(function ($query) {
+            $query->whereNull('associate_company')
+                  ->orWhere('associate_company', '');
+        })
+        ->where('status', 1)
+        ->select(
+            'companyID',
+            'companyName',
+            'companyPhone',
+            'companyEmail',
+            'companyLocation',
+            'region',
+            'country',
+            'originality'
+        );
+}
 
-        return view('SAC.reports.main-sub-exhibitors', compact(
-            'mainExhibitors', 'subExhibitors', 'mainList', 'subList', 'year'
-        ));
+private function subExhibitorsQuery($eventId)
+{
+    return DB::table('associate_companies as ac')
+        ->join('companies as c', 'ac.company_id', '=', 'c.companyID')
+        ->whereIn('c.companyID', $this->bookedMainCompanyIds($eventId))
+        ->where('c.status', 1)
+        ->select(
+            'ac.ass_company_id',
+            'ac.company_name',
+            'ac.company_phone',
+            'ac.company_email',
+            'ac.asscompany_location',
+            'c.companyID as main_company_id',
+            'c.companyName as main_company_name'
+        );
+}
+
+
+/**
+ * Display Main and Sub-Exhibitors report.
+ */
+public function mainSubExhibitors(Request $request)
+{
+    if (Auth::user()->account_type != 1) {
+        abort(403, 'Unauthorized');
     }
+
+    // Load events for dropdown.
+    $events = DB::table('events')
+        ->orderBy('event_start_date', 'desc')
+        ->get();
+
+    $eventId = $request->input('event_id');
+
+    $mainExhibitors = 0;
+    $subExhibitors = 0;
+
+    $mainList = collect();
+    $subList = collect();
+
+    // Only load report after an event is selected.
+    if ($request->filled('event_id')) {
+
+        $request->validate([
+            'event_id' => 'required|exists:events,event_id',
+        ]);
+
+        $mainQuery = $this->mainExhibitorsQuery($eventId);
+        $subQuery = $this->subExhibitorsQuery($eventId);
+
+        $mainExhibitors = (clone $mainQuery)->count();
+        $subExhibitors = (clone $subQuery)->count();
+
+        $mainList = $mainQuery
+            ->orderBy('companyName')
+            ->get();
+
+        $subList = $subQuery
+            ->orderBy('c.companyName')
+            ->orderBy('ac.company_name')
+            ->get();
+    }
+
+    $selectedEvent = $events->firstWhere('event_id', $eventId);
+
+    return view('SAC.reports.main-sub-exhibitors', compact(
+        'events',
+        'eventId',
+        'selectedEvent',
+        'mainExhibitors',
+        'subExhibitors',
+        'mainList',
+        'subList'
+    ));
+}
+
+/**
+ * Export Main Exhibitors to Excel.
+ */
+public function exportMainExhibitors(Request $request)
+{
+    if (Auth::user()->account_type != 1) {
+        abort(403, 'Unauthorized');
+    }
+
+    $request->validate([
+        'event_id' => 'required|exists:events,event_id',
+    ]);
+
+    $eventId = $request->event_id;
+
+    $mainList = $this->mainExhibitorsQuery($eventId)
+        ->orderBy('companyName')
+        ->get();
+
+    $spreadsheet = new Spreadsheet();
+    $sheet = $spreadsheet->getActiveSheet();
+
+    $sheet->setTitle('Main Exhibitors');
+
+    $sheet->fromArray([
+        [
+            '#',
+            'Company Name',
+            'Phone',
+            'Email',
+            'Location',
+            'Region',
+            'Country',
+            'Originality'
+        ]
+    ], null, 'A1');
+
+    $row = 2;
+
+    foreach ($mainList as $index => $item) {
+        $sheet->fromArray([
+            $index + 1,
+            $item->companyName,
+            $item->companyPhone,
+            $item->companyEmail,
+            $item->companyLocation,
+            $item->region,
+            $item->country,
+            $item->originality
+        ], null, 'A' . $row);
+
+        $row++;
+    }
+
+    foreach (range('A', 'H') as $column) {
+        $sheet->getColumnDimension($column)->setAutoSize(true);
+    }
+
+    $sheet->getStyle('A1:H1')->getFont()->setBold(true);
+
+    return response()->streamDownload(function () use ($spreadsheet) {
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+        $spreadsheet->disconnectWorksheets();
+    }, 'main-exhibitors-' . date('Y-m-d') . '.xlsx');
+}
+
+/**
+ * Export Sub-Exhibitors to Excel.
+ */
+public function exportSubExhibitors(Request $request)
+{
+    if (Auth::user()->account_type != 1) {
+        abort(403, 'Unauthorized');
+    }
+
+    $request->validate([
+        'event_id' => 'required|exists:events,event_id',
+    ]);
+
+    $eventId = $request->event_id;
+
+    $subList = $this->subExhibitorsQuery($eventId)
+        ->orderBy('c.companyName')
+        ->orderBy('ac.company_name')
+        ->get();
+
+    $spreadsheet = new Spreadsheet();
+    $sheet = $spreadsheet->getActiveSheet();
+
+    $sheet->setTitle('Sub-Exhibitors');
+
+    $sheet->fromArray([
+        [
+            '#',
+            'Sub-Exhibitor Name',
+            'Phone',
+            'Email',
+            'Location',
+            'Main Company'
+        ]
+    ], null, 'A1');
+
+    $row = 2;
+
+    foreach ($subList as $index => $item) {
+        $sheet->fromArray([
+            $index + 1,
+            $item->company_name,
+            $item->company_phone,
+            $item->company_email,
+            $item->asscompany_location,
+            $item->main_company_name
+        ], null, 'A' . $row);
+
+        $row++;
+    }
+
+    foreach (range('A', 'F') as $column) {
+        $sheet->getColumnDimension($column)->setAutoSize(true);
+    }
+
+    $sheet->getStyle('A1:F1')->getFont()->setBold(true);
+
+    return response()->streamDownload(function () use ($spreadsheet) {
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+        $spreadsheet->disconnectWorksheets();
+    }, 'sub-exhibitors-' . date('Y-m-d') . '.xlsx');
+}
+
+ //=====================end of main and sub-exhibitors report functions=====================
 
     /**
      * 1.1.2.1 — Registered spaces (indoor/outdoor)

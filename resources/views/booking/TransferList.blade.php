@@ -51,6 +51,7 @@
                                 <tr>
                                     <th class=" text-bold">#</th>
                                     <th class=" text-bold">Company Name</th>
+                                    <th class=" text-bold">Moved From</th>
                                     <th class=" text-bold">Transfered To</th>
                                     <th class=" text-center text-bold">Transfer Status</th>
                                     <th class=" text-center text-bold"> Transfer reansons</th>
@@ -63,7 +64,8 @@
                                     <tr>
                                         <td>{{ $key + 1 }}</td>
                                         <td>{{ $item->companyName }}</td>
-                                        <td>{{ $item->boothNo }}</td>
+                                        <td>{{ $item->oldSpace }}</td>
+                                        <td>{{ $item->newSpace }}</td>
                                         <td class=" text-center">
                                             <b>{{ $item->transferStatus }}</b>
                                         </td>
@@ -79,7 +81,7 @@
                                             @if ($item->transferStatus == 'UNDER_REVIEW')
                                                 @if ($item->transferredBy != Auth::user()->user_uuid)
                                                     <a data-toggle="modal" data-target="#approve{{ $item->bookingID }}"
-                                                        class=" btn btn-primary">Approve Transfer</a>
+                                                        class=" btn btn-primary">Review Transfer</a>
                                                 @else
                                                     <span class="label label-warning">Transfer Under Review</span>
                                                 @endif
@@ -98,7 +100,7 @@
                                                 <div class="modal-header bg-primary">
                                                     <button type="button" class="close"
                                                         data-dismiss="modal">&times;</button>
-                                                    <h5 class="modal-title">APPROVE TRANSFER</h5>
+                                                    <h5 class="modal-title">REVIEW TRANSFER: {{ $item->oldSpace }} TO {{ $item->newSpace }}</h5>
                                                 </div>
                                                 <div class="modal-body">
                                                     <form
@@ -114,12 +116,18 @@
                                                                 {{ $item->transferReasons }}
                                                             </p>
                                                         </div>
+                                                        @if ($item->extraNote ?? false)
+                                                            <div class=" form-group col-md-12">
+                                                                <p class=" text-bold text-warning">{{ $item->extraNote }}</p>
+                                                            </div>
+                                                        @endif
                                                         <div class=" form-group col-md-12">
                                                             <label> Select your Decision <i
                                                                     class=" text-danger">*</i></label>
-                                                            <select name="transferStatus" class=" form-control">
+                                                            <select name="transferStatus" class=" form-control" required>
                                                                 <option value="">Select Decision . . . .</option>
-                                                                <option value="APPROVED">APPROVED</option>
+                                                                <option value="APPROVED">APPROVED: keep the exhibitor in the new space</option>
+                                                                <option value="REJECTED">REJECTED: move the exhibitor back to the original space</option>
                                                             </select>
                                                         </div>
 
@@ -127,8 +135,7 @@
                                                         <div class=" text-right">
                                                             <button type="button" data-dismiss="modal"
                                                                 class=" btn btn-secondary">Close</button>
-                                                            <button type="submit" class="btn btn-success ml-20">Approve
-                                                                Transfer</button>
+                                                            <button type="submit" class="btn btn-success ml-20">Save Decision</button>
                                                         </div>
                                                     </form>
                                                 </div>

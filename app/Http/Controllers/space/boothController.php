@@ -243,7 +243,7 @@ class boothController extends Controller
                 return back()->with('fail', config('Messages.401'));
             }
             $booth = booths::find($id);
-            if (booked_pavilions::where('pavilionID', $id)->exists()) {
+            if (booked_pavilions::withReleased()->where('pavilionID', $id)->exists()) {
                 $booth->update([
                     'bookingStatus' => 'SUNSPENDED'
                 ]);

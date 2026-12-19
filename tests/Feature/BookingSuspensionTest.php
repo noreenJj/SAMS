@@ -9,6 +9,7 @@ use App\Models\settings\events;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -476,5 +477,92 @@ class BookingSuspensionTest extends TestCase
     public function test_a_customer_cannot_download_the_export()
     {
         $this->as($this->customer)->get(route('space_occupancy.export'))->assertSessionHas('fail', config('Messages.401'));
+    }
+
+    private function report(string $route, array $query = [])
+    {
+        return $this->as($this->second)->get(route($route, $query));
+    }
+
+    private function reportRows($response): array
+    {
+        return $response->viewData('rows')->all();
+    }
+
+    public function test_the_suspended_report_shows_each_hold_and_its_outcome()
+    {
+        $this->hold();
+        $rows = $this->reportRows($this->report('booking_reports.suspended')->assertOk());
+        $row = collect($rows)->firstWhere(6, 'SAC/TEST/001');
+
+        $this->assertNotNull($row);
+        $this->assertSame('Still on hold', $row[9]);
+
+        $this->release();
+        $row = collect($this->reportRows($this->report('booking_reports.suspended')))->firstWhere(6, 'SAC/TEST/001');
+        $this->assertSame('Released', $row[9]);
+        $this->assertSame(trim($this->second->first_name.' '.$this->second->last_name), $row[11]);
+    }
+
+    public function test_the_suspended_report_filters_by_event_and_date()
+    {
+        $this->hold();
+        $other = \App\Models\settings\events::where('event_id', '!=', $this->booking->exhibition_year)->value('event_id');
+
+        $this->assertNotNull(collect($this->reportRows($this->report('booking_reports.suspended', ['event' => 'all'])))->firstWhere(6, 'SAC/TEST/001'));
+        $this->assertNull(collect($this->reportRows($this->report('booking_reports.suspended', ['event' => $other])))->firstWhere(6, 'SAC/TEST/001'));
+        $this->assertNull(collect($this->reportRows($this->report('booking_reports.suspended', ['from' => now()->addDay()->toDateString()])))->firstWhere(6, 'SAC/TEST/001'));
+        $this->assertNotNull(collect($this->reportRows($this->report('booking_reports.suspended', ['from' => now()->toDateString(), 'to' => now()->toDateString()])))->firstWhere(6, 'SAC/TEST/001'));
+    }
+
+    public function test_the_relocated_report_shows_each_move_with_its_decision()
+    {
+        $from = $this->booking->pavilionID;
+        $to = $this->freeSpace();
+        $names = $this->controllerCall('spacePrice', $to)['label'];
+
+        $this->transfer($to);
+        $this->decide('APPROVED');
+
+        $row = collect($this->reportRows($this->report('booking_reports.relocated')))->first(function ($row) {
+            return $row[6] === 'Test move';
+        });
+        $this->assertNotNull($row);
+        $this->assertStringContainsString($names, $row[5]);
+        $this->assertNotSame('', $row[4]);
+        $this->assertSame('Approved', $row[8]);
+        $this->assertSame('Full history', $row[11]);
+    }
+
+    public function test_the_relocated_report_includes_older_transfers()
+    {
+        $older = booked_pavilions::where('exhibition_year', $this->booking->exhibition_year)->whereNotNull('oldPavilionId')->count();
+        if (! $older) {
+            $this->markTestSkipped('No older transfers in this event.');
+        }
+
+        $rows = collect($this->reportRows($this->report('booking_reports.relocated')));
+
+        $this->assertGreaterThanOrEqual($older, $rows->filter(function ($row) {
+            return Str::startsWith($row[11], 'Older transfer');
+        })->count());
+    }
+
+    public function test_the_reports_download_as_excel_with_the_same_rows()
+    {
+        $this->hold();
+        $shown = count($this->reportRows($this->report('booking_reports.suspended', ['event' => 'all'])));
+
+        $response = $this->report('booking_reports.suspended', ['event' => 'all', 'export' => 1])->assertOk();
+        $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($response->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray();
+
+        $this->assertSame('Held on', $sheet[0][0]);
+        $this->assertCount($shown + 1, $sheet);
+    }
+
+    public function test_a_customer_cannot_open_the_reports()
+    {
+        $this->as($this->customer)->get(route('booking_reports.suspended'))->assertSessionHas('fail', config('Messages.401'));
+        $this->as($this->customer)->get(route('booking_reports.relocated'))->assertSessionHas('fail', config('Messages.401'));
     }
 }

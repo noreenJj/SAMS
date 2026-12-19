@@ -1,5 +1,6 @@
 <?php
 use App\Http\Controllers\booking\bookingController;
+use App\Http\Controllers\booking\BookingReportsController;
 use App\Http\Controllers\booking\BookingSuspensionController;
 use App\Http\Controllers\booking\BookingTransferController;
 use App\Http\Controllers\booking\eventBookingController;
@@ -16,6 +17,8 @@ Route::prefix('spaceAllocation')->middleware('auth')->group(function() {
     Route::resource('booking_transfer',BookingTransferController::class);
     Route::get('space_occupancy',[SpaceOccupancyController::class,'index'])->name('space_occupancy');
     Route::get('space_occupancy/export',[SpaceOccupancyController::class,'export'])->name('space_occupancy.export');
+    Route::get('booking_reports/suspended',[BookingReportsController::class,'suspended'])->name('booking_reports.suspended');
+    Route::get('booking_reports/relocated',[BookingReportsController::class,'relocated'])->name('booking_reports.relocated');
     Route::post('booking/{bookingId}/hold',[BookingSuspensionController::class,'hold'])->name('booking.hold');
     Route::post('booking/{bookingId}/reinstate',[BookingSuspensionController::class,'reinstate'])->name('booking.reinstate');
     Route::post('booking/{bookingId}/release',[BookingSuspensionController::class,'release'])->name('booking.release');

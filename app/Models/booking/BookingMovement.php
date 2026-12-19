@@ -30,6 +30,7 @@ class BookingMovement extends Model
     protected $primaryKey = 'movement_id';
     public $incrementing = false;
     protected $keyType = 'string';
+    protected $casts = ['created_at' => 'datetime'];
     protected $fillable = [
         'movement_id', 'booking_id', 'action', 'from_status', 'to_status', 'from_space', 'to_space', 'space_fee_covered', 'currency', 'extra_amount', 'extra_invoice_id', 'reason_type',
         'reason', 'reference', 'done_by',

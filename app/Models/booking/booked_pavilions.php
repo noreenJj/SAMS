@@ -5,10 +5,16 @@ namespace App\Models\booking;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class booked_pavilions extends Model
+class booked_pavilions extends Model implements Auditable
 {
+    use \OwenIt\Auditing\Auditable;
     use HasFactory;
+
+    public const ACTIVE = 'ACTIVE';
+    public const ON_HOLD = 'ON_HOLD';
+    public const RELEASED = 'RELEASED';
 
     protected $table = 'booked_pavilions';
     protected $primaryKey = 'bookingID';
@@ -23,39 +29,12 @@ class booked_pavilions extends Model
         'pavilionID',
         'exhibition_year',
         'advice_note_id',
+        'booking_status',
         'transferStatus',
         'oldPavilionId',
         'transferredBy',
         'transferApprovedBy',
         'transferReasons',
-    ];
-
-    public function company()
-    {
-        return $this->belongsTo(\App\Models\companies::class, 'companyID', 'companyID');
-    }
-
-    public function user()
-    {
-        return $this->belongsTo(\App\Models\User::class, 'userID', 'id');
-    }
-
-    public function pavilion()
-    {
-        return $this->belongsTo(\App\Models\space\pavilions::class, 'pavilionID', 'pavilionID');
-    }
-}
-    public const ACTIVE = 'ACTIVE';
-    public const ON_HOLD = 'ON_HOLD';
-    public const RELEASED = 'RELEASED';
-
-    public $timestamps=false;
-    protected $primaryKey='bookingID';
-    public $incrementing=false;
-    protected $keyType='string';
-    public $fillable=[
-        'bookingID','companyID','userID','pavilionID','booking_status','exhibition_year','advice_note_id'
-        ,'transferStatus','oldPavilionId','transferredBy','transferApprovedBy','transferReasons'
     ];
 
     /**
@@ -72,5 +51,20 @@ class booked_pavilions extends Model
     public function scopeWithReleased($query)
     {
         return $query->withoutGlobalScope('notReleased');
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(\App\Models\companies::class, 'companyID', 'companyID');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'userID', 'id');
+    }
+
+    public function pavilion()
+    {
+        return $this->belongsTo(\App\Models\space\pavilions::class, 'pavilionID', 'pavilionID');
     }
 }

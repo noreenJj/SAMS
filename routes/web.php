@@ -72,6 +72,7 @@ Route::patch(
 )->name('additional_services.verify_cost');
 
 require __DIR__.'/SAC.php';
+require __DIR__.'/ContractSigning.php';
 
 require __DIR__.'/ExhibitorSelfService.php';
 

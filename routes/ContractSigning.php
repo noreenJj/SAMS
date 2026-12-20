@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ContractSigningController;
+use App\Http\Controllers\ContractsManagementController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,6 +10,11 @@ use Illuminate\Support\Facades\Route;
 | All routes need a SAMS login; the controller checks who may open which contract.
 */
 Route::middleware('auth')->group(function () {
+    // Contracts Management (admin list, needs the view-contracts permission).
+    Route::get('contracts-management', [ContractsManagementController::class, 'index'])->name('contracts.index');
+    // Old address of the signing app, kept so existing links still work.
+    Route::get('contract_signing', fn () => redirect()->route('contract.signing', request()->query()));
+
     Route::get('contract-signing', [ContractSigningController::class, 'open'])->name('contract.signing');
     Route::get('my-contract', [ContractSigningController::class, 'myContract'])->name('contracts.my-contract');
 

@@ -259,4 +259,26 @@ class ContractSigningTest extends TestCase
 
         $this->status()->assertJsonPath('organiser.name', '')->assertJsonPath('organiser.signature_url', '');
     }
+
+    public function test_contracts_management_lists_signed_contracts_for_admins_only()
+    {
+        $this->invoice(1000000, 1000000);
+        $this->sign('exhibitor')->assertOk();
+
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        if (!$this->admin->can('view-contracts')) {
+            $this->admin->givePermissionTo('view-contracts');
+            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        }
+
+        $this->as($this->admin)->get('/contracts-management')->assertOk()
+            ->assertSee('Contract Test Ltd')
+            ->assertSee($this->company->registrationID);
+
+        // All staff (account_type 1) pass SAMS's gates; external accounts need the permission.
+        $external = User::where('account_type', 2)->get()->first(fn ($u) => !$u->hasPermissionTo('view-contracts'));
+        if ($external) {
+            $this->as($external)->get('/contracts-management')->assertForbidden();
+        }
+    }
 }

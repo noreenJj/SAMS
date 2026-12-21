@@ -390,7 +390,7 @@ class _MarkedPage extends StatelessWidget {
               // anything longer shrinks to fit.
               TextMark(maxWidth: final max?) => Positioned(
                   left: m.x * k,
-                  top: m.y * k - size * 0.72 - size * _lineGap,
+                  top: m.y * k - size * 0.64 - size * _lineGap,
                   width: max * k,
                   height: size * (1.2 + _lineGap),
                   child: FittedBox(
@@ -428,8 +428,7 @@ Widget _markText(TextMark m, double size, {bool wrap = false}) => Text(m.text,
     maxLines: wrap ? null : 1,
     softWrap: wrap,
     style: TextStyle(
-      fontFamily: 'Arial',
-      fontFamilyFallback: const ['Helvetica', 'Liberation Sans', 'sans-serif'],
+      fontFamily: 'Arimo', // bundled; same metrics as the Arial in the scan
       fontSize: size,
       height: wrap ? _lineGap : 1.0,
       fontWeight: m.bold ? FontWeight.bold : FontWeight.normal,

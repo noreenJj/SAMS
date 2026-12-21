@@ -20,8 +20,8 @@ Future<Uint8List> buildContractPdf(ContractStatus status, ContractApi api) async
   final images = <String, Uint8List?>{
     for (final m in marks.expand((x) => x).whereType<SignatureMark>()) m.url: await api.image(m.url),
   };
-  final bold = pw.Font.helveticaBold();
-  final regular = pw.Font.helvetica();
+  final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/Arimo-Bold.ttf'));
+  final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/Arimo-Regular.ttf'));
 
   for (var i = 0; i < pages.length; i++) {
     final bytes = (await rootBundle.load(pages[i])).buffer.asUint8List();
@@ -59,7 +59,7 @@ pw.Widget? _mark(PageMark m, Map<String, Uint8List?> images, pw.Font regular, pw
       const gap = 1.3;
       return pw.Positioned(
         left: m.x * _pxToPt,
-        top: m.y * _pxToPt - size * 0.72 - size * gap,
+        top: m.y * _pxToPt - size * 0.64 - size * gap,
         child: pw.SizedBox(
           width: max * _pxToPt,
           height: size * (1.2 + gap),

@@ -27,3 +27,11 @@ flutter:
   assets:
     - assets/contract/
     - assets/images/
+  # Arimo (Apache 2.0): Arial's letter shapes and widths, for text written
+  # onto the scanned contract pages.
+  fonts:
+    - family: Arimo
+      fonts:
+        - asset: assets/fonts/Arimo-Regular.ttf
+        - asset: assets/fonts/Arimo-Bold.ttf
+          weight: 700

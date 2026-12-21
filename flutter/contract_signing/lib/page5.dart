@@ -27,9 +27,12 @@ sealed class PageMark {
 }
 
 class TextMark extends PageMark {
-  const TextMark(super.x, super.y, this.text, {this.bold = false});
+  const TextMark(super.x, super.y, this.text, {this.bold = false, this.maxWidth});
   final String text;
   final bool bold;
+
+  /// When set, the text shrinks (never grows) to fit this width.
+  final double? maxWidth;
 }
 
 class SignatureMark extends PageMark {
@@ -41,6 +44,20 @@ class SignatureMark extends PageMark {
 
 /// Font size of the printed contract text, in preview pixels.
 const page5FontSize = 31.0;
+
+/// Page 1: the exhibitor's name goes in the blank line between "AND" and
+/// "(hereinafter called "PARTICIPANT/EXHIBITOR")". Long names shrink to fit.
+List<PageMark> page1Marks(ContractStatus status) => [
+      if (status.company.name.trim().isNotEmpty)
+        TextMark(197, 1137, status.company.name.trim().toUpperCase(), bold: true, maxWidth: 780),
+    ];
+
+/// Marks for page [number] (1-based) of this contract.
+List<PageMark> marksForPage(ContractStatus status, int number) => switch (number) {
+      1 => page1Marks(status),
+      5 => page5Marks(status),
+      _ => const [],
+    };
 
 /// What gets written onto page 5 for this contract.
 List<PageMark> page5Marks(ContractStatus status) {

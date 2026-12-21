@@ -15,14 +15,14 @@ const _pxToPt = 595.28 / page5Width; // A4 width in points / preview width
 Future<Uint8List> buildContractPdf(ContractStatus status, ContractApi api) async {
   final doc = pw.Document(title: 'DITF Contract ${status.registrationId}', author: 'TanTrade');
 
-  final marks = page5Marks(status);
+  final pages = contractPagesFor(status);
+  final marks = [for (var i = 0; i < pages.length; i++) marksForPage(status, i + 1)];
   final images = <String, Uint8List?>{
-    for (final m in marks.whereType<SignatureMark>()) m.url: await api.image(m.url),
+    for (final m in marks.expand((x) => x).whereType<SignatureMark>()) m.url: await api.image(m.url),
   };
   final bold = pw.Font.helveticaBold();
   final regular = pw.Font.helvetica();
 
-  final pages = contractPagesFor(status);
   for (var i = 0; i < pages.length; i++) {
     final bytes = (await rootBundle.load(pages[i])).buffer.asUint8List();
     final isLast = i == pages.length - 1;
@@ -31,8 +31,7 @@ Future<Uint8List> buildContractPdf(ContractStatus status, ContractApi api) async
       margin: pw.EdgeInsets.zero,
       build: (_) => pw.Stack(children: [
         pw.Positioned.fill(child: pw.Image(pw.MemoryImage(bytes), fit: pw.BoxFit.fill)),
-        if (isLast)
-          for (final m in marks) ?_mark(m, images, regular, bold),
+        for (final m in marks[i]) ?_mark(m, images, regular, bold),
         if (isLast)
           pw.Positioned(
             left: 72,
@@ -55,6 +54,26 @@ Future<Uint8List> buildContractPdf(ContractStatus status, ContractApi api) async
 pw.Widget? _mark(PageMark m, Map<String, Uint8List?> images, pw.Font regular, pw.Font bold) {
   const size = page5FontSize * _pxToPt;
   switch (m) {
+    case TextMark(maxWidth: final max?):
+      // Same rule as on screen: up to two lines at full size, then shrink.
+      const gap = 1.3;
+      return pw.Positioned(
+        left: m.x * _pxToPt,
+        top: m.y * _pxToPt - size * 0.72 - size * gap,
+        child: pw.SizedBox(
+          width: max * _pxToPt,
+          height: size * (1.2 + gap),
+          child: pw.FittedBox(
+            fit: pw.BoxFit.scaleDown,
+            alignment: pw.Alignment.bottomLeft,
+            child: pw.SizedBox(
+              width: max * _pxToPt,
+              child: pw.Text(m.text,
+                  style: pw.TextStyle(font: m.bold ? bold : regular, fontSize: size, lineSpacing: size * (gap - 1))),
+            ),
+          ),
+        ),
+      );
     case TextMark():
       return pw.Positioned(
         left: m.x * _pxToPt,

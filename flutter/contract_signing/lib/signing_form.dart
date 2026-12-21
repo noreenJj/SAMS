@@ -44,7 +44,7 @@ class _SigningFormState extends State<SigningForm> {
   final _address = TextEditingController();
   final _pad = SignatureController(
     penStrokeWidth: 2.5,
-    penColor: Colors.black,
+    penColor: const Color(0xFF1F35C9), // ballpoint blue, as on the paper contracts
     exportBackgroundColor: Colors.transparent,
   );
 

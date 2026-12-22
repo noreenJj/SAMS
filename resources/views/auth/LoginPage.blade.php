@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Sign In | {{ env('APP_NAME', 'SAMS') }} â€” TANTRADE</title>
+    <title>Sign In | {{ env('APP_NAME', 'SAMS') }} - TANTRADE</title>
     
     <link rel="icon" href="{{ asset('images/tantrade-logo-v2.jpg') . '?v=20261110185250' }}">
     
@@ -345,7 +345,7 @@
     {{-- Left Panel â€” Branding --}}
     <div class="login-branding">
         <div class="brand-logo">
-            <img src="{{ asset('images/tantrade-logo-v2.jpg') . '?v=20261110185250' }}" alt="TANTRADE â€” SAMS Trade Fair" class="logo-img">
+            <img src="{{ asset('images/tantrade-logo-v2.jpg') . '?v=20261110185250' }}" alt="TANTRADE SAMS Trade Fair" class="logo-img">
         </div>
 
         <div class="brand-hero">
@@ -434,11 +434,11 @@
                     <input type="password" 
                            id="password" 
                            name="password" 
-                           placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                           placeholder="{{ __('auth.password_placeholder') }}"
                            required
                            autocomplete="current-password">
                     <i class="bi bi-lock input-icon"></i>
-                    <button type="button" class="toggle-password" onclick="toggle{{ __('auth.password') }}()" tabindex="-1">
+                    <button type="button" class="toggle-password" onclick="togglePassword()" tabindex="-1">
                         <i class="bi bi-eye" id="toggleIcon"></i>
                     </button>
                 </div>
@@ -475,13 +475,13 @@
 
         {{-- Footer --}}
         <div class="login-footer">
-            Â© 2022 â€” {{ date('Y') }} <strong>{{ __('auth.copyright') }}</strong>
+            &copy; 2022 - {{ date('Y') }} <strong>{{ __('auth.copyright') }}</strong>
         </div>
     </div>
 </div>
 
 <script>
-    function toggle{{ __('auth.password') }}() {
+    function togglePassword() {
         const input = document.getElementById('password');
         const icon = document.getElementById('toggleIcon');
         if (input.type === 'password') {

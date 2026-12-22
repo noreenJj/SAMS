@@ -6,6 +6,7 @@ return [
     'email'                => 'Email Address',
     'email_placeholder'    => 'name@company.co.tz',
     'password'             => 'Password',
+    'password_placeholder' => '••••••••',
     'remember_me'          => 'Remember me',
     'forgot_password'      => 'Forgot password?',
     'sign_in_button'       => 'Sign In',

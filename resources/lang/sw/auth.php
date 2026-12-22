@@ -6,6 +6,7 @@ return [
     'email'                => 'Barua Pepe',
     'email_placeholder'    => 'jina@kampuni.co.tz',
     'password'             => 'Neno la Siri',
+    'password_placeholder' => '••••••••',
     'remember_me'          => 'Nikumbuke',
     'forgot_password'      => 'Umesahau neno la siri?',
     'sign_in_button'       => 'Ingia',

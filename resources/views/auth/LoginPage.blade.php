@@ -152,6 +152,29 @@
             display: flex; flex-direction: column; justify-content: center;
             background: #fff;
         }
+
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            align-self: flex-start;
+            margin-bottom: 20px;
+            padding: 8px 14px;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-home:hover {
+            border-color: var(--navy);
+            background: var(--gray-50);
+            color: var(--navy);
+            text-decoration: none;
+        }
         
         .login-form-header { margin-bottom: 32px; }
         
@@ -366,19 +389,15 @@
                 <div class="feature-icon"><i class="bi bi-check-lg"></i></div>
                 <span>{{ __('auth.feature_maps') }}</span>
             </div>
-            <div class="feature-item">
-                <div class="feature-icon"><i class="bi bi-check-lg"></i></div>
-                <span>{{ __('auth.feature_b2b') }}</span>
-            </div>
         </div>
     </div>
 
     {{-- Right Panel â€” Form --}}
     <div class="login-form-panel">
-        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
-            @include('partials.language-switcher')
-        </div>
-
+        <a href="{{ route('index') }}" class="btn-home">
+            <i class="bi bi-house-door"></i>
+            {{ __('common.back_to_home') }}
+        </a>
         <div class="login-form-header">
             <div class="welcome-text">{{ __('auth.welcome_back') }}</div>
             <h2>{{ __('auth.sign_in_title') }}</h2>

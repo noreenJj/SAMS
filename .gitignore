@@ -1,0 +1,64 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+auth.json
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Dependencies and generated frontend builds
+/vendor/
+node_modules/
+/public/hot
+/public/mix-manifest.json
+/public/build/
+/public/css/app.css
+/public/flutter/contract-signing/
+
+# Laravel runtime files (keep directory placeholders)
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/public/storage
+*.log
+
+# Uploaded documents, signatures and generated PDFs
+#/public/AuthorizersSignature/
+/public/contracts/
+/public/awards/
+/public/certificates/
+/public/ePermitFiles/
+/public/images/Invoice _ hPanel.pdf
+
+# Local databases and exports
+*.sqlite
+*.sqlite3
+/*.sql
+*.sql.gz
+*.sql.zip
+*.dump
+*.bak
+
+# Test results, editor settings and OS metadata
+.phpunit.result.cache
+.phpunit.cache/
+/coverage/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+

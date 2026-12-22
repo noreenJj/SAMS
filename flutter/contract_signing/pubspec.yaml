@@ -1,0 +1,37 @@
+name: contract_signing_tantrade
+description: "TanTrade DITF exhibitor contract signing (Flutter web)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.7.0
+  pdf: ^3.14.0
+  printing: ^5.16.0
+  qr_flutter: ^4.1.0
+  shared_preferences: ^2.5.6
+  signature: ^6.4.0
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/contract/
+    - assets/images/
+  # Arimo (Apache 2.0): Arial's letter shapes and widths, for text written
+  # onto the scanned contract pages.
+  fonts:
+    - family: Arimo
+      fonts:
+        - asset: assets/fonts/Arimo-Regular.ttf
+        - asset: assets/fonts/Arimo-Bold.ttf
+          weight: 700

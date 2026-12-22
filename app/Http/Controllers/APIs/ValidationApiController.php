@@ -1,0 +1,450 @@
+<?php
+
+namespace App\Http\Controllers\APIs;
+
+use App\Http\Controllers\Controller;
+use App\Models\ExhibitionBadges\CompanyMember;
+use App\Models\Logs\ApiLogs;
+use App\Models\settings\events;
+use App\Models\Stickers\CarSticker;
+use App\Models\Tickets\PosAgent;
+use App\Models\Tickets\PosTransaction;
+use App\Models\Tickets\ProducedTicket;
+use App\Models\Tickets\VipTicketBookings;
+use App\Traits\APITraits;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Validator;
+use App\Traits\VistorsTrait;
+use Illuminate\Support\Str;
+
+class ValidationApiController extends Controller
+{
+    use APITraits;
+    use VistorsTrait;
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'verifiableData' => 'required',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => 0,
+                    'message' => implode(',', $validator->getMessageBag()->all())
+                ]);
+            }
+            $qrcode = $request->verifiableData;
+            $id = $qrcode;
+            if (str_contains($qrcode, '|')) {
+                $id = str_replace("|", "", $qrcode,);
+            }
+            if (str_contains($qrcode, 'SAMS|')) {
+                $id = str_replace("SAMS|", "", $qrcode,);
+            }
+
+            #************* EXHIBITION BADGES ************ #
+            $eventId = events::where('event_status', 1)->first()->event_id;
+            $badge = CompanyMember::leftJoin('companies', 'company_members.company_id', '=', 'companies.companyID')
+                ->where('event', $eventId)->where('member_id', $id)->first();
+            if ($badge) {
+                $base64_image = $badge->member_image;
+                $company = $badge->companyName; // company Name
+                $name = $badge->first_name . ' ' . $badge->last_name; // Badge
+
+                if ($badge->badge_status == 2) {
+                    $count = $badge->scan_count;
+                    return response()->json(['status' => 2, 'image' => $base64_image, 'company' => $company, 'name' => $name, 'message' => 'BLOCKED!!'], 200);
+                } else {
+                    $this->CountNoOfEntrance($badge);
+                    $countType = 1; //ADULTS
+                    $this->groundCount($countType);
+                    $count = $badge->scan_count;
+                    return response()->json(['status' => 1, 'image' => $base64_image, 'company' => $company, 'name' => $name, 'message' => 'SCAN COUNT: ' . $count . ' TIMES'], 200);
+                }
+            }
+            #********* END BADGES *************#
+
+            #***************CAR STICKERS**************#
+            elseif (CarSticker::where('sticker_id', $id)->where('event_id', $eventId)->exists()) {
+                $sticker = CarSticker::leftJoin('companies', 'car_stickers.company_id', '=', 'companies.companyID')
+                    ->leftJoin('additional_services', 'car_stickers.reference_sticker', '=', 'additional_services.serviceID')
+                    ->where('event_id', $eventId)->where('sticker_id', $id)->first();
+                $cost = number_format($sticker->serviceCost + (0.18 * $sticker->serviceCost));
+                $countType = 3; //CARS
+                $this->groundCount($countType);
+                return response()->json([
+                    'status' => 1, 'image' => env('APP_URL') . '/public/car_parking.jpg', 'company' => $sticker->companyName,
+                    'name' => $sticker->serviceName . ' (' . $cost . ' ' . $sticker->type_of_currency . ')', 'message' => $sticker->plate_number
+                ], 200);
+            }
+            #*************** END CAR STICKERS ***********#
+
+
+            #****************** ONLINE TICKETS *************#
+            elseif (ProducedTicket::where('ticketId', $id)->exists()) {
+                $ticket = ProducedTicket::where('ticketId', $id)->first();
+                if ($ticket->ticketAmount >= 1500000) {
+                    $newCount = $ticket->scanCount + 1;
+                    $ticket->update(['scanCount' => $newCount]);
+                    if ($ticket->ticketAmount == 1000) {
+                        $countType = 2;
+                        $this->groundCount($countType);
+                    }
+                    if ($ticket->ticketAmount == 3000 || $ticket->ticketAmount == 4000) {
+                        $countType = 1;
+                        $this->groundCount($countType);
+                    }
+                    return response()->json([
+                        'status' => 1, 'image' => '', 'company' => '',
+                        'name' => $ticket->ticketName . ' (' . number_format($ticket->ticketAmount) . ') TZS',
+                        'message' => 'VALID VIP TICKET',
+                    ], 200);
+                } elseif ($ticket->scanCount > 0) {
+                    return response()->json([
+                        'status' => 0, 'image' => '', 'company' => '',
+                        'name' => '', 'message' => 'Ticket Is already used last scan was: ' . $ticket->lastScanTime,
+                    ], 200);
+                } elseif ($ticket->scanCount == 0) {
+                    if ($ticket->ticketAmount == 1000) {
+                        $countType = 2;
+                        $this->groundCount($countType);
+                    }
+                    if ($ticket->ticketAmount == 3000 || $ticket->ticketAmount == 4000) {
+                        $countType = 1;
+                        $this->groundCount($countType);
+                    }
+                    $newCount = $ticket->scanCount + 1;
+                    $ticket->update([
+                        'scanCount' => $newCount,
+                        'lastScanTime' => date('d-m-Y h:i:s'),
+                    ]);
+                    return response()->json([
+                        'status' => 1, 'image' => '', 'company' => '',
+                        'name' => $ticket->ticketName . ' (' . number_format($ticket->ticketAmount) . ') TZS',
+                        'message' => 'VALID TICKET',
+                    ], 200);
+                } else {
+                    return response()->json([
+                        'status' => 0,
+                        'image' => '',
+                        'company' => '',
+                        'name' => '',
+                        'message' => 'INVALID ONLINE TICKET',
+                    ], 200);
+                }
+            } elseif (ProducedTicket::where('ticketNo',$id)->exists()) {
+                $ticket = ProducedTicket::where('ticketNo',$id)->first();
+                if ($ticket->scanCount == 0) {
+                    $ticket->update([
+                        'scanCount' => 1,
+                        'lastScanTime' => date('d-m-Y h:i:s'),
+                    ]);
+                    return response()->json([
+                        'status' => 1,
+                        'message' => 'VALID TICKET',
+                        'image' => '',
+                        'company' => '',
+                        'name' => 'Ticket Cost: ' . number_format($ticket->ticketAmount) . ' TZS',
+                    ]);
+                } else {
+                    return response()->json([
+                        'status' => 0,
+                        'message' => 'TICKET ALREADY USED ON: ' . $ticket->lastScanTime,
+                        'image' => '',
+                        'company' => '',
+                        'name' => '',
+                    ]);
+                }
+            }
+            #************** END ONLINE TICKET ************#
+
+
+            #********** LOCAL TICKETS *****************#
+            elseif (PosTransaction::where('ticketId', $id)->exists()) {
+                $exist = PosTransaction::where('ticketId', $id)->where('scanStatus', 1)->first();
+                if ($exist) {
+                    return response()->json([
+                        'status' => 0,
+                        'image' => '',
+                        'company' => '',
+                        'name' => '',
+                        'message' => 'ALREADY USED ON: ' . date('d-m-Y h:i:s', strtotime($exist->ticketUpdatedAt))
+                    ]);
+                }
+
+                $transaction = PosTransaction::find($id);
+                if ($transaction->ticketAmount == 1000) {
+                    $countType = 2;
+                    $this->groundCount($countType);
+                }
+                if ($transaction->ticketAmount == 3000 || $transaction->ticketAmount == 4000) {
+                    $countType = 1;
+                    $this->groundCount($countType);
+                }
+                $transaction->update([
+                    'scanStatus' => 1,
+                    'ticketUpdatedAt' => date('Y-m-d h:i:s'),
+                ]);
+                return response()->json([
+                    'status' => 1,
+                    'message' => 'VALID TICKET',
+                    'image' => '',
+                    'company' => '',
+                    'name' => 'Ticket Cost: ' . number_format($transaction->ticketAmount) . ' TZS',
+                ]);
+            }
+
+            #--- PRE PAID -----#
+            elseif (VipTicketBookings::where('ticket_booking_id', $id)->exists()) {
+                $booking = VipTicketBookings::where('ticket_booking_id', $id)->first();
+                if ($booking) {
+                    $tickets = ProducedTicket::where('bookingId', $id)->where('scanCount', 0)->first();
+                    if ($tickets) {
+                        $tickets->update([
+                            'scanCount' => 1,
+                        ]);
+                        if ($tickets->ticketAmount == 1000) {
+                            $countType = 2;
+                            $this->groundCount($countType);
+                        }
+                        if ($tickets->ticketAmount == 3000 || $tickets->ticketAmount == 4000) {
+                            $countType = 1;
+                            $this->groundCount($countType);
+                        }
+                        return response()->json([
+                            'status' => 1,
+                            'message' => 'VALID TICKET',
+                            'image' => '',
+                            'company' => '',
+                            'name' => 'Ticket Cost: ' . number_format($tickets->ticketAmount) . ' TZS',
+                        ]);
+                    } else {
+
+                        return response()->json([
+                            'status' => 0,
+                            'message' => 'INVALID TICKET',
+                            'image' => '',
+                            'company' => '',
+                            'name' => '',
+                        ]);
+                    }
+                }
+            }
+            #---- END PRE PAID -----#
+            else {
+                return response()->json([
+                    'status' => 0,
+                    'message' => 'INVALID DATA',
+                    'image' => '',
+                    'company' => '',
+                    'name' => '',
+                ]);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['status' => 0, 'messsage' => 'ERROR: 00000' . $th->getMessage()], 500);
+        }
+    }
+
+    #************ OPEN GET **********#
+    public function openGate(Request $request)
+    {
+
+        $eventId = events::where('event_status', 1)->first()->event_id;
+
+        // $sesonal = CarSticker::where('plate_number', '!=', Null)->where('event_id', $eventId)->get();
+        // $dailyOnline = ProducedTicket::where('plateNumber', '!=', Null)->get();
+        // $daily = PosTransaction::where('plateNumber', 'LIKE', '!=', Null)->get();
+
+        // foreach ($sesonal as $value) {
+        //     $result = str_replace(' ', '', $value->plate_number);
+        //     CarSticker::find($value->sticker_id)->update([
+        //         'plate_number'=>$result,
+        //     ]);
+        // }
+
+        // foreach ($dailyOnline as $value) {
+        //     $result = str_replace(' ', '', $value->plateNumber);
+        //     ProducedTicket::find($value->ticketId)->update([
+        //         'plateNumber'=>$result,
+        //     ]);
+        // }
+
+        // foreach ($daily as $value) {
+        //     $result = str_replace(' ', '', $value->plateNumber);
+        //     PosTransaction::find($value->ticketId)->update([
+        //         'plateNumber'=>$result,
+        //     ]);
+        // }
+
+        // return 1;
+
+        try {
+            $validator = Validator::make($request->all(), [
+                'plateNumber' => 'required',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => 0,
+                    'message' => implode(',', $validator->getMessageBag()->all())
+                ]);
+            }
+            $qrcode = str_replace(' ','',$request->plateNumber);
+            $id = $qrcode;
+            $status = 0;
+
+            #***************CAR STICKERS**************#
+            $sesonal = CarSticker::where('plate_number', 'LIKE', '%' . $id . '%')->where('event_id', $eventId)->count();
+            $dailyOnline = ProducedTicket::where('plateNumber', 'LIKE', '%' . $id . '%')->count();
+            $daily = PosTransaction::where('plateNumber', 'LIKE', '%' . $id . '%')->count();
+            $status = 0;
+            if ($sesonal > 0 || $daily > 0 || $dailyOnline > 0) {
+                $status = 1;
+            }
+            if (substr($id, 0, 1)=='/') {
+                $status=1;   
+            }
+
+            $gateUser = PosAgent::where('agentToken', $request->token)->first();
+            if ($gateUser) {
+                if ($gateUser->userName == 'G1' && $status == 1) {
+                    Http::get('http://192.168.3.13/open'); // Cobil IN
+                    // Http::get('http://192.168.3.16/open'); // Cobil OUT
+                    return response([
+                        'status' => 1,
+                        'message' => 'GATE No. 01 OPENED',
+                        'image' => '',
+                        'company' => '',
+                        'name' => 'GATE No. 01 OPENED',
+                    ]);
+                }
+                if ($gateUser->userName == 'G2' && $status == 1) {
+                    Http::get('http://192.168.3.10/open'); // Cobil IN
+                    // Http::get('http://192.168.3.16/open'); // Cobil OUT
+                    return response([
+                        'status' => 1,
+                        'message' => 'GATE No. 02 OPENED',
+                        'image' => '',
+                        'company' => '',
+                        'name' => 'GATE No. 02 OPENED',
+                    ]);
+                }
+                if ($gateUser->userName == 'G3' && $status == 1) {
+                    // Http::get('http://192.168.3.8/open'); // Cobil IN
+                    Http::get('http://192.168.3.16/open'); // Cobil OUT
+                    return response([
+                        'status' => 1,
+                        'message' => 'GATE No. 03 OPENED',
+                        'image' => '',
+                        'company' => '',
+                        'name' => 'GATE No. 03 OPENED',
+                    ]);
+                } else {
+                    return response([
+                        'status' => 0,
+                        'message' => $qrcode . ' DOES NOT EXIST',
+                        'image' => '',
+                        'company' => '',
+                        'name' => '',
+                    ]);
+                }
+            } else {
+                return response([
+                    'status' => 0,
+                    'message' => 'CHECK USER TOKEN MIGHT BE INCORRECT',
+                    'image' => '',
+                    'company' => '',
+                    'name' => '',
+                ]);
+            }
+        } catch (\Throwable $th) {
+            return response()->json(['status' => 0, 'messsage' => 'ERROR: 00000' . $th->getMessage()], 500);
+        }
+    }
+    # *********** END OPEN GATE ************* #
+
+
+    #******** SCAN COUNT *********#
+    public function CountNoOfEntrance($badge)
+    {
+        $count = $badge->scan_count + 1;
+        $badge->update(['scan_count' => $count]);
+    }
+    #******** SCAN COUNT ********#
+
+
+
+    #***************** eGATE Verifications **************#
+    public function eGateVerification(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'spCode' => 'required',
+            'token' => 'required',
+            'plateNumber' => 'required',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 0,
+                'message' => implode(',', $validator->getMessageBag()->all())
+            ]);
+        }
+        $plateNumber = $request->plateNumber;
+        $spCode = $request->spCode;
+        $token = $request->token;
+        // $status = $this->AuthenticateRequest($spCode, $token);
+        $status = 1;
+        if ($status == 0) {
+            return response()->json([
+                'status' => 0,
+                'message' => 'Authentication Error!',
+            ]);
+        }
+
+        $eventId = events::where('event_status', 1)->first()->event_id;
+        $onlineTicket = ProducedTicket::where('plateNumber', $plateNumber)->first();
+        if ($onlineTicket) {
+            if ($onlineTicket->scanCount > 0) {
+                return response()->json([
+                    'status' => 0,
+                    'message' => 'USED TICKET',
+                ]);
+            }
+            return response()->json([
+                'status' => 1,
+                'message' => 'VALID CAR TICKET',
+            ]);
+        }
+        $sticker = CarSticker::where('plate_number', $plateNumber)
+            ->where('event_id', $eventId)->first();
+
+        if ($sticker) {
+            return response()->json([
+                'status' => 1,
+                'message' => 'VALID CAR STICKER',
+            ]);
+        }
+
+        $transaction = PosTransaction::where('plateNumber', $plateNumber)
+            ->where('eventId', $eventId)->where('scanStatus', 0)->first();
+
+        if ($transaction) {
+            $transaction->update(['scanStatus' => 1]);
+            return response()->json([
+                'status' => 1,
+                'message' => 'VALID CAR STICKER',
+            ]);
+        } {
+            return response()->json([
+                'status' => 0,
+                'message' => 'INVALID DATA',
+            ]);
+        }
+    }
+}

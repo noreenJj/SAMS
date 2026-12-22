@@ -1,0 +1,284 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+/**
+ * Backend of the Flutter contract-signing app. Runs against a copy of real data
+ * and rolls back. Never add RefreshDatabase here.
+ */
+class ContractSigningTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private $company;
+    private $exhibitor;
+    private $outsider;
+    private $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('public');
+
+        $this->admin = User::where('role', 34)->first();
+        $users = User::where('role', '<>', 34)->whereNotIn('role', [20, 21])->limit(2)->get();
+        if (!$this->admin || $users->count() < 2) {
+            $this->markTestSkipped('Needs a copy of live data with an SAC Officer and two other users.');
+        }
+
+        $this->company = (object) [
+            'companyID' => (string) Str::uuid(),
+            'registrationID' => 'TEST-' . strtoupper(Str::random(8)),
+        ];
+        DB::table('companies')->insert([
+            'companyID' => $this->company->companyID,
+            'companyName' => 'Contract Test Ltd',
+            'registrationID' => $this->company->registrationID,
+            'status' => 1,
+        ]);
+
+        [$this->exhibitor, $this->outsider] = $users;
+        $this->exhibitor->forceFill(['myCompany' => $this->company->companyID])->save();
+        $this->outsider->forceFill(['myCompany' => DB::table('companies')->where('companyID', '<>', $this->company->companyID)->value('companyID')])->save();
+    }
+
+    private function as($user)
+    {
+        $this->flushSession();
+
+        return $this->actingAs($user);
+    }
+
+    private function invoice(float $total, float $paid, string $status = 'APPROVED'): void
+    {
+        DB::table('advice_notes')->insert([
+            'advice_note_id' => (string) Str::uuid(),
+            'user_id' => $this->exhibitor->user_uuid ?? 'test',
+            'company_id' => $this->company->companyID,
+            'change_currency' => 'NO',
+            'advice_note_status' => $status,
+            'event' => DB::table('events')->where('event_status', 1)->value('event_id'),
+            'control_number' => '99' . random_int(1000000000, 9999999999),
+            'total_amount' => $total,
+            'amount_paid' => $paid,
+            'balance' => $total - $paid,
+            'currency' => 'TZS',
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function status($user = null)
+    {
+        return $this->as($user ?: $this->exhibitor)->getJson(route('contract.api.status', ['registrationID' => $this->company->registrationID]));
+    }
+
+    private function sign(string $type, $user = null)
+    {
+        return $this->as($user ?: $this->exhibitor)->post(route('contract.api.sign'), [
+            'registration_id' => $this->company->registrationID,
+            'signer_type' => $type,
+            'first_name' => 'Asha',
+            'middle_name' => 'J',
+            'last_name' => 'Mrisho',
+            'qualification' => 'Director',
+            'signature_image' => UploadedFile::fake()->image('signature.png', 600, 220),
+        ], ['Accept' => 'application/json']);
+    }
+
+    public function test_guests_are_sent_to_login()
+    {
+        $this->get(route('contract.signing', ['registrationID' => $this->company->registrationID]))->assertRedirect(route('login'));
+        $this->getJson(route('contract.api.status', ['registrationID' => $this->company->registrationID]))->assertStatus(401);
+    }
+
+    public function test_exhibitor_sees_own_contract_but_not_others()
+    {
+        $this->status()->assertOk()
+            ->assertJsonPath('registration_id', $this->company->registrationID)
+            ->assertJsonPath('company.name', 'Contract Test Ltd')
+            ->assertJsonPath('next_signer', 'exhibitor')
+            ->assertJsonPath('is_complete', false)
+            ->assertJsonPath('payment', null);
+
+        $this->status($this->outsider)->assertStatus(403);
+        $this->status($this->admin)->assertOk();
+    }
+
+    public function test_open_redirects_to_the_flutter_app()
+    {
+        $this->as($this->exhibitor)->get(route('contract.signing', ['registrationID' => $this->company->registrationID]))
+            ->assertRedirect('/flutter/contract-signing/index.html?registrationID=' . urlencode($this->company->registrationID));
+        $this->as($this->exhibitor)->get(route('contracts.my-contract'))
+            ->assertRedirect(route('contract.signing', ['registrationID' => $this->company->registrationID]));
+        $this->as($this->outsider)->get(route('contract.signing', ['registrationID' => $this->company->registrationID]))->assertStatus(403);
+    }
+
+    public function test_cannot_sign_until_paid()
+    {
+        $this->sign('exhibitor')->assertStatus(422);
+
+        $this->invoice(1000000, 400000);
+        $this->status()->assertJsonPath('payment.is_paid', false)->assertJsonPath('payment.balance', 600000);
+        $this->sign('exhibitor')->assertStatus(422);
+        $this->assertSame(0, DB::table('signed_contracts')->where('registration_id', $this->company->registrationID)->count());
+    }
+
+    public function test_cancelled_invoice_does_not_count_as_paid()
+    {
+        $this->invoice(1000000, 0, 'CANCELED');
+        DB::table('advice_notes')->where('company_id', $this->company->companyID)->update(['balance' => 0]);
+
+        $this->status()->assertJsonPath('payment', null);
+        $this->sign('exhibitor')->assertStatus(422);
+    }
+
+    public function test_exhibitor_then_witness_then_complete()
+    {
+        $this->invoice(1000000, 1000000);
+
+        $this->sign('witness')->assertStatus(422);
+        $this->sign('exhibitor')->assertOk()->assertJsonPath('next_signer', 'witness')->assertJsonCount(1, 'signatures');
+        $this->sign('exhibitor')->assertStatus(422)->assertJsonPath('message', 'Exhibitor has already signed. You must sign as witness.');
+
+        $done = $this->sign('witness', $this->admin)->assertOk()
+            ->assertJsonPath('is_complete', true)
+            ->assertJsonPath('next_signer', null)
+            ->assertJsonPath('signatures.0.full_name', 'Asha J Mrisho');
+
+        $this->sign('witness')->assertStatus(422);
+
+        $rows = DB::table('signed_contracts')->where('registration_id', $this->company->registrationID)->orderBy('id')->get();
+        $this->assertCount(2, $rows);
+        $this->assertSame($rows[1]->id, (int) $rows[0]->related_signature_id);
+        $this->assertSame($rows[0]->id, (int) $rows[1]->related_signature_id);
+        Storage::disk('public')->assertExists($rows[0]->signature_path);
+
+        $url = $done->json('signatures.0.image_url');
+        $this->as($this->exhibitor)->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->as($this->outsider)->get($url)->assertStatus(403);
+    }
+
+    public function test_signature_must_be_a_png_and_names_are_required()
+    {
+        $this->invoice(1000000, 1000000);
+
+        $this->as($this->exhibitor)->post(route('contract.api.sign'), [
+            'registration_id' => $this->company->registrationID,
+            'signer_type' => 'exhibitor',
+            'first_name' => 'Asha',
+            'signature_image' => UploadedFile::fake()->create('evil.php', 1, 'text/x-php'),
+        ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['middle_name', 'last_name', 'signature_image']);
+    }
+
+    private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+    private function boardSigning(string $name, string $sigId): void
+    {
+        Cache::forget('contract-organiser:current');
+        config([
+            'contract.organiser_from' => now()->subDay()->toDateString(),
+            'contract.board_signing' => ['url' => 'https://board.test', 'token' => 'tok', 'timeout' => 2],
+        ]);
+        Http::fake(['board.test/*' => Http::response([
+            'full_name' => $name,
+            'position_title' => 'Secretary', // the board's title, not printed
+            'signature_id' => $sigId,
+            'signature_png_base64' => self::PNG,
+        ])]);
+    }
+
+    public function test_original_page_until_the_organiser_date()
+    {
+        $this->status()->assertJsonPath('organiser', null);
+
+        config(['contract.organiser_from' => now()->addDay()->toDateString()]);
+        $this->status()->assertJsonPath('organiser', null);
+    }
+
+    public function test_unsigned_contract_shows_todays_dg_from_board_signing()
+    {
+        Storage::fake('local');
+        $this->boardSigning('EPHRAIM MAFURU', 'sig-1');
+
+        $this->status()->assertJsonPath('organiser.name', 'EPHRAIM MAFURU')
+            ->assertJsonPath('organiser.title', 'Director General')
+            ->assertJsonPath('organiser.signature_url', route('contract.api.organiser-signature', ['registrationID' => $this->company->registrationID], false));
+        Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer tok')
+            && $r->url() === 'https://board.test/api/v1/integrations/organiser-signature');
+
+        $this->as($this->exhibitor)->get(route('contract.api.organiser-signature', ['registrationID' => $this->company->registrationID]))
+            ->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->as($this->outsider)->get(route('contract.api.organiser-signature', ['registrationID' => $this->company->registrationID]))
+            ->assertStatus(403);
+    }
+
+    public function test_signed_contract_keeps_the_dg_it_was_signed_under()
+    {
+        Storage::fake('local');
+        $this->boardSigning('EPHRAIM MAFURU', 'sig-1');
+        $this->invoice(1000000, 1000000);
+        $this->sign('exhibitor')->assertOk()->assertJsonPath('organiser.name', 'EPHRAIM MAFURU');
+        $this->assertSame(1, DB::table('contract_organisers')->where('registration_id', $this->company->registrationID)->count());
+
+        // The DG changes in board_signing: this contract does not.
+        $this->boardSigning('NEXT DG', 'sig-2');
+        $this->status()->assertJsonPath('organiser.name', 'EPHRAIM MAFURU');
+    }
+
+    public function test_exhibitor_signed_before_the_date_keeps_the_original_page()
+    {
+        $this->boardSigning('EPHRAIM MAFURU', 'sig-1');
+        $this->invoice(1000000, 1000000);
+        $this->sign('exhibitor')->assertOk();
+        DB::table('signed_contracts')->where('registration_id', $this->company->registrationID)->update(['created_at' => now()->subMonth()]);
+        DB::table('contract_organisers')->where('registration_id', $this->company->registrationID)->delete();
+
+        $this->status()->assertJsonPath('organiser', null);
+    }
+
+    public function test_board_signing_down_still_uses_new_layout_with_blank_dg()
+    {
+        Cache::forget('contract-organiser:current');
+        config([
+            'contract.organiser_from' => now()->subDay()->toDateString(),
+            'contract.board_signing' => ['url' => 'https://board.test', 'token' => 'tok', 'timeout' => 2],
+        ]);
+        Http::fake(['board.test/*' => Http::response(['message' => 'More than one active user'], 409)]);
+
+        $this->status()->assertJsonPath('organiser.name', '')->assertJsonPath('organiser.signature_url', '');
+    }
+
+    public function test_contracts_management_lists_signed_contracts_for_admins_only()
+    {
+        $this->invoice(1000000, 1000000);
+        $this->sign('exhibitor')->assertOk();
+
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        if (!$this->admin->can('view-contracts')) {
+            $this->admin->givePermissionTo('view-contracts');
+            app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        }
+
+        $this->as($this->admin)->get('/contracts-management')->assertOk()
+            ->assertSee('Contract Test Ltd')
+            ->assertSee($this->company->registrationID);
+
+        // All staff (account_type 1) pass SAMS's gates; external accounts need the permission.
+        $external = User::where('account_type', 2)->get()->first(fn ($u) => !$u->hasPermissionTo('view-contracts'));
+        if ($external) {
+            $this->as($external)->get('/contracts-management')->assertForbidden();
+        }
+    }
+}

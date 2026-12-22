@@ -1,0 +1,42 @@
+<?php
+return [
+    'ad_approved' => [
+        'subject'       => 'Tangazo Lako Liko Hai Sasa',
+        'title'         => 'Tangazo Lako Liko Hai Sasa',
+        'greeting'      => 'Habari',
+        'intro'         => 'Habari njema! Tangazo lako limeidhinishwa na sasa liko hai kwenye ukurasa wetu wa mwanzo.',
+        'ad_id'         => 'Namba ya Tangazo',
+        'live_from'     => 'Linaanza',
+        'to'            => 'hadi',
+        'view_homepage' => 'Tazama kwenye Ukurasa wa Mwanzo',
+        'thanks'        => 'Asante kwa kutangaza kupitia TanTrade.',
+        'footer'        => 'Mamlaka ya Maendeleo ya Biashara Tanzania',
+    ],
+    'ad_rejected' => [
+        'subject'       => 'Tangazo Lako Halikuidhinishwa',
+        'title'         => 'Tangazo Halikuidhinishwa',
+        'greeting'      => 'Habari',
+        'intro'         => 'Kwa bahati mbaya, tangazo lako halikuidhinishwa.',
+        'reason'        => 'Sababu',
+        'no_reason'     => 'Hakuna sababu iliyotolewa.',
+        'contact_hint'  => 'Kama unaamini hili ni kosa, wasiliana nasi kupitia',
+    ],
+    'payment_verified' => [
+        'subject'       => 'Malipo Yamethibitishwa',
+        'title'         => 'Malipo Yamethibitishwa',
+        'greeting'      => 'Habari',
+        'intro'         => 'Tumethibitisha malipo yako kwa:',
+        'amount'        => 'Kiasi',
+        'ref'           => 'Kumbukumbu',
+        'next_step'     => 'Tangazo lako sasa linasubiri idhini ya mwisho kutoka kwa timu yetu. Utapokea barua pepe nyingine tangazo likiwa hai.',
+    ],
+    'ad_expired' => [
+        'subject'       => 'Tangazo Lako Limeisha Muda',
+        'title'         => 'Tangazo Lako Limeisha Muda',
+        'greeting'      => 'Habari',
+        'intro'         => 'Tangazo lako limefikia tarehe ya mwisho na halionyeshwi tena kwenye ukurasa wa mwanzo:',
+        'ended'         => 'Limeisha',
+        'renew_text'    => 'Unataka kufanya upya? Weka tangazo jipya wakati wowote:',
+        'post_new'      => 'Weka Tangazo Jipya',
+    ],
+];

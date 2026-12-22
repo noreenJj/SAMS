@@ -37,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
         //     URL::forceScheme('https');
         // }
         Paginator::useBootstrap();
+        Paginator::defaultView('vendor.pagination.google');
+        Paginator::defaultSimpleView('vendor.pagination.google-simple');
         Carbon::setLocale(config('app.locale'));
         date_default_timezone_set(config('app.timezone'));
     }

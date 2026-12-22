@@ -4,6 +4,7 @@ use App\Http\Controllers\accounts\controlNoRequestController;
 use App\Http\Controllers\advice_note\adviceNoteController;
 use App\Http\Controllers\advice_note\adviceNoteDeadlineController;
 use App\Http\Controllers\advice_note\CanceledInvoiceController;
+use App\Http\Controllers\advice_note\InvoiceDiscountRequestController;
 use App\Http\Controllers\advice_note\WithBalanceInvoiceController;
 use App\Http\Controllers\FrontEnd\Invoice\InvoiceController;
 use App\Http\Controllers\off_fair\booking\advice_note_displayController;
@@ -23,6 +24,7 @@ Route::prefix('accountingManagement')->middleware('auth')->group(function() {
     Route::resource('invoice_with_balance',WithBalanceInvoiceController::class);
     Route::resource('bank_accounts',BankAccountController::class);
     Route::resource('canceled_invoices',CanceledInvoiceController::class);
+    Route::resource('discount_requests', InvoiceDiscountRequestController::class)->only(['index']);
     Route::resource('my_invoices',InvoiceController::class);
     Route::resource('income_list',IncomeController::class);
     Route::get('incomes',[IncomeController::class,'index'])->name('incomes');

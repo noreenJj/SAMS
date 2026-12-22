@@ -75,7 +75,7 @@ class ContactVerificationController extends Controller
     public function OrganizeInvoice($company_id)
     {
         $invoice=VipTicketBookings::find($company_id);
-        $vat=0; $descriptions='Being charged for 48th DITF TICKETS';
+        $vat=0; $descriptions='Being charged for 51th DITF TICKETS';
         $items[]=['item_code'=>$invoice->gfs_code_mapping,'amount'=>$invoice->ticket_amount];
         $id=$company_id;
         $data=array('customer_no'=>$invoice->sp_customer_no,'amount'=>$invoice->ticket_amount,'currency'=>$invoice->currency,

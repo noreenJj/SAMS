@@ -30,3 +30,24 @@ if (!function_exists('menu_link_url')) {
         return url(ltrim($link, '/'));
     }
 }
+
+if (!function_exists('menu_link_is_active')) {
+    /**
+     * Whether the current request matches a menu link or one of its child paths.
+     */
+    function menu_link_is_active(?string $link): bool
+    {
+        if (empty($link) || $link === '#') {
+            return false;
+        }
+
+        $path = trim((string) parse_url(menu_link_url($link), PHP_URL_PATH), '/');
+        if ($path === '') {
+            return false;
+        }
+
+        $current = trim(request()->path(), '/');
+
+        return $current === $path || str_starts_with($current, $path . '/');
+    }
+}

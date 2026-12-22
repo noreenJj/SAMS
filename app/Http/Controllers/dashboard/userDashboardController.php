@@ -43,11 +43,6 @@ class userDashboardController extends Controller
             return redirect()->route('login');
         }
 
-        // FIX: only set moduleNo for staff (account_type=1)
-        if ((int) $user->account_type === 1) {
-            session(['moduleNo' => 1]);
-        }
-
         // Create company link for exhibitor (kama haipo)
         if ((int) $user->account_type === 2) {
             try {
@@ -65,7 +60,27 @@ class userDashboardController extends Controller
             }
         }
 
-        return redirect()->route('dashboard');
+        return view('FrontEnd.Dashboard.StartDashboard');
+    }
+
+    public function selectModule(string $module)
+    {
+        $modules = [
+            'tradefair' => ['moduleNo' => 1, 'url' => url('/dashboard')],
+            'etac' => ['moduleNo' => 3, 'url' => url('/eTAC/gate_Collections')],
+            'epermit' => ['moduleNo' => 2, 'url' => url('/ePermit/apply_permit/create')],
+            '1' => ['moduleNo' => 1, 'url' => url('/dashboard')],
+            '3' => ['moduleNo' => 3, 'url' => url('/eTAC/gate_Collections')],
+            '2' => ['moduleNo' => 2, 'url' => url('/ePermit/apply_permit/create')],
+        ];
+
+        if (!isset($modules[$module])) {
+            return redirect()->route('startApp');
+        }
+
+        session(['moduleNo' => $modules[$module]['moduleNo']]);
+
+        return redirect($modules[$module]['url']);
     }
 
     public function index(Request $request)

@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/core.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/components.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/colors.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/sams-tables.css') }}">
 
     <!-- ===================== CORE JS ===================== -->
     <script src="{{ asset('assets/js/plugins/loaders/pace.min.js') }}"></script>
@@ -200,6 +201,113 @@
 
 <!-- ===================== THEME JS ===================== -->
 <script src="{{ asset('assets/js/core/app.js') }}"></script>
+<script>
+    (function ($) {
+        $(function () {
+        var storageKey = 'samsOpenMenu';
+        var $nav = $('.navigation-main');
+        if (!$nav.length) {
+            return;
+        }
+
+        function isMiniSidebar() {
+            return $('body').hasClass('sidebar-xs') && !$('body').hasClass('sidebar-xs-indicator');
+        }
+
+        function menuKey($item) {
+            return $item.attr('data-menu-key') || $.trim($item.children('a').find('span').first().text());
+        }
+
+        function openMenu($item, animate) {
+            $item.addClass('active');
+            $item.children('ul').removeClass('hidden-ul');
+            if (animate) {
+                $item.children('ul').stop(true, true).slideDown(250);
+            } else {
+                $item.children('ul').show();
+            }
+        }
+
+        function closeMenu($item, animate) {
+            $item.removeClass('active');
+            if (animate) {
+                $item.children('ul').stop(true, true).slideUp(250, function () {
+                    $(this).addClass('hidden-ul').css('display', '');
+                });
+            } else {
+                $item.children('ul').addClass('hidden-ul').hide();
+            }
+        }
+
+        function closeOtherMenus($item, animate) {
+            $item.siblings('.navigation-item').each(function () {
+                closeMenu($(this), animate);
+            });
+        }
+
+        function rememberMenu($item) {
+            if ($item && $item.length) {
+                sessionStorage.setItem(storageKey, menuKey($item));
+            }
+        }
+
+        $nav.find('li').has('ul').children('a').off('click').on('click.samsMenu', function (e) {
+            e.preventDefault();
+            if (isMiniSidebar()) {
+                return;
+            }
+
+            var $item = $(this).parent('li');
+            if ($item.hasClass('disabled')) {
+                return;
+            }
+
+            if ($item.hasClass('active')) {
+                closeMenu($item, true);
+                sessionStorage.removeItem(storageKey);
+                return;
+            }
+
+            closeOtherMenus($item, true);
+            openMenu($item, true);
+            rememberMenu($item);
+        });
+
+        $nav.on('click.samsMenu', 'li > ul > li > a', function () {
+            rememberMenu($(this).closest('.navigation-main > li'));
+        });
+
+        $nav.children('li').not('.navigation-item').children('a').on('click.samsMenu', function () {
+            sessionStorage.removeItem(storageKey);
+            $nav.children('.navigation-item.active').each(function () {
+                closeMenu($(this), true);
+            });
+        });
+
+        var $activeParent = $nav.children('li.active').has('ul').first();
+        if ($activeParent.length) {
+            rememberMenu($activeParent);
+            openMenu($activeParent, false);
+            closeOtherMenus($activeParent, false);
+            return;
+        }
+
+        var savedKey = sessionStorage.getItem(storageKey);
+        if (!savedKey) {
+            return;
+        }
+
+        var $saved = $nav.children('.navigation-item').filter(function () {
+            return menuKey($(this)) === savedKey;
+        }).first();
+
+        if ($saved.length) {
+            closeOtherMenus($saved, false);
+            openMenu($saved, false);
+        }
+        });
+    })(jQuery);
+</script>
 
 <!-- ===================== BUTTONS ===================== -->
 <script src="{{ asset('assets/js/plugins/buttons/spin.min.js') }}"></script>
@@ -212,6 +320,7 @@
 <script src="{{ asset('assets/js/plugins/tables/datatables/datatables.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/forms/selects/select2.min.js') }}"></script>
 <script src="{{ asset('assets/js/pages/datatables_basic.js') }}"></script>
+<script src="{{ asset('assets/js/pages/sams-tables.js') }}"></script>
 
 <!-- ===================== FORMS ===================== -->
 <script src="{{ asset('assets/js/plugins/forms/selects/bootstrap_select.min.js') }}"></script>

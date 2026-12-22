@@ -1,131 +1,346 @@
-@foreach ($adviceNotes as $item)
-    <title>{{ env('APP_NAME') }} | AdviceNotes</title>
+@php
+    $item = $adviceNotes->first();
+@endphp
 
+@if (!$item)
     <x-app-layout>
-        <style>
-            .zoom {
-                padding: 2%;
-                transition: transform .5s;
-                font-size: 20px;
-            }
-
-            .zoom:hover {
-                -ms-transform: scale(1.1);
-                /* IE 9 */
-                -webkit-transform: scale(1.1);
-                /* Safari 3-8 */
-                transform: scale(1.1);
-            }
-        </style>
-        {{-- page header --}}
+        <title>{{ env('APP_NAME') }} | Discount Review</title>
+        <div class="content">
+            <div class="panel panel-white">
+                <div class="panel-body text-center">
+                    <p>We could not find that invoice.</p>
+                    <a href="{{ route('discount_requests.index') }}" class="btn btn-default">Back to discount requests</a>
+                </div>
+            </div>
+        </div>
+    </x-app-layout>
+@else
+    @php
+        $invoiceNo = $item->sp_invoice_no ?: $item->advice_note_id;
+        $requestedAmount = $item->discountAmount > 0
+            ? $item->discountAmount
+            : ceil(($item->total_amount * ($item->discount / 100)) * 100) / 100;
+        $requesterName = trim(($item->requester_first_name ?? '') . ' ' . ($item->requester_last_name ?? ''));
+        $approverName = trim(($item->approver_first_name ?? '') . ' ' . ($item->approver_last_name ?? ''));
+        $isRequester = Auth::user()->user_uuid === $item->initially_assessed_by;
+        $isApproved = !empty($item->finally_assessed_by);
+        $hasDiscount = $item->discount > 0;
+        $attachmentUrl = $item->discount_attachment ? asset($item->discount_attachment) : null;
+        $attachmentName = $item->discount_attachment ? basename($item->discount_attachment) : null;
+    @endphp
+    <x-app-layout>
+        <title>{{ env('APP_NAME') }} | Discount Review</title>
         <div class="page-header">
             <div class="page-header-content">
                 @include('layouts.heading-elements')
             </div>
             <div class="breadcrumb-line breadcrumb-line-component">
                 <ul class="breadcrumb">
-                    <li><a href="#"><i class=" icon-home position-left"></i>Home</a></li>
-                    <li class="active">Discount dashboard</li>
+                    <li><a href="{{ route('discount_requests.index') }}"><i class="icon-file-spreadsheet position-left"></i> Discount Requests</a></li>
+                    <li class="active">{{ $invoiceNo }}</li>
                 </ul>
                 <ul class="breadcrumb-elements">
                     @include('layouts.help')
                 </ul>
             </div>
         </div>
-        {{--  <!-- Content area -->  --}}
+
         <div class="content">
             <div class="panel panel-white">
-                <div class=" panel-body">
-                    <h4 class="text-muted text-center text-uppercase"> YOU ARE APPLYING
-                        DISCOUNT FOR <b class=" text-bold">{{ $item->companyName }}</b></h4>
-                    <h3 class=" text-bold">TOTAL INVOICED AMMOUNT:
-                        {{ number_format($item->total_amount, 2) }} {{ $item->currency }} [<a href="{{ route('adviceNotes.show',['adviceNote'=>$item->advice_note_id]) }}">{{ $item->advice_note_id }}</a>]
-                    </h3>
-                    @if ($item->discount == 0)
-                        <form action="{{ route('apply_discount') }}" method="POST" enctype="multipart/form-data"
-                            method="POST">
-                            @csrf
-                            <input type="hidden" name="adviceNoteId" value="{{ $item->advice_note_id }}">
-                            <div class=" form-group">
-
-                                <i class=" text-muted"><code>Note!</code> Discount amount must be
-                                    specified in percent not otherwise.</i>
-                            </div>
-                            <div class=" row form-group">
-                                <div class="col-md-12">
-                                    <label>Discount Percent<i class=" text-danger">*</i></label>
-                                    <input type="number" step="0.01" name="discount" class=" form-control"
-                                        placeholder="Discount Amount" value="{{ old('discount') ?? $item->discount }}"
-                                        min="0" required max="50"
-                                        @if ($item->discount > 0) readonly @endif>
-                                </div>
-
-                            </div>
-                            <div class=" row form-group">
-                                <div class=" col-md-12">
-                                    <label>Reasons for Discount<i class=" text-danger">*</i>
-                                        <span>Include all permit</span></label>
-                                    <textarea name="discount_reasons" class=" form-control" placeholder="Write your reasons here" required
-                                        @if ($item->discount > 0) readonly @endif>{{ $item->discount_reasons }}</textarea>
-                                </div>
-                            </div>
-                            <div class=" text-right">
-                                @if ($item->discount <= 0)
-                                    <button type="submit" class="btn btn-primary ml-20"> 
-                                        Request Discount</button>
+                <div class="panel-body">
+                    <div class="discount-review-header">
+                        <div>
+                            <h4 class="text-bold" style="margin-top: 0;">Discount review for {{ $item->companyName }}</h4>
+                            <p class="text-muted" style="margin-bottom: 0;">
+                                Invoice
+                                <a href="{{ route('adviceNotes.show', ['adviceNote' => $item->advice_note_id]) }}" class="text-bold">{{ $invoiceNo }}</a>
+                                @if ($item->registrationID)
+                                    · {{ $item->registrationID }}
                                 @endif
-                            </div>
-                        </form>
-                    @else
-                        <div class=" col-md-12 table-responsive">
-                            <ul class="media-list chat-list content-group">
-                                @foreach ($comments as $com)
-                                    <li class="media">
-                                        <div class="media-body">
-                                            <div class="media-content">
-                                                {{ $com->comment }}
-                                            </div>
-                                            <span class="media-annotation display-block mt-10"
-                                                style="font-size: 10px"><i style="text-align: right">
-                                                    {{ $com->first_name }} {{ $com->last_name }}
-                                                    [{{ $com->name }}]</i>
-                                                {{ date('M d, Y h:i:s', strtotime($com->commentDate)) }}
-                                            </span>
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
+                            </p>
                         </div>
-                        @if ($item->finally_assessed_by == null)
-                            <form action="{{ route('approve_discount') }}" method="POST">
+                        <div>
+                            @if ($isApproved)
+                                <span class="label label-success">APPROVED</span>
+                            @elseif ($hasDiscount)
+                                <span class="label label-warning">UNDER REVIEW</span>
+                            @else
+                                <span class="label label-default">NO REQUEST YET</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="row discount-summary">
+                        <div class="col-md-3 col-sm-6">
+                            <div class="discount-summary-card">
+                                <span class="text-muted">Invoice total</span>
+                                <strong>{{ number_format($item->total_amount, 2) }} {{ $item->currency }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="discount-summary-card">
+                                <span class="text-muted">Discount requested</span>
+                                <strong>
+                                    @if ($hasDiscount)
+                                        {{ number_format($item->discount, 2) }}%
+                                    @else
+                                        Not requested
+                                    @endif
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="discount-summary-card">
+                                <span class="text-muted">Amount requested</span>
+                                <strong>
+                                    @if ($hasDiscount)
+                                        {{ number_format($requestedAmount, 2) }} {{ $item->currency }}
+                                    @else
+                                        —
+                                    @endif
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="discount-summary-card">
+                                <span class="text-muted">{{ $isApproved ? 'Approved by' : 'Requested by' }}</span>
+                                <strong>
+                                    @if ($isApproved)
+                                        {{ $approverName !== '' ? $approverName : 'N/A' }}
+                                    @elseif ($hasDiscount)
+                                        {{ $requesterName !== '' ? $requesterName : 'N/A' }}
+                                    @else
+                                        —
+                                    @endif
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if ($attachmentUrl)
+                        <div class="alert alert-info alert-styled-left">
+                            A supporting document is attached:
+                            <a href="{{ $attachmentUrl }}" target="_blank" class="text-bold">{{ $attachmentName }}</a>
+                        </div>
+                    @endif
+
+                    @if (!$hasDiscount)
+                        <div class="discount-panel">
+                            <h5 class="text-bold">Request a discount</h5>
+                            <p class="text-muted">Tell us the percentage and why this invoice should be discounted. You can attach a supporting document if you have one.</p>
+                            <form action="{{ route('apply_discount') }}" method="POST" enctype="multipart/form-data" id="discountRequestForm">
                                 @csrf
                                 <input type="hidden" name="adviceNoteId" value="{{ $item->advice_note_id }}">
-                                <div class=" form-group col-md-4">
-                                    <label>What is your decision about the description above? <i
-                                            class=" text-danger">*</i></label>
-                                    <select name="descision" class=" form-control">
-                                        <option value="UNDER_REVIEW">STILL UNDER REVIEW</option>
-                                        <option value="APPROVED">APPROVED</option>
-                                    </select>
+                                <div class="row">
+                                    <div class="col-md-4 form-group">
+                                        <label>Discount percentage <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" name="discount" class="form-control"
+                                            placeholder="For example, 5" value="{{ old('discount') }}" min="0.01" max="50" required>
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <label>Supporting document <span class="text-muted">(optional)</span></label>
+                                        <input type="file" name="discount_attachment" class="form-control discount-file-input"
+                                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                        <span class="help-block">PDF, Word, or image. Maximum size 1 MB.</span>
+                                    </div>
                                 </div>
-                                <div class=" form-group col-md-8">
-                                    <label>What is your comment on your decision?<i class=" text-danger">*</i></label>
-                                    <textarea name="comment" class=" form-control" placeholder="Type your coment here" required></textarea>
+                                <div class="form-group">
+                                    <label>Why is this discount needed? <span class="text-danger">*</span></label>
+                                    <textarea name="discount_reasons" class="form-control" rows="4"
+                                        placeholder="Share the reason so the reviewer can understand the request." required>{{ old('discount_reasons') }}</textarea>
                                 </div>
-                                <div class=" form-group col-md-12 text-right">
-                                    <button type="submit" class=" btn btn-primary">Save descision <i
-                                            class=" icon icon-arrow-right13"></i></button>
+                                <div class="text-right">
+                                    <button type="submit" class="btn btn-primary">Send discount request</button>
                                 </div>
                             </form>
+                        </div>
+                    @else
+                        <div class="discount-panel">
+                            <h5 class="text-bold">Conversation</h5>
+                            <p class="text-muted">Everyone reviewing this request can follow the discussion here.</p>
+                            <ul class="discount-chat">
+                                @forelse ($comments as $com)
+                                    @php
+                                        $isMine = $com->commentedBy === Auth::user()->user_uuid;
+                                        $commenter = trim(($com->first_name ?? '') . ' ' . ($com->last_name ?? ''));
+                                    @endphp
+                                    <li class="discount-chat-item {{ $isMine ? 'is-mine' : '' }}">
+                                        <div class="discount-chat-bubble">
+                                            <div class="discount-chat-meta">
+                                                <strong>{{ $commenter !== '' ? $commenter : 'Officer' }}</strong>
+                                                @if (!empty($com->name))
+                                                    <span>{{ $com->name }}</span>
+                                                @endif
+                                                <span>{{ date('d M Y, h:i A', strtotime($com->commentDate)) }}</span>
+                                            </div>
+                                            <div>{{ $com->comment }}</div>
+                                        </div>
+                                    </li>
+                                @empty
+                                    <li class="text-muted">No comments have been added yet.</li>
+                                @endforelse
+                            </ul>
+                        </div>
+
+                        @if (!$isApproved)
+                            <div class="discount-panel">
+                                @if ($isRequester)
+                                    <h5 class="text-bold">Waiting for another officer</h5>
+                                    <p>You sent this discount request, so you cannot approve it yourself. Another officer will review the conversation and make the decision.</p>
+                                    <form action="{{ route('approve_discount') }}" method="POST" enctype="multipart/form-data" id="discountReviewForm">
+                                        @csrf
+                                        <input type="hidden" name="adviceNoteId" value="{{ $item->advice_note_id }}">
+                                        <input type="hidden" name="descision" value="UNDER_REVIEW">
+                                        <div class="form-group">
+                                            <label>Add a comment</label>
+                                            <textarea name="comment" class="form-control" rows="3"
+                                                placeholder="Add any extra detail for the reviewer." required>{{ old('comment') }}</textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Supporting document <span class="text-muted">(optional)</span></label>
+                                            <input type="file" name="discount_attachment" class="form-control discount-file-input"
+                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                            <span class="help-block">PDF, Word, or image. Maximum size 1 MB.</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <button type="submit" class="btn btn-default">Add comment</button>
+                                        </div>
+                                    </form>
+                                @else
+                                    <h5 class="text-bold">Your decision</h5>
+                                    <p class="text-muted">Review the request, leave a comment, and approve it only if you are satisfied. A supporting document is optional.</p>
+                                    <form action="{{ route('approve_discount') }}" method="POST" enctype="multipart/form-data" id="discountReviewForm">
+                                        @csrf
+                                        <input type="hidden" name="adviceNoteId" value="{{ $item->advice_note_id }}">
+                                        <div class="row">
+                                            <div class="col-md-4 form-group">
+                                                <label>Decision <span class="text-danger">*</span></label>
+                                                <select name="descision" class="form-control" required>
+                                                    <option value="UNDER_REVIEW" {{ old('descision') === 'APPROVED' ? '' : 'selected' }}>Keep under review</option>
+                                                    <option value="APPROVED" {{ old('descision') === 'APPROVED' ? 'selected' : '' }}>Approve discount</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-8 form-group">
+                                                <label>Supporting document <span class="text-muted">(optional)</span></label>
+                                                <input type="file" name="discount_attachment" class="form-control discount-file-input"
+                                                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                                <span class="help-block">PDF, Word, or image. Maximum size 1 MB.</span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Comment <span class="text-danger">*</span></label>
+                                            <textarea name="comment" class="form-control" rows="3"
+                                                placeholder="Explain your decision in a short note." required>{{ old('comment') }}</textarea>
+                                        </div>
+                                        <div class="text-right">
+                                            <button type="submit" class="btn btn-primary">Save decision</button>
+                                        </div>
+                                    </form>
+                                @endif
+                            </div>
+                        @else
+                            <div class="alert alert-success alert-styled-left">
+                                This discount was approved{{ $approverName !== '' ? ' by ' . $approverName : '' }}.
+                                The requested amount has been applied to the invoice.
+                            </div>
                         @endif
                     @endif
                 </div>
             </div>
         </div>
-        <!-- /main content -->
     </x-app-layout>
-@endforeach
+@endif
 
+<style>
+    .discount-review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .discount-summary {
+        margin-bottom: 20px;
+    }
+    .discount-summary-card {
+        background: #f8f9fb;
+        border: 1px solid #e6e9ee;
+        border-radius: 4px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        min-height: 78px;
+    }
+    .discount-summary-card span {
+        display: block;
+        margin-bottom: 6px;
+    }
+    .discount-summary-card strong {
+        font-size: 16px;
+    }
+    .discount-panel {
+        border: 1px solid #e6e9ee;
+        border-radius: 4px;
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+    .discount-chat {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .discount-chat-item {
+        display: flex;
+        margin-bottom: 12px;
+    }
+    .discount-chat-item.is-mine {
+        justify-content: flex-end;
+    }
+    .discount-chat-bubble {
+        max-width: 78%;
+        background: #f4f6f8;
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+    .discount-chat-item.is-mine .discount-chat-bubble {
+        background: #e8f3ff;
+    }
+    .discount-chat-meta {
+        font-size: 12px;
+        color: #777;
+        margin-bottom: 6px;
+    }
+    .discount-chat-meta strong {
+        color: #333;
+        margin-right: 6px;
+    }
+    .discount-chat-meta span {
+        margin-right: 6px;
+    }
+    @media (max-width: 767px) {
+        .discount-review-header {
+            flex-direction: column;
+        }
+        .discount-chat-bubble {
+            max-width: 100%;
+        }
+    }
+</style>
 
-{{-- data-toggle="modal"
-data-target="#Discount{{ $item->advice_note_id }}" --}}
+<script>
+    (function () {
+        var maxBytes = 1024 * 1024;
+        Array.prototype.forEach.call(document.querySelectorAll('.discount-file-input'), function (input) {
+            input.addEventListener('change', function () {
+                var file = input.files && input.files[0];
+                if (file && file.size > maxBytes) {
+                    input.value = '';
+                    if (window.samsToast) {
+                        window.samsToast('error', 'Please upload a supporting document smaller than 1 MB.');
+                    } else {
+                        alert('Please upload a supporting document smaller than 1 MB.');
+                    }
+                }
+            });
+        });
+    })();
+</script>

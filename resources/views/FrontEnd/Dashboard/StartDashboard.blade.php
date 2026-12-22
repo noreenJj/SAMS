@@ -3,7 +3,7 @@
 @section('content')
 <style>
     .module-selector {
-        max-width: 900px;
+        max-width: 980px;
         margin: 30px auto;
         padding: 0 15px;
     }
@@ -27,7 +27,7 @@
     }
     .module-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
         gap: 20px;
     }
     .module-card {
@@ -41,6 +41,7 @@
         color: #111827;
         transition: all 0.2s;
         box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        height: 100%;
     }
     .module-card:hover {
         border-color: #1e3a8a;
@@ -65,68 +66,32 @@
         color: #6b7280;
         line-height: 1.5;
     }
-    .module-card.active .icon { color: #c9a227; }
-    .module-card.active:hover { border-color: #c9a227; color: #c9a227; }
 </style>
 
 <div class="module-selector">
     <div class="module-header">
-        <h1>Karibu, {{ auth()->user()->first_name ?? auth()->user()->email }}!</h1>
-        <p>Chagua moduli unayotaka kufanya kazi nayo</p>
+        <h1>Welcome, {{ auth()->user()->first_name ?? auth()->user()->email }}</h1>
+        <p>Choose the module you want to work in</p>
     </div>
 
     <div class="module-grid">
-        {{-- SAMS Module (Space Allocation Management System) --}}
-        <a href="{{ url('/dashboard') }}" class="module-card" onclick="event.preventDefault(); fetch('{{ url('/startApp/select') }}/1', {method: 'POST', headers: {'X-CSRF-TOKEN': '{{ csrf_token() }}'}}).then(() => window.location.href = '{{ url('/dashboard') }}')">
+        <a href="{{ route('startApp.select', 'tradefair') }}" class="module-card">
             <i class="icon-office icon"></i>
-            <div class="title">SAMS</div>
-            <div class="desc">
-                Space Allocation Management System<br>
-                Book space, manage invoices, view certificates, n.k.
-            </div>
+            <div class="title">Tradefair</div>
+            <div class="desc">Space allocation, invoices, companies, and exhibition management</div>
         </a>
 
-        {{-- ePermit Module (kama user ana access) --}}
-        @if(auth()->user()->account_type == 1)
-            <a href="{{ url('/ePermit/permitDashboard') }}" class="module-card" onclick="event.preventDefault(); fetch('{{ url('/startApp/select') }}/2', {method: 'POST', headers: {'X-CSRF-TOKEN': '{{ csrf_token() }}'}}).then(() => window.location.href = '{{ url('/ePermit/permitDashboard') }}')">
-                <i class="icon-newspaper icon"></i>
-                <div class="title">ePermit</div>
-                <div class="desc">
-                    Electronic Permit System<br>
-                    Apply, review, and manage permits
-                </div>
-            </a>
-        @endif
+        <a href="{{ route('startApp.select', 'etac') }}" class="module-card">
+            <i class="icon-ticket icon"></i>
+            <div class="title">eTAC</div>
+            <div class="desc">Gate collections and ticket management</div>
+        </a>
 
-        {{-- Exhibitor B2B (kama exhibitor) --}}
-        @if(auth()->user()->account_type == 2)
-            <a href="{{ url('/exhibitor/b2b') }}" class="module-card">
-                <i class="icon-users2 icon"></i>
-                <div class="title">B2B Networking</div>
-                <div class="desc">
-                    Connect with other exhibitors<br>
-                    Request meetings, view matches
-                </div>
-            </a>
-
-            <a href="{{ url('/sac/certificate/my-certificates') }}" class="module-card">
-                <i class="icon-certificate icon"></i>
-                <div class="title">My Certificates</div>
-                <div class="desc">
-                    View & download your certificates<br>
-                    and participation awards
-                </div>
-            </a>
-
-            <a href="{{ url('/live-map') }}" class="module-card">
-                <i class="icon-location3 icon"></i>
-                <div class="title">Live Map</div>
-                <div class="desc">
-                    Navigate the fairground<br>
-                    Find booths and companies
-                </div>
-            </a>
-        @endif
+        <a href="{{ route('startApp.select', 'epermit') }}" class="module-card">
+            <i class="icon-certificate icon"></i>
+            <div class="title">e-Permit</div>
+            <div class="desc">Apply for and manage electronic permits</div>
+        </a>
     </div>
 </div>
 @endsection

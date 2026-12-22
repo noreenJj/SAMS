@@ -22,7 +22,7 @@ class gateCollectionController extends Controller
             if ($request->user()->cannot('view-gate-collection')) {
                 return back()->with('fail', config('Messages.401'));
             }
-            session(['moduleNo' => 1]);
+            session(['moduleNo' => 3]);
             $totalCollections = PosTransaction::where('ticketDate', 'LIKE', '%' . date('Y-m-d') . '%')->sum('ticketAmount');
             $exactlyCollected = PosTransaction::where('ticketStatus', 1)->where('ticketDate', 'LIKE', '%' . date('Y-m-d') . '%')->sum('ticketAmount');
             $overallCollection = PosTransaction::where('eventId', session('liveEvent'))->sum('ticketAmount');

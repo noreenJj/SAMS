@@ -24,10 +24,15 @@ $(function() {
             targets: [ 5 ]
         }],
         dom: '<"datatable-header"fl><"datatable-scroll"t><"datatable-footer"ip>',
+        pagingType: 'simple',
         language: {
-            search: '<span>Filter:</span> _INPUT_',
-            lengthMenu: '<span>Show:</span> _MENU_',
-            paginate: { 'first': 'First', 'last': 'Last', 'next': '&rarr;', 'previous': '&larr;' }
+            search: '<span>Search:</span> _INPUT_',
+            searchPlaceholder: 'Search',
+            lengthMenu: '<span>Rows per page</span> _MENU_',
+            info: '_START_–_END_ of _TOTAL_',
+            infoEmpty: '0 of 0',
+            infoFiltered: '(_MAX_ total)',
+            paginate: { 'first': 'First', 'last': 'Last', 'next': '›', 'previous': '‹' }
         },
         drawCallback: function () {
             $(this).find('tbody tr').slice(-3).find('.dropdown, .btn-group').addClass('dropup');
@@ -69,7 +74,7 @@ $(function() {
     // ------------------------------
 
     // Add placeholder to the datatable filter option
-    $('.dataTables_filter input[type=search]').attr('placeholder','Type to filter...');
+    $('.dataTables_filter input[type=search]').attr('placeholder','Search');
 
 
     // Enable Select2 select for the length option

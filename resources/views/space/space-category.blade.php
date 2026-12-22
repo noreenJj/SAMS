@@ -37,13 +37,14 @@
                     <table class="table datatable-button-html5-columns table-striped table-bordered  table-responsive">
                         <thead>
                             <tr class="table-header">
-                                <th colspan="6">
+                                <th colspan="7">
                                     <h4 class=" text-bold  text-center">REGISTERED SPACE CATEGORIES</h4>
                                 </th>
                             </tr>
                             <tr>
                                 <th class=" text-center text-bold">#</th>
                                 <th class=" text-center text-bold">CATEGORY NAME</th>
+                                <th class=" text-center text-bold">CATEGORY TYPE</th>
                                 <th class=" text-center text-bold">COST PER UNIT</th>
                                 <th class=" text-center text-bold">CATEGORY EVENTS</th>
                                 <th class=" text-center text-bold">CATEGORY DESCRIPTIONS</th>
@@ -58,6 +59,7 @@
                            <tr>
                             <td>{{ $i }}</td>
                             <td>{{ $item->category_name }}</td>
+                            <td>{{ $item->categoryType ?: 'Joint' }}</td>
                             <td>{{ number_format($item->cost_one_msq,2) }} {{ $item->type_of_currency }}</td>
                             <td>{{ $item->event_name }}</td>
                             <td>{{ $item->category_descriptions }}</td>

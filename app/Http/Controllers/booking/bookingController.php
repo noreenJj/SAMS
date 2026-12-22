@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
 use Spatie\Permission\Models\Role;
 use App\Traits\BookingTimeController;
 use App\Traits\System;
+use App\Support\SpaceCategoryBookingAccess;
 use Illuminate\Support\Facades\DB;
 
 class bookingController extends Controller
@@ -54,7 +55,10 @@ class bookingController extends Controller
         }
         # $this->Vistors($ip = $request->ip()); # save new vistor
         $space_categories = space_categories::orderBy('category_name', 'ASC')
-            ->where('category_event', session('liveEvent'))->get();
+            ->where('category_event', session('liveEvent'))->get()
+            ->filter(function ($category) use ($request) {
+                return SpaceCategoryBookingAccess::canViewCategory($request->user(), $category->categoryType);
+            })->values();
         $event = events::find(session('liveEvent'));
 
         return view('booking.space-category-booking', compact('space_categories', 'event'));
@@ -145,6 +149,19 @@ class bookingController extends Controller
                 $request->validate([
                     'company_name' => 'required'
                 ]);
+
+                $spaceIds = (array) $request->spaceName;
+                $spaceCategory = SpaceCategoryBookingAccess::categoryFromSpaceId($spaceIds[0] ?? null);
+                $categoryType = optional($spaceCategory)->categoryType ?? SpaceCategoryBookingAccess::JOINT;
+                if (!SpaceCategoryBookingAccess::canViewCategory($request->user(), $categoryType)) {
+                    return back()->with('fail', SpaceCategoryBookingAccess::denyMessage($categoryType));
+                }
+                $bookingCompany = companies::find($request->company_name);
+                if (!SpaceCategoryBookingAccess::canBookCompany($request->user(), $bookingCompany, $categoryType)) {
+                    return back()->with('fail', SpaceCategoryBookingAccess::normalize($categoryType) === SpaceCategoryBookingAccess::LOCAL
+                        ? 'Local spaces can be booked only with a company that has a verified TIN.'
+                        : 'You are not allowed to book for the selected company.');
+                }
 
                 $event = session('liveEvent');
                 $user_id = Auth::user()->user_uuid; # user id
@@ -264,6 +281,11 @@ class bookingController extends Controller
         }
         #
         session(['moduleNo' => 1]);
+        $spaceCategory = SpaceCategoryBookingAccess::categoryFromSpaceId($id);
+        $categoryType = optional($spaceCategory)->categoryType ?? SpaceCategoryBookingAccess::JOINT;
+        if (!SpaceCategoryBookingAccess::canViewCategory($request->user(), $categoryType)) {
+            return redirect()->route('booking.index')->with('fail', SpaceCategoryBookingAccess::denyMessage($categoryType));
+        }
         if (Auth::user()->account_type == 1) {
             $companies = companies::where('status', 1)->get(['companyID', 'companyName']);
         } elseif (Auth::user()->account_type == 2) {
@@ -359,7 +381,8 @@ class bookingController extends Controller
             'activeEvent',
             'id',
             'bookedBooths',
-            'bookingStatus'
+            'bookingStatus',
+            'spaceCategory'
         ));
     }
 

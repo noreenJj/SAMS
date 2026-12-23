@@ -10,7 +10,12 @@
     @endforeach
 
 
-    @if ($i > 0)
+    @php $unsigned = collect([app(\App\Services\ContractGate::class)->unsigned(session('companyID'))])->filter(); @endphp
+    @include('Contracts.sign-notice')
+
+    @if ($unsigned->isNotEmpty() && Auth::user()->account_type != 1)
+        {{-- exhibitor: sign first, notice above --}}
+    @elseif ($i > 0)
         <div class=" form-group col-md-12">
             <p class=" alert alert-warning">You have unpaid invoice to your Account, Pay for it to get slots for
                 uploading new badges<br>

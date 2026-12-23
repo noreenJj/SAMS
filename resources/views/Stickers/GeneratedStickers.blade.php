@@ -141,7 +141,11 @@
                         <b class=" lable label-primary p-10">TOTAL: {{ $TotalStickes ?? 0 }}</b>
                     </div>
                     <div class=" col-md-6">
-                        @if ($accountBalance > 0)
+                        @php $unsigned = collect([app(\App\Services\ContractGate::class)->unsigned(session('company_id'))])->filter(); @endphp
+                        @include('Contracts.sign-notice')
+                        @if ($unsigned->isNotEmpty() && Auth::user()->account_type != 1)
+                            {{-- exhibitor: sign first, notice above --}}
+                        @elseif ($accountBalance > 0)
                             <div class=" form-group col-md-12">
                                 <p class=" alert alert-warning">You have unpaid invoice in your Balance, Pay for it to
                                     get slots for stickers

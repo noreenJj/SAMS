@@ -79,6 +79,10 @@
                 Note: Extra services can only be booked after exhibitor confirmation.
             </div>
 
+            @if (Auth::user()->account_type != 1)
+                @include('Contracts.sign-notice', ['unsigned' => app(\App\Services\ContractGate::class)->unsignedFor(Auth::user())])
+            @endif
+
             {{-- VALIDATION ERRORS --}}
             @if ($errors->any())
                 <div class="alert alert-danger">

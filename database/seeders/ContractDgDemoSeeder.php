@@ -65,6 +65,7 @@ class ContractDgDemoSeeder extends Seeder
 
         return [
             'registration_id' => self::REG,
+            'event_id' => \App\Services\ContractGate::currentEventId(),
             'signer_type' => $type,
             'first_name' => $first,
             'middle_name' => $middle,

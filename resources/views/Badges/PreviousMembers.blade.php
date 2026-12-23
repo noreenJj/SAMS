@@ -29,6 +29,7 @@
                     </div>
                 @endif
                 {{-- //error messages --}}
+                @include('Contracts.sign-notice', ['unsigned' => collect([app(\App\Services\ContractGate::class)->unsigned(session('companyID'))])->filter()])
 
 
                 <div class=" col-md-12 form-group table-responsive">

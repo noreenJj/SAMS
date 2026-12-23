@@ -25,7 +25,7 @@ class ContractOrganiser
     private const DIR = 'contract-organiser';
 
     /** @return array{name:string,title:string,signature_path:?string}|null */
-    public function forContract(string $registrationID, $exhibitorSignedAt): ?array
+    public function forContract(string $registrationID, ?string $eventId, $exhibitorSignedAt): ?array
     {
         $from = config('contract.organiser_from');
         $day = $exhibitorSignedAt ? Carbon::parse($exhibitorSignedAt) : now();
@@ -34,9 +34,9 @@ class ContractOrganiser
         }
 
         if ($exhibitorSignedAt) {
-            $saved = DB::table('contract_organisers')->where('registration_id', $registrationID)->first();
+            $saved = DB::table('contract_organisers')->where('registration_id', $registrationID)->where('event_id', $eventId)->first();
             if (!$saved) {
-                $saved = $this->snapshot($registrationID);
+                $saved = $this->snapshot($registrationID, $eventId);
             }
             if ($saved) {
                 return ['name' => $saved->full_name, 'title' => $saved->position_title ?? '', 'signature_path' => $saved->signature_path];
@@ -50,7 +50,7 @@ class ContractOrganiser
     }
 
     /** Copy today's DG onto this contract. Called when the exhibitor signs. */
-    public function snapshot(string $registrationID)
+    public function snapshot(string $registrationID, ?string $eventId)
     {
         $current = $this->current();
         if (!$current) {
@@ -58,6 +58,7 @@ class ContractOrganiser
         }
         DB::table('contract_organisers')->insertOrIgnore([
             'registration_id' => $registrationID,
+            'event_id' => $eventId,
             'full_name' => $current['name'],
             'position_title' => $current['title'],
             'board_signing_signature_id' => $current['signature_id'],
@@ -66,7 +67,7 @@ class ContractOrganiser
             'updated_at' => now(),
         ]);
 
-        return DB::table('contract_organisers')->where('registration_id', $registrationID)->first();
+        return DB::table('contract_organisers')->where('registration_id', $registrationID)->where('event_id', $eventId)->first();
     }
 
     public function signatureFile(?string $path): ?string

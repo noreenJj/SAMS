@@ -74,6 +74,9 @@
                                 </td>
                                 <td style="text-transform: uppercase;">
                                     <b>{{ $contract->companyName ?? 'N/A' }}</b>
+                                    @if($contract->event_name)
+                                    <div class="w3-small w3-text-grey" style="text-transform: none;">{{ $contract->event_name }}</div>
+                                    @endif
                                 </td>
                                 <td>
                                     @if($contract->companyEmail)
@@ -146,7 +149,7 @@
                                     @endif
                                 </td>
                                 <td class="w3-grid-padding">
-                                    <a href="{{ route('contract.signing', ['registrationID' => $contract->registration_id]) }}"
+                                    <a href="{{ route('contract.signing', ['registrationID' => $contract->registration_id, 'event' => $contract->event_id]) }}"
                                         target="_blank" style="margin-left: 5% !important;"
                                         class="w3-button w3-blue w3-tiny w3-round"
                                         title="Open in signing app (generates PDF on-the-fly)">

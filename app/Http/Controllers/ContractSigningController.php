@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ContractGate;
 use App\Services\ContractOrganiser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,10 @@ use Illuminate\Support\Facades\Validator;
  *
  * The app is opened from SAMS on the same site, so every call carries the
  * user's SAMS login. There is no API key: admins (roles 20, 21, 34) can open
- * any contract, an exhibitor only their own company's.
+ * any contract, an exhibitor only those of companies they manage.
+ *
+ * Each fair has its own contract. The current fair's is shown unless
+ * Contracts Management opens an earlier one with &event=.
  *
  * Only signer details and signature images are stored (signed_contracts);
  * the PDF is built in the browser whenever someone downloads it.
@@ -36,6 +40,8 @@ class ContractSigningController extends Controller
             abort(404);
         }
         $this->authorizeContract($registrationID);
+        // The app only passes the registration ID on, so remember which fair's contract was opened.
+        session(['contract_event.' . md5($registrationID) => $request->query('event')]);
 
         return redirect(self::APP_PATH . '?registrationID=' . urlencode($registrationID));
     }
@@ -86,12 +92,18 @@ class ContractSigningController extends Controller
             return response()->json(['message' => 'The invoice must be fully paid before the contract can be signed.'], 422);
         }
 
+        $eventId = $this->eventId($company->registrationID);
+        if ($eventId !== ContractGate::currentEventId()) {
+            return response()->json(['message' => 'This is the contract of an earlier fair. It can no longer be signed.'], 422);
+        }
+
         $path = null;
         try {
-            DB::transaction(function () use ($request, $company, &$path) {
+            DB::transaction(function () use ($request, $company, $eventId, &$path) {
                 // Lock this company's signatures so two people cannot sign the same slot at once.
                 $existing = DB::table('signed_contracts')
                     ->where('registration_id', $company->registrationID)
+                    ->where('event_id', $eventId)
                     ->lockForUpdate()
                     ->get();
 
@@ -116,6 +128,7 @@ class ContractSigningController extends Controller
                 $exhibitor = $existing->firstWhere('signer_type', 'exhibitor');
                 $id = DB::table('signed_contracts')->insertGetId([
                     'registration_id' => $company->registrationID,
+                    'event_id' => $eventId,
                     'signer_type' => $next,
                     'first_name' => $request->first_name,
                     'middle_name' => $request->middle_name,
@@ -147,7 +160,7 @@ class ContractSigningController extends Controller
         if ($request->signer_type === 'exhibitor' && config('contract.organiser_from')) {
             // Fix the DG on this contract now; if board_signing is down, the first view after copies it.
             try {
-                app(ContractOrganiser::class)->forContract($company->registrationID, now());
+                app(ContractOrganiser::class)->forContract($company->registrationID, $eventId, now());
             } catch (\Throwable $th) {
                 \Log::warning('Could not copy the DG onto contract ' . $company->registrationID, ['error' => $th->getMessage()]);
             }
@@ -160,9 +173,11 @@ class ContractSigningController extends Controller
     public function organiserSignature(Request $request, ContractOrganiser $organisers)
     {
         $company = $this->authorizeContract(trim((string) $request->query('registrationID')));
+        $eventId = $this->eventId($company->registrationID);
         $exhibitor = DB::table('signed_contracts')->where('registration_id', $company->registrationID)
+            ->where('event_id', $eventId)
             ->where('signer_type', 'exhibitor')->first();
-        $dg = $organisers->forContract($company->registrationID, $exhibitor->created_at ?? null);
+        $dg = $organisers->forContract($company->registrationID, $eventId, $exhibitor->created_at ?? null);
         $file = $organisers->signatureFile($dg['signature_path'] ?? null);
         if (!$file) {
             abort(404);
@@ -197,7 +212,7 @@ class ContractSigningController extends Controller
     private function organiserPayload(string $registrationID, $signatures): ?array
     {
         $exhibitor = collect($signatures)->firstWhere('signer_type', 'exhibitor');
-        $dg = app(ContractOrganiser::class)->forContract($registrationID, $exhibitor->created_at ?? null);
+        $dg = app(ContractOrganiser::class)->forContract($registrationID, $this->eventId($registrationID), $exhibitor->created_at ?? null);
         if ($dg === null) {
             return null;
         }
@@ -221,7 +236,8 @@ class ContractSigningController extends Controller
 
         $user = auth()->user();
         if (!in_array((int) $user->role, self::ADMIN_ROLES, true)
-            && (string) $user->myCompany !== (string) $company->companyID) {
+            && (string) $user->myCompany !== (string) $company->companyID
+            && !DB::table('company_admins')->where('adminId', $user->user_uuid)->where('companyId', $company->companyID)->exists()) {
             abort(403, 'You are not allowed to open this contract.');
         }
 
@@ -232,15 +248,22 @@ class ContractSigningController extends Controller
     {
         $user = auth()->user();
 
-        return $user->myCompany
-            ? DB::table('companies')->where('companyID', $user->myCompany)->first()
-            : null;
+        $id = $user->myCompany ?: DB::table('company_admins')->where('adminId', $user->user_uuid)->value('companyId');
+
+        return $id ? DB::table('companies')->where('companyID', $id)->first() : null;
+    }
+
+    /** The fair whose contract is open: the current one, or the earlier one picked in Contracts Management. */
+    private function eventId(string $registrationID): ?string
+    {
+        return session('contract_event.' . md5($registrationID)) ?: ContractGate::currentEventId();
     }
 
     private function statusPayload($company): array
     {
         $signatures = DB::table('signed_contracts')
             ->where('registration_id', $company->registrationID)
+            ->where('event_id', $this->eventId($company->registrationID))
             ->orderBy('created_at')
             ->get();
         $next = $this->nextSigner($signatures);
@@ -283,8 +306,8 @@ class ContractSigningController extends Controller
 
     /**
      * Payment check: the company's latest live (not cancelled or rejected) invoice
-     * with a control number for the active event; if there is none, its latest one from this year or last year
-     * (the rule the old app used).
+     * with a control number for the fair. An invoice for an earlier fair does not
+     * count; only when no fair is active, its latest one from this year or last year.
      */
     private function payment($company): array
     {
@@ -295,11 +318,10 @@ class ContractSigningController extends Controller
             ->whereNotIn('advice_note_status', ['CANCELED', 'CANCELLED', 'REJECTED'])
             ->orderByDesc('updated_at');
 
-        $activeEvent = DB::table('events')->where('event_status', 1)->value('event_id');
-        $invoice = $activeEvent ? (clone $base)->where('event', $activeEvent)->first() : null;
-        if (!$invoice) {
-            $invoice = (clone $base)->whereYear('updated_at', '>=', now()->year - 1)->first();
-        }
+        $eventId = $this->eventId($company->registrationID);
+        $invoice = $eventId
+            ? $base->where('event', $eventId)->first()
+            : $base->whereYear('updated_at', '>=', now()->year - 1)->first();
         if (!$invoice) {
             return ['is_paid' => false, 'invoice' => null];
         }

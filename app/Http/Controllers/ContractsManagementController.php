@@ -23,8 +23,11 @@ class ContractsManagementController extends Controller
         try {
             $contracts = DB::table('signed_contracts')
                 ->leftJoin('companies', 'signed_contracts.registration_id', '=', 'companies.registrationID')
+                ->leftJoin('events', 'signed_contracts.event_id', '=', 'events.event_id')
                 ->select(
                     'signed_contracts.registration_id',
+                    'signed_contracts.event_id',
+                    'events.event_name',
                     'companies.companyName',
                     'companies.companyEmail',
                     'companies.companyPhone',
@@ -35,6 +38,8 @@ class ContractsManagementController extends Controller
                 )
                 ->groupBy(
                     'signed_contracts.registration_id',
+                    'signed_contracts.event_id',
+                    'events.event_name',
                     'companies.companyName',
                     'companies.companyEmail',
                     'companies.companyPhone'

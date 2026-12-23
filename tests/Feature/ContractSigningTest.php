@@ -310,4 +310,157 @@ class ContractSigningTest extends TestCase
         $url = $this->as($this->exhibitor)->get(route('contracts.my-contract'))->assertRedirect()->headers->get('Location');
         $this->assertStringContainsString($this->company->registrationID, $url);
     }
+
+    // ---- Contract before badges, stickers and extra services ----
+
+    private $reached;
+
+    private function event(): string
+    {
+        return DB::table('events')->where('event_status', 1)->value('event_id');
+    }
+
+    private function booth(): void
+    {
+        DB::table('booked_pavilions')->insert([
+            'bookingID' => (string) Str::uuid(), 'userID' => $this->exhibitor->user_uuid,
+            'companyID' => $this->company->companyID, 'exhibition_year' => $this->event(),
+            'pavilionID' => DB::table('pavilions')->value('pavilionID'),
+        ]);
+    }
+
+    private function gate()
+    {
+        return app(\App\Services\ContractGate::class)->unsigned($this->company->companyID);
+    }
+
+    /** What the rule does to a request, without running the real controller. */
+    private function pass(array $input, $user, $response = null, bool $ajax = false)
+    {
+        $request = \Illuminate\Http\Request::create('/x', 'POST', $input);
+        if ($ajax) {
+            $request->headers->set('X-Requested-With', 'XMLHttpRequest');
+        }
+        $request->setUserResolver(fn () => $user);
+        $route = (new \Illuminate\Routing\Route('POST', '/x', []))->bind($request);
+        $request->setRouteResolver(fn () => $route);
+        $request->setLaravelSession(app('session.store'));
+        $this->reached = false;
+
+        return (new \App\Http\Middleware\RequireSignedContract())->handle($request, function () use ($response) {
+            $this->reached = true;
+
+            return $response ?? back()->with('success', 'ok');
+        });
+    }
+
+    public function test_only_companies_with_a_booth_and_no_complete_contract_must_sign()
+    {
+        $this->assertNull($this->gate(), 'no booth, no contract');
+        $this->booth();
+        $this->assertNotNull($this->gate());
+        $booth = fn ($status) => DB::table('booked_pavilions')->where('companyID', $this->company->companyID)->update(['booking_status' => $status]);
+        $booth('RELEASED');
+        $this->assertNull($this->gate(), 'booth given up');
+        $booth('ACTIVE');
+
+        $this->invoice(1000000, 1000000);
+        $this->sign('exhibitor')->assertOk();
+        $this->assertNotNull($this->gate(), 'the witness is still missing');
+        $this->sign('witness')->assertOk();
+        $this->assertNull($this->gate());
+
+        // A contract from another fair does not count.
+        $other = DB::table('events')->where('event_status', 0)->value('event_id');
+        DB::table('signed_contracts')->where('registration_id', $this->company->registrationID)->update(['event_id' => $other]);
+        $this->assertNotNull($this->gate());
+        config(['contract.required_for_extras' => false]);
+        $this->assertNull($this->gate());
+    }
+
+    public function test_exhibitor_is_stopped_and_staff_are_warned()
+    {
+        $external = User::where('account_type', 2)->first();
+        $staff = User::where('account_type', 1)->first();
+        $this->booth();
+
+        foreach (['company_id', 'customer_name'] as $field) {
+            $this->pass([$field => $this->company->companyID], $external);
+            $this->assertFalse($this->reached);
+            $this->assertStringContainsString('must sign', session('fail'));
+        }
+        $json = $this->pass(['company_id' => $this->company->companyID], $external, null, true)->getData(true);
+        $this->assertSame(2, $json['status']);
+
+        session()->flush();
+        $this->pass(['company_id' => $this->company->companyID], $staff);
+        $this->assertTrue($this->reached);
+        $this->assertStringContainsString('Saved, but', session('warning'));
+        $json = $this->pass(['company_id' => $this->company->companyID], $staff, response()->json(['status' => 1, 'success' => 'ok']), true)->getData(true);
+        $this->assertStringContainsString('Saved, but', $json['success']);
+    }
+
+    public function test_the_rule_is_on_every_route_that_adds_badges_stickers_or_services()
+    {
+        foreach (['exhibitors_list.store', 'reuse_badges.store', 'reuse_badges.update', 'stickers.store', 'book-services.store'] as $name) {
+            $this->assertContains('contract.signed', app('router')->getRoutes()->getByName($name)->gatherMiddleware(), $name);
+        }
+
+        $this->exhibitor->forceFill(['account_type' => 2])->save();
+        $this->booth();
+        $before = DB::table('service_charges')->count();
+        $this->as($this->exhibitor)->post(route('book-services.store'), ['customer_name' => $this->company->companyID, 'service_name' => 'x', 'service_quantity' => 1])
+            ->assertRedirect()->assertSessionHas('fail');
+        $this->assertStringContainsString('must sign', session('fail'));
+        $this->assertSame($before, DB::table('service_charges')->count());
+
+        // Reusing last year's badge: the company comes from the badge itself.
+        $member = (string) Str::uuid();
+        DB::table('company_members')->insert(['member_id' => $member, 'company_id' => $this->company->companyID,
+            'first_name' => 'A', 'last_name' => 'B', 'event' => $this->event(), 'member_image' => 'x', 'badge_status' => 'PRINTED', 'scan_count' => 0,
+            'member_group' => DB::table('badge_groups')->value('group_id')]);
+        $this->as($this->exhibitor)->put(route('reuse_badges.update', $member), ['first_name' => 'A', 'last_name' => 'B'])
+            ->assertSessionHas('fail');
+        $this->assertStringContainsString('must sign', session('fail'));
+    }
+
+    public function test_each_fair_has_its_own_contract()
+    {
+        $this->invoice(1000000, 1000000);
+        $this->sign('exhibitor')->assertOk();
+        $this->sign('witness')->assertOk();
+        $old = $this->event();
+        $new = DB::table('events')->where('event_status', 0)->value('event_id');
+        DB::table('events')->where('event_id', $old)->update(['event_status' => 0]);
+        DB::table('events')->where('event_id', $new)->update(['event_status' => 1]);
+
+        // Next fair: unsigned again, and last fair's payment does not count.
+        $this->status()->assertJsonPath('is_complete', false)->assertJsonPath('payment', null);
+        $this->sign('exhibitor')->assertStatus(422);
+
+        // The earlier contract still opens from Contracts Management.
+        $this->as($this->admin)->get(route('contract.signing', ['registrationID' => $this->company->registrationID, 'event' => $old]));
+        $this->getJson(route('contract.api.status', ['registrationID' => $this->company->registrationID]))
+            ->assertJsonPath('is_complete', true);
+    }
+
+    public function test_manager_of_a_second_company_can_open_its_contract()
+    {
+        $this->status($this->outsider)->assertStatus(403);
+        DB::table('company_admins')->insert(['referenceId' => (string) Str::uuid(), 'companyId' => $this->company->companyID, 'adminId' => $this->outsider->user_uuid]);
+        $this->status($this->outsider)->assertOk();
+    }
+
+    public function test_request_pages_show_the_sign_button_to_exhibitors()
+    {
+        $this->exhibitor->forceFill(['account_type' => 2])->save();
+        $this->booth();
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->exhibitor->givePermissionTo(['View Member Badges', 'Book Services', 'View Stickers']);
+        $id = $this->company->companyID;
+        foreach ([route('exhibitors_list.edit', $id), route('reuse_badges.show', $id), route('stickers.show', $id), route('book-services.index')] as $url) {
+            $this->as($this->exhibitor)->withSession(['liveEvent' => $this->event()])->get($url)
+                ->assertOk()->assertSee('Sign contract')->assertSee($this->company->registrationID);
+        }
+    }
 }

@@ -15,7 +15,8 @@ use App\Http\Controllers\Stickers\StickerAllocationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('badgesManagement')->middleware('auth')->group(function() {
-Route::resource('exhibitors_list', BadgesController::class);
+// contract.signed: exhibitors with a booth sign their contract before adding badges or stickers.
+Route::resource('exhibitors_list', BadgesController::class)->middleware('contract.signed');
 Route::resource('prepare_badges',PrepareBadgeController::class);
 Route::resource('badge_groups',BadgeGroupController::class);
 Route::resource('print_badges',ViewBadgesController::class);
@@ -23,9 +24,9 @@ Route::get('print_back_page',[ViewBadgesController::class,'backPage'])->name('pr
 Route::resource('facial_name_groups',facialNameGroupController::class);
 Route::resource('facial_name_companies',facialNameController::class);
 Route::resource('badge_allocations',BadgesAllocationController::class);
-Route::resource('reuse_badges',ReUseBadgesController::class);
+Route::resource('reuse_badges',ReUseBadgesController::class)->middleware('contract.signed');
 
-Route::resource('stickers',CarStickerController::class);
+Route::resource('stickers',CarStickerController::class)->middleware('contract.signed');
 Route::resource('print_stickers',PrintStickerController::class);
 Route::resource('allocate_stickers',StickerAllocationController::class);
 

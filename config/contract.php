@@ -2,6 +2,13 @@
 
 return [
     /*
+    | Exhibitors with a booth must sign (exhibitor and witness) before adding
+    | badges, car stickers or extra services. The contract is DITF's: set to
+    | false while another fair is the active event.
+    */
+    'required_for_extras' => env('CONTRACT_REQUIRED_FOR_EXTRAS', true),
+
+    /*
     | From this date (YYYY-MM-DD), page 5 of the DITF contract shows the
     | current Director General from board_signing instead of the original
     | scan (Dr. Latifa Mohamed Khamis). Decided by the day the exhibitor

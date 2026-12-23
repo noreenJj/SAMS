@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('spaceAllocation')->middleware('auth')->group(function() {
     Route::resource('booking',bookingController::class);
     Route::resource('event-booking-spaces',eventBookingController::class);
-    Route::resource('book-services',serviceBookingController::class);
+    Route::resource('book-services',serviceBookingController::class)->middleware('contract.signed');
     Route::resource('booking_transfer',BookingTransferController::class);
     Route::get('space_occupancy',[SpaceOccupancyController::class,'index'])->name('space_occupancy');
     Route::get('space_occupancy/export',[SpaceOccupancyController::class,'export'])->name('space_occupancy.export');

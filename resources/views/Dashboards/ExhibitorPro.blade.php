@@ -4,8 +4,8 @@
 <div class="company-badge">
     <div class="row">
         <div class="col-md-8">
-            <h4 style="margin: 0 0 6px; color: #1e3a8a;"><i class="icon-office"></i> {{ $myCompany->companyName }}</h4>
-            <p style="margin: 0; color: #6b7280; font-size: 13px;">
+            <h4 style="margin: 0 0 6px; color: rgb(0, 143, 245);"><i class="icon-office"></i> {{ $myCompany->companyName }}</h4>
+            <p style="margin: 0; color: #777; font-size: 13px;">
                 @if($myCompany->companyCategory) <strong>Category:</strong> {{ $myCompany->companyCategory }} @endif
                 @if($myCompany->tinNo) · <strong>TIN:</strong> {{ $myCompany->tinNo }} @endif
                 @if($myCompany->companyEmail) · {{ $myCompany->companyEmail }} @endif
@@ -25,10 +25,8 @@
 
 {{-- KPI — MY STATS --}}
 <div class="row">
-    <div class="col-md-3"><div class="kpi-card kpi-blue"><i class="icon-grid-alt icon"></i><div class="val">{{ number_format($myBooths ?? 0) }}</div><div class="lbl">My Booths</div></div></div>
-    <div class="col-md-3"><div class="kpi-card kpi-green"><i class="icon-certificate icon"></i><div class="val">{{ number_format($myCertificates ?? 0) }}</div><div class="lbl">My Certificates</div></div></div>
-    <div class="col-md-3"><div class="kpi-card kpi-gold"><i class="icon-trophy icon"></i><div class="val">{{ number_format($myAwards ?? 0) }}</div><div class="lbl">My Awards</div></div></div>
-    <div class="col-md-3"><div class="kpi-card kpi-purple"><i class="icon-file-text2 icon"></i><div class="val">{{ number_format($myInvoices ?? 0) }}</div><div class="lbl">My Invoices</div></div></div>
+    <div class="col-md-6"><div class="kpi-card kpi-blue"><i class="icon-grid-alt icon"></i><div class="val">{{ number_format($myBooths ?? 0) }}</div><div class="lbl">My Booths</div></div></div>
+    <div class="col-md-6"><div class="kpi-card kpi-header"><i class="icon-file-text2 icon"></i><div class="val">{{ number_format($myInvoices ?? 0) }}</div><div class="lbl">My Invoices</div></div></div>
 </div>
 
 {{-- OUTSTANDING PAYMENTS --}}
@@ -63,7 +61,7 @@
                         </tbody>
                     </table>
                 @else
-                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-grid-alt icon-2x" style="opacity:0.4;"></i><p>No booths booked</p></div>
+                    <div style="padding: 30px; text-align: center; color: #999;"><i class="icon-grid-alt icon-2x" style="opacity:0.4;"></i><p>No booths booked</p></div>
                 @endif
             </div>
         </div>
@@ -95,81 +93,10 @@
                         </tbody>
                     </table>
                 @else
-                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-file-text2 icon-2x" style="opacity:0.4;"></i><p>No invoices</p></div>
+                    <div style="padding: 30px; text-align: center; color: #999;"><i class="icon-file-text2 icon-2x" style="opacity:0.4;"></i><p>No invoices</p></div>
                 @endif
             </div>
         </div>
-    </div>
-</div>
-
-{{-- MY CERTIFICATES + AWARDS --}}
-<div class="row" style="margin-top: 15px;">
-    <div class="col-md-6">
-        <div class="panel panel-flat">
-            <div class="panel-heading"><h5 class="panel-title"><i class="icon-certificate"></i> My Certificates</h5></div>
-            <div class="panel-body" style="padding: 0;">
-                @if(count($certificatesList ?? []) > 0)
-                    @foreach($certificatesList as $c)
-                        <div class="notif-item">
-                            <div class="notif-icon" style="background:#d1fae5; color:#059669;">🎓</div>
-                            <div class="notif-body">
-                                <div class="notif-title">{{ $c->certificate_number ?? 'N/A' }}</div>
-                                <div class="notif-sub">
-                                    {{ $c->issued_at ? \Carbon\Carbon::parse($c->issued_at)->format('d M Y') : 'N/A' }}
-                                    @if($c->verification_code) · Code: {{ $c->verification_code }} @endif
-                                </div>
-                            </div>
-                            @if($c->verification_code)
-                                <a href="{{ url('/sac/certificate/verify/' . $c->verification_code) }}" class="btn btn-xs btn-info" target="_blank">View</a>
-                            @endif
-                        </div>
-                    @endforeach
-                @else
-                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-certificate icon-2x" style="opacity:0.4;"></i><p>No certificates yet</p></div>
-                @endif
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6">
-        <div class="panel panel-flat">
-            <div class="panel-heading"><h5 class="panel-title"><i class="icon-trophy"></i> My Awards</h5></div>
-            <div class="panel-body" style="padding: 0;">
-                @if(count($awardsList ?? []) > 0)
-                    @foreach($awardsList as $a)
-                        <div class="notif-item">
-                            <div class="notif-icon" style="background:#fef3c7; color:#c9a227;">🏆</div>
-                            <div class="notif-body">
-                                <div class="notif-title">{{ $a->award_type ?? 'Award' }}</div>
-                                <div class="notif-sub">Position: {{ $a->position ?? 'N/A' }} · {{ $a->award_note ?? 'N/A' }}</div>
-                            </div>
-                        </div>
-                    @endforeach
-                @else
-                    <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-trophy icon-2x" style="opacity:0.4;"></i><p>No awards yet</p></div>
-                @endif
-            </div>
-        </div>
-    </div>
-</div>
-
-{{-- RECENT ACTIVITY --}}
-<div class="panel panel-flat" style="margin-top: 15px;">
-    <div class="panel-heading"><h5 class="panel-title"><i class="icon-history"></i> My Recent Activity</h5></div>
-    <div class="panel-body" style="padding: 0;">
-        @if(count($recentActivity ?? []) > 0)
-            @foreach($recentActivity as $a)
-                <div class="activity-item">
-                    <div class="a-icon" style="background: {{ $a['color'] }};">{{ $a['icon'] }}</div>
-                    <div class="a-body">
-                        <div class="a-title">{{ $a['title'] }}</div>
-                        <div class="a-sub">{{ $a['description'] }} · {{ \Carbon\Carbon::parse($a['time'])->diffForHumans() }}</div>
-                    </div>
-                </div>
-            @endforeach
-        @else
-            <div style="padding: 30px; text-align: center; color: #9ca3af;"><i class="icon-history icon-2x" style="opacity:0.4;"></i><p>No activity yet</p></div>
-        @endif
     </div>
 </div>
 
@@ -178,12 +105,9 @@
     <div class="panel-heading"><h5 class="panel-title"><i class="icon-link"></i> Quick Links</h5></div>
     <div class="panel-body">
         <div class="row">
-            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="{{ url('/sac/certificate/my-certificates') }}" class="btn btn-default btn-block"><i class="icon-certificate"></i> My Certificates</a></div>
-            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="{{ url('/sac/certificate/my-awards') }}" class="btn btn-default btn-block"><i class="icon-trophy"></i> My Awards</a></div>
-            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="{{ url('/live-map') }}" class="btn btn-default btn-block"><i class="icon-location3"></i> Live Map</a></div>
             <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="{{ url('/exhibitor/b2b') }}" class="btn btn-default btn-block"><i class="icon-users2"></i> B2B Dashboard</a></div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="{{ url('/my-contract') }}" class="btn btn-default btn-block"><i class="icon-file-text2"></i> My Contracts</a></div>
             <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="{{ url('/profiles/index') }}" class="btn btn-default btn-block"><i class="icon-user"></i> My Profile</a></div>
-            <div class="col-md-3 col-sm-6" style="margin-bottom: 8px;"><a href="{{ url('/sac/map') }}" class="btn btn-default btn-block"><i class="icon-grid-alt"></i> Booth Map</a></div>
         </div>
     </div>
 </div>

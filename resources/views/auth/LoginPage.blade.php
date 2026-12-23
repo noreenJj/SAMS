@@ -18,25 +18,29 @@
     
     <style>
         :root {
-            --navy: #1e3a8a;
-            --navy-light: #3b82f6;
-            --navy-dark: #172554;
-            --gold: #c9a227;
-            --gold-light: #eab308;
-            --gold-dark: #a88718;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-500: #6b7280;
-            --gray-700: #374151;
-            --gray-900: #111827;
+            --tantrade: rgb(0, 143, 245);
+            --tantrade-header: rgb(16, 140, 230);
+            --primary: #2196F3;
+            --info: #03A9F4;
+            --navy: rgb(0, 143, 245);
+            --navy-light: #2196F3;
+            --navy-dark: rgb(16, 140, 230);
+            --gold: rgb(0, 143, 245);
+            --gold-light: #ffffff;
+            --gold-dark: rgb(16, 140, 230);
+            --gray-50: #f5f5f5;
+            --gray-100: #eeeeee;
+            --gray-200: #dddddd;
+            --gray-500: #777777;
+            --gray-700: #555555;
+            --gray-900: #333333;
         }
         
         * { box-sizing: border-box; margin: 0; padding: 0; }
         
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 50%, var(--navy-light) 100%);
+            background: rgb(0, 143, 245);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -44,16 +48,6 @@
             padding: 20px;
             position: relative;
             overflow-x: hidden;
-        }
-        
-        body::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: 
-                radial-gradient(circle at 20% 30%, rgba(201, 162, 39, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 80% 70%, rgba(59, 130, 246, 0.2) 0%, transparent 40%);
-            pointer-events: none;
         }
         
         .login-container {
@@ -70,7 +64,7 @@
         }
         
         .login-branding {
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            background: rgb(16, 140, 230);
             padding: 60px 45px;
             color: #fff;
             position: relative;
@@ -78,15 +72,6 @@
             flex-direction: column;
             justify-content: space-between;
             overflow: hidden;
-        }
-        
-        .login-branding::before {
-            content: '';
-            position: absolute;
-            top: -50%; right: -30%;
-            width: 500px; height: 500px;
-            background: radial-gradient(circle, rgba(201, 162, 39, 0.2) 0%, transparent 70%);
-            border-radius: 50%;
         }
         
         .brand-logo {
@@ -140,11 +125,11 @@
         
         .feature-item .feature-icon {
             width: 28px; height: 28px;
-            background: rgba(201, 162, 39, 0.2);
-            border: 1px solid rgba(201, 162, 39, 0.4);
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 8px;
             display: flex; align-items: center; justify-content: center;
-            color: var(--gold-light); font-size: 14px; flex-shrink: 0;
+            color: #fff; font-size: 14px; flex-shrink: 0;
         }
         
         .login-form-panel {
@@ -239,7 +224,7 @@
             outline: none;
             border-color: var(--navy);
             background: #fff;
-            box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+            box-shadow: 0 0 0 4px rgba(0, 143, 245, 0.15);
         }
         
         .input-wrapper .toggle-password {
@@ -279,18 +264,19 @@
         
         .btn-submit {
             width: 100%; padding: 15px;
-            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            background: rgb(0, 143, 245);
             color: #fff; border: none; border-radius: 10px;
             font-size: 15px; font-weight: 700; font-family: inherit;
             cursor: pointer; transition: all 0.2s;
             display: flex; align-items: center; justify-content: center;
             gap: 8px;
-            box-shadow: 0 4px 14px rgba(30, 58, 138, 0.3);
+            box-shadow: 0 4px 14px rgba(0, 143, 245, 0.3);
         }
         
         .btn-submit:hover {
+            background: rgb(16, 140, 230);
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(30, 58, 138, 0.4);
+            box-shadow: 0 8px 20px rgba(16, 140, 230, 0.4);
         }
         
         .divider {

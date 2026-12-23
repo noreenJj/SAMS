@@ -78,13 +78,3 @@ require __DIR__.'/ExhibitorSelfService.php';
 
 // Phase 3 — Language switcher
 Route::get('locale/{locale}', [App\Http\Controllers\LocaleController::class, 'switch'])->name('locale.switch');
-
-
-
-
-
-
-// Redirect: sidebar inatumia /sac/certificate/my-awards, lakini route halisi ni /sac/my-awards
-Route::middleware(['web', 'auth'])->get('/sac/certificate/my-awards', function () {
-    return redirect('/sac/my-awards');
-})->name('my-awards.alias');

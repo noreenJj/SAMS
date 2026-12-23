@@ -70,7 +70,7 @@
     }
     .language-switcher .lang-btn.active {
         background: #fff;
-        border-color: #1e3a8a;
-        box-shadow: 0 1px 4px rgba(30, 58, 138, 0.18);
+        border-color: rgb(0, 143, 245);
+        box-shadow: 0 1px 4px rgba(0, 143, 245, 0.18);
     }
 </style>

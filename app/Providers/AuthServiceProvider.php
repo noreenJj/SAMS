@@ -51,50 +51,6 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         // ============================================================
-        // SAC MAP & SEARCH GATES — Wote walio-login
-        // ============================================================
-        Gate::define('View SAC Map Menu', function ($user) {
-            return in_array($user->account_type, [1, 2, 3]);
-        });
-        Gate::define('View SAC Map', function ($user) {
-            return in_array($user->account_type, [1, 2, 3]);
-        });
-        Gate::define('Search Exhibitors', function ($user) {
-            return in_array($user->account_type, [1, 2, 3]);
-        });
-
-        // ============================================================
-        // SAC FEATURES GATES — Staff only
-        // ============================================================
-        Gate::define('View SAC Features Menu', function ($user) {
-            return $user->account_type == 1;
-        });
-        Gate::define('View Discount Menu', function ($user) {
-            return $user->account_type == 1;
-        });
-        Gate::define('View Suspension Menu', function ($user) {
-            return $user->account_type == 1;
-        });
-        Gate::define('View Certificate Menu', function ($user) {
-            return $user->account_type == 1;
-        });
-        Gate::define('View Award Menu', function ($user) {
-            return $user->account_type == 1;
-        });
-        Gate::define('View WHT Menu', function ($user) {
-            return $user->account_type == 1;
-        });
-        Gate::define('View Expired Invoices', function ($user) {
-            return $user->account_type == 1;
-        });
-        Gate::define('View Contract Menu', function ($user) {
-            return $user->account_type == 1;
-        });
-        Gate::define('View Booking Movements', function ($user) {
-            return $user->account_type == 1;
-        });
-
-        // ============================================================
         // OFF FAIR GATES — Staff only
         // ============================================================
         Gate::define('View Off Fair', function ($user) {
@@ -126,13 +82,6 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         // ============================================================
-        // B2B ADMIN GATES — Staff only
-        // ============================================================
-        Gate::define('View B2B Revenue', function ($user) {
-            return $user->account_type == 1;
-        });
-
-        // ============================================================
         // B2B NETWORKING GATES — Exhibitor only (account_type = 2)
         // ============================================================
         Gate::define('View B2B Networking Menu', function ($user) {
@@ -140,13 +89,6 @@ class AuthServiceProvider extends ServiceProvider
         });
         Gate::define('Access Exhibitor B2B', function ($user) {
             return $user->account_type == 2;
-        });
-
-        // ============================================================
-        // SUB-EXHIBITORS GATE
-        // ============================================================
-        Gate::define('View Sub-Exhibitors', function ($user) {
-            return in_array($user->account_type, [1, 2]);
         });
 
         // ============================================================
@@ -167,7 +109,6 @@ class AuthServiceProvider extends ServiceProvider
             $exhibitorOnlyGates = [
                 'View B2B Networking Menu',
                 'Access Exhibitor B2B',
-                'View B2B Revenue',
             ];
             if (in_array($ability, $exhibitorOnlyGates, true)) {
                 return null;

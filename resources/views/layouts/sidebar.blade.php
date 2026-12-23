@@ -186,17 +186,11 @@
 
                             {{-- EXHIBITOR INFO --}}
                             <li class="navigation-header"><span>Exhibitor Info</span></li>
-                            <li class="@if(request()->is('sac/sub-exhibitors') || request()->is('sac/sub-exhibitors/*')) active @endif">
-                                <a href="{{ url('/sac/sub-exhibitors') }}"><i class="icon-users"></i> <span>Sub-Exhibitors</span></a>
-                            </li>
                             <li class="@if(request()->is('exhibited_products') || request()->is('exhibited_products/*')) active @endif">
                                 <a href="{{ url('/exhibited_products') }}"><i class="icon-box"></i> <span>My Products</span></a>
                             </li>
-                            <li class="@if(request()->is('sac/contract/my/contracts')) active @endif">
-                                <a href="{{ url('/sac/contract/my/contracts') }}"><i class="icon-file-text2"></i> <span>My Contracts</span></a>
-                            </li>
-                            <li class="@if(request()->is('sac/rules')) active @endif">
-                                <a href="{{ url('/sac/rules') }}"><i class="icon-book"></i> <span>Rules & Terms</span></a>
+                            <li class="@if(request()->is('my-contract') || request()->is('contract-signing')) active @endif">
+                                <a href="{{ url('/my-contract') }}"><i class="icon-file-text2"></i> <span>My Contracts</span></a>
                             </li>
                             <li class="@if(request()->is('my-badges')) active @endif">
                                 <a href="{{ url('/my-badges') }}"><i class="icon-vcard"></i> <span>My Badges</span></a>
@@ -220,29 +214,6 @@
                                 <a href="{{ url('/exhibitor/b2b/notifications') }}"><i class="icon-bell2"></i> <span>Notifications</span></a>
                             </li>
 
-                            {{-- CERTIFICATES & AWARDS --}}
-                            <li class="navigation-header"><span>Certificates & Awards</span></li>
-                            <li class="@if(request()->is('sac/certificate/my-certificates')) active @endif">
-                                <a href="{{ url('/sac/certificate/my-certificates') }}"><i class="icon-certificate"></i> <span>My Certificates</span></a>
-                            </li>
-                            <li class="@if(request()->is('sac/certificate/my-awards') || request()->is('sac/my-awards')) active @endif">
-                                <a href="{{ url('/sac/my-awards') }}"><i class="icon-trophy2"></i> <span>My Awards</span></a>
-                            </li>
-
-                            {{-- MAP & NAVIGATION --}}
-                            <li class="navigation-header"><span>Map & Navigation</span></li>
-                            <li class="@if(request()->is('live-map') && !request()->has('from')) active @endif">
-                                <a href="{{ url('/live-map') }}"><i class="icon-location3"></i> <span>Live Map</span></a>
-                            </li>
-                            <li class="@if(request()->is('sac/map')) active @endif">
-                                <a href="{{ url('/sac/map') }}"><i class="icon-grid-alt"></i> <span>Booth Map</span></a>
-                            </li>
-                            <li class="@if(request()->is('public/sac/search')) active @endif">
-                                <a href="{{ url('/public/sac/search') }}"><i class="icon-search4"></i> <span>Search Companies</span></a>
-                            </li>
-                            <li>
-                                <a href="{{ url('/live-map?from=GATE-01') }}"><i class="icon-pin"></i> <span>My Location (QR)</span></a>
-                            </li>
                         @endif
                     </ul>
                 </div>

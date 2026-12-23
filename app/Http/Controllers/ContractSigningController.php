@@ -78,8 +78,8 @@ class ContractSigningController extends Controller
             'first_name' => 'required|string|max:100',
             'middle_name' => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
-            'qualification' => 'nullable|string|max:200',
-            'address' => 'nullable|string|max:255',
+            'qualification' => 'required|string|max:200',
+            'address' => 'required|string|max:255',
             'signature_image' => 'required|file|mimes:png|max:2048',
         ]);
         if ($validator->fails()) {
@@ -107,42 +107,39 @@ class ContractSigningController extends Controller
                     ->lockForUpdate()
                     ->get();
 
-                $next = $this->nextSigner($existing);
-                if ($next === null) {
+                // Either party may sign first, but each only once.
+                $type = $request->signer_type;
+                if ($this->nextSigner($existing) === null) {
                     abort(response()->json(['message' => 'This contract has already been signed by both parties.'], 422));
                 }
-                if ($request->signer_type !== $next) {
-                    abort(response()->json([
-                        'message' => $next === 'witness'
-                            ? 'Exhibitor has already signed. You must sign as witness.'
-                            : 'The exhibitor must sign before the witness.',
-                    ], 422));
+                if ($existing->contains('signer_type', $type)) {
+                    abort(response()->json(['message' => "The {$type} has already signed this contract. Reload the page to continue."], 422));
                 }
 
                 $path = $request->file('signature_image')->storeAs(
                     'signatures',
-                    $company->registrationID . '_' . $next . '_' . bin2hex(random_bytes(8)) . '.png',
+                    $company->registrationID . '_' . $type . '_' . bin2hex(random_bytes(8)) . '.png',
                     'public'
                 );
 
-                $exhibitor = $existing->firstWhere('signer_type', 'exhibitor');
+                $other = $existing->first();
                 $id = DB::table('signed_contracts')->insertGetId([
                     'registration_id' => $company->registrationID,
                     'event_id' => $eventId,
-                    'signer_type' => $next,
+                    'signer_type' => $type,
                     'first_name' => $request->first_name,
                     'middle_name' => $request->middle_name,
                     'last_name' => $request->last_name,
                     'qualification' => $request->qualification,
                     'address' => $request->address,
                     'signature_path' => $path,
-                    'related_signature_id' => $exhibitor->id ?? null,
+                    'related_signature_id' => $other->id ?? null,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
 
-                if ($exhibitor) {
-                    DB::table('signed_contracts')->where('id', $exhibitor->id)
+                if ($other) {
+                    DB::table('signed_contracts')->where('id', $other->id)
                         ->update(['related_signature_id' => $id, 'updated_at' => now()]);
                 }
             });
@@ -157,10 +154,10 @@ class ContractSigningController extends Controller
             return response()->json(['message' => 'The signature could not be saved. Please try again.'], 500);
         }
 
-        if ($request->signer_type === 'exhibitor' && config('contract.organiser_from')) {
-            // Fix the DG on this contract now; if board_signing is down, the first view after copies it.
+        if (config('contract.organiser_from')) {
+            // The first signature fixes the DG on this contract (later calls keep it); if board_signing is down, the first view after copies it.
             try {
-                app(ContractOrganiser::class)->forContract($company->registrationID, $eventId, now());
+                app(ContractOrganiser::class)->forContract($company->registrationID, $eventId, $this->firstSignedAt($company->registrationID, $eventId));
             } catch (\Throwable $th) {
                 \Log::warning('Could not copy the DG onto contract ' . $company->registrationID, ['error' => $th->getMessage()]);
             }
@@ -174,10 +171,7 @@ class ContractSigningController extends Controller
     {
         $company = $this->authorizeContract(trim((string) $request->query('registrationID')));
         $eventId = $this->eventId($company->registrationID);
-        $exhibitor = DB::table('signed_contracts')->where('registration_id', $company->registrationID)
-            ->where('event_id', $eventId)
-            ->where('signer_type', 'exhibitor')->first();
-        $dg = $organisers->forContract($company->registrationID, $eventId, $exhibitor->created_at ?? null);
+        $dg = $organisers->forContract($company->registrationID, $eventId, $this->firstSignedAt($company->registrationID, $eventId));
         $file = $organisers->signatureFile($dg['signature_path'] ?? null);
         if (!$file) {
             abort(404);
@@ -211,8 +205,7 @@ class ContractSigningController extends Controller
     /** Page 5's Director General: null = original scan, else name, title and signature link. */
     private function organiserPayload(string $registrationID, $signatures): ?array
     {
-        $exhibitor = collect($signatures)->firstWhere('signer_type', 'exhibitor');
-        $dg = app(ContractOrganiser::class)->forContract($registrationID, $this->eventId($registrationID), $exhibitor->created_at ?? null);
+        $dg = app(ContractOrganiser::class)->forContract($registrationID, $this->eventId($registrationID), collect($signatures)->min('created_at'));
         if ($dg === null) {
             return null;
         }
@@ -293,7 +286,13 @@ class ContractSigningController extends Controller
         ];
     }
 
-    /** Exhibitor signs first, then the witness; null once both have signed. */
+    /** When the contract got its first signature, by either party; null if unsigned. */
+    private function firstSignedAt(string $registrationID, ?string $eventId)
+    {
+        return DB::table('signed_contracts')->where('registration_id', $registrationID)->where('event_id', $eventId)->min('created_at');
+    }
+
+    /** Someone who still has to sign (the exhibitor if neither has); null once both have. The order is free. */
     private function nextSigner($signatures): ?string
     {
         $types = collect($signatures)->pluck('signer_type');

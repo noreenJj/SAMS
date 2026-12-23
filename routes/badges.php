@@ -15,7 +15,7 @@ use App\Http\Controllers\Stickers\StickerAllocationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('badgesManagement')->middleware('auth')->group(function() {
-// contract.signed: exhibitors with a booth sign their contract before adding badges or stickers.
+// contract.signed: exhibitors sign their contract before adding badges or stickers.
 Route::resource('exhibitors_list', BadgesController::class)->middleware('contract.signed');
 Route::resource('prepare_badges',PrepareBadgeController::class);
 Route::resource('badge_groups',BadgeGroupController::class);

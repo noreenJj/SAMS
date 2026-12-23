@@ -193,82 +193,64 @@ class userDashboardController extends Controller
                 $exhibitorData['myCompany'] = $myCompany;
                 $companyId = $myCompany->companyID ?? null;
 
-                $exhibitorData['myBooths'] = $companyId ? \DB::table('booked_booths')
-                    ->leftJoin('booths', 'booked_booths.boothID', '=', 'booths.boothID')
-                    ->where('booked_booths.companyID', $companyId)->count() : 0;
+                // Booths and whole spaces of the current fair. booked_pavilions holds both.
+                $booths = booked_pavilions::where('booked_pavilions.companyID', $companyId)
+                    ->where('booked_pavilions.exhibition_year', $event_id)
+                    ->leftJoin('booths', 'booths.boothID', '=', 'booked_pavilions.pavilionID')
+                    ->leftJoin('pavilions', function ($join) {
+                        $join->on('pavilions.pavilionID', '=', \DB::raw('COALESCE(booths.pavilionID, booked_pavilions.pavilionID)'));
+                    })
+                    ->get([
+                        \DB::raw("COALESCE(booths.boothNo, 'Whole space') as boothNo"), 'pavilions.pavilionName',
+                        \DB::raw('COALESCE(booths.boothSize, pavilions.pavilion_size) as boothSize'),
+                        \DB::raw('COALESCE(booths.location, pavilions.location) as location'),
+                    ]);
+                $exhibitorData['myBooths'] = $booths->count();
+                $exhibitorData['boothsList'] = $booths->take(10);
 
-                $exhibitorData['myCertificates'] = $companyId ? \DB::table('issued_certificates')
-                    ->where('companyID', $companyId)->count() : 0;
+                // Certificates and awards: not every installation has these tables yet.
+                $own = fn ($table) => $companyId && \Schema::hasTable($table)
+                    ? \DB::table($table)->where('companyID', $companyId)->orderByDesc('created_at')->get() : collect();
+                $certificates = $own('issued_certificates');
+                $awards = $own('participant_awards');
+                $exhibitorData['myCertificates'] = $certificates->count();
+                $exhibitorData['certificatesList'] = $certificates->take(5);
+                $exhibitorData['myAwards'] = $awards->count();
+                $exhibitorData['awardsList'] = $awards->take(5);
 
-                $exhibitorData['myAwards'] = $companyId ? \DB::table('participant_awards')
-                    ->where('companyID', $companyId)->count() : 0;
+                $invoices = \DB::table('advice_notes')->where('company_id', $companyId)
+                    ->whereNotIn('advice_note_status', ['CANCELED', 'CANCELLED', 'REJECTED'])
+                    ->orderByDesc('advice_note_created_at')
+                    ->get(['advice_note_id as invoice_number', 'advice_note_status', 'event', 'total_amount', 'amount_paid', 'balance', 'currency', 'advice_note_created_at as created_at'])
+                    ->each(function ($i) {
+                        // SAMS keeps paid invoices as APPROVED; show them as paid.
+                        if ($i->advice_note_status === 'APPROVED') {
+                            $i->advice_note_status = (float) $i->amount_paid > 0 && (float) $i->balance <= 0 ? 'PAID' : 'UNPAID';
+                        }
+                    });
+                $exhibitorData['myInvoices'] = $invoices->count();
+                $exhibitorData['invoicesList'] = $invoices->take(5);
+                $unpaid = $invoices->where('event', $event_id)->where('advice_note_status', 'UNPAID')
+                    ->groupBy(fn ($i) => strtoupper($i->currency ?: 'TZS'))->map(fn ($g) => $g->sum(fn ($i) => (float) $i->balance));
+                $exhibitorData['myOutstandingTzs'] = $unpaid->get('TZS', 0);
+                $exhibitorData['myOutstandingUsd'] = $unpaid->get('USD', 0);
 
-                $exhibitorData['myInvoices'] = $companyId ? \DB::table('advice_notes')
-                    ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')->count() : 0;
-
-                $exhibitorData['myOutstandingTzs'] = $companyId ? \DB::table('advice_notes')
-                    ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')
-                    ->where('currency', 'TZS')->where('advice_note_status', '!=', 'PAID')
-                    ->sum(\DB::raw('total_amount - amount_paid')) ?? 0 : 0;
-
-                $exhibitorData['myOutstandingUsd'] = $companyId ? \DB::table('advice_notes')
-                    ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')
-                    ->where('currency', 'USD')->where('advice_note_status', '!=', 'PAID')
-                    ->sum(\DB::raw('total_amount - amount_paid')) ?? 0 : 0;
-
-                $exhibitorData['boothsList'] = $companyId ? \DB::table('booked_booths')
-                    ->leftJoin('booths', 'booked_booths.boothID', '=', 'booths.boothID')
-                    ->leftJoin('pavilions', 'booths.pavilionID', '=', 'pavilions.pavilionID')
-                    ->where('booked_booths.companyID', $companyId)
-                    ->select('booths.boothNo', 'booths.location', 'booths.boothSize', 'pavilions.pavilionName')
-                    ->limit(10)->get() : collect();
-
-                $exhibitorData['invoicesList'] = $companyId ? \DB::table('advice_notes')
-                    ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')
-                    ->orderByDesc('created_at')->limit(5)->get() : collect();
-
-                $exhibitorData['certificatesList'] = $companyId ? \DB::table('issued_certificates')
-                    ->where('companyID', $companyId)->orderByDesc('created_at')->limit(5)->get() : collect();
-
-                $exhibitorData['awardsList'] = $companyId ? \DB::table('participant_awards')
-                    ->where('companyID', $companyId)->orderByDesc('created_at')->limit(5)->get() : collect();
-
-                $exhibitorData['notifications'] = ['certificates' => [], 'invoices' => [], 'b2b' => []];
-                if ($companyId) {
-                    try {
-                        $exhibitorData['notifications']['certificates'] = \DB::table('issued_certificates')
-                            ->where('companyID', $companyId)->orderByDesc('created_at')->limit(5)->get();
-                    } catch (\Throwable $e) {}
-                    try {
-                        $exhibitorData['notifications']['invoices'] = \DB::table('advice_notes')
-                            ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')
-                            ->orderByDesc('created_at')->limit(5)->get();
-                    } catch (\Throwable $e) {}
-                }
+                $exhibitorData['notifications'] = ['certificates' => $certificates->take(5), 'invoices' => $invoices->take(5), 'b2b' => []];
 
                 $exhibitorData['recentActivity'] = [];
-                if ($companyId) {
-                    try {
-                        $certs = \DB::table('issued_certificates')->where('companyID', $companyId)
-                            ->orderByDesc('created_at')->limit(5)->get();
-                        foreach ($certs as $c) {
-                            $exhibitorData['recentActivity'][] = [
-                                'type' => 'certificate', 'title' => 'Certificate Received',
-                                'description' => $c->certificate_number,
-                                'time' => $c->created_at, 'icon' => 'ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â‚¬Å“', 'color' => '#059669',
-                            ];
-                        }
-                        $invs = \DB::table('advice_notes')->where('companyID', $companyId)
-                            ->where('advice_note_status', '!=', 'CANCELED')
-                            ->orderByDesc('created_at')->limit(5)->get();
-                        foreach ($invs as $i) {
-                            $exhibitorData['recentActivity'][] = [
-                                'type' => 'invoice', 'title' => 'Invoice ' . ($i->advice_note_status ?? 'N/A'),
-                                'description' => $i->invoice_number ?? 'N/A',
-                                'time' => $i->created_at, 'icon' => 'ÃƒÂ°Ã…Â¸Ã‚Â§Ã‚Â¾', 'color' => '#c9a227',
-                            ];
-                        }
-                    } catch (\Throwable $e) {}
+                foreach ($certificates->take(5) as $c) {
+                    $exhibitorData['recentActivity'][] = [
+                        'type' => 'certificate', 'title' => 'Certificate Received',
+                        'description' => $c->certificate_number,
+                        'time' => $c->created_at, 'icon' => '🎓', 'color' => '#059669',
+                    ];
+                }
+                foreach ($invoices->take(5) as $i) {
+                    $exhibitorData['recentActivity'][] = [
+                        'type' => 'invoice', 'title' => 'Invoice ' . $i->advice_note_status,
+                        'description' => $i->invoice_number,
+                        'time' => $i->created_at, 'icon' => '🧾', 'color' => '#c9a227',
+                    ];
                 }
                 usort($exhibitorData['recentActivity'], fn($a, $b) => strtotime($b['time']) - strtotime($a['time']));
                 $exhibitorData['recentActivity'] = array_slice($exhibitorData['recentActivity'], 0, 10);

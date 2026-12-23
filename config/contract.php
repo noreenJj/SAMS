@@ -2,7 +2,7 @@
 
 return [
     /*
-    | Exhibitors with a booth must sign (exhibitor and witness) before adding
+    | Exhibitors must sign (exhibitor and witness) before adding
     | badges, car stickers or extra services. The contract is DITF's: set to
     | false while another fair is the active event.
     */

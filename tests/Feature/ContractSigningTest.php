@@ -91,6 +91,7 @@ class ContractSigningTest extends TestCase
             'middle_name' => 'J',
             'last_name' => 'Mrisho',
             'qualification' => 'Director',
+            'address' => 'P.O. Box 1, Moshi',
             'signature_image' => UploadedFile::fake()->image('signature.png', 600, 220),
         ], ['Accept' => 'application/json']);
     }
@@ -142,13 +143,37 @@ class ContractSigningTest extends TestCase
         $this->sign('exhibitor')->assertStatus(422);
     }
 
+    public function test_title_and_address_are_required()
+    {
+        $this->invoice(1000000, 1000000);
+
+        $this->as($this->exhibitor)->post(route('contract.api.sign'), [
+            'registration_id' => $this->company->registrationID, 'signer_type' => 'exhibitor',
+            'first_name' => 'Asha', 'middle_name' => 'J', 'last_name' => 'Mrisho',
+            'signature_image' => UploadedFile::fake()->image('signature.png', 600, 220),
+        ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonValidationErrors(['qualification', 'address']);
+    }
+
+    public function test_witness_may_sign_before_the_exhibitor()
+    {
+        $this->invoice(1000000, 1000000);
+
+        $this->sign('witness')->assertOk()->assertJsonPath('next_signer', 'exhibitor')->assertJsonPath('is_complete', false);
+        $this->sign('witness')->assertStatus(422);
+        $this->sign('exhibitor')->assertOk()->assertJsonPath('is_complete', true)->assertJsonPath('next_signer', null);
+
+        $rows = DB::table('signed_contracts')->where('registration_id', $this->company->registrationID)->orderBy('id')->get();
+        $this->assertSame(['witness', 'exhibitor'], $rows->pluck('signer_type')->all());
+        $this->assertSame($rows[1]->id, (int) $rows[0]->related_signature_id);
+        $this->assertSame($rows[0]->id, (int) $rows[1]->related_signature_id);
+    }
+
     public function test_exhibitor_then_witness_then_complete()
     {
         $this->invoice(1000000, 1000000);
 
-        $this->sign('witness')->assertStatus(422);
         $this->sign('exhibitor')->assertOk()->assertJsonPath('next_signer', 'witness')->assertJsonCount(1, 'signatures');
-        $this->sign('exhibitor')->assertStatus(422)->assertJsonPath('message', 'Exhibitor has already signed. You must sign as witness.');
+        $this->sign('exhibitor')->assertStatus(422)->assertJsonPath('message', 'The exhibitor has already signed this contract. Reload the page to continue.');
 
         $done = $this->sign('witness', $this->admin)->assertOk()
             ->assertJsonPath('is_complete', true)
@@ -354,9 +379,9 @@ class ContractSigningTest extends TestCase
         });
     }
 
-    public function test_only_companies_with_a_booth_and_no_complete_contract_must_sign()
+    public function test_companies_taking_part_without_a_complete_contract_must_sign()
     {
-        $this->assertNull($this->gate(), 'no booth, no contract');
+        $this->assertNull($this->gate(), 'nothing booked or paid yet');
         $this->booth();
         $this->assertNotNull($this->gate());
         $booth = fn ($status) => DB::table('booked_pavilions')->where('companyID', $this->company->companyID)->update(['booking_status' => $status]);
@@ -375,6 +400,17 @@ class ContractSigningTest extends TestCase
         DB::table('signed_contracts')->where('registration_id', $this->company->registrationID)->update(['event_id' => $other]);
         $this->assertNotNull($this->gate());
         config(['contract.required_for_extras' => false]);
+        $this->assertNull($this->gate());
+    }
+
+    public function test_exhibitor_without_a_booth_record_signs_once_they_have_paid()
+    {
+        $this->invoice(500000, 0);
+        $this->assertNull($this->gate(), 'may still place and pay the first order');
+        DB::table('advice_notes')->where('company_id', $this->company->companyID)->update(['amount_paid' => '500000', 'balance' => '0']);
+        $this->assertNotNull($this->gate());
+        $this->sign('exhibitor')->assertOk();
+        $this->sign('witness')->assertOk();
         $this->assertNull($this->gate());
     }
 
@@ -462,5 +498,19 @@ class ContractSigningTest extends TestCase
             $this->as($this->exhibitor)->withSession(['liveEvent' => $this->event()])->get($url)
                 ->assertOk()->assertSee('Sign contract')->assertSee($this->company->registrationID);
         }
+    }
+
+    public function test_exhibitor_dashboard_shows_their_company_booth_and_invoices()
+    {
+        $this->exhibitor->forceFill(['account_type' => 2])->save();
+        DB::table('company_admins')->where('adminId', $this->exhibitor->user_uuid)->delete();
+        DB::table('company_admins')->insert(['referenceId' => (string) Str::uuid(), 'companyId' => $this->company->companyID, 'adminId' => $this->exhibitor->user_uuid]);
+        $this->booth();
+        $this->invoice(1000000, 400000);
+
+        $page = $this->as($this->exhibitor)->get(route('dashboard'))->assertOk()
+            ->assertSee('Contract Test Ltd')->assertDontSee('No company is linked')->assertSee('600,000.00 TZS');
+        $this->assertSame(1, $page->viewData('myBooths'));
+        $this->assertSame(1, $page->viewData('myInvoices'));
     }
 }

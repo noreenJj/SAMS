@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\DB;
  * Paying for a booth does not require it: an exhibitor may still pull out.
  * Asking for badges, car stickers or extra services does, because that is
  * when they commit to taking part. Signed = exhibitor and witness, for the
- * current fair. Companies with no booth in the fair (sponsors, parking-only
- * customers) have no contract to sign and are never asked.
+ * current fair. This covers every exhibitor, also those with no booth record
+ * (children's games, small traders, sponsors with open space): they sign once
+ * they have paid for something, since signing needs a paid invoice.
  */
 class ContractGate
 {
@@ -21,7 +22,7 @@ class ContractGate
         return DB::table('events')->where('event_status', 1)->value('event_id');
     }
 
-    /** The company, if it holds a booth in the current fair and its contract is not complete; else null. */
+    /** The company, if it takes part in the current fair (booth or paid invoice) and its contract is not complete; else null. */
     public function unsigned(?string $companyID)
     {
         $event = self::currentEventId();
@@ -30,7 +31,9 @@ class ContractGate
         }
         // The model leaves out released booths.
         $hasBooth = booked_pavilions::where('companyID', $companyID)->where('exhibition_year', $event)->exists();
-        $company = $hasBooth ? DB::table('companies')->where('companyID', $companyID)->first() : null;
+        $takesPart = $hasBooth || DB::table('advice_notes')->where('company_id', $companyID)->where('event', $event)
+            ->whereNotIn('advice_note_status', ['CANCELED', 'CANCELLED', 'REJECTED'])->where('amount_paid', '>', 0)->exists();
+        $company = $takesPart ? DB::table('companies')->where('companyID', $companyID)->first() : null;
         if (!$company) {
             return null;
         }

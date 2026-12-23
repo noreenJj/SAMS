@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
-import 'package:qr_flutter/qr_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
 import 'contract_pdf.dart';
+import 'contract_reader.dart';
 import 'main.dart' show tantradeBlue, tantradeGold;
 import 'models.dart';
-import 'page5.dart';
+import 'phone_hint.dart';
 import 'signing_form.dart';
 
 class ContractScreen extends StatefulWidget {
@@ -21,63 +20,79 @@ class ContractScreen extends StatefulWidget {
 }
 
 class _ContractScreenState extends State<ContractScreen> {
-  final _scroll = ScrollController();
-  final _endOfContract = GlobalKey();
+  final _formTop = GlobalKey();
 
   ContractStatus? _status;
   String? _loadError;
-  bool _reviewed = false;
+
+  /// The person now at the screen has read the contract. Cleared after each
+  /// signature, so the second signer reads it too.
+  bool _read = false;
+  bool _opened = false;
   bool _downloading = false;
 
-  String get _reviewKey => 'contract_reviewed_${widget.registrationId}';
+  /// Who is signing now. Either party may sign first.
+  String? _signer;
 
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_checkReviewed);
     _load();
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
     setState(() => _loadError = null);
     try {
-      final prefs = await SharedPreferences.getInstance();
       final status = await widget.api.status(widget.registrationId);
       if (!mounted) return;
-      setState(() {
-        _status = status;
-        _reviewed = prefs.getBool(_reviewKey) ?? false;
-      });
-      WidgetsBinding.instance.addPostFrameCallback((_) => _checkReviewed());
+      _show(status);
+      if (!_opened && status.canSign) {
+        _opened = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _openReader());
+      }
     } catch (e) {
       if (mounted) setState(() => _loadError = '$e');
     }
   }
 
-  /// The signing form unlocks once the end of the last page has been on screen.
-  void _checkReviewed() {
-    if (_reviewed) return;
-    final box = _endOfContract.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.attached) return;
-    final top = box.localToGlobal(Offset.zero).dy;
-    if (top <= MediaQuery.sizeOf(context).height) {
-      setState(() => _reviewed = true);
-      SharedPreferences.getInstance().then((p) => p.setBool(_reviewKey, true));
+  void _show(ContractStatus status) => setState(() {
+        _status = status;
+        if (status.unsigned.length == 1) {
+          _signer = status.unsigned.first;
+        } else if (!status.unsigned.contains(_signer)) {
+          _signer = null;
+        }
+      });
+
+  Future<void> _openReader() async {
+    final status = _status;
+    if (status == null || !mounted) return;
+    final done = await showContractReader(context, status, mustRead: status.canSign && !_read);
+    if (done && status.canSign && mounted) {
+      setState(() => _read = true);
+      _goToForm();
     }
   }
 
+  Future<void> _choose(String signer) async {
+    setState(() => _signer = signer);
+    _read ? _goToForm() : await _openReader();
+  }
+
+  void _goToForm() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = _formTop.currentContext;
+        if (target != null) {
+          Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
+        }
+      });
+
   Future<String?> _sign(SigningInput input) async {
     final status = _status!;
+    final signer = _signer!;
     try {
       final updated = await widget.api.sign(
         registrationId: status.registrationId,
-        signerType: status.nextSigner!,
+        signerType: signer,
         firstName: input.firstName,
         middleName: input.middleName,
         lastName: input.lastName,
@@ -86,11 +101,12 @@ class _ContractScreenState extends State<ContractScreen> {
         signaturePng: input.signaturePng,
       );
       if (!mounted) return null;
-      setState(() => _status = updated);
+      _read = false;
+      _show(updated);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(updated.isComplete
             ? 'Contract is now fully executed.'
-            : 'Signature saved. The witness signs next.'),
+            : 'Signature saved. The ${updated.unsigned.first} still needs to sign.'),
       ));
       return null;
     } catch (e) {
@@ -125,7 +141,6 @@ class _ContractScreenState extends State<ContractScreen> {
           : RefreshIndicator(
               onRefresh: _load,
               child: SingleChildScrollView(
-                controller: _scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Center(
                   child: ConstrainedBox(
@@ -137,25 +152,17 @@ class _ContractScreenState extends State<ContractScreen> {
                         children: [
                           _Header(status: status),
                           const SizedBox(height: 16),
-                          _SignaturesCard(status: status),
-                          const SizedBox(height: 16),
-                          for (final (i, page) in contractPagesFor(status).indexed) ...[
-                            Card(
-                              clipBehavior: Clip.antiAlias,
-                              child: AspectRatio(
-                                aspectRatio: 2480 / 3508,
-                                child: _MarkedPage(asset: page, marks: marksForPage(status, i + 1)),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          SizedBox(key: _endOfContract, height: 1),
-                          const SizedBox(height: 8),
-                          _actionCard(status),
-                          if (!status.isComplete && status.appUrl.isNotEmpty) ...[
+                          if (isComputer && status.canSign) ...[
+                            PhoneHint(url: status.appUrl),
                             const SizedBox(height: 16),
-                            _QrCard(url: status.appUrl),
                           ],
+                          if (status.canSign && status.unsigned.length > 1) ...[
+                            Text('Who is signing now?', style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 8),
+                          ],
+                          _SignerCards(status: status, selected: _signer, onChoose: _choose),
+                          SizedBox(key: _formTop, height: 16),
+                          _actionCard(status),
                           const SizedBox(height: 40),
                         ],
                       ),
@@ -182,6 +189,8 @@ class _ContractScreenState extends State<ContractScreen> {
             icon: const Icon(Icons.download),
             label: Text(_downloading ? 'Preparing PDF…' : 'Download signed contract (PDF)'),
           ),
+          const SizedBox(height: 8),
+          _viewButton('View the contract'),
         ]),
       );
     }
@@ -203,29 +212,65 @@ class _ContractScreenState extends State<ContractScreen> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Check again')),
+          Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+            OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Check again')),
+            _viewButton('View the contract'),
+          ]),
         ]),
       );
     }
-    if (!_reviewed) {
+    if (!_read) {
+      final signed = status.signatures.isNotEmpty;
       return _Panel(
-        color: Colors.blue.shade50,
-        child: const Row(children: [
-          Icon(Icons.arrow_downward),
-          SizedBox(width: 12),
-          Expanded(child: Text('Scroll through all pages of the contract to proceed to signing.')),
+        color: Colors.white,
+        child: Column(children: [
+          const SizedBox(height: 8),
+          const Icon(Icons.menu_book, color: tantradeBlue, size: 48),
+          const SizedBox(height: 12),
+          Text(signed ? 'Now the ${status.unsigned.first} reads and signs' : 'Read the contract first',
+              textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Text('It is five pages long. The signing form opens when you reach the end.',
+              textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade700)),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _openReader,
+            style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18)),
+            icon: const Icon(Icons.auto_stories),
+            label: const Text('Read the contract'),
+          ),
+          const SizedBox(height: 8),
         ]),
       );
     }
+    final signer = _signer;
     return _Panel(
       color: Colors.white,
-      child: SigningForm(
-        key: ValueKey(status.nextSigner),
-        signerType: status.nextSigner!,
-        onSubmit: _sign,
-      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(Icons.check_circle, color: Colors.green.shade700),
+          const SizedBox(width: 8),
+          const Expanded(child: Text('Contract read')),
+          _viewButton('Read again'),
+        ]),
+        const Divider(height: 24),
+        if (signer == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Text('Choose above who is signing now: the exhibitor or the witness.',
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
+          )
+        else
+          SigningForm(key: ValueKey(signer), signerType: signer, onSubmit: _sign),
+      ]),
     );
   }
+
+  Widget _viewButton(String label) => TextButton.icon(
+        onPressed: _openReader,
+        icon: const Icon(Icons.menu_book),
+        label: Text(label),
+      );
 }
 
 String _money(double v, String currency) {
@@ -280,60 +325,66 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _SignaturesCard extends StatelessWidget {
-  const _SignaturesCard({required this.status});
+/// Exhibitor and witness: who has signed, and a tap to choose who signs now.
+class _SignerCards extends StatelessWidget {
+  const _SignerCards({required this.status, required this.selected, required this.onChoose});
   final ContractStatus status;
+  final String? selected;
+  final void Function(String signer) onChoose;
 
   @override
-  Widget build(BuildContext context) => Row(
-        children: [
+  Widget build(BuildContext context) => IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final type in ['exhibitor', 'witness']) ...[
             if (type == 'witness') const SizedBox(width: 12),
-            Expanded(child: _slot(type, status.signatureOf(type))),
+            Expanded(child: _card(type, status.signatureOf(type))),
           ],
-        ],
+        ]),
       );
 
-  Widget _slot(String type, Signature? sig) => _Panel(
-        color: sig == null ? Colors.white : Colors.green.shade50,
-        child: Row(children: [
-          Icon(sig == null ? Icons.radio_button_unchecked : Icons.check_circle,
-              color: sig == null ? Colors.grey : Colors.green.shade700),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(type == 'witness' ? 'Witness' : 'Exhibitor', style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text(
-                sig == null
-                    ? 'Not signed yet'
-                    : '${sig.fullName}${sig.signedAt == null ? '' : '\n${formatDate(sig.signedAt!)}'}',
-                style: TextStyle(color: Colors.grey.shade700),
+  Widget _card(String type, Signature? sig) {
+    final canTap = sig == null && status.canSign;
+    final active = canTap && selected == type;
+    final (icon, color) = sig != null
+        ? (Icons.check_circle, Colors.green.shade700)
+        : active
+            ? (Icons.draw, tantradeBlue)
+            : (canTap ? Icons.touch_app_outlined : Icons.schedule, Colors.grey.shade600);
+    final note = sig != null
+        ? 'Signed by ${sig.fullName}${sig.signedAt == null ? '' : '\n${formatDate(sig.signedAt!)}'}'
+        : active
+            ? 'Signing now'
+            : (canTap ? 'Tap to sign' : 'Not signed yet');
+    return Semantics(
+      button: canTap,
+      selected: active,
+      child: Material(
+        color: sig != null ? Colors.green.shade50 : (active ? const Color(0xFFE8EEF8) : Colors.white),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: active ? tantradeBlue : Colors.black12, width: active ? 2 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: canTap ? () => onChoose(type) : null,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              Icon(icon, color: color, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(type == 'witness' ? 'Witness' : 'Exhibitor',
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                  Text(note, style: TextStyle(color: active ? tantradeBlue : Colors.grey.shade700)),
+                ]),
               ),
             ]),
           ),
-        ]),
-      );
-}
-
-class _QrCard extends StatelessWidget {
-  const _QrCard({required this.url});
-  final String url;
-
-  @override
-  Widget build(BuildContext context) => _Panel(
-        color: Colors.white,
-        child: Row(children: [
-          QrImageView(data: url, size: 120, backgroundColor: Colors.white),
-          const SizedBox(width: 16),
-          const Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Scan to open on phone', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-              SizedBox(height: 4),
-              Text('Signing is easier with a finger. Open this page on your smartphone, log in to SAMS and sign there.'),
-            ]),
-          ),
-        ]),
-      );
+        ),
+      ),
+    );
+  }
 }
 
 class _Panel extends StatelessWidget {
@@ -370,67 +421,3 @@ class _ErrorBox extends StatelessWidget {
         ]),
       );
 }
-
-/// A contract page with its marks (company name, Director General, the
-/// exhibitor's signatures) written in, exactly as the PDF will show them.
-class _MarkedPage extends StatelessWidget {
-  const _MarkedPage({required this.asset, required this.marks});
-  final String asset;
-  final List<PageMark> marks;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final k = box.maxWidth / page5Width;
-        final size = page5FontSize * k;
-        return Stack(children: [
-          Positioned.fill(child: Image.asset(asset, fit: BoxFit.fill, cacheWidth: 1400)),
-          for (final m in marks)
-            switch (m) {
-              // Up to two lines at full size, the last one on the printed line;
-              // anything longer shrinks to fit.
-              TextMark(maxWidth: final max?) => Positioned(
-                  left: m.x * k,
-                  top: m.y * k - size * 0.64 - size * _lineGap,
-                  width: max * k,
-                  height: size * (1.2 + _lineGap),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.bottomLeft,
-                    child: SizedBox(width: max * k, child: _markText(m, size, wrap: true)),
-                  ),
-                ),
-              TextMark() => Positioned(
-                  left: m.x * k,
-                  top: m.y * k - size * 0.62,
-                  child: _markText(m, size),
-                ),
-              SignatureMark() => Positioned(
-                  left: m.x * k,
-                  top: m.y * k - SignatureMark.height * k * 0.6,
-                  width: SignatureMark.width * k,
-                  height: SignatureMark.height * k,
-                  child: Image.network(
-                    m.url,
-                    fit: BoxFit.contain,
-                    alignment: Alignment.centerLeft,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-            },
-        ]);
-      });
-}
-
-/// Distance between two wrapped lines, in font sizes (the scan's own spacing).
-const _lineGap = 1.3;
-
-Widget _markText(TextMark m, double size, {bool wrap = false}) => Text(m.text,
-    maxLines: wrap ? null : 1,
-    softWrap: wrap,
-    style: TextStyle(
-      fontFamily: 'Arimo', // bundled; same metrics as the Arial in the scan
-      fontSize: size,
-      height: wrap ? _lineGap : 1.0,
-      fontWeight: m.bold ? FontWeight.bold : FontWeight.normal,
-      color: Colors.black,
-    ));

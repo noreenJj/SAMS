@@ -5,7 +5,6 @@ class ContractStatus {
     required this.company,
     required this.payment,
     required this.signatures,
-    required this.nextSigner,
     required this.isComplete,
     required this.appUrl,
     required this.organiser,
@@ -18,8 +17,6 @@ class ContractStatus {
   final Payment? payment;
   final List<Signature> signatures;
 
-  /// 'exhibitor', 'witness', or null when both have signed.
-  final String? nextSigner;
   final bool isComplete;
 
   /// Link to this contract inside SAMS, used for the QR code.
@@ -30,6 +27,14 @@ class ContractStatus {
   final Organiser? organiser;
 
   bool get isPaid => payment?.isPaid ?? false;
+
+  /// Who still has to sign. The two may sign in any order.
+  List<String> get unsigned => [
+        for (final type in ['exhibitor', 'witness'])
+          if (signatureOf(type) == null) type,
+      ];
+
+  bool get canSign => isPaid && !isComplete;
 
   Signature? signatureOf(String type) {
     for (final s in signatures) {
@@ -46,7 +51,6 @@ class ContractStatus {
           for (final s in (j['signatures'] as List? ?? const []))
             Signature.fromJson(_map(s)),
         ],
-        nextSigner: j['next_signer'] as String?,
         isComplete: j['is_complete'] == true,
         appUrl: '${j['app_url'] ?? ''}',
         organiser: j['organiser'] == null ? null : Organiser.fromJson(_map(j['organiser'])),

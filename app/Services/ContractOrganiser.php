@@ -12,9 +12,11 @@ use Illuminate\Support\Facades\Storage;
 /**
  * The Director General on page 5 of a DITF contract.
  *
- * - Exhibitor signed before config('contract.organiser_from'): null, meaning
+ * The date that counts is the contract's first signature, exhibitor or witness.
+ *
+ * - Signed before config('contract.organiser_from'): null, meaning
  *   the original scanned page (Dr. Latifa Mohamed Khamis).
- * - Exhibitor signed on or after it: the DG copied from board_signing at that
+ * - Signed on or after it: the DG copied from board_signing at that
  *   moment (table contract_organisers). Copied on first use if board_signing
  *   was down when they signed.
  * - Not signed yet: today's DG from board_signing (cached for 10 minutes).
@@ -25,15 +27,15 @@ class ContractOrganiser
     private const DIR = 'contract-organiser';
 
     /** @return array{name:string,title:string,signature_path:?string}|null */
-    public function forContract(string $registrationID, ?string $eventId, $exhibitorSignedAt): ?array
+    public function forContract(string $registrationID, ?string $eventId, $firstSignedAt): ?array
     {
         $from = config('contract.organiser_from');
-        $day = $exhibitorSignedAt ? Carbon::parse($exhibitorSignedAt) : now();
+        $day = $firstSignedAt ? Carbon::parse($firstSignedAt) : now();
         if (empty($from) || Carbon::parse($from)->startOfDay()->gt($day)) {
             return null;
         }
 
-        if ($exhibitorSignedAt) {
+        if ($firstSignedAt) {
             $saved = DB::table('contract_organisers')->where('registration_id', $registrationID)->where('event_id', $eventId)->first();
             if (!$saved) {
                 $saved = $this->snapshot($registrationID, $eventId);
@@ -49,7 +51,7 @@ class ContractOrganiser
         return $current ?? ['name' => '', 'title' => '', 'signature_path' => null];
     }
 
-    /** Copy today's DG onto this contract. Called when the exhibitor signs. */
+    /** Copy today's DG onto this contract. Called at the first signature. */
     public function snapshot(string $registrationID, ?string $eventId)
     {
         $current = $this->current();

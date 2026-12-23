@@ -65,7 +65,10 @@ class _SigningFormState extends State<SigningForm> {
 
   Future<void> _submit() async {
     setState(() => _error = null);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      setState(() => _error = 'Please fill in the fields marked in red.');
+      return;
+    }
     if (_pad.isEmpty) {
       setState(() => _error = 'Please draw your signature in the box.');
       return;
@@ -120,8 +123,8 @@ class _SigningFormState extends State<SigningForm> {
           const SizedBox(height: 4),
           Text(
             widget.signerType == 'witness'
-                ? 'The exhibitor has signed. The witness signs next.'
-                : 'The exhibitor signs first. A witness signs after.',
+                ? 'For the person who witnesses the exhibitor signing this contract.'
+                : 'For the person who signs on behalf of the company.',
             style: TextStyle(color: Colors.grey.shade700),
           ),
           const SizedBox(height: 16),
@@ -138,9 +141,9 @@ class _SigningFormState extends State<SigningForm> {
           else
             for (final f in names) ...[f, const SizedBox(height: 12)],
           if (wide) const SizedBox(height: 12),
-          _field(_qualification, 'Title / position (e.g. Director)'),
+          _field(_qualification, 'Title / position (e.g. Director) *', validator: _required),
           const SizedBox(height: 12),
-          _field(_address, 'Address', maxLines: 2),
+          _field(_address, 'Address *', maxLines: 2, validator: _required),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -175,7 +178,7 @@ class _SigningFormState extends State<SigningForm> {
             onChanged: _busy ? null : (v) => setState(() => _agreed = v ?? false),
             controlAffinity: ListTileControlAffinity.leading,
             contentPadding: EdgeInsets.zero,
-            title: const Text('I have read the contract above and agree to its terms.'),
+            title: const Text('I have read the contract and agree to its terms.'),
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),

@@ -7,6 +7,8 @@ use App\Models\advice_note\advice_notes;
 use App\Models\advice_note\particulars;
 use App\Models\booking\booked_pavilions;
 use App\Models\booking\BookingMovement;
+use App\Services\InvoiceSpace;
+use App\Services\SpaceGuard;
 use App\Models\Collections\Income;
 use App\Models\companies;
 use App\Models\settings\events;
@@ -182,6 +184,8 @@ class BookingTransferController extends Controller
                 return back()->with('fail', $validator->errors()->first());
             }
             DB::transaction(function () use ($request) {
+                // Lock the destination first, so two bookings or transfers cannot take the same space.
+                SpaceGuard::lock([$request->newBoothId]);
                 $booking = booked_pavilions::withReleased()->lockForUpdate()->findOrFail($request->bookingId);
 
                 if ($booking->booking_status !== booked_pavilions::ACTIVE) {
@@ -194,10 +198,8 @@ class BookingTransferController extends Controller
                     throw new \DomainException('Only bookings for the current event can be transferred.');
                 }
 
-                // Lock the destination so two transfers cannot take the same space.
-                booths::where('boothID', $request->newBoothId)->lockForUpdate()->first();
-                pavilions::where('pavilionID', $request->newBoothId)->lockForUpdate()->first();
-                if (! $this->availableSpaces($booking->exhibition_year)->firstWhere('id', $request->newBoothId)) {
+                if (! $this->availableSpaces($booking->exhibition_year)->firstWhere('id', $request->newBoothId)
+                    || SpaceGuard::taken([$request->newBoothId], $booking->exhibition_year, $booking->bookingID)) {
                     throw new \DomainException('That space is no longer available. Please select another.');
                 }
 
@@ -274,7 +276,9 @@ class BookingTransferController extends Controller
 
             $message = config('Messages.200');
 
-            DB::transaction(function () use ($request, $id, &$message) {
+            $original = booked_pavilions::withReleased()->where('bookingID', $id)->value('oldPavilionId');
+            DB::transaction(function () use ($request, $id, $original, &$message) {
+                SpaceGuard::lock(array_filter([$original]));
                 $booking = booked_pavilions::withReleased()->lockForUpdate()->findOrFail($id);
 
                 if ($booking->transferStatus !== 'UNDER_REVIEW' || $booking->booking_status !== booked_pavilions::ACTIVE) {
@@ -292,15 +296,12 @@ class BookingTransferController extends Controller
                     // Older transfers flagged the booth they left as RESERVED until approval.
                     booths::where('boothID', $from)->where('bookingStatus', 'RESERVED')->update(['bookingStatus' => 'UNRESERVED']);
                     $message = $this->approveCharge($booking, $from, $to);
+                    InvoiceSpace::move($booking->advice_note_id, $from, $to);
 
                     return;
                 }
 
-                $taken = booked_pavilions::where('pavilionID', $from)
-                    ->where('exhibition_year', $booking->exhibition_year)
-                    ->where('bookingID', '!=', $booking->bookingID)
-                    ->exists();
-                if ($taken) {
+                if (SpaceGuard::taken([$from], $booking->exhibition_year, $booking->bookingID)) {
                     throw new \DomainException('The original space has been booked by another client, so this transfer cannot be rejected.');
                 }
 
@@ -460,7 +461,7 @@ class BookingTransferController extends Controller
             : 'Transfer approved. The new space does not cost more, so no invoice was created.';
     }
 
-    /** A separate invoice in the normal review queue; the original invoice is never changed. */
+    /** A separate invoice in the normal review queue; the amounts on the original invoice never change. */
     private function createExtraInvoice(booked_pavilions $booking, float $extra, string $currency, ?string $from, string $toLabel): string
     {
         $original = advice_notes::find($booking->advice_note_id);
@@ -508,7 +509,7 @@ class BookingTransferController extends Controller
         pavilions::where('pavilionID', $occupied)->update(['bookingStatus' => 1]);
     }
 
-    /** The original invoice is deliberately not touched by a transfer. */
+    /** The amounts on the original invoice never change; only the space named on it follows an approved transfer. */
     private function recordMove(booked_pavilions $booking, string $action, string $reason, ?string $from, ?string $to, array $charge = []): void
     {
         BookingMovement::create($charge + [

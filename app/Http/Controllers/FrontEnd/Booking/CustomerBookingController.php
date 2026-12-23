@@ -52,30 +52,13 @@ class CustomerBookingController extends Controller
             return back()->with('fail',config('Messages.401'));
         }
 
-        // Validate pavilion
-        $pavilionID = $request->pavilionID ?? $request->input('pavilionID');
-        if (!$pavilionID) {
-            return back()->with('fail', 'No pavilion specified.');
+        $pavilionID = $request->pavilionID ?: booths::where('boothID', $request->boothID)->value('pavilionID');
+        if (!pavilions::where('pavilionID', $pavilionID)->exists()) {
+            return back()->with('fail', 'Please select a hall or booth to book.');
         }
 
-        $pavilion = pavilions::where('pavilionID', $pavilionID)->first();
-        if (!$pavilion) {
-            abort(404, 'Pavilion not found.');
-        }
-
-        $category = space_categories::where('category_id', $pavilion->pavilionCategory)->first();
-
-        $bookedBoothIds = booked_booths::whereNotNull('userID')->pluck('boothID')->toArray();
-
-        $booths = booths::where('pavilionID', $pavilionID)
-            ->whereNotIn('boothID', $bookedBoothIds)
-            ->orderBy('boothNo', 'ASC')
-            ->get();
-
-        $products = Product::orderBy('product_name', 'ASC')->get();
-
-        return view('FrontEnd.Public_Pages.OnFairBookings.BookBooth',
-            compact('pavilion', 'category', 'booths', 'products'));
+        // One booking page for everyone, so every booking goes through the same checks.
+        return redirect()->route('booking.show', ['booking' => $pavilionID]);
     }
 
     /**
@@ -91,110 +74,10 @@ class CustomerBookingController extends Controller
             return back()->with('fail',config('Messages.401'));
         }
 
-        $event = session('liveEvent') ?? session('event_id'); // FIX: liveEvent
-        $user_id=Auth::user()->user_uuid; // user id
-
-
-        if($request->booth)
-        {
-            $request->validate(['product'=>'required','booth_name'=>'required']); // validates if products checked
-
-                try {
-              // this calculates booked space size
-        $space_size=0;
-        $boothCounter = count($request->booth_name); // FIX: count booths
-        foreach ($request->booth_name as $data) {
-           $booths=booths::leftJoin('booth_categories','booths.booth_category','=','booth_categories.booth_category_id')->where('boothID',$data)->get();
-            foreach ($booths as $value) {  $space_size=$space_size+$value->boothSize;
-                session(['currency'=>$value->type_of_currency]);
-                $currency=session('currency');
-            }
+        // Booths and halls are booked on the main booking page, which checks that they are free.
+        if ($request->booth || $request->space == 'pavilion') {
+            return redirect()->route('exhibition_space_booking.index')->with('fail', 'Please select your space again to book it.');
         }
-        // end of calculating booked space size
-
-        $company_id=Auth::user()->user_uuid; // user uuid is the same as companyID
-        $this->AddMandatoryServices($space_size, $currency, $company_id, $event, $boothCounter);  // FIX: args 5  // this methode add all mandatory service to the booked bill
-
-        // add booked booth to the booked booths table
-            foreach ($request->booth_name as $data) {
-             booked_booths::create([
-                 'bookingID'=>Str::uuid(),
-                 'boothID'=>$data,
-                 'userID'=>Auth::user()->user_uuid,
-                 'companyID'=>Auth::user()->user_uuid, // user uuid is the same as companyID
-                 'waiting_time'=>$request->waiting_time,
-                 'exhibition_year'=>$event,
-             ]);
-            //
-            booths::find($data)->update(['bookingStatus'=>1]);// update booking status, this differentiate booked and unbooked booths
-            }
-            //end
-
-
-            //insert exhibition products to exhibition product table
-            foreach ($request->product as $product_name) {
-             $this->RegisterExhibitedProducts($company_id,$user_id,$product_name,$event);
-         }
-         //end product exhibited
-         return redirect()->route('exhibitor.my-bookings')->with('success','Booth booked Successfully!');
-        } catch (\Throwable $th) {
-            //throw $th;
-            return back()->with('fail','Something went wrong, please contact system adminstrator for your concern'.$th->getMessage());
-        }
-         // end booking booths.
-
-        }
-
-
-
-
-         // booking whole space (pavilions)
-         if($request->space=='pavilion'){
-            $company_id=Auth::user()->user_uuid; $booked_space=$request->booked_space;
-
-            $request->validate(['product'=>'required','booked_space'=>'required']);
-             try {
-                // check if their is another booking in progress
-             $booked_pavilions=booked_pavilions::leftJoin('pavilions','booked_pavilions.pavilionID','=','pavilions.pavilionID')
-             ->leftJOin('space_categories','pavilions.pavilionCategory','=','space_categories.category_id')
-             ->where('advice_note_id',Null)
-             ->where('booked_pavilions.userID',$user_id)->get(['booked_pavilions.userID','advice_note_id','companyID']);
-             foreach($booked_pavilions as $value)
-             {
-                if($value->companyID!=$company_id)
-                {
-                    return redirect()->route('bookedPavilions.index')->with('fail','There is Booking for onother company in queue, To proceed complete this booking first.');
-                }
-            }
-            // end of checking
-
-            $space=pavilions::leftJoin('space_categories','pavilions.pavilionCategory','=','space_categories.category_id')
-            ->where('pavilionID',$booked_space)->get();
-
-            foreach ($space as $key) {
-               $space_size=$key->pavilion_size; // get booked space size
-               session(['currency'=>$key->type_of_currency]);
-               $currency=session('currency');
-            }
-            $this->AddMandatoryServices($space_size, $currency, $company_id, $event, 1); // FIX: args 5
-            // for whole space (pavilion)
-        $this->BookWholeSpace($company_id,$user_id,$booked_space,$event);
-
-         //insert exhibition products to exhibition product table
-        foreach ($request->product as $product_name) {
-        $this->RegisterExhibitedProducts($company_id,$user_id,$product_name,$event);
-        }
-       //end product exhibited
-        // whole pavilion booking
-
-        return redirect()->route('exhibitor.my-pavilions')->with('success','Space booked successfully!');
-             } catch (\Throwable $th) {
-               return back()->with('fail','something went wrong!');
-             }
-        }
-        // end pavilion booking
-
-
 
          //adding additional service
          if($request->additional_service)
@@ -418,45 +301,4 @@ class CustomerBookingController extends Controller
 
     }
     // services
-
-
-
-   // booking the whole space
-   private function BookWholeSpace($company_id,$user_id,$booked_space,$event){
-    //add booking details to booked_pavilions table
-    $booked=booked_pavilions::create([
-        'bookingID'=>str::uuid(),
-        'userID'=>$user_id,
-        'companyID'=>$company_id,
-        'pavilionID'=>$booked_space,
-        'exhibition_year'=>$event,
-        'event'=>$event,
-
-
-    ]);
-
-    if($booked)
-    {
-        $pavilion=pavilions::find($booked_space);
-        $pavilion->update([
-            'bookingStatus'=>1,
-        ]);
-        return redirect()->route('bookedPavilions.index')->with('success','Pavilion Booked Successfully!');
-    }
-
-}
-
-    //booking wholes space
-
-
-// exhibited products
-    public function RegisterExhibitedProducts($company_id,$user_id,$product_name,$event){
-        exhibition_products::create([
-            'exhibition_product_id'=>Str::uuid(),
-            'exhibitor_id'=>$company_id,
-            'user_id'=>$user_id,
-            'product_list'=>$product_name,
-            'event'=>$event,
-        ]);
-    }
 }

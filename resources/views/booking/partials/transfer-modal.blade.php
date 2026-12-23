@@ -11,7 +11,7 @@
                     @csrf
                     <input type="hidden" name="bookingId" id="transferBookingId">
                     <p>From: <strong id="transferFrom"></strong></p>
-                    <p>The exhibitor moves as soon as you submit, and a second officer then approves or rejects the move. The original invoice does not change. If the new space costs more, approval creates a separate invoice for the difference. If it costs less, TanTrade keeps the difference.</p>
+                    <p>The exhibitor moves as soon as you submit, and a second officer then approves or rejects the move. When it is approved, the invoice shows the new space, and its amounts stay the same. If the new space costs more, approval creates a separate invoice for the difference. If it costs less, TanTrade keeps the difference.</p>
                     <div class="form-group">
                         <label>Move to <i class="text-danger">*</i></label>
                         <select name="newBoothId" id="transferSpace" class="form-control" required>

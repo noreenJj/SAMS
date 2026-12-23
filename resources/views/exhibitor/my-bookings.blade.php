@@ -25,7 +25,7 @@
                     </tbody>
                 </table>
             @else
-                <p class="text-muted">No bookings yet. <a href="{{ url('/spaceManagement/booths') }}">Browse booths</a></p>
+                <p class="text-muted">No bookings yet. <a href="{{ url('/exhibition_space_booking') }}">Browse booths</a></p>
             @endif
         </div>
     </div>

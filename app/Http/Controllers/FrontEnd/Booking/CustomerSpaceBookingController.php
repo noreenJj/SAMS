@@ -76,27 +76,29 @@ class CustomerSpaceBookingController extends Controller
             ->where('pavilionCategory', $id)->get(['pavilionID']);
 
         $booths = booths::leftJoin('booth_categories', 'booths.booth_category', '=', 'booth_categories.booth_category_id')
-            ->whereIn('pavilionID', $spacesList)->get([
+            ->whereIn('pavilionID', $spacesList)->where('booths.bookingStatus', '!=', 'SUNSPENDED')->orderBy('boothNo')->get([
+                'boothID',
                 'pavilionID',
                 'category_cost',
                 'type_of_currency',
-                'boothNo'
+                'boothNo',
+                'boothSize',
+                'booths.bookingStatus'
             ]);
         
         $category = space_categories::where('category_id', $id)->first();
 
 
         $bookedPavilions=pavilions::where('pavilionCategory',$id)
-        ->whereIn('pavilionID',booked_pavilions::where('exhibition_year',session('liveEvent'))->get(['pavilionID']))->get(['pavilionID']);
+        ->whereIn('pavilionID',booked_pavilions::where('exhibition_year',$event->event_id)->get(['pavilionID']))->get(['pavilionID']);
         $pavilionCategories=space_categories::where('category_id','!=',$id)
         ->where('category_event',session('liveEvent'))->get(['category_id','category_name']);
 
         $bookedBooths=booked_pavilions::leftJoin('booths','booked_pavilions.pavilionID','=','booths.boothID')
         ->leftJoin('pavilions','booths.pavilionID','=','pavilions.pavilionID')
         ->where('pavilions.pavilionCategory',$id)
-        ->where('booked_pavilions.exhibition_year',session('liveEvent'))
-        ->where('advice_note_id','!=',Null)
-        ->get('pavilions.pavilionID');
+        ->where('booked_pavilions.exhibition_year',$event->event_id)
+        ->get('booths.boothID');
 
         return view('FrontEnd.Public_Pages.OnFairBookings.ListOfSpace', compact('spaces', 'spaceCategories', 'category', 'booths','bookedPavilions','bookedBooths'));
     }

@@ -244,7 +244,7 @@
                 @php
                     $bookedPavilionIds = collect($bookedPavilions ?? [])->pluck('pavilionID')->toArray();
                     $boothsByPavilion = collect($booths ?? [])->groupBy('pavilionID');
-                    $bookedBoothIds = collect($bookedBooths ?? [])->pluck('pavilionID')->toArray();
+                    $bookedBoothIds = collect($bookedBooths ?? [])->pluck('boothID')->toArray();
 
                     // Route sahihi ya customer booking
                     $bookRouteName = \Illuminate\Support\Facades\Route::has('customer_spaces.create')
@@ -297,7 +297,8 @@
                                         <div class="booth-list-full">
                                             @foreach($pavilionBooths as $booth)
                                                 @php
-                                                    $boothBooked = in_array($booth->pavilionID, $bookedBoothIds);
+                                                    $boothReserved = $booth->bookingStatus === 'RESERVED'; // held back by TanTrade, locked on the booking page too
+                                                    $boothBooked = $boothReserved || in_array($booth->boothID, $bookedBoothIds);
                                                     $canBook = !$boothBooked && !$pavilionBooked;
                                                 @endphp
                                                 @if($bookRouteName && $canBook)
@@ -311,7 +312,7 @@
                                                     </a>
                                                 @else
                                                     <span class="booth-chip {{ $boothBooked ? 'booked' : '' }}"
-                                                          title="{{ $boothBooked ? 'Already booked' : 'Booth' }}">
+                                                          title="{{ $boothReserved ? 'Reserved' : ($boothBooked ? 'Already booked' : 'Booth') }}">
                                                         <i class="fas fa-{{ $boothBooked ? 'lock' : 'cube' }}"></i>
                                                         {{ $booth->boothNo }}
                                                         @if($booth->boothSize)

@@ -270,6 +270,29 @@ class BookingSuspensionTest extends TestCase
         $this->assertFalse(booked_pavilions::where('pavilionID', $from)->where('exhibition_year', $this->booking->exhibition_year)->exists());
     }
 
+    public function test_the_invoice_shows_the_new_space_once_the_transfer_is_approved()
+    {
+        $id = $this->booking->advice_note_id;
+        $old = \App\Services\InvoiceSpace::label($this->booking->pavilionID);
+        $to = $this->freeSpace();
+        $new = \App\Services\InvoiceSpace::label($to);
+        \DB::table('particulars')->where('advice_note_id', $id)->where('particular_name', 'Space Fee')->delete();
+        \DB::table('particulars')->insert(['particular_id' => 'TEST-LINE', 'advice_note_id' => $id, 'particular_name' => 'Space Fee', 'particular_quantity' => 18,
+            'cost_for_one_particular' => 100000, 'type_of_currency' => 'TZS', 'particular_description' => "{$old}1, {$old}, OTHER-9"]);
+        $line = fn () => \DB::table('particulars')->where('particular_id', 'TEST-LINE')->first();
+
+        $this->transfer($to)->assertSessionHas('success');
+        $this->assertSame("{$old}1, {$old}, OTHER-9", $line()->particular_description);
+        $this->decide('REJECTED');
+        $this->assertSame("{$old}1, {$old}, OTHER-9", $line()->particular_description);
+
+        $this->transfer($to);
+        $this->decide('APPROVED')->assertSessionHas('success');
+        $this->assertSame("{$old}1, {$new}, OTHER-9", $line()->particular_description);
+        $this->assertEquals([18, 100000], [$line()->particular_quantity, $line()->cost_for_one_particular]);
+        $this->as($this->first)->get(route('adviceNotes.show', $id))->assertOk()->assertSee($new);
+    }
+
     public function test_a_booth_can_move_to_a_whole_space_and_back()
     {
         // Both directions: moving from a whole space used to crash after the booking had already moved.

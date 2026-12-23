@@ -24,6 +24,7 @@ use App\Traits\VistorsTrait;
 use Illuminate\Support\Carbon;
 use Spatie\Permission\Models\Role;
 use App\Traits\BookingTimeController;
+use App\Services\SpaceGuard;
 use App\Traits\System;
 use Illuminate\Support\Facades\DB;
 
@@ -156,90 +157,97 @@ class bookingController extends Controller
                     return redirect()->route('booking.edit', ['booking'])->with('fail', 'Their is another booking in Cart please complete it to proceed');
                 }
 
-                # this calculates booked space size
-                $space_size = 0;
-                $boothCounter = 0;
-                foreach ($request->spaceName as $data) {
-                    #----- CHECK IF ALLOWED ---#
-                    $bookedSpaces = booked_pavilions::where('pavilionId', $data)
-                        ->where('exhibition_year', session('liveEvent'))->first();
-                    if ($bookedSpaces) {
+                $spaceIds = array_values(array_unique(array_filter((array) $request->spaceName)));
+                if (!$spaceIds) {
+                    return back()->with('fail', 'Please select atleast one Stand or Booth');
+                }
+
+                return DB::transaction(function () use ($request, $spaceIds, $event) {
+                    # One booking at a time per hall, so two people cannot take the same space
+                    SpaceGuard::lock($spaceIds);
+                    if (SpaceGuard::taken($spaceIds, $event)) {
                         return back()->with('fail', 'This space has been booked by other customer while you was processing your booking, please select other space.');
                     }
-                    $pav = pavilions::where('pavilionID', $data)
-                        ->where('whoCanBook', '!=', 'ANY')->first();
-                    if ($pav) {
-                        if ($pav->whoCanBook != $request->company_name) {
-                            return back()->with('fail', 'This is a self built area can not be booked, please select other area');
-                        }
-                    }
-                    $sector = companies::find($request->company_name);
-                    if ($sector) {
-                        $exists = AreaDistribution::where('spaceId', $data)
-                            ->where('participants', $sector->companySector)->first();
-                        if ($sector->companySector == null) {
-                            return redirect()->route('company_profile', ['companyId' => $sector->registrationID])->with('fail', 'You do not have company sector, Please update your company sector to proceed!');
-                        } elseif (!$exists) {
-                            $booth = booths::find($data);
-                            $space = pavilions::find($data);
-                            if ($booth) {
-                                $allowedSectors = $booth->allowedForBooking;
+
+                    # this calculates booked space size
+                    $space_size = 0;
+                    $boothCounter = 0;
+                    foreach ($spaceIds as $data) {
+                        #----- CHECK IF ALLOWED ---#
+                        $pav = pavilions::where('pavilionID', $data)
+                            ->where('whoCanBook', '!=', 'ANY')->first();
+                        if ($pav) {
+                            if ($pav->whoCanBook != $request->company_name) {
+                                return back()->with('fail', 'This is a self built area can not be booked, please select other area');
                             }
-                            if ($space) {
-                                $allowedSectors = $space->allowedForBooking;
-                            }
-                            return back()->with('fail', 'Your company sector is not allowed in the selected space, allowed sectors are: ' . $allowedSectors);
                         }
+                        $sector = companies::find($request->company_name);
+                        if ($sector) {
+                            $exists = AreaDistribution::where('spaceId', $data)
+                                ->where('participants', $sector->companySector)->first();
+                            if ($sector->companySector == null) {
+                                return redirect()->route('company_profile', ['companyId' => $sector->registrationID])->with('fail', 'You do not have company sector, Please update your company sector to proceed!');
+                            } elseif (!$exists) {
+                                $booth = booths::find($data);
+                                $space = pavilions::find($data);
+                                if ($booth) {
+                                    $allowedSectors = $booth->allowedForBooking;
+                                }
+                                if ($space) {
+                                    $allowedSectors = $space->allowedForBooking;
+                                }
+                                return back()->with('fail', 'Your company sector is not allowed in the selected space, allowed sectors are: ' . $allowedSectors);
+                            }
+                        }
+                        $booths = booths::leftJoin('booth_categories', 'booths.booth_category', '=', 'booth_categories.booth_category_id')->where('boothID', $data)->get();
+
+
+                        foreach ($booths as $value) {
+                            $space_size = $space_size + $value->boothSize;
+                            session(['currency' => $value->type_of_currency]);
+                            $currency = session('currency');
+                        }
+
+                        $spaces = pavilions::leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
+                            ->where('pavilionID', $data)->first();
+                        if ($spaces) {
+                            $space_size = $spaces->pavilion_size;
+                            session(['currency' => $spaces->type_of_currency]);
+                            $currency = session('currency');
+                        }
+                        $boothCounter++;
                     }
-                    $booths = booths::leftJoin('booth_categories', 'booths.booth_category', '=', 'booth_categories.booth_category_id')->where('boothID', $data)->get();
 
+                    # end of calculating booked space size
 
-                    foreach ($booths as $value) {
-                        $space_size = $space_size + $value->boothSize;
-                        session(['currency' => $value->type_of_currency]);
-                        $currency = session('currency');
+                    $company_id = $request->company_name; # id of the booking company
+
+                    $this->AddMandatoryServices($space_size, $currency, $company_id, $event,$boothCounter);  # this methode add all mandatory service to the booked bill
+
+                    # add booked booth to the booked booths table
+                    foreach ($spaceIds as $data) {
+                        # $pavilionID=booths::find($data)->pavilionID.'|'.$data; # get PavilionID
+                        booked_pavilions::create([
+                            'bookingID' => Str::uuid(),
+                            'pavilionID' => $data,
+                            'userID' => Auth::user()->user_uuid,
+                            'companyID' => $company_id,
+                            'exhibition_year' => $event,
+                            'transferStatus'=>'UNTRANSFERED',
+                        ]);
+                        #
                     }
+                    #end
 
-                    $spaces = pavilions::leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
-                        ->where('pavilionID', $data)->first();
-                    if ($spaces) {
-                        $space_size = $spaces->pavilion_size;
-                        session(['currency' => $spaces->type_of_currency]);
-                        $currency = session('currency');
-                    }
-                    $boothCounter++;
-                }
-
-                # end of calculating booked space size
-
-                $company_id = $request->company_name; # id of the booking company
-
-                $this->AddMandatoryServices($space_size, $currency, $company_id, $event,$boothCounter);  # this methode add all mandatory service to the booked bill
-
-                # add booked booth to the booked booths table
-                foreach ($request->spaceName as $data) {
-                    # $pavilionID=booths::find($data)->pavilionID.'|'.$data; # get PavilionID
-                    booked_pavilions::create([
-                        'bookingID' => Str::uuid(),
-                        'pavilionID' => $data,
-                        'userID' => Auth::user()->user_uuid,
-                        'companyID' => $company_id,
-                        'exhibition_year' => $event,
-                        'transferStatus'=>'UNTRANSFERED',
-                    ]);
-                    #
-                }
-                #end
-
-                #end product exhibited
-                $expiresAt = Carbon::now()->addMinutes(env('BOOKING_SESSION_TIME'));
-                session(['expiresAt' => $expiresAt]); // for clearing uncomplished bookings
+                    #end product exhibited
+                    $expiresAt = Carbon::now()->addMinutes(env('BOOKING_SESSION_TIME'));
+                    session(['expiresAt' => $expiresAt]); // for clearing uncomplished bookings
                
-                return redirect()->route('booking.edit', ['booking'])->with('success', config('Messages.200'));
+                    return redirect()->route('booking.edit', ['booking'])->with('success', config('Messages.200'));
+                }, 3);
                 
             } catch (\Throwable $th) {
                 #throw $th;
-                DB::rollback();
                 return back()->with('fail', config('Messages.500') . ', Please select atleast one Stand or Booth'. $th->getMessage());
             }
         }
@@ -263,7 +271,9 @@ class bookingController extends Controller
             return back()->with('fail', config('Messages.401'));
         }
         #
-        session(['moduleNo' => 1]);
+        if (Auth::user()->account_type == 1) {
+            session(['moduleNo' => 1]); # staff menu
+        }
         if (Auth::user()->account_type == 1) {
             $companies = companies::where('status', 1)->get(['companyID', 'companyName']);
         } elseif (Auth::user()->account_type == 2) {

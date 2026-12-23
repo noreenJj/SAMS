@@ -8,6 +8,7 @@ use App\Models\ExhibitionBadges\BadgesAllocation;
 use App\Models\ExhibitionBadges\CompanyMember;
 use App\Models\sectors;
 use App\Models\setting\Country;
+use App\Services\CompanyAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -30,7 +31,9 @@ class AssociateCompanyController extends Controller
         if ($request->user()->cannot('view-associate-companies')) {
             return back()->with('fail', config('Messages.401'));
         }
-        $associates = companies::where('associate_company', '!=', Null)->get();
+        $associates = companies::where('associate_company', '!=', Null)
+            ->when(!CompanyAccess::isStaff($request->user()), fn ($q) => $q->whereIn('associate_company', CompanyAccess::linkedIds($request->user())))
+            ->get();
         return view('company.associate_companies', compact('associates'));
     }
 
@@ -43,6 +46,9 @@ class AssociateCompanyController extends Controller
      */
     public function edit(Request $request, $id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
         if ($request->user()->cannot('view-associate-companies')) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -92,6 +98,9 @@ class AssociateCompanyController extends Controller
      */
     public function show(Request $request, $id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
         if ($request->user()->cannot('view-associate-companies')) {
             return back()->with('fail', config('Messages.401'));
         }

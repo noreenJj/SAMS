@@ -7,6 +7,7 @@ use App\Models\companies;
 use App\Models\Companies\CompanyAdmin;
 use App\Models\sectors;
 use App\Models\setting\Country;
+use App\Services\CompanyAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -83,6 +84,10 @@ class CompanyRegistrationController extends Controller
             } elseif ($companyId == date('dmd')) {
                 return back()->with('fail', 'Please, Enter the required number to proceed!');
             } else {
+                $companyID = companies::where('registrationID', $companyId)->value('companyID');
+                if ($companyID && !CompanyAccess::allows($request->user(), $companyID)) {
+                    return CompanyAccess::refuse();
+                }
                 session(['tinStatus' => companies::where('registrationID', $companyId)->first()->tinStatus]);
                 $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
                     ->where('registrationID', $companyId)->get();
@@ -116,6 +121,9 @@ class CompanyRegistrationController extends Controller
             }
             $company = companies::where('registrationID', $request->TSRN)->first();
 
+            if ($company && !CompanyAccess::allows($request->user(), $company->companyID)) {
+                return CompanyAccess::refuse();
+            }
             if ($company) {
                 # ------ Register as My Company ------ #
                 $admin = CompanyAdmin::where('companyId', $company->companyID)->where('adminId', Auth::user()->user_uuid)->first();
@@ -172,6 +180,11 @@ class CompanyRegistrationController extends Controller
             $companyName = companies::where('companyName', $request->company_name)->orWhere('companyEmail', $request->company_email)->first();
             if ($request->TIN && !$companyName) {
                 $companyName = companies::where('tinNo', $request->TIN)->first();
+            }
+
+            // Someone else's company: never take it over or overwrite its details.
+            if ($companyName && !CompanyAccess::allows($request->user(), $companyName->companyID)) {
+                return back()->withInput()->with('fail', 'A company with this name, email or TIN is already registered. If it is yours, add it with its TSRN, or contact TanTrade for help.');
             }
 
             if ($companyName) {
@@ -277,6 +290,9 @@ class CompanyRegistrationController extends Controller
     {
         try {
             $company = companies::where('tinNo', $request->TIN)->where('status', 1)->first();
+            if (!CompanyAccess::allows($request->user(), optional($company)->companyID)) {
+                return CompanyAccess::refuse();
+            }
             $response = Http::withToken(env('MARKET_INFO_TOKEN'))->post(env('MARKET_INFO_BASE_URL') . 'tra_info', [
                 'tinNo' => $request->TIN,
                 'TSRN' => $company->registrationID,

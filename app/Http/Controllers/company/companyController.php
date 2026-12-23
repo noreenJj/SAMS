@@ -15,6 +15,7 @@ use App\Models\Notifications\BulkSms;
 use App\Models\setting\Country;
 use App\Models\setting\DefaultSettings;
 use App\Models\User;
+use App\Services\CompanyAccess;
 use App\Traits\UserRegistrationTrait;
 use App\Traits\NotificationTrait;
 use App\Traits\IntergrationTraits;
@@ -152,6 +153,9 @@ class companyController extends Controller
      */
     public function show(Request $request, $id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
         if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -194,6 +198,9 @@ class companyController extends Controller
      */
     public function edit(Request $request, $id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
         if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -246,6 +253,9 @@ class companyController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
         if ($request->user()->cannot('Company Registration')) {
             return back()->with('fail', config('Messages.401'));
         }

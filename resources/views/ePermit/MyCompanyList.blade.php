@@ -43,9 +43,9 @@
                     </thead>
                     <tbody>
 
-                        @foreach ($myCompanies as $key => $item)
+                        @foreach ($myCompanies as $item)
                             <tr>
-                                <td>{{ $key + 1 }}</td>
+                                <td>{{ $item->registrationID }}</td>
                                 <td class=" text-uppercase"><a href="{{ route('company_profile', ['companyId' =>$item->registrationID ?? 1]) }}"
                                     >{{ $item->companyName }}</a></td>
                                 <td>{{ $item->companyEmail }}</td>
@@ -59,57 +59,9 @@
                                 </td>
 
                                 <td class="text-center">
-                                    <ul class="icons-list">
-                                        <li class="dropdown">
-                                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                                                <i class="icon-menu4"></i>
-                                            </a>
-                                            <ul class="dropdown-menu dropdown-menu-right">
-                                                <li>
-                                                    <a href="{{ route('company_profile', ['companyId' =>$item->registrationID ?? 1]) }}"
-                                                        class=" btn btn-info">View Application <i
-                                                            class=" icon-eye"></i></a>
-                                                </li>
-                                                <li>
-                                                    <a href="" data-toggle="modal"
-                                                        data-target="#deleteApplication{{ $item->companyId }}"
-                                                        class="btn btn-danger"> Cancel Application <i
-                                                            class=" icon-bin"></i></a>
-
-                                                </li>
-                                            </ul>
-                                        </li>
-                                    </ul>
+                                    <a href="{{ route('company_profile', ['companyId' =>$item->registrationID ?? 1]) }}"
+                                        class="btn btn-info btn-xs">Manage Company <i class="icon-cog"></i></a>
                                 </td>
-                                {{-- delete modal --}}
-                                <div id="deleteApplication{{ $item->companyId }}" class="modal fade"
-                                    aria-modal="true">
-                                    <div class="modal-dialog modal-md">
-                                        <div class="modal-content">
-                                            <div class="modal-header bg-danger">
-                                                <button type="button" class="close"
-                                                    data-dismiss="modal">&times;</button>
-                                                <h5 class="modal-title">Are you sure you whant to delete this Data!
-                                                    ?</h5>
-                                            </div>
-                                            <div class="modal-body">
-                                                <form
-                                                    action="{{ route('apply_permit.destroy', ['apply_permit' => $item->companyId]) }}"
-                                                    method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <div class=" text-right">
-                                                        <button type="button" data-dismiss="modal"
-                                                            class=" btn btn-secondary">Close</button>
-                                                        <button type="submit" class="btn btn-danger ml-20">Yes,
-                                                            Delete</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {{-- DELETE --}}
 
                             </tr>
                         @endforeach

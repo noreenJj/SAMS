@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\sectors;
 use App\Models\setting\Country;
 use App\Models\settings\events;
+use App\Services\CompanyAccess;
 use App\Traits\ExhibitorTrait;
 use Spatie\Permission\Models\Role;
 
@@ -46,6 +47,9 @@ class companyListController extends Controller
      */
     public function show(Request $request,$id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
 
         if($request->user()->cannot('View Company'))
         {
@@ -76,6 +80,9 @@ class companyListController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
         if($request->user()->cannot('Update Company'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
@@ -104,6 +111,9 @@ class companyListController extends Controller
      */
     public function edit(Request $request,$id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
 
         if($request->user()->cannot('View Company'))
         {

@@ -8,6 +8,7 @@ use App\Models\company_details;
 use App\Models\sectors;
 use App\Models\setting\Country;
 use App\Models\User;
+use App\Services\CompanyAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Traits\UserRegistrationTrait;
@@ -15,6 +16,12 @@ use App\Traits\UserRegistrationTrait;
 class SelfRegistrationController extends Controller
 {
     use UserRegistrationTrait;
+
+    // This page changes a company and its login, so it must never be open to the public.
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
     /**
      * Display a listing of the resource.
      *
@@ -52,8 +59,11 @@ class SelfRegistrationController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
+        if (!CompanyAccess::isStaff($request->user()) && $request->user()->user_uuid !== $id) {
+            return CompanyAccess::refuse();
+        }
         $sectors = sectors::orderBy('sectorName', 'ASC')
         ->get(['sectorID', 'sectorName']);
 
@@ -90,6 +100,9 @@ class SelfRegistrationController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (!CompanyAccess::isStaff($request->user()) && $request->user()->user_uuid !== $id) {
+            return CompanyAccess::refuse();
+        }
         $request->validate([
             'company_phone' => 'required|digits:12',
             'company_location' => 'required',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\companies;
 use App\Models\Companies\CompanyAdmin;
 use App\Models\User;
+use App\Services\CompanyAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
@@ -48,6 +49,9 @@ class companyUserControllers extends Controller
      */
     public function show(Request $request, $id)
     {
+        if (!CompanyAccess::allows($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
         if ($request->user()->cannot('view-company-users')) {
             return back()->with('fail', config('Messages.401'));
         }
@@ -69,8 +73,11 @@ class companyUserControllers extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
+        if (!CompanyAccess::allowsUser($request->user(), $id)) {
+            return CompanyAccess::refuse();
+        }
         $users = User::leftJoin('companies', 'users.myCompany', '=', 'companies.companyID')
             ->leftJoin('roles', 'users.role', '=', 'roles.id')
             ->where('user_uuid', $id)->get();

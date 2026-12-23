@@ -18,7 +18,7 @@ export default function PinMap({ map }) {
   const colors = useMemo(() => new Map(Object.entries(map.amenityColors || {})), [map]);
   const labels = useMemo(() => new Map(zones.filter((z) => z.label).map((z) => [z.id, z.label])), [zones]);
   const { roads, dims } = useRoads();
-  const [threeD, setThreeD] = useState(true);
+  const [threeD, setThreeD] = useState(false);
   const [zoomBy, setZoomBy] = useState(null);
   const [focus, setFocus] = useState({ box: null, n: 0 });
   const [state, setState] = useState({ pins: [], active: null, placing: null });

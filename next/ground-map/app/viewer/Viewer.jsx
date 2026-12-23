@@ -81,7 +81,7 @@ export default function Viewer({ data, notice, onUnlocked }) {
   const [kind, setKind] = useState(null);
   const [selected, setSelected] = useState(null);
   const [route, setRoute] = useState(null);      // { from, to }
-  const [threeD, setThreeD] = useState(true);
+  const [threeD, setThreeD] = useState(false);
   const [zoomBy, setZoomBy] = useState(null);
   const [focus, setFocus] = useState({ box: null, n: 0 });
   const [unlocking, setUnlocking] = useState(false);

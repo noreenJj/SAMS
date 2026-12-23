@@ -49,6 +49,9 @@ class LiveNavigationController extends Controller
                 'description' => $w->description,
                 'map_x' => (float) $w->map_x,
                 'map_y' => (float) $w->map_y,
+                // place on the new ground map, null until somebody puts the pin there
+                'ground_x' => isset($w->ground_x) ? (float) $w->ground_x : null,
+                'ground_y' => isset($w->ground_y) ? (float) $w->ground_y : null,
                 'latitude' => (float) $w->latitude,
                 'longitude' => (float) $w->longitude,
             ]);
@@ -185,25 +188,23 @@ class LiveNavigationController extends Controller
     public function adminIndex()
     {
         $this->requireAdmin();
-        $mapImage = file_exists(public_path('images/DITFMAP.png'))
-            ? asset('images/DITFMAP.png')
-            : null;
-        return view('SAC.map.admin', ['mapImage' => $mapImage]);
+
+        return view('SAC.map.admin');
     }
+
+    /** Where a pin is on the new ground map (its own coordinates, not the old picture's percentages). */
+    private const GROUND_RULE = 'numeric|between:-5000,10000';
 
     public function adminUpdatePosition(Request $request, $id)
     {
         $this->requireAdmin();
-        $request->validate([
-            'map_x' => 'required|numeric|min:0|max:100',
-            'map_y' => 'required|numeric|min:0|max:100',
+        $position = $request->validate([
+            'ground_x' => 'required|' . self::GROUND_RULE,
+            'ground_y' => 'required|' . self::GROUND_RULE,
         ]);
-        DB::table('map_waypoints')->where('id', $id)->update([
-            'map_x' => $request->map_x,
-            'map_y' => $request->map_y,
-            'updated_at' => now(),
-        ]);
-        return response()->json(['success' => true]);
+        $found = DB::table('map_waypoints')->where('id', $id)->update($position + ['updated_at' => now()]);
+
+        return response()->json(['success' => (bool) $found], $found ? 200 : 404);
     }
 
     public function adminStore(Request $request)
@@ -213,23 +214,21 @@ class LiveNavigationController extends Controller
             'code' => 'required|string|max:50|unique:map_waypoints,code',
             'name' => 'required|string|max:255',
             'type' => 'required|in:gate,junction,hall,landmark,facility',
-            'map_x' => 'required|numeric|min:0|max:100',
-            'map_y' => 'required|numeric|min:0|max:100',
             'description' => 'nullable|string',
         ]);
-        DB::table('map_waypoints')->insert([
+        $id = DB::table('map_waypoints')->insertGetId([
             'code' => strtoupper($request->code),
             'name' => $request->name,
             'type' => $request->type,
             'description' => $request->description,
-            'map_x' => $request->map_x,
-            'map_y' => $request->map_y,
+            'map_x' => 50, // the old picture is no longer shown
+            'map_y' => 50,
             'is_active' => 1,
             'sort_order' => 999,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        return response()->json(['success' => true]);
+        return response()->json(['success' => true, 'id' => $id]);
     }
 
     public function adminUpdate(Request $request, $id)

@@ -47,6 +47,13 @@ return [
             'level' => 'debug',
         ],
 
+        // Who changed the ground map (app/Http/Controllers/GroundMapController.php).
+        'ground_map' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/ground-map.log'),
+            'level' => 'info',
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

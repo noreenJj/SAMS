@@ -260,7 +260,7 @@ Route::prefix('sac/rules')->name('rules.')->group(function () {
 });
 // ===== Live Navigation (Phase 2) =====
 Route::prefix('live-map')->name('live-map.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\SAC\LiveNavigationController::class, 'index'])->name('index');
+    Route::get('/', [\App\Http\Controllers\GroundMapController::class, 'index'])->name('index');
     Route::get('/data', [\App\Http\Controllers\SAC\LiveNavigationController::class, 'data'])->name('data');
     Route::get('/route', [\App\Http\Controllers\SAC\LiveNavigationController::class, 'route'])->name('route');
     Route::get('/search', [\App\Http\Controllers\SAC\LiveNavigationController::class, 'search'])->name('search');

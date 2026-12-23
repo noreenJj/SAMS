@@ -1,6 +1,5 @@
 @extends('layouts.app')
 @section('content')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
     .aw { padding: 15px; }
     .aw-header {
@@ -23,8 +22,8 @@
     @media (max-width: 1024px) { .aw-layout { grid-template-columns: 1fr; } }
 
     #admin-map {
-        height: 650px; border-radius: 8px; border: 1px solid #e5e7eb;
-        background: #f9fafb;
+        display: block; width: 100%; height: 650px; border-radius: 8px; border: 0;
+        background: #0b0f14;
     }
 
     .aw-sidebar {
@@ -130,8 +129,11 @@
     .aw-stat strong { display: block; font-size: 20px; color: #1e3a8a; }
     .aw-stat span { font-size: 11px; color: #6b7280; }
 
-    .dragging { cursor: grabbing !important; }
-    .leaflet-marker-draggable { cursor: grab; }
+    .aw-item .wp-coords.todo { color: #b45309; font-family: inherit; font-weight: 600; }
+    .aw-item .edit-btn {
+        background: #eff6ff; color: #1e3a8a; border: none; border-radius: 12px;
+        height: 24px; padding: 0 9px; font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
 </style>
 
 <div class="aw">
@@ -150,7 +152,8 @@
     <div class="aw-body">
         <div class="aw-layout">
             <div>
-                <div id="admin-map"></div>
+                {{-- Next.js app: public/ground-map, source next/ground-map/app/pins --}}
+                <iframe id="admin-map" src="/ground-map/index.html?pins=1" title="Sabasaba ground map"></iframe>
                 <div id="save-status" style="text-align:center; margin-top:10px; font-size:12px; color:#6b7280;"></div>
             </div>
 
@@ -209,10 +212,6 @@
         </select>
         <label>Description</label>
         <textarea id="wp-desc" rows="2"></textarea>
-        <label>X (0-100) *</label>
-        <input type="number" id="wp-x" step="0.01" min="0" max="100">
-        <label>Y (0-100) *</label>
-        <input type="number" id="wp-y" step="0.01" min="0" max="100">
         <label style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="wp-active" checked style="width:auto;margin:0;"> Active
         </label>
@@ -240,52 +239,69 @@
     </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function() {
-    const DITF_MAP = @json($mapImage);
     const CSRF = '{{ csrf_token() }}';
     const BASE = '{{ url("/admin/live-map") }}';
+    const JSON_HEADERS = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF };
 
-    function toLeaflet(wp) {
-        return [100 - parseFloat(wp.map_y), parseFloat(wp.map_x)];
-    }
-    function fromLeaflet(latlng) {
-        return { map_x: latlng.lng, map_y: 100 - latlng.lat };
-    }
-
-    const map = L.map('admin-map', {
-        crs: L.CRS.Simple,
-        minZoom: -1,
-        maxZoom: 4,
-        attributionControl: false,
-    });
-    const bounds = [[0, 0], [100, 100]];
-
-    if (DITF_MAP) {
-        L.imageOverlay(DITF_MAP, bounds).addTo(map);
-    }
-    map.fitBounds(bounds, { padding: [20, 20] });
-
+    const mapFrame = document.getElementById('admin-map');
     let waypoints = [];
     let routes = [];
-    let markers = {};
     let activeId = null;
+    let placingId = null; // the next click on the map puts this pin there
 
-    function makeIcon(type, active) {
-        const abbr = { gate: '⛩', junction: '⊕', hall: '🏛', landmark: '★', facility: 'ℹ' }[type] || '•';
-        return L.divIcon({
-            className: '',
-            html: '<div class="waypoint-marker ' + type + (active ? ' you-are-here-marker' : '') + '" style="background:' + getColor(type) + ';color:#fff;border:3px solid #fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.3);">' + abbr + '</div>',
-            iconSize: [32, 32],
-            iconAnchor: [16, 16],
-        });
+    function esc(s) {
+        const d = document.createElement('div');
+        d.textContent = s == null ? '' : s;
+        return d.innerHTML.replace(/"/g, '&quot;');
     }
     function getColor(type) {
         return { gate: '#dc2626', junction: '#6b7280', hall: '#7c3aed', landmark: '#059669', facility: '#ea580c' }[type] || '#1e3a8a';
     }
+    const placed = w => w.ground_x !== null && w.ground_y !== null;
 
-    function loadWaypoints() {
+    // Send the pins to the map. flyId: also move the map to that pin.
+    function drawPins(flyId) {
+        const placing = waypoints.find(w => w.id === placingId);
+        mapFrame.contentWindow.postMessage({
+            type: 'ground-pins',
+            pins: waypoints.filter(placed).map(w => ({
+                id: w.id, x: w.ground_x, y: w.ground_y, color: getColor(w.type), label: w.code, title: w.code + ' ' + w.name,
+            })),
+            active: activeId,
+            placing: placing ? placing.code + ' (' + placing.name + ')' : null,
+            fly: flyId === undefined ? null : flyId,
+        }, window.location.origin);
+    }
+
+    window.addEventListener('message', function(e) {
+        if (e.origin !== window.location.origin || e.source !== mapFrame.contentWindow || !e.data) return;
+        const m = e.data;
+        if (m.type === 'ground-pins-ready') drawPins();
+        if (m.type === 'ground-pin-click') { select(m.id); scrollToActive(); }
+        if (m.type === 'ground-pin-move') { activeId = m.id; savePosition(m.id, m.x, m.y); }
+        if (m.type === 'ground-map-click' && placingId !== null) {
+            const id = placingId;
+            placingId = null;
+            savePosition(id, m.x, m.y);
+        }
+    });
+
+    function select(id) {
+        const wp = waypoints.find(w => w.id === id);
+        if (!wp) return;
+        activeId = id;
+        placingId = placed(wp) ? null : id;
+        renderList();
+        drawPins(placed(wp) ? id : undefined);
+    }
+    function scrollToActive() {
+        const row = document.querySelector('#wp-list .aw-item.active');
+        if (row) row.scrollIntoView({ block: 'nearest' });
+    }
+
+    function loadWaypoints(selectId) {
         fetch('{{ route('live-map.data') }}')
             .then(r => r.json())
             .then(data => {
@@ -300,77 +316,34 @@
                     renderRouteList();
                 });
 
-                // Fetch assigned count
-                fetch('{{ route('live-map.data') }}?assigned=1').then(r => r.json()).catch(() => {});
-
                 waypoints = data.waypoints;
                 document.getElementById('wp-count').textContent = waypoints.length;
-
-                // Clear old markers
-                Object.values(markers).forEach(m => map.removeLayer(m));
-                markers = {};
-
-                waypoints.forEach(wp => {
-                    const pos = toLeaflet(wp);
-                    const marker = L.marker(pos, {
-                        icon: makeIcon(wp.type, wp.id === activeId),
-                        draggable: true,
-                    }).addTo(map);
-
-                    marker.on('dragend', function(e) {
-                        const newPos = fromLeaflet(marker.getLatLng());
-                        savePosition(wp.id, newPos.map_x, newPos.map_y);
-                    });
-
-                    marker.bindPopup(
-                        '<div style="font-weight:700;color:#1e3a8a;">' + wp.code + '</div>' +
-                        '<div style="font-size:12px;color:#6b7280;">' + wp.name + '</div>' +
-                        '<button onclick="editWaypoint(' + wp.id + ')" style="margin-top:6px;padding:4px 10px;background:#1e3a8a;color:#fff;border:none;border-radius:4px;font-size:11px;cursor:pointer;">✏️ Edit</button>'
-                    );
-
-                    marker.on('click', () => { activeId = wp.id; renderList(); });
-
-                    markers[wp.id] = marker;
-                });
-
+                if (!waypoints.some(w => w.id === placingId)) placingId = null;
                 renderList();
+                if (selectId) { select(selectId); scrollToActive(); } else drawPins();
             });
     }
 
     function savePosition(id, x, y) {
         const status = document.getElementById('save-status');
-        status.textContent = 'Saving...';
-        status.style.color = '#c9a227';
+        const say = (text, color) => { status.textContent = text; status.style.color = color; };
+        say('Saving...', '#c9a227');
 
         fetch(BASE + '/waypoints/' + id + '/position', {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': CSRF,
-            },
-            body: JSON.stringify({ map_x: parseFloat(x).toFixed(2), map_y: parseFloat(y).toFixed(2) }),
+            method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify({ ground_x: x, ground_y: y }),
         })
         .then(r => r.json())
         .then(data => {
-            if (data.success) {
-                status.textContent = '✓ Saved at ' + new Date().toLocaleTimeString();
-                status.style.color = '#059669';
-                setTimeout(() => status.textContent = '', 2000);
-
-                // Update local
-                const wp = waypoints.find(w => w.id === id);
-                if (wp) { wp.map_x = parseFloat(x); wp.map_y = parseFloat(y); }
-                renderList();
-            } else {
-                status.textContent = '❌ Save failed';
-                status.style.color = '#dc2626';
-            }
+            if (!data.success) throw new Error(data.message || 'not saved');
+            const wp = waypoints.find(w => w.id === id);
+            if (wp) { wp.ground_x = x; wp.ground_y = y; }
+            say('✓ Saved at ' + new Date().toLocaleTimeString(), '#059669');
         })
         .catch(err => {
             console.error(err);
-            status.textContent = '❌ Network error';
-            status.style.color = '#dc2626';
-        });
+            say('❌ Not saved. The pin is back where it was.', '#dc2626');
+        })
+        .finally(() => { renderList(); drawPins(); });
     }
 
     function renderList() {
@@ -384,20 +357,15 @@
                 const div = document.createElement('div');
                 div.className = 'aw-item' + (w.id === activeId ? ' active' : '');
                 div.innerHTML =
-                    '<div class="wp-badge ' + w.type + '">' + w.code.substring(0, 2) + '</div>' +
+                    '<div class="wp-badge ' + esc(w.type) + '">' + esc(w.code.substring(0, 2)) + '</div>' +
                     '<div class="wp-info">' +
-                        '<strong>' + w.code + '</strong>' +
-                        '<small>' + w.name + '</small>' +
+                        '<strong>' + esc(w.code) + '</strong>' +
+                        '<small>' + esc(w.name) + '</small>' +
                     '</div>' +
-                    '<div class="wp-coords">' + parseFloat(w.map_x).toFixed(1) + ',' + parseFloat(w.map_y).toFixed(1) + '</div>' +
+                    (placed(w) ? '' : '<div class="wp-coords todo">' + (w.id === placingId ? 'Click the map' : 'Not on map') + '</div>') +
+                    '<button class="edit-btn" onclick="event.stopPropagation(); editWaypoint(' + w.id + ')">Edit</button>' +
                     '<button class="delete-btn" onclick="deleteWaypoint(event, ' + w.id + ')" title="Delete">×</button>';
-                div.onclick = (e) => {
-                    if (e.target.classList.contains('delete-btn')) return;
-                    activeId = w.id;
-                    map.setView(toLeaflet(w), 3);
-                    markers[w.id].openPopup();
-                    renderList();
-                };
+                div.onclick = () => select(w.id);
                 list.appendChild(div);
             });
     }
@@ -411,7 +379,7 @@
         list.innerHTML = routes.map(r =>
             '<div class="aw-item" style="cursor:default;">' +
                 '<div class="wp-info">' +
-                    '<strong>' + r.from_code + ' ↔ ' + r.to_code + '</strong>' +
+                    '<strong>' + esc(r.from_code) + ' ↔ ' + esc(r.to_code) + '</strong>' +
                     '<small>' + Math.round(r.distance_meters) + 'm</small>' +
                 '</div>' +
                 '<button class="delete-btn" onclick="deleteRoute(event, ' + r.id + ')">×</button>' +
@@ -427,8 +395,6 @@
         document.getElementById('wp-name').value = '';
         document.getElementById('wp-type').value = 'junction';
         document.getElementById('wp-desc').value = '';
-        document.getElementById('wp-x').value = '50';
-        document.getElementById('wp-y').value = '50';
         document.getElementById('wp-active').checked = true;
         document.getElementById('waypoint-modal').classList.add('active');
     };
@@ -442,8 +408,6 @@
         document.getElementById('wp-name').value = wp.name;
         document.getElementById('wp-type').value = wp.type;
         document.getElementById('wp-desc').value = wp.description || '';
-        document.getElementById('wp-x').value = wp.map_x;
-        document.getElementById('wp-y').value = wp.map_y;
         document.getElementById('wp-active').checked = true;
         document.getElementById('waypoint-modal').classList.add('active');
     };
@@ -455,8 +419,6 @@
             name: document.getElementById('wp-name').value.trim(),
             type: document.getElementById('wp-type').value,
             description: document.getElementById('wp-desc').value.trim(),
-            map_x: parseFloat(document.getElementById('wp-x').value),
-            map_y: parseFloat(document.getElementById('wp-y').value),
             is_active: document.getElementById('wp-active').checked ? 1 : 0,
         };
 
@@ -467,14 +429,14 @@
 
         fetch(url, {
             method: method,
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF },
+            headers: JSON_HEADERS,
             body: JSON.stringify(payload),
         })
         .then(r => r.json())
         .then(data => {
             if (data.success) {
                 closeModal('waypoint-modal');
-                loadWaypoints();
+                loadWaypoints(data.id); // a new one is ready to be put on the map
             } else {
                 alert('Error: ' + (data.message || 'Save failed'));
             }
@@ -494,7 +456,7 @@
     window.openRouteModal = function() {
         const from = document.getElementById('rt-from');
         const to = document.getElementById('rt-to');
-        from.innerHTML = waypoints.map(w => '<option value="' + w.id + '">' + w.code + ' — ' + w.name + '</option>').join('');
+        from.innerHTML = waypoints.map(w => '<option value="' + w.id + '">' + esc(w.code) + ' — ' + esc(w.name) + '</option>').join('');
         to.innerHTML = from.innerHTML;
         document.getElementById('rt-distance').value = '100';
         document.getElementById('route-modal').classList.add('active');

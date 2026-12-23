@@ -1,0 +1,780 @@
+{
+  "venue": "saba-saba",
+  "venueName": "Mwl. J.K Nyerere Trade Fair Ground",
+  "source": "TanTrade official map — 'Existing Structures and Open Spaces'",
+  "georeference": {
+    "datum": "Arc 1960 / UTM Zone 37S",
+    "units": "metres",
+    "scale": "1:1145"
+  },
+  "basemap": {
+    "file": "roads.svg",
+    "type": "vector",
+    "viewBox": [
+      0,
+      0,
+      4902,
+      4641
+    ],
+    "note": "polygons stored in this roads-SVG coordinate space"
+  },
+  "_note": "Transcribed from the printed legend; verify spellings/codes against the source before publishing. polygon (basemap-pixel ring) + utm (real-world anchor) to be filled by the tracer.",
+  "legend": {
+    "openAreas": [
+      "Animal Keeping Space",
+      "Lorry Parking (LP)",
+      "Open Area",
+      "Petrol Station",
+      "Public Parking (PPR)",
+      "VIP Parking"
+    ],
+    "structures": [
+      "Temporary Building",
+      "Toilet (T)",
+      "Permanent Structures",
+      "TanTrade Administrative",
+      "BRT Station",
+      "Police Station (PP)",
+      "Entrance Gate (G)",
+      "Generator (G)"
+    ]
+  },
+  "pavilions": [
+    {
+      "code": "A.1",
+      "group": "A",
+      "name": "Directorate of Trade Promotion"
+    },
+    {
+      "code": "A.2",
+      "group": "A",
+      "name": "National Insurance Corporation"
+    },
+    {
+      "code": "A.3",
+      "group": "A",
+      "name": "Vodacom LTD"
+    },
+    {
+      "code": "A.4",
+      "group": "A",
+      "name": "Store/Estate Office"
+    },
+    {
+      "code": "SC",
+      "group": "A",
+      "name": "Store Container"
+    },
+    {
+      "code": "A.5",
+      "group": "A",
+      "name": "Space Allocation Committee"
+    },
+    {
+      "code": "A.6",
+      "group": "A",
+      "name": "Selous Tent"
+    },
+    {
+      "code": "A.7",
+      "group": "A",
+      "name": "Katavi Tent"
+    },
+    {
+      "code": "A.8",
+      "group": "A",
+      "name": "Wizara ya Mifugo"
+    },
+    {
+      "code": "A.9",
+      "group": "A",
+      "name": "Posts Authority (POSTA)"
+    },
+    {
+      "code": "A.10",
+      "group": "A",
+      "name": "JKCI"
+    },
+    {
+      "code": "B.1",
+      "group": "B",
+      "name": "CRDB Bank LTD"
+    },
+    {
+      "code": "B.2",
+      "group": "B",
+      "name": "Azania Bank LTD"
+    },
+    {
+      "code": "B.3",
+      "group": "B",
+      "name": "Hisense LTD"
+    },
+    {
+      "code": "B.4",
+      "group": "B",
+      "name": "MLHHSD (Wizara ya Ardhi)"
+    },
+    {
+      "code": "B.5",
+      "group": "B",
+      "name": "KDDTEC"
+    },
+    {
+      "code": "B.6",
+      "group": "B",
+      "name": "Muhimbili Hospital"
+    },
+    {
+      "code": "B.7",
+      "group": "B",
+      "name": "Tanzania Railway Corporation"
+    },
+    {
+      "code": "B.8",
+      "group": "B",
+      "name": "TCAA"
+    },
+    {
+      "code": "B.9",
+      "group": "B",
+      "name": "Gaming Board of Tanzania"
+    },
+    {
+      "code": "B.10",
+      "group": "B",
+      "name": "PSSF and NSSF"
+    },
+    {
+      "code": "C.1",
+      "group": "C",
+      "name": "Kilimanjaro Hall"
+    },
+    {
+      "code": "C.2",
+      "group": "C",
+      "name": "Said Salim Bakhresa Co"
+    },
+    {
+      "code": "C.3",
+      "group": "C",
+      "name": "Workers Compensation Fund"
+    },
+    {
+      "code": "C.4",
+      "group": "C",
+      "name": "COSTECH"
+    },
+    {
+      "code": "C.5",
+      "group": "C",
+      "name": "Komoja Japan LTD"
+    },
+    {
+      "code": "C.6",
+      "group": "C",
+      "name": "SIDO"
+    },
+    {
+      "code": "C.7",
+      "group": "C",
+      "name": "NMB Bank PLC"
+    },
+    {
+      "code": "C.8",
+      "group": "C",
+      "name": "Rose Corner Hall"
+    },
+    {
+      "code": "D.1",
+      "group": "D",
+      "name": "Bank of Tanzania"
+    },
+    {
+      "code": "D.2",
+      "group": "D",
+      "name": "Mama Mkapa building"
+    },
+    {
+      "code": "D.3",
+      "group": "D",
+      "name": "TFF"
+    },
+    {
+      "code": "D.4",
+      "group": "D",
+      "name": "STAMICO"
+    },
+    {
+      "code": "D.5",
+      "group": "D",
+      "name": "LATRA"
+    },
+    {
+      "code": "D.6",
+      "group": "D",
+      "name": "REA"
+    },
+    {
+      "code": "D.7",
+      "group": "D",
+      "name": "Tanzania Building Agency"
+    },
+    {
+      "code": "D.8",
+      "group": "D",
+      "name": "EACLC"
+    },
+    {
+      "code": "D.9",
+      "group": "D",
+      "name": "Woiso OG Product"
+    },
+    {
+      "code": "D.10",
+      "group": "D",
+      "name": "Polymachinery Space"
+    },
+    {
+      "code": "D.11",
+      "group": "D",
+      "name": "Poly Machinery Co."
+    },
+    {
+      "code": "E.1",
+      "group": "E",
+      "name": "GSM"
+    },
+    {
+      "code": "E.2",
+      "group": "E",
+      "name": "TAZARA"
+    },
+    {
+      "code": "E.3",
+      "group": "E",
+      "name": "Wizara ya Sanaa"
+    },
+    {
+      "code": "E.4",
+      "group": "E",
+      "name": "National Housing Corporation"
+    },
+    {
+      "code": "E.5",
+      "group": "E",
+      "name": "Tanzania Coffee Board"
+    },
+    {
+      "code": "E.6",
+      "group": "E",
+      "name": "Airtel Tanzania LTD"
+    },
+    {
+      "code": "E.7",
+      "group": "E",
+      "name": "People's Bank of Zanzibar"
+    },
+    {
+      "code": "E.8",
+      "group": "E",
+      "name": "TBC Hall"
+    },
+    {
+      "code": "E.9",
+      "group": "E",
+      "name": "Mwl Nyerere memorial Academy"
+    },
+    {
+      "code": "E.10",
+      "group": "E",
+      "name": "DIT"
+    },
+    {
+      "code": "E.11",
+      "group": "E",
+      "name": "DMI"
+    },
+    {
+      "code": "E.12",
+      "group": "E",
+      "name": "UDSM"
+    },
+    {
+      "code": "F.1",
+      "group": "F",
+      "name": "SUMA JKT"
+    },
+    {
+      "code": "F.2",
+      "group": "F",
+      "name": "Tanzania Ports Authority"
+    },
+    {
+      "code": "F.3",
+      "group": "F",
+      "name": "TANESCO"
+    },
+    {
+      "code": "F.4",
+      "group": "F",
+      "name": "WEINS Toyota"
+    },
+    {
+      "code": "F.5",
+      "group": "F",
+      "name": "TANESCO store"
+    },
+    {
+      "code": "F.6",
+      "group": "F",
+      "name": "TANESCO Generator"
+    },
+    {
+      "code": "F.7",
+      "group": "F",
+      "name": "Hisense LTD"
+    },
+    {
+      "code": "F.8",
+      "group": "F",
+      "name": "Jengo la asali"
+    },
+    {
+      "code": "F.9",
+      "group": "F",
+      "name": "Biashara tent"
+    },
+    {
+      "code": "F.10",
+      "group": "F",
+      "name": "Wizara ya Viwanda"
+    },
+    {
+      "code": "F.11",
+      "group": "F",
+      "name": "M/S GF Truck and Equipment"
+    },
+    {
+      "code": "G.1",
+      "group": "G",
+      "name": "Ceremonial dome"
+    },
+    {
+      "code": "G.2",
+      "group": "G",
+      "name": "ASAS Diaries"
+    },
+    {
+      "code": "G.3",
+      "group": "G",
+      "name": "TANAPA"
+    },
+    {
+      "code": "G.4",
+      "group": "G",
+      "name": "Amanitu Restaurant"
+    },
+    {
+      "code": "G.5",
+      "group": "G",
+      "name": "Sino Ray"
+    },
+    {
+      "code": "G.6",
+      "group": "G",
+      "name": "Sino Ray"
+    },
+    {
+      "code": "G.7",
+      "group": "G",
+      "name": "Regina Catering"
+    },
+    {
+      "code": "G.8",
+      "group": "G",
+      "name": "Jengo la Walemavu"
+    },
+    {
+      "code": "G.9",
+      "group": "G",
+      "name": "GSM"
+    },
+    {
+      "code": "G.10",
+      "group": "G",
+      "name": "Tigo LTD"
+    },
+    {
+      "code": "G.13",
+      "group": "G",
+      "name": "Mikumi tent"
+    },
+    {
+      "code": "G.14",
+      "group": "G",
+      "name": "Manyara Tent"
+    },
+    {
+      "code": "G.15",
+      "group": "G",
+      "name": "Poly Machinery"
+    },
+    {
+      "code": "G.16",
+      "group": "G",
+      "name": "Youth Muslim Association"
+    },
+    {
+      "code": "G.17",
+      "group": "G",
+      "name": "COTEX Industries"
+    },
+    {
+      "code": "H.1",
+      "group": "H",
+      "name": "EACLC"
+    },
+    {
+      "code": "H.2",
+      "group": "H",
+      "name": "EACLC"
+    },
+    {
+      "code": "H.3",
+      "group": "H",
+      "name": "EACLC"
+    },
+    {
+      "code": "H.4",
+      "group": "H",
+      "name": "EACLC"
+    },
+    {
+      "code": "H.5",
+      "group": "H",
+      "name": "EACLC"
+    },
+    {
+      "code": "H.6",
+      "group": "H",
+      "name": "Mzumbe University"
+    },
+    {
+      "code": "M.E",
+      "group": "H",
+      "name": "Mzumbe Entrance"
+    },
+    {
+      "code": "H.7",
+      "group": "H",
+      "name": "Tigo Tanzania LTD"
+    },
+    {
+      "code": "H.8",
+      "group": "H",
+      "name": "TIRA"
+    },
+    {
+      "code": "H.9",
+      "group": "H",
+      "name": "TTCL LTD"
+    },
+    {
+      "code": "H.10",
+      "group": "H",
+      "name": "Mahakama ya Tanzania"
+    },
+    {
+      "code": "H.11",
+      "group": "H",
+      "name": "UDOM"
+    },
+    {
+      "code": "H.12",
+      "group": "H",
+      "name": "Tanzania Parliament"
+    },
+    {
+      "code": "H.13",
+      "group": "H",
+      "name": "Viwanda Zanzibar"
+    },
+    {
+      "code": "H.14",
+      "group": "H",
+      "name": "Sabasaba Hall"
+    },
+    {
+      "code": "H.15",
+      "group": "H",
+      "name": "Vocational Training Authority"
+    },
+    {
+      "code": "J.1",
+      "group": "J",
+      "name": "Tanzania Revenue Authority"
+    },
+    {
+      "code": "J.2",
+      "group": "J",
+      "name": "NHIF"
+    },
+    {
+      "code": "J.3",
+      "group": "J",
+      "name": "Wizara ya Fedha"
+    },
+    {
+      "code": "J.4",
+      "group": "J",
+      "name": "Divers Office"
+    },
+    {
+      "code": "J.5",
+      "group": "J",
+      "name": "Prime Minister's Office"
+    },
+    {
+      "code": "J.6",
+      "group": "J",
+      "name": "Karume Hall (PTA)"
+    },
+    {
+      "code": "J.7",
+      "group": "J",
+      "name": "TPDC"
+    },
+    {
+      "code": "J.8",
+      "group": "J",
+      "name": "Rock Block Investment"
+    },
+    {
+      "code": "K.1",
+      "group": "K",
+      "name": "Kiosk 01"
+    },
+    {
+      "code": "K.2",
+      "group": "K",
+      "name": "Kiosk 02"
+    },
+    {
+      "code": "K.3",
+      "group": "K",
+      "name": "Kiosk 03"
+    },
+    {
+      "code": "K.4",
+      "group": "K",
+      "name": "Kiosk 04"
+    },
+    {
+      "code": "L.1",
+      "group": "L",
+      "name": "Manure Store"
+    },
+    {
+      "code": "L.2",
+      "group": "L",
+      "name": "Saccoss Cafeteria Kitchen"
+    },
+    {
+      "code": "L.3",
+      "group": "L",
+      "name": "Saccoss Cafeteria"
+    },
+    {
+      "code": "L.4",
+      "group": "L",
+      "name": "Magerea Hall"
+    },
+    {
+      "code": "L.5",
+      "group": "L",
+      "name": "Magereza Admin Building"
+    },
+    {
+      "code": "M.1",
+      "group": "M",
+      "name": "NDC"
+    },
+    {
+      "code": "M.2",
+      "group": "M",
+      "name": "TanTrade Administration"
+    },
+    {
+      "code": "M.3",
+      "group": "M",
+      "name": "TanTrade Directors Office"
+    },
+    {
+      "code": "N.1",
+      "group": "N",
+      "name": "Director of Trade Management"
+    },
+    {
+      "code": "N.2",
+      "group": "N",
+      "name": "Director of Trade Management"
+    },
+    {
+      "code": "P.1",
+      "group": "P",
+      "name": "Baraza la Kiswahili"
+    },
+    {
+      "code": "P.2",
+      "group": "P",
+      "name": "A. Mwinyi, B. Mkapa & Kikwete Tent"
+    },
+    {
+      "code": "P.3",
+      "group": "P",
+      "name": "Traditional Medicine"
+    },
+    {
+      "code": "P.4",
+      "group": "P",
+      "name": "M. Mwandoro tent 1"
+    },
+    {
+      "code": "P.5",
+      "group": "P",
+      "name": "M. Mwandoro tent 2"
+    },
+    {
+      "code": "V",
+      "group": "V",
+      "name": "Viosk Space"
+    }
+  ],
+  "specialAreas": [
+    {
+      "code": "TC",
+      "name": "Zoo ticket building"
+    },
+    {
+      "code": "T.T",
+      "name": "Zoo Tent"
+    },
+    {
+      "code": "ZA",
+      "name": "Zoo Animal Keeping Area"
+    },
+    {
+      "code": "Z",
+      "name": "Zoo area"
+    },
+    {
+      "code": "PP",
+      "name": "Police Post"
+    }
+  ],
+  "amenities": [
+    {
+      "code": "T",
+      "name": "Toilet",
+      "repeatable": true,
+      "color": "#E879F9"
+    },
+    {
+      "code": "G",
+      "name": "Gate",
+      "repeatable": true,
+      "color": "#F59E0B"
+    },
+    {
+      "code": "GEN",
+      "name": "Generator",
+      "repeatable": true,
+      "color": "#EF4444"
+    },
+    {
+      "code": "PP",
+      "name": "Police Post",
+      "repeatable": true,
+      "color": "#3B82F6"
+    },
+    {
+      "code": "ATM",
+      "name": "ATM",
+      "repeatable": true,
+      "color": "#10B981"
+    },
+    {
+      "code": "H2O",
+      "name": "Water Point",
+      "repeatable": true,
+      "color": "#06B6D4"
+    },
+    {
+      "code": "FOOD",
+      "name": "Food / Cafeteria",
+      "repeatable": true,
+      "color": "#F97316"
+    },
+    {
+      "code": "INFO",
+      "name": "Information",
+      "repeatable": true,
+      "color": "#6366F1"
+    },
+    {
+      "code": "AID",
+      "name": "First Aid",
+      "repeatable": true,
+      "color": "#DC2626"
+    },
+    {
+      "code": "PARK",
+      "name": "Parking",
+      "repeatable": true,
+      "color": "#94A3B8"
+    },
+    {
+      "code": "PPR",
+      "name": "Public Parking",
+      "repeatable": true,
+      "color": "#94A3B8"
+    },
+    {
+      "code": "VIP",
+      "name": "VIP Parking",
+      "repeatable": true,
+      "color": "#EAB308"
+    },
+    {
+      "code": "LP",
+      "name": "Lorry Parking",
+      "repeatable": true,
+      "color": "#64748B"
+    },
+    {
+      "code": "FUEL",
+      "name": "Petrol Station",
+      "repeatable": true,
+      "color": "#FB923C"
+    },
+    {
+      "code": "OPEN",
+      "name": "Open Area",
+      "repeatable": true,
+      "color": "#65A30D"
+    },
+    {
+      "code": "ZOO",
+      "name": "Animal Keeping",
+      "repeatable": true,
+      "color": "#92400E"
+    },
+    {
+      "code": "OS",
+      "name": "Open Space",
+      "repeatable": true,
+      "color": "#14B8A6"
+    }
+  ]
+}

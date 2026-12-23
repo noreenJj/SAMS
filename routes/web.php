@@ -73,6 +73,7 @@ Route::patch(
 
 require __DIR__.'/SAC.php';
 require __DIR__.'/ContractSigning.php';
+require __DIR__.'/GroundMap.php';
 
 require __DIR__.'/ExhibitorSelfService.php';
 

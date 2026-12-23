@@ -39,6 +39,20 @@
                                     @enderror
                                 </span>
                             </div>
+                            <div class=" col-md-6">
+                                <label>Category Type<i class=" text-danger">*</i></label>
+                                <select name="categoryType" class="form-control" required>
+                                    <option value="Local" {{ ($item->categoryType ?? 'Joint') == 'Local' ? 'selected' : '' }}>Local</option>
+                                    <option value="Foreign" {{ ($item->categoryType ?? 'Joint') == 'Foreign' ? 'selected' : '' }}>Foreign</option>
+                                    <option value="Joint" {{ ($item->categoryType ?? 'Joint') == 'Joint' ? 'selected' : '' }}>Joint</option>
+                                </select>
+                                <span class="text-danger"> @error('categoryType')
+                                        {{ $message }}
+                                    @enderror
+                                </span>
+                            </div>
+                        </div>
+                        <div class=" row form-group">
                             <div class=" col-md-6" id="booths">
                                 <label> Cost (per 1msq)<i class="text-danger">*</i></label>
                                 <input type="text" name="cost_one_msq" class=" form-control input-sm"

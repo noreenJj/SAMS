@@ -201,7 +201,7 @@ $(document).ready(function () {
             url: '{{ route('search_companies') }}',
             dataType: 'json',
             delay: 250,
-            data: params => ({ q: params.term }),
+            data: params => ({ q: params.term, space_category_id: '{{ $spaceCategory->category_id ?? '' }}' }),
             processResults: data => ({
                 results: $.map(data, function(item) {
                     return {

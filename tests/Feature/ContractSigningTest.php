@@ -281,4 +281,26 @@ class ContractSigningTest extends TestCase
             $this->as($external)->get('/contracts-management')->assertForbidden();
         }
     }
+
+    public function test_menu_seeder_points_manage_contracts_at_the_management_page()
+    {
+        $menu = fn () => DB::table('level_two_menuses');
+        $menu()->where('level_two_common_name', 'Manage Contracts')->delete();
+        $row = ['level_two_menu_status' => 1, 'level_two_icon_name' => 'icon-file-text2', 'level_two_gate_name' => 'view-contracts',
+            'upper_level_id' => '8c947bcc-a035-484f-8060-adc9c8d7a49a', 'level_two_menu_created_at' => now()];
+        $wrong = (string) Str::uuid();
+        $second = (string) Str::uuid();
+        $menu()->insert($row + ['level_two_menu_id' => $wrong, 'level_two_common_name' => 'Manage Contracts', 'level_two_menu_link' => '/sac/contract']);
+        $menu()->insert($row + ['level_two_menu_id' => $second, 'level_two_common_name' => 'Contract Versions', 'level_two_menu_link' => 'contract.index']);
+
+        ob_start();
+        (new \Database\Seeders\ContractsMenuSeeder())->run();
+        (new \Database\Seeders\ContractsMenuSeeder())->run();
+        ob_end_clean();
+
+        $link = $menu()->where('level_two_common_name', 'Manage Contracts')->pluck('level_two_menu_link');
+        $this->assertSame(['contracts.index'], $link->all());
+        $this->assertSame(url('contracts-management'), menu_link_url($link[0]));
+        $this->assertEquals(0, $menu()->where('level_two_menu_id', $second)->value('level_two_menu_status'));
+    }
 }

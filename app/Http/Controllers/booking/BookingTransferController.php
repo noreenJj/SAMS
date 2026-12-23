@@ -39,9 +39,8 @@ class BookingTransferController extends Controller
             if ($request->user()->cannot('transfer-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
-            if ($request->eventName!= null) {
-                session(['transferEvent' => $request->eventName]);
-            }
+            // Only bookings of the current fair can be transferred (see store), so only its transfers are listed.
+            $event = events::where('event_status', 1)->first(['event_id', 'event_name']);
             $transfers = booked_pavilions::leftJoin('advice_notes', 'booked_pavilions.advice_note_id', '=', 'advice_notes.advice_note_id')
                 ->leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
                 ->leftJoin('booths', 'booked_pavilions.pavilionID', '=', 'booths.boothID')
@@ -50,7 +49,7 @@ class BookingTransferController extends Controller
                 ->leftJoin('pavilions as old_pavilions', 'booked_pavilions.oldPavilionId', '=', 'old_pavilions.pavilionID')
                 ->leftJoin('users', 'booked_pavilions.transferredBy', '=', 'users.user_uuid')
                 ->where('oldPavilionId', '!=', null)
-                ->where('booked_pavilions.exhibition_year', session('transferEvent'))
+                ->where('booked_pavilions.exhibition_year', $event->event_id ?? null)
                 ->get([
                     'booked_pavilions.bookingID', 'booked_pavilions.transferStatus', 'booked_pavilions.transferReasons',
                     'booked_pavilions.transferredBy', 'companies.companyName', 'users.first_name', 'users.last_name',
@@ -60,8 +59,7 @@ class BookingTransferController extends Controller
             $transfers->where('transferStatus', 'UNDER_REVIEW')->each(function ($item) {
                 $item->extraNote = $this->extraChargeNote($item);
             });
-                $events=events::get(['event_id', 'event_name']);
-            return view('booking.TransferList', compact('transfers','events'));
+            return view('booking.TransferList', compact('transfers', 'event'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500'));
         }
@@ -78,6 +76,7 @@ class BookingTransferController extends Controller
             if ($request->user()->cannot('transfer-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
+            $event = events::where('event_status', 1)->value('event_id');
             // Its own key: badges and catalogues also write companyID, which would preselect their company here.
             if ($request->companyName) {
                 session(['transferCompanyID' => $request->companyName]);
@@ -88,7 +87,7 @@ class BookingTransferController extends Controller
                 ->leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
                 ->leftJoin('events', 'booked_pavilions.exhibition_year', '=', 'events.event_id')
                 ->where('booked_pavilions.companyID', session('transferCompanyID'))
-                ->where('booked_pavilions.exhibition_year', session('liveEvent')) // so we get to display only the current Sabasaba
+                ->where('booked_pavilions.exhibition_year', $event) // so we get to display only the current Sabasaba
                 ->whereNotNull('pavilions.pavilionID')
                 ->get([
                     'bookingID',
@@ -110,7 +109,7 @@ class BookingTransferController extends Controller
                 ->leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
                 ->leftJoin('events', 'booked_pavilions.exhibition_year', '=', 'events.event_id')
                 ->where('booked_pavilions.companyID', session('transferCompanyID'))
-                ->where('booked_pavilions.exhibition_year', session('liveEvent'))// so we get to display only the current Sabasaba
+                ->where('booked_pavilions.exhibition_year', $event)// so we get to display only the current Sabasaba
                 ->whereNotNull('booths.boothID')
                 ->get([
                     'bookingID',
@@ -134,7 +133,7 @@ class BookingTransferController extends Controller
                 ]);
             $booths = booths::where('bookingStatus', 'UNRESERVED')
                 ->where('pavilionID', session('pavilionId'))
-                ->whereNotIn('boothID', booked_pavilions::where('exhibition_year', session('liveEvent'))->get(['pavilionID']))
+                ->whereNotIn('boothID', booked_pavilions::where('exhibition_year', $event)->get(['pavilionID']))
                 ->orderBy('boothNo', 'ASC')
                 ->get([
                     'boothID',
@@ -151,7 +150,7 @@ class BookingTransferController extends Controller
                 $row->currency = $price['currency'] ?? null;
                 $row->covered = $price ? $this->coveredFee($row->bookingID, $row->spaceId) : null;
             });
-            $spaces = $this->availableSpaces(session('liveEvent'));
+            $spaces = $this->availableSpaces($event);
 
             return view('booking.CreateTransfer', compact('booking', 'spaces', 'holds'));
         } catch (\Throwable $th) {

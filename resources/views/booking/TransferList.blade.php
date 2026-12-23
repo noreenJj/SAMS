@@ -32,18 +32,8 @@
                 </div>
                 <div class=" panel-body">
                     <div class=" form-group">
-                        <form action="{{ route('booking_transfer.index') }}" method="POST">
-                            @csrf
-                            @method('GET')
-                            <label>Select Event</label>
-                            <select name="eventName" class=" form-control" onchange="this.form.submit()">
-                                <option value="">Select Event . . . .</option>
-                                @foreach ($events as $event)
-                                    <option value="{{ $event->event_id }}">
-                                        {{ $event->event_name }}</option>
-                                @endforeach
-                            </select>
-                        </form>
+                        <label>Event</label>
+                        <p class="text-bold">{{ $event->event_name ?? 'No current event is set.' }}</p>
                     </div>
                     <div class=" form-group">
                         <table class="table table-bordered">
@@ -190,6 +180,11 @@
                                     </div>
                                     {{-- ADVICE NOTE --}}
                                 @endforeach
+                                @if ($transfers->isEmpty())
+                                    <tr>
+                                        <td colspan="8" class="text-center">No transfers for this event yet.</td>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>

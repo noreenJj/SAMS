@@ -343,6 +343,26 @@ class BookingSuspensionTest extends TestCase
             ->assertOk()->assertSee('Review Transfer')->assertSee('Moved From');
     }
 
+    public function test_the_transfer_list_only_offers_the_current_event()
+    {
+        $current = events::where('event_status', 1)->first();
+        $older = events::where('event_status', '!=', 1)->first();
+        if (! $older) {
+            $this->markTestSkipped('Needs an older event.');
+        }
+
+        // An old bookmark that names another event changes nothing.
+        $this->as($this->first)->get(route('booking_transfer.index', ['eventName' => $older->event_id]))
+            ->assertOk()->assertViewHas('event', fn ($event) => $event->event_id === $current->event_id)
+            ->assertSee($current->event_name)->assertDontSee($older->event_id)->assertDontSee('name="eventName"', false);
+
+        // The same for a new transfer, also when the officer has switched SAMS to another event.
+        $this->as($this->first)->withSession(['liveEvent' => $older->event_id])
+            ->get(route('booking_transfer.create', ['companyName' => $this->booking->companyID]))
+            ->assertOk()->assertViewHas('booking', fn ($rows) => $rows->contains('bookingID', $this->booking->bookingID)
+                && $rows->every(fn ($row) => $row->event_name === $current->event_name));
+    }
+
     public function test_a_dearer_space_creates_an_invoice_for_the_difference_only()
     {
         $original = advice_notes::find($this->booking->advice_note_id)->only(['total_amount', 'amount_paid', 'balance']);

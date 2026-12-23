@@ -363,6 +363,41 @@ class BookingSuspensionTest extends TestCase
                 && $rows->every(fn ($row) => $row->event_name === $current->event_name));
     }
 
+    public function test_the_company_list_only_offers_companies_that_can_be_transferred()
+    {
+        $current = events::where('event_status', 1)->value('event_id');
+        $booked = booked_pavilions::withReleased()->where('exhibition_year', $current)->pluck('companyID');
+        $other = DB::table('companies')->where('status', 1)->whereNotIn('companyID', $booked->filter())->first();
+        $mine = DB::table('companies')->where('companyID', $this->booking->companyID)->first();
+        DB::table('companies')->where('companyID', $mine->companyID)->update(['status' => 1]);
+        $search = fn ($company, $extra) => collect($this->as($this->first)
+            ->getJson(route('search_companies', ['q' => $company->registrationID] + $extra))->assertOk()->json())->pluck('companyID');
+
+        $this->assertContains($mine->companyID, $search($mine, ['booked' => 1]));
+        $this->assertNotContains($other->companyID, $search($other, ['booked' => 1]));
+        $this->assertContains($other->companyID, $search($other, []), 'Other screens still find every company.');
+
+        $this->as($this->first)->get(route('booking_transfer.create', ['companyName' => $other->companyID]))
+            ->assertOk()->assertSee('has no space in the current event');
+    }
+
+    public function test_a_booking_without_an_invoice_opens_but_cannot_move_to_a_dearer_space()
+    {
+        $this->booking->update(['advice_note_id' => null]);
+        $this->as($this->first)->get(route('booking_transfer.create', ['companyName' => $this->booking->companyID]))
+            ->assertOk()->assertSee('No invoice')->assertSee('Transfer Exhibitor');
+
+        $from = $this->booking->pavilionID;
+        $price = $this->price($from);
+        $this->transfer($this->freeSpace(false, $price))->assertSessionHas('fail', fn ($m) => str_contains($m, 'has no invoice'));
+        $this->assertSame($from, $this->fresh()->pavilionID);
+
+        $cheaper = $this->freeSpace(false, null, $price);
+        $this->transfer($cheaper)->assertSessionHas('success');
+        $this->decide('APPROVED')->assertSessionHas('success');
+        $this->assertSame('APPROVED', $this->fresh()->transferStatus);
+    }
+
     public function test_a_dearer_space_creates_an_invoice_for_the_difference_only()
     {
         $original = advice_notes::find($this->booking->advice_note_id)->only(['total_amount', 'amount_paid', 'balance']);

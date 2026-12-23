@@ -38,6 +38,9 @@
                             @method('GET')
                             <label for="search-select">Select Company</label>
                             <select id="search-select" name="companyName" onchange="this.form.submit()">
+                                @if ($selected)
+                                    <option value="{{ $selected->companyID }}" selected>{{ $selected->registrationID }} || {{ $selected->companyName }}</option>
+                                @endif
                             </select>
                         </form>
                     </div>
@@ -58,14 +61,21 @@
                                 <tr>
                                     <td>{{ $company->companyName }}</td>
                                     <td>{{ $company->spaceName }}</td>
-                                    <td> <a
-                                            href="{{ route('adviceNotes.show', ['adviceNote' => $company->advice_note_id]) }}">{{ $company->advice_note_id }}</a>
-                                        || {{ number_format($company->total_amount - $company->amount_paid, 2) }}
-                                        {{ $company->currency }}</td>
+                                    <td>
+                                        @if ($company->advice_note_id)
+                                            <a href="{{ route('adviceNotes.show', ['adviceNote' => $company->advice_note_id]) }}">{{ $company->advice_note_id }}</a>
+                                            || {{ number_format($company->total_amount - $company->amount_paid, 2) }}
+                                            {{ $company->currency }}
+                                        @else
+                                            <span class="label label-default">No invoice</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $company->event_name }}</td>
 
                                     <td>
-                                        @if ($company->booking_status === 'RELEASED')
+                                        @if (! $company->bookingID)
+                                            <span class="label label-danger">Booking has no ID. Ask ICT to repair it.</span>
+                                        @elseif ($company->booking_status === 'RELEASED')
                                             <span class="label label-default">Released</span>
                                         @elseif ($company->booking_status === 'ON_HOLD')
                                             <span class="label label-warning">On hold</span>
@@ -82,17 +92,24 @@
                                                 data-covered="{{ $company->covered }}" data-currency="{{ $company->currency }}"
                                                 class="btn btn-primary">Transfer Exhibitor <i class=" icon-arrow-right13"></i></a>
                                         @endif
-                                        @if ($company->booking_status === 'ACTIVE')
+                                        @if ($company->bookingID && $company->booking_status === 'ACTIVE')
                                             <a data-toggle="modal" data-target="#hold{{ $company->bookingID }}" class="btn btn-warning">Put on hold</a>
                                         @endif
                                     </td>
 
                                 </tr>
                             @endforeach
+                            @if ($booking->isEmpty())
+                                <tr>
+                                    <td colspan="5" class="text-center">
+                                        {{ $selected ? $selected->companyName . ' has no space in the current event.' : 'Select a company to see its space.' }}
+                                    </td>
+                                </tr>
+                            @endif
                         </tbody>
                     </table>
                     {{-- Outside the table: a form inside a table row gets emptied by the browser's HTML parser. --}}
-                    @foreach ($booking as $company)
+                    @foreach ($booking->filter(fn ($row) => $row->bookingID) as $company)
                         @include('booking.partials.booking-status-modals')
                     @endforeach
                     @include('booking.partials.transfer-modal')
@@ -160,7 +177,8 @@
                 delay: 250,
                 data: function(params) {
                     return {
-                        q: params.term // Search query
+                        q: params.term, // Search query
+                        booked: 1 // only companies with a space in the current event
                     };
                 },
                 processResults: function(data) {
@@ -176,7 +194,7 @@
                 },
                 cache: true
             },
-            placeholder: 'Search Companies by company name or Tantrade Service Registration Number',
+            placeholder: 'Search companies with a space in the current event, by name or registration number',
             minimumInputLength: 0,
         });
     });

@@ -8,6 +8,7 @@ use App\Models\advice_note\particulars;
 use App\Models\booking\booked_pavilions;
 use App\Models\booking\BookingMovement;
 use App\Models\Collections\Income;
+use App\Models\companies;
 use App\Models\settings\events;
 use App\Models\space\booths;
 use App\Models\space\pavilions;
@@ -152,7 +153,9 @@ class BookingTransferController extends Controller
             });
             $spaces = $this->availableSpaces($event);
 
-            return view('booking.CreateTransfer', compact('booking', 'spaces', 'holds'));
+            $selected = companies::where('companyID', session('transferCompanyID'))->first(['companyID', 'companyName', 'registrationID']);
+
+            return view('booking.CreateTransfer', compact('booking', 'spaces', 'holds', 'selected'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500') . $th->getMessage());
         }
@@ -200,6 +203,7 @@ class BookingTransferController extends Controller
 
                 $from = $booking->pavilionID;
                 $this->guardComparablePrices($from, $request->newBoothId);
+                $this->guardBillable($booking, $this->spacePrice($request->newBoothId)['amount'] - $this->coveredFee($booking->bookingID, $from));
                 $booking->update([
                     'oldPavilionId' => $from,
                     'transferStatus' => 'UNDER_REVIEW',
@@ -398,6 +402,14 @@ class BookingTransferController extends Controller
         }
     }
 
+    /** The extra invoice follows the original one (VAT), so a booking without an invoice cannot move to a dearer space. */
+    private function guardBillable(booked_pavilions $booking, float $extra): void
+    {
+        if (round($extra, 2) >= 0.01 && ! advice_notes::where('advice_note_id', $booking->advice_note_id)->exists()) {
+            throw new \DomainException('This booking has no invoice, so the extra cost of a dearer space cannot be billed. Choose a space that does not cost more, or have its invoice created first.');
+        }
+    }
+
     /** A move requested before extra billing existed has no TRANSFER_REQUESTED record, and is not charged. */
     private function isChargeable(string $bookingId, ?string $to): bool
     {
@@ -433,6 +445,7 @@ class BookingTransferController extends Controller
         $new = $this->spacePrice($to);
         $covered = $this->coveredFee($booking->bookingID, $from);
         $extra = round($new['amount'] - $covered, 2);
+        $this->guardBillable($booking, $extra);
         $invoiceId = $extra >= 0.01 ? $this->createExtraInvoice($booking, $extra, $new['currency'], $from, $new['label']) : null;
 
         $this->recordMove($booking, 'TRANSFER_APPROVED', 'Transfer approved', $from, $to, [

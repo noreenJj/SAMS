@@ -11,6 +11,7 @@ use App\Models\exhibition\exhibitors;
 use App\Models\off_fair\advice_notes\off_fair_advice_notes;
 use App\Models\sectors;
 use App\Models\settings\events;
+use App\Models\booking\booked_pavilions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -45,6 +46,12 @@ class SearchController extends Controller
                     $query->orWhere('companyName', 'LIKE', '%' . $search . '%');
                     $query->orWhere('registrationID', 'LIKE', '%' . $search . '%');
                 })->where('status', 1)
+                    // booked=1: only companies with a space in the current event (booking transfer)
+                    ->when($request->boolean('booked'), function ($query) {
+                        $query->whereIn('companyID', booked_pavilions::withReleased()
+                            ->where('exhibition_year', events::where('event_status', 1)->value('event_id'))
+                            ->whereNotNull('companyID')->select('companyID'))->orderBy('companyName');
+                    })
                     ->limit(10)
                     ->get(['companyID', 'companyName', 'companyPhone', 'companyEmail', 'registrationID']);
             } elseif (Auth::user()->account_type == 2) {

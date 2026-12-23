@@ -171,8 +171,8 @@
                             <li class="@if(request()->is('exhibited_products') || request()->is('exhibited_products/*')) active @endif">
                                 <a href="{{ url('/exhibited_products') }}"><i class="icon-box"></i> <span>My Products</span></a>
                             </li>
-                            <li class="@if(request()->is('sac/contract/my/contracts')) active @endif">
-                                <a href="{{ url('/sac/contract/my/contracts') }}"><i class="icon-file-text2"></i> <span>My Contracts</span></a>
+                            <li class="@if(request()->is('my-contract')) active @endif">
+                                <a href="{{ route('contracts.my-contract') }}"><i class="icon-file-text2"></i> <span>My Contracts</span></a>
                             </li>
                             <li class="@if(request()->is('sac/rules')) active @endif">
                                 <a href="{{ url('/sac/rules') }}"><i class="icon-book"></i> <span>Rules & Terms</span></a>

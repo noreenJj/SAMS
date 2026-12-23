@@ -303,4 +303,11 @@ class ContractSigningTest extends TestCase
         $this->assertSame(url('contracts-management'), menu_link_url($link[0]));
         $this->assertEquals(0, $menu()->where('level_two_menu_id', $second)->value('level_two_menu_status'));
     }
+
+    public function test_exhibitor_sidebar_link_opens_their_own_contract_in_the_app()
+    {
+        $this->assertStringContainsString("route('contracts.my-contract')", file_get_contents(resource_path('views/layouts/sidebar.blade.php')));
+        $url = $this->as($this->exhibitor)->get(route('contracts.my-contract'))->assertRedirect()->headers->get('Location');
+        $this->assertStringContainsString($this->company->registrationID, $url);
+    }
 }

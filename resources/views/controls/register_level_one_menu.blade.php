@@ -75,8 +75,9 @@
                         <select name="moduleNo" class="bootstrap-select "
                             data-live-search="true" data-width="100%" placehoder="Select menu status">
                             <option>- - - Select System Module - - -</option>
-                            <option value="1">SAMS</option>
-                            <option value="2">ePermit</option>
+                            <option value="1">Tradefair</option>
+                            <option value="2">e-Permit</option>
+                            <option value="3">eTAC</option>
                         </select>
                         <span class="text-danger"> @error('moduleNo')
                                 {{ $message }}

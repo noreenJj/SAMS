@@ -52,11 +52,6 @@
             padding: 6px;
         }
 
-        .totals td {
-            padding: 5px;
-            font-size: 12px;
-        }
-
         .totals .grand {
             font-size: 13px;
             font-weight: bold;
@@ -186,27 +181,29 @@
             </tr>
         @endforeach
     </tbody>
-</table>
-
-<br>
-
-{{-- ================= TOTALS ================= --}}
-@php $vat = $item->vat ? $total * 0.18 : 0; @endphp
-<table class="totals">
-    <tr>
-        <td class="right" width="80%">Sub Total</td>
-        <td class="right">{{ number_format($total,2) }} {{ $item->currency }}</td>
-    </tr>
-    @if ($vat > 0)
-    <tr>
-        <td class="right">VAT (18%)</td>
-        <td class="right">{{ number_format($vat,2) }} {{ $item->currency }}</td>
-    </tr>
-    @endif
-    <tr class="grand">
-        <td class="right">TOTAL</td>
-        <td class="right">{{ number_format($total + $vat,2) }} {{ $item->currency }}</td>
-    </tr>
+    @php $vat = $item->total_vat_amount ?? ($item->vat ? round($total * 0.18, 2) : 0); @endphp
+    <tbody class="totals">
+        <tr>
+            <td class="right" colspan="3">Sub Total</td>
+            <td class="right">{{ number_format($total,2) }} {{ $item->currency }}</td>
+        </tr>
+        @if ($vat > 0)
+        <tr>
+            <td class="right" colspan="3">VAT (18%)</td>
+            <td class="right">{{ number_format($vat,2) }} {{ $item->currency }}</td>
+        </tr>
+        @endif
+        @if (($item->with_holding_tax ?? 0) > 0)
+        <tr>
+            <td class="right" colspan="3">Withholding Tax</td>
+            <td class="right">&minus;{{ number_format($item->with_holding_tax, 2) }} {{ $item->currency }}</td>
+        </tr>
+        @endif
+        <tr class="grand">
+            <td class="right" colspan="3">TOTAL</td>
+            <td class="right">{{ number_format($item->total_amount ?? ($total + $vat),2) }} {{ $item->currency }}</td>
+        </tr>
+    </tbody>
 </table>
 
 <br>

@@ -41,6 +41,7 @@
 
                 {{--  message  --}}
                 @foreach ($adviceNotes as $item)
+                    @php $canWithhold = $item->canAdjustWithholding() && auth()->user()->can('Apply Withholding Tax'); @endphp
                     <div class=" row form-group">
                         {{-- <div class=" col-md-2 text-center" style="font-size:1vmin">
                             <b style="font-size:150%;">PAID: <b
@@ -115,6 +116,11 @@
                                     </a>
                                     <ul class="dropdown-menu dropdown-menu-right">
 
+                                        @if ($canWithhold)
+                                            <li><a href="#withholdingModal" data-toggle="modal" class="text-primary text-bold">
+                                                Apply Withholding Tax <i class="icon-percent"></i>
+                                            </a></li>
+                                        @endif
                                         {{-- Approve Control Number --}}
                                         @if ($item->sp_invoice_no == null)
                                             @can('Request ControlNumber')
@@ -187,6 +193,9 @@
                             </ul>
                         </div>
 
+                        @if ($canWithhold)
+                            @include('advice_note.withholding')
+                        @endif
                         {{-- *********** INVOICE Control Number ******** --}}
                         <div id="requestControlNumber{{ $item->advice_note_id }}" class="modal fade" aria-modal="true">
                             <div class="modal-dialog modal-lg">

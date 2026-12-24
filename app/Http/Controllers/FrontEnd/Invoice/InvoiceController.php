@@ -141,7 +141,7 @@ class InvoiceController extends Controller
             ->get([
                 'advice_notes.advice_note_id', 'companyName', 'advice_note_created_at', 'companyAddress', 'companyLocation',
                 'companyPhone', 'personalPhone', 'first_name', 'last_name', 'companyEmail', 'roles.name', 'advice_note_deadline', 'advice_note_description', 'tinNo', 'users.user_signature', 'registrationNo', 'advice_note_status',
-                'advice_notes.updated_at', 'event_name', 'event_descriptions', 'vat', 'total_amount', 'currency', 'advice_notes.control_number',
+                'advice_notes.updated_at', 'advice_notes.total_vat_amount', 'advice_notes.with_holding_tax', 'event_name', 'event_descriptions', 'vat', 'total_amount', 'currency', 'advice_notes.control_number',
                 'rejection_comment', 'total_amount', 'account_type', 'discount', 'discount_reasons', 'discount_attachment', 'initially_assessed_by',
                 'finally_assessed_by', 'rejection_reasons', 'balance', 'amount_paid', 'change_currency', 'new_deadline', 'sp_invoice_no'
             ]);

@@ -137,6 +137,9 @@
                                             <div class="category-name">
                                                 {{ $item->category_name }}
                                             </div>
+                                            <div class="category-desc">
+                                                {{ $item->categoryType ?: 'Joint' }}
+                                            </div>
 
                                             <div class="category-desc">
                                                 {{ $item->category_descriptions }}

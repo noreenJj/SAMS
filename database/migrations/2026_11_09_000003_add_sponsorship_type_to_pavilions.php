@@ -8,9 +8,13 @@ return new class extends Migration
 {
     public function up()
     {
+        if (!Schema::hasTable('pavilions')) {
+            return;
+        }
+
         if (!Schema::hasColumn('pavilions', 'sponsorship_type')) {
             Schema::table('pavilions', function (Blueprint $table) {
-                $table->string('sponsorship_type')->default('NORMAL')->after('bookingStatus');
+                $table->string('sponsorship_type')->default('NORMAL');
                 // Values: NORMAL, SPONSORED
             });
         }

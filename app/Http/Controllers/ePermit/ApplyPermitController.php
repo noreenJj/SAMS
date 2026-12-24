@@ -78,6 +78,7 @@ class ApplyPermitController extends Controller
             if ($request->user()->cannot('Manage MyApplications')) {
                 return back()->with('fail', config('Messages.401'));
             }
+            session(['moduleNo' => 2]);
             $proEvents = PromotionEventType::get([
                 'eventTypeId',
                 'promotionEventTypeName'

@@ -74,6 +74,7 @@ class spaceCategoryController extends Controller
             //
             $validator = Validator::make($request->all(), [
                 'category_name' => 'required',
+                'categoryType' => 'required|in:Local,Foreign,Joint',
                 'cost_one_msq' => 'numeric|min:0',
                 'type_of_currency' => 'required',
                 'event_name' => 'required',
@@ -100,6 +101,7 @@ class spaceCategoryController extends Controller
                 'category_id' => Str::uuid(),
                 'user_id' => Auth::user()->user_uuid,
                 'category_name' => $request->category_name,
+                'categoryType' => $request->categoryType,
                 'cost_one_msq' => $request->cost_one_msq,
                 'type_of_currency' => $request->type_of_currency,
                 'category_event' => $request->event_name,
@@ -127,7 +129,7 @@ class spaceCategoryController extends Controller
             }
             $events = events::orderBy('event_status', 'DESC')->orderBy('event_start_date', 'DESC')->get();
             $categories = space_categories::leftJoin('events', 'space_categories.category_event', '=', 'events.event_id')
-                ->get(['category_id', 'category_name', 'cost_one_msq', 'type_of_currency', 'event_name', 'category_event', 'category_descriptions', 'category_icon'])
+                ->get(['category_id', 'category_name', 'categoryType', 'cost_one_msq', 'type_of_currency', 'event_name', 'category_event', 'category_descriptions', 'category_icon'])
                 ->where('category_id', $id);
             return view('space.edit-space-category', compact('categories', 'events'));
         } catch (\Throwable $th) {
@@ -151,6 +153,7 @@ class spaceCategoryController extends Controller
             //
             $validator = Validator::make($request->all(), [
                 'category_name' => 'required',
+                'categoryType' => 'required|in:Local,Foreign,Joint',
                 'cost_one_msq' => 'required|numeric|min:0',
                 'type_of_currency' => 'required',
                 'event_name' => 'required',
@@ -180,6 +183,7 @@ class spaceCategoryController extends Controller
             $category->update([
                 'user_id' => Auth::user()->user_uuid,
                 'category_name' => $request->category_name,
+                'categoryType' => $request->categoryType,
                 'cost_one_msq' => $request->cost_one_msq,
                 'type_of_currency' => $request->type_of_currency,
                 'category_event' => $request->event_name,

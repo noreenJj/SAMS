@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('b2b_meeting_requests')) {
+            return;
+        }
+
         Schema::create('b2b_meeting_requests', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('requester_company_id');

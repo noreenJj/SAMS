@@ -8,8 +8,12 @@ return new class extends Migration
 {
     public function up()
     {
+        if (!Schema::hasTable('penalties') || Schema::hasColumn('penalties', 'custom_type')) {
+            return;
+        }
+
         Schema::table('penalties', function (Blueprint $table) {
-            $table->string('custom_type')->nullable()->after('penalty_type');
+            $table->string('custom_type')->nullable();
         });
     }
 

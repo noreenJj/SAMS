@@ -65,6 +65,7 @@ Route::get('user-manual', function () {
 
 
 Route::get('startApp',[userDashboardController::class,'StartApplication'])->name('startApp');
+Route::get('startApp/select/{module}',[userDashboardController::class,'selectModule'])->name('startApp.select');
 Route::get('dashboard',[userDashboardController::class,'index'])->name('dashboard');
 
 //resource controllers.

@@ -43,8 +43,20 @@
                             </div>
 
                             <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('dashboard') }}">{{ env('MODULE_ONE') }}
-                                <div class="media-annotation"> {{ env('MODULE_ONE_DESCRIPTION') }}</div>
+                                 <a href="{{ route('startApp.select', 'tradefair') }}">Tradefair
+                                <div class="media-annotation">Space allocation, invoices, and exhibition management</div>
+                            </a>
+                            </div>
+                        </li>
+
+                        <li class="media">
+                            <div class="media-left">
+                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-ticket"></i> </a>
+                            </div>
+
+                            <div class="media-body" title="click to shift Module">
+                                 <a href="{{ route('startApp.select', 'etac') }}">eTAC
+                                <div class="media-annotation">Gate collections and ticket management</div>
                             </a>
                             </div>
                         </li>
@@ -55,8 +67,8 @@
                             </div>
 
                             <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('permitDashboard') }}">{{ env('MODULE_TWO') }}
-                                <div class="media-annotation"> {{ env('MODULE_TWO_DESCRIPTION') }}</div>
+                                 <a href="{{ route('startApp.select', 'epermit') }}">e-Permit
+                                <div class="media-annotation">Apply and manage electronic permits</div>
                             </a>
                             </div>
                         </li>

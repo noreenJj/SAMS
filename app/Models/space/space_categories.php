@@ -14,6 +14,6 @@ class space_categories extends Model implements Auditable
     public $incrementing=false;
     protected $keyType='string';
     public $fillable=[
-        'category_id','user_id','category_name','cost_one_msq','type_of_currency','background_color','category_icon','category_event','category_descriptions'
+        'category_id','user_id','category_name','categoryType','cost_one_msq','type_of_currency','background_color','category_icon','category_event','category_descriptions'
     ];
 }

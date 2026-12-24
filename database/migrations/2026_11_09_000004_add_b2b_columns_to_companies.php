@@ -8,15 +8,19 @@ return new class extends Migration
 {
     public function up()
     {
+        if (!Schema::hasTable('companies')) {
+            return;
+        }
+
         Schema::table('companies', function (Blueprint $table) {
             if (!Schema::hasColumn('companies', 'country')) {
-                $table->string('country')->nullable()->after('region');
+                $table->string('country')->nullable();
             }
             if (!Schema::hasColumn('companies', 'council')) {
-                $table->string('council')->nullable()->after('country');
+                $table->string('council')->nullable();
             }
             if (!Schema::hasColumn('companies', 'institution_type')) {
-                $table->string('institution_type')->nullable()->default('PRIVATE')->after('council');
+                $table->string('institution_type')->nullable()->default('PRIVATE');
             }
         });
     }

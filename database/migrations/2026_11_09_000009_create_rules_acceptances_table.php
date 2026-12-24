@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up()
     {
+        if (Schema::hasTable('rules_acceptances')) {
+            return;
+        }
+
         Schema::create('rules_acceptances', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('userID');

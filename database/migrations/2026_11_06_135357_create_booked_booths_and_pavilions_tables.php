@@ -32,6 +32,8 @@ return new class extends Migration
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->nullable();
                 $table->string('advice_note_id')->nullable()->index();
+                $table->string('booking_status', 20)->default('ACTIVE');
+                $table->index(['pavilionID', 'exhibition_year', 'booking_status'], 'booked_pavilions_space_event_status');
                 $table->string('transferStatus')->default('UNTRANSFERED');
                 $table->string('oldPavilionId')->nullable();
                 $table->string('transferredBy')->nullable();

@@ -12,6 +12,8 @@ use App\Models\off_fair\advice_notes\off_fair_advice_notes;
 use App\Models\sectors;
 use App\Models\settings\events;
 use App\Models\booking\booked_pavilions;
+use App\Models\space\space_categories;
+use App\Support\SpaceCategoryBookingAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -41,6 +43,17 @@ class SearchController extends Controller
     {
         try {
             $search = $request->get('q');
+            $categoryType = null;
+            if ($request->filled('space_category_id')) {
+                $spaceCategory = space_categories::find($request->space_category_id);
+                $categoryType = optional($spaceCategory)->categoryType;
+                if (!$spaceCategory || !SpaceCategoryBookingAccess::canViewCategory(Auth::user(), $categoryType)) {
+                    return response()->json([]);
+                }
+            }
+            $requireVerifiedTin = SpaceCategoryBookingAccess::normalize($categoryType) === SpaceCategoryBookingAccess::LOCAL
+                && $request->filled('space_category_id');
+
             if (Auth::user()->account_type == 1) {
                 $data = companies::where(function ($query) use ($search) {
                     $query->orWhere('companyName', 'LIKE', '%' . $search . '%');
@@ -52,6 +65,9 @@ class SearchController extends Controller
                             ->where('exhibition_year', events::where('event_status', 1)->value('event_id'))
                             ->whereNotNull('companyID')->select('companyID'))->orderBy('companyName');
                     })
+                    ->when($requireVerifiedTin, function ($query) {
+                        $query->where('tinStatus', 'VERIFIED')->whereNotNull('tinNo')->where('tinNo', '!=', '');
+                    })
                     ->limit(10)
                     ->get(['companyID', 'companyName', 'companyPhone', 'companyEmail', 'registrationID']);
             } elseif (Auth::user()->account_type == 2) {
@@ -60,8 +76,11 @@ class SearchController extends Controller
                         $query->orWhere('companyName', 'LIKE', '%' . $search . '%');
                         $query->orWhere('registrationID', 'LIKE', '%' . $search . '%');
                     })->where('status', 1)->where('adminId', Auth::user()->user_uuid)
+                    ->when($requireVerifiedTin, function ($query) {
+                        $query->where('companies.tinStatus', 'VERIFIED')->whereNotNull('companies.tinNo')->where('companies.tinNo', '!=', '');
+                    })
                     ->limit(10)
-                    ->get(['company_admins.companyID', 'companyName', 'companyPhone', 'companyEmail', 'registrationID']);
+                    ->get(['companies.companyID', 'companyName', 'companyPhone', 'companyEmail', 'registrationID']);
             }
             return response()->json($data);
         } catch (\Throwable $th) {

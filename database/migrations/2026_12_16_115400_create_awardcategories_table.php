@@ -17,12 +17,19 @@ return new class extends Migration
                 $table->timestamp('created_at')->useCurrent();
                 $table->timestamp('updated_at')->nullable()->useCurrentOnUpdate();
             });
-        } else {
-            // Ensure the existing table uses an auto-increment integer ID.
-            DB::statement("
-                ALTER TABLE awardcategories
-                MODIFY award_category_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT
-            ");
+        } elseif (DB::connection()->getDriverName() === 'mysql') {
+            $id = DB::selectOne("SHOW COLUMNS FROM awardcategories WHERE Field = 'award_category_id'");
+            if ($id && (!preg_match('/^bigint(\(\d+\))? unsigned$/i', $id->Type)
+                || !str_contains($id->Extra, 'auto_increment'))) {
+                DB::statement("
+                    ALTER TABLE awardcategories
+                    MODIFY award_category_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT
+                ");
+            }
+
+            if (!Schema::hasColumn('awardcategories', 'category_name')) {
+                return;
+            }
 
             // Add unique constraint only if it does not already exist.
             $indexes = DB::select("SHOW INDEX FROM awardcategories");

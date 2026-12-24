@@ -469,48 +469,6 @@ public function exportSubExhibitors(Request $request)
     }
 
     /**
-     * 1.1.2.5 — Report: Relocated Exhibitors
-     */
-    public function relocatedExhibitors(Request $request)
-    {
-        if (Auth::user()->account_type != 1) {
-            abort(403, 'Unauthorized');
-        }
-
-        $query = DB::table('booking_movements as bm')
-            ->leftJoin('companies as c', 'bm.companyID', '=', 'c.companyID')
-            ->leftJoin('events as e', 'bm.bookingID', '=', 'e.event_id')
-            ->where('bm.movement_type', 'RELOCATED')
-            ->select(
-                'bm.*',
-                'c.companyName',
-                'c.companyEmail',
-                'e.event_name'
-            );
-
-        if ($request->filled('from_date')) {
-            $query->whereDate('bm.created_at', '>=', $request->from_date);
-        }
-        if ($request->filled('to_date')) {
-            $query->whereDate('bm.created_at', '<=', $request->to_date);
-        }
-        if ($request->filled('search')) {
-            $query->where('c.companyName', 'LIKE', '%' . $request->search . '%');
-        }
-
-        $relocations = $query->orderByDesc('bm.created_at')->paginate(30);
-
-        $totalRelocations = DB::table('booking_movements')->where('movement_type', 'RELOCATED')->count();
-        $monthlyRelocations = DB::table('booking_movements')
-            ->where('movement_type', 'RELOCATED')
-            ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->count();
-
-        return view('SAC.reports.relocated-exhibitors', compact('relocations', 'totalRelocations', 'monthlyRelocations'));
-    }
-
-    /**
      * 1.1.2.10 — Report: Unrented Spaces
      */
     public function unrentedSpaces(Request $request)

@@ -311,12 +311,42 @@ class adviceNoteController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    public function applyWithholding(Request $request, $id)
+    {
+        abort_unless($request->user()->can('Manage Invoices')
+            && $request->user()->can('Apply Withholding Tax'), 403);
+
+        $input = $request->validate([
+            'mode' => 'required|in:amount,percent',
+            'value' => ['required', 'numeric', 'regex:/^\d{1,13}(\.\d{1,2})?$/'],
+        ]);
+
+        return DB::transaction(function () use ($id, $input) {
+            $note = advice_notes::lockForUpdate()->findOrFail($id);
+            if (!$note->canAdjustWithholding()) {
+                return back()->withErrors(['value' => 'This invoice is no longer eligible for VAT withholding.']);
+            }
+
+            // Integer cents and basis points keep the preview and stored amount consistent.
+            $vat = (int) round($note->total_vat_amount * 100);
+            $value = (int) round($input['value'] * 100);
+            $percent = $input['mode'] === 'percent';
+            if ($value > ($percent ? 10000 : $vat)) {
+                return back()->withErrors(['value' => 'Withholding cannot exceed 100% of invoice VAT.']);
+            }
+
+            $amount = $percent ? intdiv($vat * $value + 5000, 10000) : $value;
+            $gross = (int) round(($note->total_amount + $note->with_holding_tax) * 100);
+            $note->update([
+                'with_holding_tax' => $amount / 100,
+                'total_amount' => ($gross - $amount) / 100,
+                'balance' => ($gross - $amount) / 100,
+            ]);
+
+            return back()->with('success', 'Invoice withholding tax updated.');
+        });
+    }
+
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('Manage Invoices')) {
@@ -346,7 +376,7 @@ class adviceNoteController extends Controller
                 'users.user_signature',
                 'registrationNo',
                 'advice_note_status',
-                'advice_notes.updated_at',
+                'advice_notes.updated_at', 'advice_notes.approved_at', 'advice_notes.total_vat_amount', 'advice_notes.with_holding_tax',
                 'event_name',
                 'event_descriptions',
                 'vat',
@@ -376,6 +406,7 @@ class adviceNoteController extends Controller
             #----- CREATE BILL FOR INVOICE WITH NO BILL ----#
             if ($key->total_amount == Null) {
                 $this->CreateBill($id);
+                $key->fill(advice_notes::findOrFail($id)->only(['total_amount', 'balance', 'currency', 'total_vat_amount']));
             }
             #----- END CREATE BILL FOR INVOICE WITH NO BILL ----#
         }
@@ -459,28 +490,35 @@ class adviceNoteController extends Controller
                 if ($request->user()->cannot('Request ControlNumber')) {
                     return back()->with('fail', config('Messages.401'));
                 }
-                #------- CHANGING CURRENCY ------#
-                $rate = DefaultSettings::first()->exchangeRate ?? 2700;
-                if ($request->currency == 'TZS') {
-                    $particulars = particulars::where('advice_note_id', $id)->get();
-                    foreach ($particulars as $value) {
-                        $newAmount = $value->cost_for_one_particular * $rate;
-                        particulars::find($value->particular_id)->update(['cost_for_one_particular' => $newAmount, 'type_of_currency' => 'TZS']);
+                DB::transaction(function () use ($request, $id) {
+                    $note = advice_notes::lockForUpdate()->findOrFail($id);
+                    if ($note->sp_invoice_no || $note->control_number || $note->approved_at) {
+                        throw new \RuntimeException('A control number has already been requested.');
                     }
+                    #------- CHANGING CURRENCY ------#
+                    $rate = DefaultSettings::first()->exchangeRate ?? 2700;
+                    if ($request->currency == 'TZS' && $note->currency == 'USD') {
+                        $particulars = particulars::where('advice_note_id', $id)->get();
+                        foreach ($particulars as $value) {
+                            $newAmount = $value->cost_for_one_particular * $rate;
+                            particulars::find($value->particular_id)->update(['cost_for_one_particular' => $newAmount, 'type_of_currency' => 'TZS']);
+                        }
+                        advice_notes::find($id)->update([
+                            'exchange_rate' => $rate,
+                            'with_holding_tax' => round($note->with_holding_tax * $rate, 2),
+                            'change_currency' => 1,
+                        ]);
+                        $this->CreateBill($id); // Reload Bill Creation
+                    }
+                    #------- CHANGING CURRENCY ------#
+                    $this->GenerateInvoice($id); // Request Control number
                     advice_notes::find($id)->update([
-                        'exchange_rate' => $rate,
-                        'change_currency' => 1,
+                        'advice_note_status' => 'APPROVED',
+                        'payment_mode' => 1,
+                        'exchange_rate'=> $rate,
+                        'approved_at' => date('Y-m-d H:i:s'),
                     ]);
-                    $this->CreateBill($id); // Reload Bill Creation
-                }
-                #------- CHANGING CURRENCY ------#
-                $this->GenerateInvoice($id); // Request Control number
-                advice_notes::find($id)->update([
-                    'advice_note_status' => 'APPROVED',
-                    'payment_mode' => 1,
-                    'exchange_rate'=> $rate,
-                    'approved_at' => date('Y-m-d H:i:s'),
-                ]);
+                });
                 $this->AllocateBages($id); // allocate badges to exhibitors
                 return back()->with('success', config('Messages.200'));
             }
@@ -558,55 +596,44 @@ class adviceNoteController extends Controller
                 ->leftJoin('users', 'advice_notes.user_id', '=', 'users.user_uuid')
                 ->leftJoin('roles', 'users.role', '=', 'roles.id')
                 ->leftJoin('events', 'advice_notes.event', '=', 'events.event_id')
+                ->leftJoin('users as requester', 'advice_notes.initially_assessed_by', '=', 'requester.user_uuid')
+                ->leftJoin('users as approver', 'advice_notes.finally_assessed_by', '=', 'approver.user_uuid')
                 ->where('advice_notes.advice_note_id', $id)
                 ->get([
                     'advice_notes.advice_note_id',
-                    'companyName',
-                    'advice_note_created_at',
-                    'companyAddress',
-                    'companyLocation',
-                    'companyPhone',
-                    'personalPhone',
-                    'first_name',
-                    'last_name',
-                    'companyEmail',
-                    'roles.name',
-                    'advice_note_deadline',
-                    'advice_note_description',
-                    'tinNo',
-                    'users.user_signature',
-                    'registrationNo',
-                    'advice_note_status',
-                    'advice_notes.updated_at',
-                    'event_name',
-                    'event_descriptions',
-                    'vat',
-                    'total_amount',
-                    'currency',
-                    'advice_notes.control_number',
-                    'rejection_comment',
-                    'total_amount',
-                    'account_type',
-                    'discount',
-                    'discount_reasons',
-                    'discount_attachment',
-                    'initially_assessed_by',
-                    'finally_assessed_by',
-                    'rejection_reasons',
-                    'balance',
-                    'amount_paid',
-                    'change_currency',
-                    'new_deadline',
-                    'sp_invoice_no',
-                    'registrationID',
-                    'discountAmount'
+                    'companies.companyName',
+                    'companies.registrationID',
+                    'advice_notes.total_amount',
+                    'advice_notes.currency',
+                    'advice_notes.sp_invoice_no',
+                    'advice_notes.discount',
+                    'advice_notes.discount_reasons',
+                    'advice_notes.discount_attachment',
+                    'advice_notes.initially_assessed_by',
+                    'advice_notes.finally_assessed_by',
+                    'advice_notes.discountAmount',
+                    'requester.first_name as requester_first_name',
+                    'requester.last_name as requester_last_name',
+                    'approver.first_name as approver_first_name',
+                    'approver.last_name as approver_last_name',
                 ]);
             $comments = Comment::leftJoin('users', 'comments.commentedBy', '=', 'users.user_uuid')
                 ->leftJoin('roles', 'users.role', '=', 'roles.id')
-                ->where('referenceId', $id)->get();
+                ->where('comments.referenceId', $id)
+                ->orderBy('comments.commentDate')
+                ->get([
+                    'comments.commentId',
+                    'comments.commentedBy',
+                    'comments.comment',
+                    'comments.commentDate',
+                    'users.first_name',
+                    'users.last_name',
+                    'roles.name',
+                ]);
             return view('advice_note.InvoiceDiscountManagement', compact('adviceNotes', 'comments'));
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500'));
+            report($th);
+            return redirect()->route('discount_requests.index')->with('fail', 'We could not open that discount review. Please try again.');
         }
     }
 
@@ -614,24 +641,41 @@ class adviceNoteController extends Controller
     public function applyDiscount(Request $request)
     {
         try {
-            if ($request->user()->cannot('Apply Discount')) {
-                return back()->with('fail', config('Messages.401'));
+            if ($request->user()->cannot('apply-discount') && $request->user()->cannot('Apply Discount')) {
+                return back()->with('fail', 'You do not have permission to request a discount.');
             }
             $validator = Validator::make($request->all(), [
                 'discount' => 'required|numeric',
                 'discount_reasons' => 'required',
+                'discount_attachment' => 'nullable|file|max:1024|mimes:pdf,jpg,jpeg,png,doc,docx',
+            ], [
+                'discount.required' => 'Please enter the discount percentage.',
+                'discount_reasons.required' => 'Please tell us why this discount is needed.',
+                'discount_attachment.max' => 'Please upload a supporting document smaller than 1 MB.',
+                'discount_attachment.mimes' => 'Please upload a PDF, Word document, or image.',
             ]);
             if ($validator->fails()) {
-                return back()->with('fail', implode(',', $validator->getMessageBag()->all()));
+                return back()->withInput()->with('fail', $validator->errors()->first());
             }
-            if ($request->discount == 0 || $request->discount > 100) {
-                return back('fail', 'Discount must be greater than Zero or be greter than 100% ');
+            if ($request->discount <= 0 || $request->discount > 50) {
+                return back()->withInput()->with('fail', 'Please enter a discount greater than 0% and not more than 50%.');
             }
             $id = $request->adviceNoteId;
-            $discount = $request->discount;
+            $invoice = advice_notes::leftJoin('companies', 'companies.companyID', '=', 'advice_notes.company_id')
+                ->where('advice_notes.advice_note_id', $id)
+                ->first(['advice_notes.advice_note_id', 'advice_notes.discount', 'companies.registrationID']);
+            if (!$invoice) {
+                return back()->with('fail', 'We could not find that invoice.');
+            }
+            if ($invoice->discount > 0) {
+                return back()->with('fail', 'A discount has already been requested for this invoice.');
+            }
+
+            $attachmentUrl = $this->storeDiscountAttachment($request, $invoice->registrationID);
             advice_notes::find($id)->update([
-                'discount' => $discount,
+                'discount' => $request->discount,
                 'discount_reasons' => $request->discount_reasons,
+                'discount_attachment' => $attachmentUrl,
                 'initially_assessed_by' => Auth::user()->user_uuid,
             ]);
             Comment::create([
@@ -640,11 +684,28 @@ class adviceNoteController extends Controller
                 'comment' => $request->discount_reasons,
                 'referenceId' => $id,
             ]);
-            // Request Discount  
-            return back()->with('success', config('Messages.200'));
+            return back()->with('success', 'Your discount request has been sent. Another officer will review it.');
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500') . $th->getMessage());
+            return back()->with('fail', 'We could not send the discount request. Please try again.');
         }
+    }
+
+    private function storeDiscountAttachment(Request $request, $registrationID)
+    {
+        if (!$request->hasFile('discount_attachment')) {
+            return null;
+        }
+
+        $file = $request->file('discount_attachment');
+        $safeRegistrationID = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $registrationID) ?: 'UNKNOWN';
+        $fileName = 'discount_' . $safeRegistrationID . '_' . now()->format('YmdHis') . '.' . strtolower($file->getClientOriginalExtension());
+        $uploadPath = public_path('uploads');
+        if (!is_dir($uploadPath)) {
+            mkdir($uploadPath, 0755, true);
+        }
+        $file->move($uploadPath, $fileName);
+
+        return 'uploads/' . $fileName;
     }
 
 
@@ -652,18 +713,49 @@ class adviceNoteController extends Controller
     {
         try {
             if ($request->user()->cannot('apply-discount')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', 'You do not have permission to review this discount request.');
             }
             $validator = Validator::make($request->all(), [
                 'comment' => 'required',
-                'descision' => 'required',
+                'descision' => 'required|in:UNDER_REVIEW,APPROVED',
+                'discount_attachment' => 'nullable|file|max:1024|mimes:pdf,jpg,jpeg,png,doc,docx',
+            ], [
+                'comment.required' => 'Please add a short comment with your decision.',
+                'descision.required' => 'Please choose whether to keep this under review or approve it.',
+                'discount_attachment.max' => 'Please upload a supporting document smaller than 1 MB.',
+                'discount_attachment.mimes' => 'Please upload a PDF, Word document, or image.',
             ]);
             if ($validator->fails()) {
-                return back()->with('fail', implode(',', $validator->getMessageBag()->all()));
+                return back()->withInput()->with('fail', $validator->errors()->first());
             }
             $id = $request->adviceNoteId;
-            $invoice = advice_notes::find($id);
+            $invoice = advice_notes::leftJoin('companies', 'companies.companyID', '=', 'advice_notes.company_id')
+                ->where('advice_notes.advice_note_id', $id)
+                ->first(['advice_notes.*', 'companies.registrationID']);
+            if (!$invoice) {
+                return back()->with('fail', 'We could not find that invoice.');
+            }
+            if (!empty($invoice->finally_assessed_by)) {
+                return back()->with('fail', 'This discount has already been approved.');
+            }
             $discount = $invoice->discount;
+
+            if ($request->descision == 'APPROVED') {
+                if ($request->user()->cannot('approve-discount')) {
+                    return back()->with('fail', 'You do not have permission to approve this discount.');
+                }
+                if (Auth::user()->user_uuid == $invoice->initially_assessed_by) {
+                    return back()->with('fail', 'You requested this discount, so another officer needs to approve it.');
+                }
+                if ($invoice->with_holding_tax > 0) {
+                    return back()->with('fail', 'Please clear withholding tax before approving this discount, then apply it again to the new VAT.');
+                }
+            }
+
+            $attachmentUrl = $this->storeDiscountAttachment($request, $invoice->registrationID);
+            if ($attachmentUrl) {
+                advice_notes::where('advice_note_id', $id)->update(['discount_attachment' => $attachmentUrl]);
+            }
             Comment::create([
                 'commentId' => Str::uuid(),
                 'commentedBy' => Auth::user()->user_uuid,
@@ -672,13 +764,6 @@ class adviceNoteController extends Controller
             ]);
 
             if ($request->descision == 'APPROVED') {
-                if ($request->user()->cannot('approve-discount')) {
-                    return back()->with('fail', config('Messages.401'));
-                }
-                if (Auth::user()->user_uuid != $invoice->initially_assessed_by) {
-                    return back()->with('fail', 'The Discount Approver must be different from dicount Requester');
-                }
-
                 $particulars = particulars::where('advice_note_id', $id)->get();
                 foreach ($particulars as  $value) {
                     $discountAmount = ($discount / 100) * $value->cost_for_one_particular;
@@ -704,14 +789,15 @@ class adviceNoteController extends Controller
                     'finally_assessed_by' => Auth::user()->user_uuid,
                     'total_amount' => $totalAmount,
                     'balance' => $totalAmount,
+                    'total_vat_amount' => $vat,
                     'discountAmount' => $discountAmount,
                 ]);
-                return back()->with('success', 'Discount has been applied to the whole invoice!');
+                return back()->with('success', 'The discount has been approved and applied to this invoice.');
             }
 
-            return back()->with('success', 'Comment saved successfully!');
+            return back()->with('success', 'Your comment has been added. This request is still under review.');
         } catch (\Throwable $th) {
-            return back()->with('fail', config('Messages.500'));
+            return back()->with('fail', 'We could not save your review. Please try again.');
         }
     }
 }

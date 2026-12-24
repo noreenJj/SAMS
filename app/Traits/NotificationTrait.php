@@ -222,7 +222,7 @@ Amount: $invoice->invoiceAmount $invoice->currency.";
                 'users.user_signature',
                 'registrationNo',
                 'advice_note_status',
-                'advice_notes.updated_at',
+                'advice_notes.updated_at', 'advice_notes.total_vat_amount', 'advice_notes.with_holding_tax',
                 'event_name',
                 'event_descriptions',
                 'vat',

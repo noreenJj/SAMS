@@ -31,11 +31,19 @@ return new class extends Migration
         if (Schema::hasTable('advice_notes')) {
             Schema::table('advice_notes', function (Blueprint $table) {
                 if (!Schema::hasColumn('advice_notes', 'wht_rate')) {
-                    $table->decimal('wht_rate', 5, 2)->nullable()->after('total_amount');
-                    $table->decimal('wht_amount', 15, 2)->nullable()->after('wht_rate');
-                    $table->decimal('net_payable', 15, 2)->nullable()->after('wht_amount');
-                    $table->string('wht_certificate_path')->nullable()->after('net_payable');
-                    $table->string('wht_status')->default('NOT_APPLICABLE')->after('wht_certificate_path');
+                    $table->decimal('wht_rate', 5, 2)->nullable();
+                }
+                if (!Schema::hasColumn('advice_notes', 'wht_amount')) {
+                    $table->decimal('wht_amount', 15, 2)->nullable();
+                }
+                if (!Schema::hasColumn('advice_notes', 'net_payable')) {
+                    $table->decimal('net_payable', 15, 2)->nullable();
+                }
+                if (!Schema::hasColumn('advice_notes', 'wht_certificate_path')) {
+                    $table->string('wht_certificate_path')->nullable();
+                }
+                if (!Schema::hasColumn('advice_notes', 'wht_status')) {
+                    $table->string('wht_status')->default('NOT_APPLICABLE');
                 }
             });
         }

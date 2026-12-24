@@ -12,6 +12,10 @@ class DropDocumentPathFromBookingMovements extends Migration
 {
     public function up()
     {
+        if (!Schema::hasTable('booking_movements') || !Schema::hasColumn('booking_movements', 'document_path')) {
+            return;
+        }
+
         Schema::table('booking_movements', function (Blueprint $table) {
             $table->dropColumn('document_path');
         });

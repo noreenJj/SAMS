@@ -46,6 +46,21 @@
                                 </span>
                             </div>
                             <div class=" form-group col-md-6">
+                                <label>Category Type<i class=" text-danger">*</i></label>
+                                <select name="categoryType" class="form-control" required>
+                                    <option value="">Select category type</option>
+                                    <option value="Local" {{ old('categoryType') == 'Local' ? 'selected' : '' }}>Local</option>
+                                    <option value="Foreign" {{ old('categoryType') == 'Foreign' ? 'selected' : '' }}>Foreign</option>
+                                    <option value="Joint" {{ old('categoryType') == 'Joint' ? 'selected' : '' }}>Joint</option>
+                                </select>
+                                <span class="text-danger"> @error('categoryType')
+                                        {{ $message }}
+                                    @enderror
+                                </span>
+                            </div>
+                        </div>
+                        <div class=" row">
+                            <div class=" form-group col-md-6">
                                 <label>Cost per 1 msq<i class="text-danger">*</i></label>
                                 <input type="text" name="cost_one_msq" class=" form-control"
                                     placeholder="Cost per 1msq" value="0">
@@ -54,8 +69,6 @@
                                     @enderror
                                 </span>
                             </div>
-                        </div>
-                        <div class=" row">
                             <div class=" form-group col-md-6">
                                 <label>Type Of Currency <i class="text-danger">*</i></label>
                                 <select name="type_of_currency" id="currency" class=" form-control"

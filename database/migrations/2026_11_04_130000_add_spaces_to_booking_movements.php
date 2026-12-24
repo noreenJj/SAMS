@@ -15,13 +15,29 @@ class AddSpacesToBookingMovements extends Migration
 {
     public function up()
     {
+        if (!Schema::hasTable('booking_movements')) {
+            return;
+        }
+
         Schema::table('booking_movements', function (Blueprint $table) {
-            $table->string('from_space')->nullable()->after('to_status');
-            $table->string('to_space')->nullable()->after('from_space');
-            $table->decimal('space_fee_covered', 15, 2)->nullable()->after('to_space');
-            $table->string('currency', 10)->nullable()->after('space_fee_covered');
-            $table->decimal('extra_amount', 15, 2)->nullable()->after('currency');
-            $table->string('extra_invoice_id')->nullable()->after('extra_amount');
+            if (!Schema::hasColumn('booking_movements', 'from_space')) {
+                $table->string('from_space')->nullable();
+            }
+            if (!Schema::hasColumn('booking_movements', 'to_space')) {
+                $table->string('to_space')->nullable();
+            }
+            if (!Schema::hasColumn('booking_movements', 'space_fee_covered')) {
+                $table->decimal('space_fee_covered', 15, 2)->nullable();
+            }
+            if (!Schema::hasColumn('booking_movements', 'currency')) {
+                $table->string('currency', 10)->nullable();
+            }
+            if (!Schema::hasColumn('booking_movements', 'extra_amount')) {
+                $table->decimal('extra_amount', 15, 2)->nullable();
+            }
+            if (!Schema::hasColumn('booking_movements', 'extra_invoice_id')) {
+                $table->string('extra_invoice_id')->nullable();
+            }
         });
     }
 

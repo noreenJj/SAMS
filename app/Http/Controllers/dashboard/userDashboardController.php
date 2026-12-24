@@ -43,11 +43,6 @@ class userDashboardController extends Controller
             return redirect()->route('login');
         }
 
-        // FIX: only set moduleNo for staff (account_type=1)
-        if ((int) $user->account_type === 1) {
-            session(['moduleNo' => 1]);
-        }
-
         // Create company link for exhibitor (kama haipo)
         if ((int) $user->account_type === 2) {
             try {
@@ -65,7 +60,27 @@ class userDashboardController extends Controller
             }
         }
 
-        return redirect()->route('dashboard');
+        return view('FrontEnd.Dashboard.StartDashboard');
+    }
+
+    public function selectModule(string $module)
+    {
+        $modules = [
+            'tradefair' => ['moduleNo' => 1, 'url' => url('/dashboard')],
+            'etac' => ['moduleNo' => 3, 'url' => url('/eTAC/gate_Collections')],
+            'epermit' => ['moduleNo' => 2, 'url' => url('/ePermit/apply_permit/create')],
+            '1' => ['moduleNo' => 1, 'url' => url('/dashboard')],
+            '3' => ['moduleNo' => 3, 'url' => url('/eTAC/gate_Collections')],
+            '2' => ['moduleNo' => 2, 'url' => url('/ePermit/apply_permit/create')],
+        ];
+
+        if (!isset($modules[$module])) {
+            return redirect()->route('startApp');
+        }
+
+        session(['moduleNo' => $modules[$module]['moduleNo']]);
+
+        return redirect($modules[$module]['url']);
     }
 
     public function index(Request $request)
@@ -107,15 +122,7 @@ class userDashboardController extends Controller
                 $adminData['attendedRequest'] = $event_id ? \DB::table('booking_inquiries')->where('eventId', $event_id)->where('inquiryStatus', '!=', 'CANCELED')->count() : 0;
 
                 $adminData['liveStats'] = [
-                    'waypoints_active' => \Schema::hasTable('map_waypoints') ? \DB::table('map_waypoints')->where('is_active', 1)->count() : 0,
-                    'waypoints_total' => \Schema::hasTable('map_waypoints') ? \DB::table('map_waypoints')->count() : 0,
-                    'routes_total' => \Schema::hasTable('map_routes') ? \DB::table('map_routes')->count() : 0,
                     'booths_total' => \Schema::hasTable('booths') ? \DB::table('booths')->count() : 0,
-                    'booths_assigned' => \Schema::hasTable('booths') ? \DB::table('booths')->whereNotNull('nearest_waypoint_id')->count() : 0,
-                    'certificates_issued' => \Schema::hasTable('issued_certificates') ? \DB::table('issued_certificates')->count() : 0,
-                    'awards_total' => \Schema::hasTable('participant_awards') ? \DB::table('participant_awards')->count() : 0,
-                    'penalties_total' => \Schema::hasTable('penalties') ? \DB::table('penalties')->count() : 0,
-                    'suspensions_active' => \Schema::hasTable('participant_suspensions') ? \DB::table('participant_suspensions')->whereIn('status', ['suspended', 'pending_review'])->count() : 0,
                 ];
 
                 $adminData['eventsChart'] = ['labels' => [], 'values' => []];
@@ -137,45 +144,6 @@ class userDashboardController extends Controller
                         $adminData['sectorsChart']['values'][] = $s->total;
                     }
                 } catch (\Throwable $e) {}
-
-                $adminData['notifications'] = ['certificates' => [], 'penalties' => [], 'suspensions' => []];
-                try {
-                    $adminData['notifications']['certificates'] = \DB::table('issued_certificates')
-                        ->leftJoin('companies', 'companies.companyID', '=', 'issued_certificates.companyID')
-                        ->select('issued_certificates.certificate_number', 'issued_certificates.issued_at', 'companies.companyName')
-                        ->orderByDesc('issued_certificates.created_at')->limit(5)->get();
-                } catch (\Throwable $e) {}
-                try {
-                    $adminData['notifications']['penalties'] = \DB::table('penalties')->orderByDesc('created_at')->limit(5)->get();
-                } catch (\Throwable $e) {}
-                try {
-                    $adminData['notifications']['suspensions'] = \DB::table('participant_suspensions')
-                        ->leftJoin('companies', 'companies.companyID', '=', 'participant_suspensions.company_id')
-                        ->select('participant_suspensions.*', 'companies.companyName')
-                        ->orderByDesc('participant_suspensions.created_at')->limit(5)->get();
-                } catch (\Throwable $e) {}
-
-                $adminData['recentActivity'] = [];
-                try {
-                    $moves = \DB::table('booking_movements')->orderByDesc('created_at')->limit(5)->get();
-                    foreach ($moves as $m) {
-                        $adminData['recentActivity'][] = [
-                            'type' => 'movement', 'title' => ucfirst($m->action ?? 'relocation'),
-                            'description' => 'Company ' . substr($m->company_id ?? 'N/A', 0, 8) . '...',
-                            'time' => $m->created_at, 'icon' => 'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬Å¾', 'color' => '#7c3aed',
-                        ];
-                    }
-                    $certs = \DB::table('issued_certificates')->orderByDesc('created_at')->limit(5)->get();
-                    foreach ($certs as $c) {
-                        $adminData['recentActivity'][] = [
-                            'type' => 'certificate', 'title' => 'Certificate Issued',
-                            'description' => $c->certificate_number,
-                            'time' => $c->created_at, 'icon' => 'ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â‚¬Å“', 'color' => '#059669',
-                        ];
-                    }
-                } catch (\Throwable $e) {}
-                usort($adminData['recentActivity'], fn($a, $b) => strtotime($b['time']) - strtotime($a['time']));
-                $adminData['recentActivity'] = array_slice($adminData['recentActivity'], 0, 10);
             }
 
             // EXHIBITOR DATA (account_type = 2)

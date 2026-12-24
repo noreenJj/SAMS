@@ -29,7 +29,12 @@ trait BillingTrait
             if ($total_amount>0) {
                 if($item->contain_vat>0){ $vat=round($total_amount*0.18,2); $total_amount=round($total_amount+$vat,2); } // VAT + AMOUNT
             }
-            advice_notes::find($id)->update([ 'total_amount'=>$total_amount,'balance'=>$total_amount,'currency'=>$currency,'total_vat_amount'=>$vat ]); // adding bills details to invoice
+            $note = advice_notes::findOrFail($id);
+            if ($note->with_holding_tax > $vat) {
+                throw new \DomainException('Withholding exceeds the recalculated VAT.');
+            }
+            $total_amount = round($total_amount - $note->with_holding_tax, 2);
+            $note->update([ 'total_amount'=>$total_amount,'balance'=>$total_amount,'currency'=>$currency,'total_vat_amount'=>$vat ]); // adding bills details to invoice
         }
         #---- END IN FAIR BILL CREATION ---#
     }
@@ -44,7 +49,7 @@ trait BillingTrait
         ->where('advice_note_status','!=','CENCELED')
         ->where('particulars.advice_note_id',$id)
         ->get([ 'particulars.advice_note_id','gfs_code','particular_quantity','cost_for_one_particular', 'currency',
-        'event_name','advice_note_deadline','sp_customer_no','contain_vat','payment_mode' ]);
+        'advice_notes.with_holding_tax','event_name','advice_note_deadline','sp_customer_no','contain_vat','payment_mode' ]);
 
         foreach ($particulars as $value)
          {
@@ -53,6 +58,7 @@ trait BillingTrait
           $amount=round($value->particular_quantity*$value->cost_for_one_particular,2);
           $items[]=['item_code'=>$value->gfs_code,'amount'=>round($amount,2)]; // ITEMS
 
+           $valueWithheld = $value->with_holding_tax;
            $vat=$value->contain_vat; // get VAT status
 
             $sp_customer_no=$value->sp_customer_no;
@@ -82,7 +88,7 @@ trait BillingTrait
         #--------------- END OF NEW ARRAY ----------- #
 
         $data=array('customer_no'=>$sp_customer_no,'amount'=>$total_amount,'currency'=>$currency,
-            'reference'=>$id,'withholding_tax'=>0,'taxable'=>$vat,'payment_mode'=>1,
+            'reference'=>$id,'withholding_tax'=>(float) $valueWithheld,'taxable'=>$vat,'payment_mode'=>1,
             'expire_date'=>$advice_note_deadline,'items'=>$items,'description'=>$descriptions,); // data array must be of this type to get control number
 
         ######### SAVE JSON TO DATABASE ###############

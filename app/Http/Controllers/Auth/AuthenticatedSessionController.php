@@ -67,20 +67,8 @@ class AuthenticatedSessionController extends Controller
             // Authenticate user
             $request->authenticate();
 
-            // =====================================================
-            // FIX: Set moduleNo based on account_type
-            // - Staff (account_type=1)  : moduleNo=1  → SAMS admin sidebar
-            // - External (account_type=2): clear moduleNo → exhibitor/customer sidebar
-            // This prevents session leak where exhibitor sees admin menus
-            // =====================================================
-            $authUser = Auth::user();
-            if ($authUser) {
-                if ((int) $authUser->account_type === 1) {
-                    session(['moduleNo' => 1]);
-                } else {
-                    session()->forget('moduleNo');
-                }
-            }
+            // Module is chosen on /startApp after login.
+            session()->forget('moduleNo');
 
             // Update IP address (parameter binding — no SQL injection)
             $userId = Auth::id();
@@ -93,7 +81,7 @@ class AuthenticatedSessionController extends Controller
             // Regenerate session (prevents fixation attacks)
             $request->session()->regenerate();
 
-            return redirect()->intended(RouteServiceProvider::HOME)
+            return redirect()->route('startApp')
                 ->with('success', 'Successfully logged in');
         } catch (\Throwable $th) {
             return back()->with('fail', 'Incorrect username or password!')

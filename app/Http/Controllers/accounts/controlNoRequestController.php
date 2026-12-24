@@ -122,7 +122,7 @@ class controlNoRequestController extends Controller
         ->where('advice_notes.advice_note_id',$id)
         ->get(['advice_notes.advice_note_id','companyName','advice_note_created_at','companyAddress','companyLocation',
         'companyPhone','personalPhone','first_name','last_name','companyEmail','roles.name','advice_note_deadline','advice_note_description'
-        ,'tinNo','users.user_signature','registrationNo','advice_note_status','advice_notes.updated_at','event_name','event_descriptions',
+        ,'tinNo','users.user_signature','registrationNo','advice_note_status','advice_notes.updated_at', 'advice_notes.total_vat_amount', 'advice_notes.with_holding_tax','event_name','event_descriptions',
         'vat','rejection_comment','control_number','account_type','discount','currency','total_amount','balance','amount_paid','change_currency','exchange_rate'
         ]);
         //end

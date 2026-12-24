@@ -154,7 +154,7 @@
                                             @can('apply-discount')
                                                 <li>
                                                     <a href="{{ route('review_invoice_discount', ['id' => $item->advice_note_id]) }}"
-                                                        class=" text-primary text-bold" title="Download Invoice">Manage
+                                                        class=" text-primary text-bold" title="Request Discount">Request
                                                         Discount<i class="icon-arrow-right13"></i></a>
                                                 </li>
                                             @endcan

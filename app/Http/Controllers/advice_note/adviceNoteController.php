@@ -645,11 +645,15 @@ class adviceNoteController extends Controller
                 return back()->with('fail', 'You do not have permission to request a discount.');
             }
             $validator = Validator::make($request->all(), [
-                'discount' => 'required|numeric',
+                'discount_mode' => 'required|in:percent,amount',
+                'discount' => 'required|numeric|gt:0',
                 'discount_reasons' => 'required',
                 'discount_attachment' => 'nullable|file|max:1024|mimes:pdf,jpg,jpeg,png,doc,docx',
             ], [
-                'discount.required' => 'Please enter the discount percentage.',
+                'discount_mode.required' => 'Please choose whether to request the discount by percent or amount.',
+                'discount_mode.in' => 'Please choose whether to request the discount by percent or amount.',
+                'discount.required' => 'Please enter the discount percent or amount.',
+                'discount.gt' => 'Please enter a discount greater than 0.',
                 'discount_reasons.required' => 'Please tell us why this discount is needed.',
                 'discount_attachment.max' => 'Please upload a supporting document smaller than 1 MB.',
                 'discount_attachment.mimes' => 'Please upload a PDF, Word document, or image.',
@@ -657,13 +661,10 @@ class adviceNoteController extends Controller
             if ($validator->fails()) {
                 return back()->withInput()->with('fail', $validator->errors()->first());
             }
-            if ($request->discount <= 0 || $request->discount > 50) {
-                return back()->withInput()->with('fail', 'Please enter a discount greater than 0% and not more than 50%.');
-            }
             $id = $request->adviceNoteId;
             $invoice = advice_notes::leftJoin('companies', 'companies.companyID', '=', 'advice_notes.company_id')
                 ->where('advice_notes.advice_note_id', $id)
-                ->first(['advice_notes.advice_note_id', 'advice_notes.discount', 'companies.registrationID']);
+                ->first(['advice_notes.advice_note_id', 'advice_notes.discount', 'advice_notes.total_amount', 'companies.registrationID']);
             if (!$invoice) {
                 return back()->with('fail', 'We could not find that invoice.');
             }
@@ -671,9 +672,35 @@ class adviceNoteController extends Controller
                 return back()->with('fail', 'A discount has already been requested for this invoice.');
             }
 
+            $totalAmount = (float) $invoice->total_amount;
+            if ($totalAmount <= 0) {
+                return back()->withInput()->with('fail', 'This invoice has no total amount to discount.');
+            }
+
+            $requestedValue = (float) $request->discount;
+            if ($request->discount_mode === 'amount') {
+                $maxAmount = ceil(($totalAmount * 0.5) * 100) / 100;
+                if ($requestedValue > $maxAmount) {
+                    return back()->withInput()->with('fail', 'Please enter a discount amount greater than 0 and not more than 50% of the invoice total.');
+                }
+                $discountAmount = round($requestedValue, 2);
+                $discountPercent = round(($discountAmount / $totalAmount) * 100, 2);
+            } else {
+                if ($requestedValue > 50) {
+                    return back()->withInput()->with('fail', 'Please enter a discount greater than 0% and not more than 50%.');
+                }
+                $discountPercent = round($requestedValue, 2);
+                $discountAmount = ceil(($totalAmount * ($discountPercent / 100)) * 100) / 100;
+            }
+
+            if ($discountPercent <= 0 || $discountPercent > 50) {
+                return back()->withInput()->with('fail', 'Please enter a discount greater than 0 and not more than 50% of the invoice total.');
+            }
+
             $attachmentUrl = $this->storeDiscountAttachment($request, $invoice->registrationID);
             advice_notes::find($id)->update([
-                'discount' => $request->discount,
+                'discount' => $discountPercent,
+                'discountAmount' => $discountAmount,
                 'discount_reasons' => $request->discount_reasons,
                 'discount_attachment' => $attachmentUrl,
                 'initially_assessed_by' => Auth::user()->user_uuid,

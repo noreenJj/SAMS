@@ -20,6 +20,52 @@
     <!-- Content area -->
     <div class="content">
         <div class="panel panel-white">
+            <div class="panel-heading">
+                <h5 class="panel-title">Spaces on hold, waiting for a decision ({{ $onHold->count() }})</h5>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th class="text-bold">Company Name</th>
+                            <th class="text-bold">Space</th>
+                            <th class="text-bold">Reason</th>
+                            <th class="text-bold">Reference</th>
+                            <th class="text-bold">Put on hold by</th>
+                            <th class="text-bold text-center">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($onHold as $company)
+                            @php $hold = $holds->get($company->bookingID); @endphp
+                            <tr>
+                                <td>{{ $company->companyName }}</td>
+                                <td>{{ $company->spaceName }}</td>
+                                <td>{{ $hold ? (\App\Models\booking\BookingMovement::REASONS[$hold->reason_type] ?? $hold->reason_type) : '' }}</td>
+                                <td>{{ $hold->reference ?? '' }}</td>
+                                <td>{{ $hold ? $hold->first_name . ' ' . $hold->last_name . ', ' . $hold->created_at->format('d M Y H:i') : '' }}</td>
+                                <td class="text-center">
+                                    @can('suspend-booking')
+                                        <a data-toggle="modal" data-target="#reinstate{{ $company->bookingID }}" class="btn btn-default btn-xs">Reinstate</a>
+                                    @endcan
+                                    @include('booking.partials.release-action')
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center">No spaces are on hold.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                </div>
+                @foreach ($onHold as $company)
+                    @include('booking.partials.booking-status-modals')
+                @endforeach
+            </div>
+        </div>
+        <div class="panel panel-white">
             <div>
                 <div class="panel-heading">
                     <h5 class="panel-title">Booking Transfer List</h5>

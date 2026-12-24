@@ -7,6 +7,7 @@ use App\Models\advice_note\advice_notes;
 use App\Models\advice_note\particulars;
 use App\Models\booking\booked_pavilions;
 use App\Models\booking\BookingMovement;
+use App\Services\ExtraSpaceFee;
 use App\Services\InvoiceSpace;
 use App\Services\SpaceGuard;
 use App\Models\Collections\Income;
@@ -62,7 +63,19 @@ class BookingTransferController extends Controller
             $transfers->where('transferStatus', 'UNDER_REVIEW')->each(function ($item) {
                 $item->extraNote = $this->extraChargeNote($item);
             });
-            return view('booking.TransferList', compact('transfers', 'event'));
+            // Waiting decisions first, so the second officer does not have to search for them.
+            $transfers = $transfers->sortBy(fn ($item) => $item->transferStatus === 'UNDER_REVIEW' ? 0 : 1)->values();
+
+            $onHold = booked_pavilions::leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
+                ->leftJoin('booths', 'booked_pavilions.pavilionID', '=', 'booths.boothID')
+                ->leftJoin('pavilions', 'booked_pavilions.pavilionID', '=', 'pavilions.pavilionID')
+                ->where('booked_pavilions.exhibition_year', $event->event_id ?? null)
+                ->where('booked_pavilions.booking_status', booked_pavilions::ON_HOLD)
+                ->get(['booked_pavilions.bookingID', 'booked_pavilions.booking_status', 'companies.companyName',
+                    DB::raw('COALESCE(booths.boothNo, pavilions.pavilionName) as spaceName')]);
+            $holds = $this->latestHolds($onHold->pluck('bookingID'));
+
+            return view('booking.TransferList', compact('transfers', 'event', 'onHold', 'holds'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500'));
         }
@@ -102,6 +115,7 @@ class BookingTransferController extends Controller
                     'advice_notes.advice_note_id',
                     'total_amount',
                     'amount_paid',
+                    'advice_notes.vat',
                     'currency',
                     'transferStatus',
                     'booked_pavilions.booking_status',
@@ -124,6 +138,7 @@ class BookingTransferController extends Controller
                     'advice_notes.advice_note_id',
                     'total_amount',
                     'amount_paid',
+                    'advice_notes.vat',
                     'currency',
                     'transferStatus',
                     'booked_pavilions.booking_status',
@@ -143,21 +158,20 @@ class BookingTransferController extends Controller
                     'boothNo',
                 ]);
 
-            $holds = BookingMovement::whereIn('booking_id', $booking->where('booking_status', booked_pavilions::ON_HOLD)->pluck('bookingID'))
-                ->where('action', 'ON_HOLD')
-                ->orderBy('created_at')
-                ->get()
-                ->keyBy('booking_id');
+            $holds = $this->latestHolds($booking->where('booking_status', booked_pavilions::ON_HOLD)->pluck('bookingID'));
             $booking->each(function ($row) {
                 $price = $this->spacePrice($row->spaceId);
                 $row->currency = $price['currency'] ?? null;
                 $row->covered = $price ? $this->coveredFee($row->bookingID, $row->spaceId) : null;
+                // An extra invoice was cancelled while the exhibitor stayed in the dearer space.
+                $row->unbilled = $price && ExtraSpaceFee::hasCancelled($row->bookingID) ? max(round($price['amount'] - $row->covered, 2), 0) : 0;
             });
+            $extraInvoices = ExtraSpaceFee::invoices($booking->pluck('bookingID'));
             $spaces = $this->availableSpaces($event);
 
             $selected = companies::where('companyID', session('transferCompanyID'))->first(['companyID', 'companyName', 'registrationID']);
 
-            return view('booking.CreateTransfer', compact('booking', 'spaces', 'holds', 'selected'));
+            return view('booking.CreateTransfer', compact('booking', 'spaces', 'holds', 'selected', 'extraInvoices'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500') . $th->getMessage());
         }
@@ -205,7 +219,7 @@ class BookingTransferController extends Controller
 
                 $from = $booking->pavilionID;
                 $this->guardComparablePrices($from, $request->newBoothId);
-                $this->guardBillable($booking, $this->spacePrice($request->newBoothId)['amount'] - $this->coveredFee($booking->bookingID, $from));
+                $this->guardBillable($booking, $this->spacePrice($request->newBoothId)['amount'] - $this->coveredFee($booking->bookingID, $from), $from);
                 $booking->update([
                     'oldPavilionId' => $from,
                     'transferStatus' => 'UNDER_REVIEW',
@@ -327,6 +341,21 @@ class BookingTransferController extends Controller
         }
     }
 
+    /** The hold each booking is under now, with the officer's name, keyed by booking. */
+    private function latestHolds($bookingIds)
+    {
+        return BookingMovement::leftJoin('users', 'booking_movements.done_by', '=', 'users.user_uuid')
+            ->whereIn('booking_id', $bookingIds)
+            ->where('action', 'ON_HOLD')
+            ->orderBy('booking_movements.created_at')
+            ->get(['booking_movements.*', 'users.first_name', 'users.last_name'])
+            ->keyBy('booking_id')
+            ->each(function ($hold) {
+                // Same rule as BookingSuspensionController: whoever held the space cannot also release it.
+                $hold->needsOtherOfficer = $hold->done_by === Auth::user()->user_uuid && ! config('global.ALLOW_SAME_OFFICER_RELEASE');
+            });
+    }
+
     /**
      * Spaces a booking can move to, whole spaces and booths alike: not booked for this event
      * and not removed from the layout. Reserved spaces are included and labelled, because SAC
@@ -380,34 +409,60 @@ class BookingTransferController extends Controller
 
         $amount = $space ? round((float) $space->size * (float) $space->rate, 2) : 0;
 
-        return $amount > 0 ? ['amount' => $amount, 'currency' => $space->currency, 'label' => $space->label] : null;
+        return $amount > 0 ? ['amount' => $amount, 'currency' => $space->currency, 'label' => $space->label, 'size' => (float) $space->size] : null;
     }
 
-    /** The highest space price this booking has been charged for, so a client never pays twice for the same value. */
+    /** The space price this booking has been billed for, so a client is never billed twice for the same value. */
     private function coveredFee(string $bookingId, ?string $currentSpace): float
     {
-        return (float) (BookingMovement::where('booking_id', $bookingId)->where('action', 'TRANSFER_APPROVED')->max('space_fee_covered')
-            ?: ($this->spacePrice($currentSpace)['amount'] ?? 0));
+        return (float) ($this->billedFee($bookingId, $currentSpace) ?? $this->spacePrice($currentSpace)['amount'] ?? 0);
+    }
+
+    /** From the invoices, never from today's rate, which may have changed since. Null when no invoice tells. */
+    private function billedFee(string $bookingId, ?string $currentSpace): ?float
+    {
+        $booking = booked_pavilions::withReleased()->find($bookingId);
+        $price = $this->spacePrice($currentSpace);
+
+        return ExtraSpaceFee::billed($bookingId)
+            ?? ($booking && $price ? ExtraSpaceFee::onOriginalInvoice($booking, $currentSpace, $price['size'], $price['currency']) : null);
+    }
+
+    /** International spaces are priced in USD and local ones in TZS, and an exhibitor stays on their own side. */
+    private function guardSameSide(?string $from, ?string $to): void
+    {
+        $current = $this->spacePrice($from)['currency'] ?? null;
+        $new = $this->spacePrice($to)['currency'] ?? null;
+
+        if ($current && $new && $current !== $new) {
+            $side = fn ($currency) => $currency === 'TZS' ? 'a local' : 'an international';
+            throw new \DomainException(ucfirst($side($current))." space ({$current}) cannot be transferred to {$side($new)} space ({$new}).");
+        }
     }
 
     private function guardComparablePrices(string $from, string $to): void
     {
-        $current = $this->spacePrice($from);
-        $new = $this->spacePrice($to);
-
-        if (! $current || ! $new) {
+        if (! $this->spacePrice($from) || ! $this->spacePrice($to)) {
             throw new \DomainException('This move needs a price on both spaces. Please set it in Space Settings first.');
         }
-        if ($current['currency'] !== $new['currency']) {
-            throw new \DomainException("This move is from a {$current['currency']} space to a {$new['currency']} space, and only same-currency moves can be priced.");
-        }
+        $this->guardSameSide($from, $to);
     }
 
     /** The extra invoice follows the original one (VAT), so a booking without an invoice cannot move to a dearer space. */
-    private function guardBillable(booked_pavilions $booking, float $extra): void
+    private function guardBillable(booked_pavilions $booking, float $extra, ?string $from): void
     {
-        if (round($extra, 2) >= 0.01 && ! advice_notes::where('advice_note_id', $booking->advice_note_id)->exists()) {
+        if (round($extra, 2) < 0.01) {
+            return;
+        }
+        $status = advice_notes::where('advice_note_id', $booking->advice_note_id)->value('advice_note_status');
+        if (in_array($status, ExtraSpaceFee::DEAD, true)) {
+            throw new \DomainException("The invoice of this booking ({$booking->advice_note_id}) is {$status}, so billing only the difference would undercharge. Have the booking invoiced again first.");
+        }
+        if (! advice_notes::where('advice_note_id', $booking->advice_note_id)->exists()) {
             throw new \DomainException('This booking has no invoice, so the extra cost of a dearer space cannot be billed. Choose a space that does not cost more, or have its invoice created first.');
+        }
+        if ($this->billedFee($booking->bookingID, $from) === null) {
+            throw new \DomainException("Invoice {$booking->advice_note_id} does not show what this space was billed, so the difference cannot be worked out. Ask the accountant to check its Space Fee line first.");
         }
     }
 
@@ -436,6 +491,7 @@ class BookingTransferController extends Controller
     /** Dearer space: invoice only the difference. Cheaper space: nothing is billed and TanTrade keeps the difference. */
     private function approveCharge(booked_pavilions $booking, ?string $from, ?string $to): string
     {
+        $this->guardSameSide($from, $to);
         if (! $this->isChargeable($booking->bookingID, $to)) {
             $this->recordMove($booking, 'TRANSFER_APPROVED', 'Transfer approved', $from, $to);
 
@@ -446,7 +502,7 @@ class BookingTransferController extends Controller
         $new = $this->spacePrice($to);
         $covered = $this->coveredFee($booking->bookingID, $from);
         $extra = round($new['amount'] - $covered, 2);
-        $this->guardBillable($booking, $extra);
+        $this->guardBillable($booking, $extra, $from);
         $invoiceId = $extra >= 0.01 ? $this->createExtraInvoice($booking, $extra, $new['currency'], $from, $new['label']) : null;
 
         $this->recordMove($booking, 'TRANSFER_APPROVED', 'Transfer approved', $from, $to, [
@@ -457,7 +513,7 @@ class BookingTransferController extends Controller
         ]);
 
         return $invoiceId
-            ? "Transfer approved. Invoice {$invoiceId} was created for {$new['currency']} ".number_format($extra, 2).' plus VAT, and now needs the accountant\'s approval.'
+            ? "Transfer approved. Invoice {$invoiceId} was created for {$new['currency']} ".number_format($extra, 2).' plus VAT. It is NOT paid yet, and now needs the accountant\'s approval.'
             : 'Transfer approved. The new space does not cost more, so no invoice was created.';
     }
 

@@ -26,6 +26,9 @@
             @if ($who->advice_note_id)
                 <a class="occ-who__meta" href="{{ route('adviceNotes.show', ['adviceNote' => $who->advice_note_id]) }}">{{ $who->advice_note_id }}</a>
             @endif
+            @foreach ($who->extras as $extra)
+                <a class="occ-who__meta" href="{{ route('adviceNotes.show', ['adviceNote' => $extra->advice_note_id]) }}">Transfer: {{ $extra->advice_note_id }}</a>
+            @endforeach
             @if ($who->booking_status === 'ON_HOLD')
                 <span class="occ-note"><span class="occ-pill warn">On hold</span></span>
             @endif

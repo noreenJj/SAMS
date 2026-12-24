@@ -206,6 +206,30 @@ class BookingSuspensionTest extends TestCase
         $this->as($this->second)->withSession($session)->get($url)->assertOk()->assertSee('Released');
     }
 
+    public function test_the_second_officer_finds_holds_and_transfers_on_the_transfer_list()
+    {
+        config(['global.ALLOW_SAME_OFFICER_RELEASE' => false]);
+        $release = 'data-target="#release'.$this->booking->bookingID.'"';
+        $url = route('booking_transfer.index');
+
+        $this->hold();
+        $this->as($this->second)->get($url)->assertOk()->assertSee('SAC/TEST/001')->assertSee($release, false);
+        $this->as($this->first)->get($url)->assertOk()->assertSee('Another officer must release it')->assertDontSee($release, false);
+
+        $this->release()->assertSessionHas('success');
+        $this->as($this->second)->get($url)->assertOk()->assertDontSee('SAC/TEST/001');
+    }
+
+    public function test_the_second_officer_can_review_a_transfer_from_the_list()
+    {
+        $review = 'data-target="#approve'.$this->booking->bookingID.'"';
+        $this->transfer($this->freeSpace())->assertSessionHas('success');
+
+        $this->as($this->second)->get(route('booking_transfer.index'))->assertOk()->assertSee($review, false);
+        $this->as($this->first)->get(route('booking_transfer.index'))->assertOk()->assertDontSee($review, false);
+        $this->decide('APPROVED')->assertSessionHas('success');
+    }
+
     private function controllerCall(string $method, ...$arguments)
     {
         $method = new \ReflectionMethod(\App\Http\Controllers\booking\BookingTransferController::class, $method);
@@ -440,6 +464,92 @@ class BookingSuspensionTest extends TestCase
         $this->assertSame($original, advice_notes::find($this->booking->advice_note_id)->only(array_keys($original)));
     }
 
+    /** Moves to a dearer space and returns [the new space, its extra invoice]. */
+    private function moveUp(): array
+    {
+        $to = $this->freeSpace(false, $this->price($this->booking->pavilionID));
+        $this->transfer($to);
+        $this->decide('APPROVED')->assertSessionHas('success', fn ($m) => str_contains($m, 'NOT paid yet'));
+
+        return [$to, advice_notes::find(BookingMovement::where('booking_id', $this->booking->bookingID)->where('action', 'TRANSFER_APPROVED')->value('extra_invoice_id'))];
+    }
+
+    public function test_an_unpaid_extra_invoice_is_never_shown_as_paid()
+    {
+        advice_notes::where('advice_note_id', $this->booking->advice_note_id)->update(['total_amount' => 1000, 'amount_paid' => 1000]);
+        [$to, $extra] = $this->moveUp();
+        $occupant = function () use ($to) {
+            $method = new \ReflectionMethod(\App\Http\Controllers\booking\SpaceOccupancyController::class, 'bookings');
+            $method->setAccessible(true);
+
+            return $method->invoke(app(\App\Http\Controllers\booking\SpaceOccupancyController::class), $this->booking->exhibition_year)[$to]
+                ->firstWhere('bookingID', $this->booking->bookingID);
+        };
+
+        $this->assertSame('partial', $occupant()->payment);
+        $this->assertEqualsWithDelta($extra->total_amount, $occupant()->balance, 0.01);
+        $url = route('booking_transfer.create', ['companyName' => $this->booking->companyID]);
+        $this->as($this->first)->get($url)->assertOk()->assertSee($extra->advice_note_id)->assertSee('NOT PAID');
+        $this->as($this->first)->get(route('space_occupancy'))->assertOk()->assertSee($extra->advice_note_id);
+
+        $extra->update(['amount_paid' => $extra->total_amount]);
+        $this->assertSame('paid', $occupant()->payment);
+        $this->as($this->first)->get($url)->assertOk()->assertDontSee('NOT PAID');
+    }
+
+    public function test_a_cancelled_extra_invoice_covers_nothing()
+    {
+        $base = $this->price($this->booking->pavilionID);
+        [$to, $extra] = $this->moveUp();
+        $this->assertEqualsWithDelta($this->price($to), $this->controllerCall('coveredFee', $this->booking->bookingID, $to), 0.01);
+
+        $extra->update(['advice_note_status' => 'CANCELED']);
+        $this->assertEqualsWithDelta($base, $this->controllerCall('coveredFee', $this->booking->bookingID, $to), 0.01);
+        $this->as($this->first)->get(route('booking_transfer.create', ['companyName' => $this->booking->companyID]))->assertOk()->assertSee('Not billed');
+
+        // The next dear space is billed in full above the original price again, not given away.
+        $next = $this->freeSpace(false, $base);
+        $this->transfer($next);
+        $this->decide('APPROVED')->assertSessionHas('success');
+        $last = BookingMovement::where('booking_id', $this->booking->bookingID)->where('to_space', $next)->where('action', 'TRANSFER_APPROVED')->first();
+        $this->assertEqualsWithDelta($this->price($next) - $base, (float) $last->extra_amount, 0.01);
+    }
+
+    public function test_a_booking_with_a_cancelled_invoice_cannot_move_to_a_dearer_space()
+    {
+        advice_notes::where('advice_note_id', $this->booking->advice_note_id)->update(['advice_note_status' => 'CANCELED']);
+
+        $this->transfer($this->freeSpace(false, $this->price($this->booking->pavilionID)))->assertSessionHas('fail', fn ($m) => str_contains($m, 'would undercharge'));
+        $this->assertSame($this->booking->pavilionID, $this->fresh()->pavilionID);
+    }
+
+    /** Rates are set in Space Settings and can change after a client was billed. */
+    public function test_the_difference_uses_what_was_billed_and_the_new_space_todays_rate()
+    {
+        $from = $this->booking->pavilionID;
+        $size = (float) DB::table('booths')->where('boothID', $from)->value('boothSize');
+        $category = DB::table('booths')->where('boothID', $from)->value('booth_category');
+        DB::table('particulars')->where('advice_note_id', $this->booking->advice_note_id)->where('particular_name', 'Space Fee')->delete();
+        DB::table('particulars')->insert(['particular_id' => 'TEST-LINE', 'advice_note_id' => $this->booking->advice_note_id, 'particular_name' => 'Space Fee',
+            'particular_quantity' => $size, 'cost_for_one_particular' => 70000, 'type_of_currency' => 'TZS', 'particular_description' => \App\Services\InvoiceSpace::label($from)]);
+        DB::table('booth_categories')->where('booth_category_id', $category)->update(['category_cost' => 123000]);
+
+        $to = $this->controllerCall('availableSpaces', $this->booking->exhibition_year)->first(fn ($s) => $s->currency === 'TZS' && $s->price > $size * 123000);
+        $this->transfer($to->id)->assertSessionHas('success');
+        $this->decide('APPROVED')->assertSessionHas('success');
+
+        $extra = BookingMovement::where('booking_id', $this->booking->bookingID)->where('action', 'TRANSFER_APPROVED')->value('extra_amount');
+        $this->assertEqualsWithDelta($to->size * $to->rate - $size * 70000, (float) $extra, 0.01);
+    }
+
+    public function test_an_invoice_without_a_space_fee_blocks_a_dearer_move()
+    {
+        $to = $this->freeSpace(false, $this->price($this->booking->pavilionID));
+        DB::table('particulars')->where('advice_note_id', $this->booking->advice_note_id)->where('particular_name', 'Space Fee')->delete();
+
+        $this->transfer($to)->assertSessionHas('fail', fn ($m) => str_contains($m, 'does not show what this space was billed'));
+    }
+
     public function test_a_cheaper_space_creates_no_invoice()
     {
         $invoices = advice_notes::count();
@@ -486,15 +596,38 @@ class BookingSuspensionTest extends TestCase
         $this->assertSame($invoices, advice_notes::count());
     }
 
-    public function test_a_move_between_currencies_is_refused()
+    private function freeForeignSpace()
     {
         $usd = $this->controllerCall('availableSpaces', $this->booking->exhibition_year)->where('currency', 'USD')->where('price', '>', 0)->first();
         if (! $usd) {
             $this->markTestSkipped('No free USD space.');
         }
 
-        $this->transfer($usd->id)->assertSessionHas('fail');
-        $this->assertSame($this->booking->pavilionID, $this->fresh()->pavilionID);
+        return $usd->id;
+    }
+
+    public function test_local_and_international_spaces_cannot_be_swapped()
+    {
+        $local = $this->booking->pavilionID;
+        $foreign = $this->freeForeignSpace();
+
+        $this->transfer($foreign)->assertSessionHas('fail', 'A local space (TZS) cannot be transferred to an international space (USD).');
+        $this->assertSame($local, $this->fresh()->pavilionID);
+
+        $this->booking->update(['pavilionID' => $foreign]);
+        $this->transfer($this->freeSpace())->assertSessionHas('fail', 'An international space (USD) cannot be transferred to a local space (TZS).');
+        $this->assertSame($foreign, $this->fresh()->pavilionID);
+    }
+
+    public function test_an_older_transfer_to_the_other_side_can_only_be_rejected()
+    {
+        $local = $this->booking->pavilionID;
+        $this->booking->update(['oldPavilionId' => $local, 'pavilionID' => $this->freeForeignSpace(), 'transferStatus' => 'UNDER_REVIEW', 'transferredBy' => $this->first->user_uuid]);
+
+        $this->decide('APPROVED')->assertSessionHas('fail', 'A local space (TZS) cannot be transferred to an international space (USD).');
+        $this->assertSame('UNDER_REVIEW', $this->fresh()->transferStatus);
+        $this->decide('REJECTED')->assertSessionHas('success');
+        $this->assertSame($local, $this->fresh()->pavilionID);
     }
 
     public function test_an_older_transfer_can_be_approved_without_creating_an_invoice()

@@ -17,6 +17,23 @@ class InvoiceSpace
             ?? DB::table('pavilions')->where('pavilionID', $spaceId)->value('pavilionName');
     }
 
+    /** The Space Fee line that names this space, or null. If two do, the one with the same size wins. */
+    public static function line(?string $invoiceId, ?string $spaceId, float $size = 0): ?particulars
+    {
+        $name = trim((string) self::label($spaceId));
+        if (!$invoiceId || $name === '') {
+            return null;
+        }
+
+        return particulars::where('advice_note_id', $invoiceId)->where('particular_name', 'Space Fee')->get()
+            ->sortBy(fn ($line) => abs((float) $line->particular_quantity - $size) < 0.01 ? 0 : 1)
+            ->first(function ($line) use ($name) {
+                $text = trim((string) $line->particular_description);
+
+                return $text === $name || in_array($name, array_map('trim', explode(',', $text)), true);
+            });
+    }
+
     /** Returns [line, new text], or null when no line on the invoice names the old space. */
     public static function change(?string $invoiceId, ?string $from, ?string $to): ?array
     {

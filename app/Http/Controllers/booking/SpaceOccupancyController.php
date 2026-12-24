@@ -8,6 +8,7 @@ use App\Models\booking\booked_pavilions;
 use App\Models\settings\events;
 use App\Models\space\booths;
 use App\Models\space\pavilions;
+use App\Services\ExtraSpaceFee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
@@ -194,7 +195,7 @@ class SpaceOccupancyController extends Controller
             ->where('booked_pavilions.exhibition_year', $eventId)
             ->toBase()
             ->get([
-                'booked_pavilions.pavilionID', 'booked_pavilions.companyID', 'booked_pavilions.advice_note_id',
+                'booked_pavilions.bookingID', 'booked_pavilions.pavilionID', 'booked_pavilions.companyID', 'booked_pavilions.advice_note_id',
                 'booked_pavilions.transferStatus', 'booked_pavilions.oldPavilionId', 'booked_pavilions.booking_status',
                 'companies.companyName', 'companies.registrationID', 'companies.companyPhone',
                 'advice_notes.total_amount', 'advice_notes.amount_paid', 'advice_notes.currency',
@@ -204,9 +205,13 @@ class SpaceOccupancyController extends Controller
         $oldNames = booths::whereIn('boothID', $oldIds)->pluck('boothNo', 'boothID')
             ->union(pavilions::whereIn('pavilionID', $oldIds)->pluck('pavilionName', 'pavilionID'));
 
-        return $rows->map(function ($row) use ($oldNames) {
-            $total = (float) $row->total_amount;
-            $paid = (float) $row->amount_paid;
+        $extras = ExtraSpaceFee::invoices($rows->pluck('bookingID')->filter());
+
+        return $rows->map(function ($row) use ($oldNames, $extras) {
+            // A move to a dearer space has its own invoice, so the space is only paid when both are.
+            $row->extras = $extras->get($row->bookingID, collect());
+            $total = (float) $row->total_amount + $row->extras->sum(fn ($extra) => (float) $extra->total_amount);
+            $paid = (float) $row->amount_paid + $row->extras->sum(fn ($extra) => (float) $extra->amount_paid);
             $row->balance = max($total - $paid, 0);
             $row->payment = ! $row->advice_note_id ? 'none'
                 : ($row->balance < 0.01 ? 'paid' : ($paid > 0 ? 'partial' : 'unpaid'));
@@ -283,10 +288,12 @@ class SpaceOccupancyController extends Controller
     /** Outstanding money per currency. One invoice can cover several spaces, so each is counted once. */
     private function balances($bookings)
     {
-        return $bookings->filter(function ($booking) {
-            return $booking->advice_note_id && $booking->balance >= 0.01;
-        })->unique('advice_note_id')->groupBy('currency')->map(function ($invoices) {
-            return $invoices->sum('balance');
-        });
+        // One invoice can cover several spaces, so count each invoice once, transfer invoices included.
+        return $bookings->flatMap(function ($booking) {
+            return $booking->extras->map(fn ($extra) => ['id' => $extra->advice_note_id, 'currency' => $extra->currency, 'due' => $extra->due])
+                ->push(['id' => $booking->advice_note_id, 'currency' => $booking->currency,
+                    'due' => max((float) $booking->total_amount - (float) $booking->amount_paid, 0)]);
+        })->filter(fn ($invoice) => $invoice['id'] && $invoice['due'] >= 0.01)
+            ->unique('id')->groupBy('currency')->map(fn ($invoices) => $invoices->sum('due'));
     }
 }

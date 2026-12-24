@@ -69,6 +69,14 @@
                                         @else
                                             <span class="label label-default">No invoice</span>
                                         @endif
+                                        @foreach ($extraInvoices->get($company->bookingID, []) as $extra)
+                                            <div>Transfer: <a href="{{ route('adviceNotes.show', ['adviceNote' => $extra->advice_note_id]) }}">{{ $extra->advice_note_id }}</a>
+                                                || {{ number_format($extra->due, 2) }} {{ $extra->currency }}
+                                                @if ($extra->due >= 0.01) <strong class="text-danger">NOT PAID</strong> @endif</div>
+                                        @endforeach
+                                        @if ($company->unbilled >= 0.01 && $company->transferStatus !== 'UNDER_REVIEW')
+                                            <div class="text-danger text-bold">Not billed: {{ number_format($company->unbilled, 2) }} {{ $company->currency }} of this space's price. Its extra invoice was cancelled.</div>
+                                        @endif
                                     </td>
                                     <td>{{ $company->event_name }}</td>
 
@@ -80,7 +88,7 @@
                                         @elseif ($company->booking_status === 'ON_HOLD')
                                             <span class="label label-warning">On hold</span>
                                             <a data-toggle="modal" data-target="#reinstate{{ $company->bookingID }}" class="btn btn-default btn-xs">Reinstate</a>
-                                            <a data-toggle="modal" data-target="#release{{ $company->bookingID }}" class="btn btn-danger btn-xs">Release space</a>
+                                            @include('booking.partials.release-action')
                                         @elseif ($company->transferStatus === 'UNDER_REVIEW')
                                             <span class="label label-warning">Transfer Under Review</span>
                                         @else
@@ -89,7 +97,7 @@
                                             @endif
                                             <a data-toggle="modal" data-target="#transferModal" data-booking="{{ $company->bookingID }}"
                                                 data-space="{{ $company->spaceName }}" data-size="{{ $company->spaceSize }}"
-                                                data-covered="{{ $company->covered }}" data-currency="{{ $company->currency }}"
+                                                data-covered="{{ $company->covered }}" data-currency="{{ $company->currency }}" data-vat="{{ $company->vat > 0 ? 1 : 0 }}"
                                                 class="btn btn-primary">Transfer Exhibitor <i class=" icon-arrow-right13"></i></a>
                                         @endif
                                         @if ($company->bookingID && $company->booking_status === 'ACTIVE')
@@ -132,12 +140,26 @@
         note.textContent = selected.getAttribute('data-note') || note.getAttribute('data-default');
     });
 
+    // Local (TZS) and international (USD) exhibitors stay on their own side, so only those spaces are offered.
+    var allSpaces = $('#transferSpace').children().clone();
+
     $('#transferModal').on('show.bs.modal', function(event) {
         var button = $(event.relatedTarget);
         $(this).data('covered', button.data('covered'));
         $(this).data('currency', button.data('currency'));
+        $(this).data('vat', button.data('vat'));
         $('#transferBookingId').val(button.data('booking'));
         $('#transferFrom').text(button.data('space') + ' (' + button.data('size') + ' m²)');
+        var currency = button.data('currency');
+        var spaces = allSpaces.clone();
+        spaces.find('option').filter(function() {
+            return $(this).data('currency') !== currency;
+        }).remove();
+        $('#transferSpace').empty().append(spaces.filter(function() {
+            return $(this).is('option') || $(this).children().length > 0;
+        }));
+        $('#transferSide').text(!currency ? 'The current space has no price set, so it cannot be transferred yet.' :
+            'Only ' + (currency === 'TZS' ? 'local' : 'international') + ' spaces (' + currency + ') are listed, because local and international spaces cannot be swapped.');
         $('#transferSpace').val('').trigger('change');
     });
 
@@ -153,16 +175,19 @@
             var price = Number(option.data('price'));
             var covered = Number(modal.data('covered'));
             var currency = option.data('currency');
-            var extra = price - covered;
+            var extra = Math.round((price - covered) * 100) / 100;
+            var priceLine = 'Price of the new space: ' + option.data('size') + ' m² × ' + money(option.data('rate')) + ' = ' + currency + ' ' + money(price);
 
             if (!price || !covered) {
                 note = 'One of these spaces has no price set, so this move cannot be submitted.';
-            } else if (currency !== modal.data('currency')) {
-                note = 'This space is priced in ' + currency + ' and the current one in ' + modal.data('currency') + ', so this move cannot be submitted.';
             } else if (extra >= 0.01) {
-                note = 'New space: ' + currency + ' ' + money(price) + '. Already covered: ' + currency + ' ' + money(covered) + '. On approval, an invoice is created for ' + currency + ' ' + money(extra) + ' plus VAT.';
+                var vat = Number(modal.data('vat')) ? Math.round(extra * 18) / 100 : 0;
+                note = priceLine + '\nAlready billed for: ' + currency + ' ' + money(covered) +
+                    '\nDifference: ' + currency + ' ' + money(extra) + (vat ? '\nVAT 18%: ' + currency + ' ' + money(vat) : '') +
+                    '\nTHE CLIENT STILL HAS TO PAY: ' + currency + ' ' + money(extra + vat) + ' (a new invoice is created on approval)';
             } else {
-                note = 'New space: ' + currency + ' ' + money(price) + '. Already covered: ' + currency + ' ' + money(covered) + '. No extra invoice, and TanTrade keeps any difference.';
+                note = priceLine + '\nAlready billed for: ' + currency + ' ' + money(covered) +
+                    '\nNothing more to pay. TanTrade keeps any difference.';
             }
         }
         $('#transferSizeNote').text(note);

@@ -27,6 +27,11 @@
         $hasDiscount = $item->discount > 0;
         $attachmentUrl = $item->discount_attachment ? asset($item->discount_attachment) : null;
         $attachmentName = $item->discount_attachment ? basename($item->discount_attachment) : null;
+        $discountMode = old('discount_mode', 'percent');
+        if (!in_array($discountMode, ['percent', 'amount'], true)) {
+            $discountMode = 'percent';
+        }
+        $maxDiscountAmount = ceil(($item->total_amount * 0.5) * 100) / 100;
     @endphp
     <x-app-layout>
         <title>{{ env('APP_NAME') }} | Discount Review</title>
@@ -127,16 +132,32 @@
                     @if (!$hasDiscount)
                         <div class="discount-panel">
                             <h5 class="text-bold">Request a discount</h5>
-                            <p class="text-muted">Tell us the percentage and why this invoice should be discounted. You can attach a supporting document if you have one.</p>
+                            <p class="text-muted">Choose percent or amount, then tell us why this invoice should be discounted. You can attach a supporting document if you have one.</p>
                             <form action="{{ route('apply_discount') }}" method="POST" enctype="multipart/form-data" id="discountRequestForm">
                                 @csrf
                                 <input type="hidden" name="adviceNoteId" value="{{ $item->advice_note_id }}">
                                 <div class="row">
                                     <div class="col-md-4 form-group">
-                                        <label>Discount percentage <span class="text-danger">*</span></label>
-                                        <input type="number" step="0.01" name="discount" class="form-control"
-                                            placeholder="For example, 5" value="{{ old('discount') }}" min="0.01" max="50" required>
+                                        <label for="discountMode">Apply by <span class="text-danger">*</span></label>
+                                        <select id="discountMode" name="discount_mode" class="form-control" required>
+                                            <option value="percent" {{ $discountMode === 'percent' ? 'selected' : '' }}>Percent</option>
+                                            <option value="amount" {{ $discountMode === 'amount' ? 'selected' : '' }}>Amount ({{ $item->currency }})</option>
+                                        </select>
                                     </div>
+                                    <div class="col-md-4 form-group">
+                                        <label for="discountValue" id="discountValueLabel">Discount percentage <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.01" name="discount" id="discountValue" class="form-control"
+                                            placeholder="For example, 5" value="{{ old('discount') }}" min="0.01"
+                                            max="{{ $discountMode === 'amount' ? $maxDiscountAmount : 50 }}" required
+                                            aria-describedby="discountValueHelp">
+                                        <span class="help-block" id="discountValueHelp">Enter a percentage greater than 0 and not more than 50.</span>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        <label>Equivalent</label>
+                                        <p class="form-control-static text-bold" id="discountEquivalent">—</p>
+                                    </div>
+                                </div>
+                                <div class="row">
                                     <div class="col-md-8 form-group">
                                         <label>Supporting document <span class="text-muted">(optional)</span></label>
                                         <input type="file" name="discount_attachment" class="form-control discount-file-input"
@@ -342,5 +363,61 @@
                 }
             });
         });
+
+        var form = document.getElementById('discountRequestForm');
+        if (!form) {
+            return;
+        }
+
+        var total = @json($item ? (float) $item->total_amount : 0);
+        var currency = @json($item->currency ?? '');
+        var maxAmount = @json(isset($maxDiscountAmount) ? (float) $maxDiscountAmount : 0);
+        var mode = document.getElementById('discountMode');
+        var input = document.getElementById('discountValue');
+        var label = document.getElementById('discountValueLabel');
+        var help = document.getElementById('discountValueHelp');
+        var equivalent = document.getElementById('discountEquivalent');
+
+        function money(value) {
+            return Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
+        }
+
+        function syncMode(convertValue) {
+            var isAmount = mode.value === 'amount';
+            var current = parseFloat(input.value);
+            label.innerHTML = (isAmount ? 'Discount amount' : 'Discount percentage') + ' <span class="text-danger">*</span>';
+            input.max = isAmount ? maxAmount : 50;
+            input.placeholder = isAmount ? 'For example, 100.00' : 'For example, 5';
+            help.textContent = isAmount
+                ? 'Enter an amount greater than 0 and not more than ' + money(maxAmount) + ' (50% of the invoice total).'
+                : 'Enter a percentage greater than 0 and not more than 50.';
+
+            if (convertValue && !isNaN(current) && current > 0 && total > 0) {
+                input.value = isAmount
+                    ? (Math.ceil((total * (current / 100)) * 100) / 100).toFixed(2)
+                    : ((current / total) * 100).toFixed(2);
+            }
+            updateEquivalent();
+        }
+
+        function updateEquivalent() {
+            var value = parseFloat(input.value);
+            if (isNaN(value) || value <= 0 || total <= 0) {
+                equivalent.textContent = '—';
+                return;
+            }
+            if (mode.value === 'amount') {
+                equivalent.textContent = ((value / total) * 100).toFixed(2) + '% of the invoice total';
+            } else {
+                equivalent.textContent = money(Math.ceil((total * (value / 100)) * 100) / 100);
+            }
+        }
+
+        mode.addEventListener('change', function () {
+            syncMode(true);
+            input.focus();
+        });
+        input.addEventListener('input', updateEquivalent);
+        syncMode(false);
     })();
 </script>

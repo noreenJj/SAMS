@@ -30,7 +30,7 @@ class boothController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             return view('space.add-booth');
         } catch (\Throwable $th) {
@@ -48,7 +48,7 @@ class boothController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             //
             $validator = Validator::make($request->all(), [
@@ -118,7 +118,7 @@ class boothController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             $booth_categories = booth_categories::get(['booth_category_id', 'category_name']);
             $pav = pavilions::get(['pavilionName', 'pavilionID'])->where('pavilionID', $id);
@@ -175,7 +175,7 @@ class boothController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-booths')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-booths'));
         }
         //
         $request->validate([
@@ -240,7 +240,7 @@ class boothController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-booths')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-booths'));
             }
             $booth = booths::find($id);
             if (booked_pavilions::withReleased()->where('pavilionID', $id)->exists()) {

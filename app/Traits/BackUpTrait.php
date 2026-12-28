@@ -111,7 +111,7 @@ trait BackUpTrait
                         'status' => $value['status'],
                     ]);
                 }
-                $event = events::find($value['event_id']);
+                $event = events::includingHidden()->find($value['event_id']);
                 if (!$event) {
                     events::create([
                         'event_id' => $value['bookingEvent'],

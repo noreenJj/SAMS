@@ -23,7 +23,7 @@ class BadgeGroupController extends Controller
     {
         if($request->user()->cannot('view-badge-group'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-badge-group'));
         }
 
         $badge_groups=BadgeGroup::get();
@@ -40,7 +40,7 @@ class BadgeGroupController extends Controller
     {
         if($request->user()->cannot('create-badge-group'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-badge-group'));
         }
         //
 
@@ -69,7 +69,7 @@ class BadgeGroupController extends Controller
     {
         if($request->user()->cannot('update-badge-group'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-badge-group'));
         }
 
         try {
@@ -96,7 +96,7 @@ class BadgeGroupController extends Controller
     {
         if($request->user()->cannot('delete-badge-group'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-badge-group'));
         }
         try {
             $group=BadgeGroup::find($id);

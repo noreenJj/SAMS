@@ -28,7 +28,7 @@ class controlNoRequestController extends Controller
     {
         if($request->user()->cannot('view-confirmedinvoice'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-confirmedinvoice'));
         }
         //
             $new_on_fair_advice_note_count=advice_notes::leftJoin('events','advice_notes.event','=','events.event_id')
@@ -54,7 +54,7 @@ class controlNoRequestController extends Controller
     {
         if($request->user()->cannot('view-confirmed-invoice'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-confirmed-invoice'));
         }
         //
         if (!empty($request->search)) {
@@ -102,7 +102,7 @@ class controlNoRequestController extends Controller
     {
         if($request->user()->cannot('approve-invoice'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('approve-invoice'));
         }
 
         $inv=advice_notes::leftJoin('companies','companies.companyID','=','advice_notes.company_id')
@@ -155,7 +155,7 @@ class controlNoRequestController extends Controller
     {
         if($request->user()->cannot('reject-invoice'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('reject-invoice'));
         }
         //
 

@@ -28,7 +28,7 @@ class offFaircustomerController extends Controller
     {
         if($request->user()->cannot('view-off-fair-customers'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-off-fair-customers'));
         }
 
         //
@@ -49,7 +49,7 @@ class offFaircustomerController extends Controller
     {
         if($request->user()->cannot('view-off-fair-customers'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-off-fair-customers'));
         }
         //
         $id=$request->companyID;
@@ -69,7 +69,7 @@ class offFaircustomerController extends Controller
     {
         if($request->user()->cannot('create-off-fair-customers'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-off-fair-customers'));
         }
         //
         $request->validate([
@@ -115,7 +115,7 @@ class offFaircustomerController extends Controller
     {
         if($request->user()->cannot('view-off-fair-customer'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-off-fair-customer'));
         }
         //
     }
@@ -131,7 +131,7 @@ class offFaircustomerController extends Controller
     {
         if($request->user()->cannot('update-off-fair-customer'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-off-fair-customer'));
         }
         //validating inputs
         $request->validate([
@@ -187,7 +187,7 @@ class offFaircustomerController extends Controller
     {
         if($request->user()->cannot('delete-off-fair-customer'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-off-fair-customer'));
         }
         //
         $customer=off_fair_customers::find($id);

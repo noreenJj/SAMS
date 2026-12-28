@@ -23,7 +23,7 @@ class off_fair_activityController extends Controller
     {
         if($request->user()->cannot('view-off-fair-activities',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-off-fair-activities'));
         }
         //
         $activities=off_fair_activities::get();
@@ -40,7 +40,7 @@ class off_fair_activityController extends Controller
     {
         if($request->user()->cannot('create-off-fair-activities',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-off-fair-activities'));
         }
         //
         $request->validate([
@@ -77,7 +77,7 @@ class off_fair_activityController extends Controller
     {
         if($request->user()->cannot('update-off-fair-activities',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-off-fair-activities'));
         }
 
         $request->validate([
@@ -113,7 +113,7 @@ class off_fair_activityController extends Controller
     {
         if($request->user()->cannot('delete-off-fair-activities',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-off-fair-activities'));
         }
         //
         $activity=off_fair_activities::find($id);

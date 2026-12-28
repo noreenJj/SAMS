@@ -23,7 +23,7 @@ class GuidelinesController extends Controller
     {
         if($request->user()->cannot('view-guidelines'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-guidelines'));
         }
 
         $guidelines=Guideline::get();
@@ -39,7 +39,7 @@ class GuidelinesController extends Controller
     public function store(Request $request)
     { if($request->user()->cannot('create-guidelines'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-guidelines'));
         }
 
         $request->validate([
@@ -66,7 +66,7 @@ class GuidelinesController extends Controller
     {
         if($request->user()->cannot('view-guidelines'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-guidelines'));
         }
     }
 
@@ -80,7 +80,7 @@ class GuidelinesController extends Controller
     public function update(Request $request, $id)
     { if($request->user()->cannot('update-guidelines'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-guidelines'));
         }
         try {
             Guideline::find($id)->update([
@@ -102,7 +102,7 @@ class GuidelinesController extends Controller
     public function destroy(Request $request,$id)
     { if($request->user()->cannot('delete-guidelines'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-guidelines'));
         }
 
         try {

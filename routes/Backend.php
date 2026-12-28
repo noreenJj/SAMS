@@ -115,7 +115,8 @@ Route::group(['middleware' => ['auth']], function() {
     Route::resource('exhibitor_judging',ExhibitorJudgingController::class);
 });
 
-Route::resource('terms_and_condition',sacPolicyController::class);  //
+Route::resource('terms_and_condition',sacPolicyController::class);
+Route::resource('policies', sacPolicyController::class);
 
 Route::prefix('auth')->name('auth.')->group(function(){
     // Route::post('login',[authController::class,'login'])->name('login');

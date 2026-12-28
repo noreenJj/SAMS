@@ -19,7 +19,7 @@ class invoiceController extends Controller
     {
         if($request->user()->cannot('view-any-invoice'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-any-invoice'));
         }
         //
         return view('invoice.invoices');

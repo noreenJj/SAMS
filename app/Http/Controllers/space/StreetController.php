@@ -20,7 +20,7 @@ class StreetController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             $streets=Street::get();
             return view('space.Street',compact('streets'));
@@ -39,7 +39,7 @@ class StreetController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             $validetor=Validator::make($request->all(),[
                 'streetName'=>'required'
@@ -69,7 +69,7 @@ class StreetController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             $validetor=Validator::make($request->all(),[
                 'streetName'=>'required'
@@ -97,7 +97,7 @@ class StreetController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-street')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-street'));
             }
             Street::find($id)->delete();
             return back()->with('success',config('Messages.200'));

@@ -14,14 +14,17 @@ use Illuminate\Support\Facades\Auth;
 use App\Traits\UserRegistrationTrait;
 use App\Models\booking\booked_booths;
 use App\Models\booking\booked_pavilions;
-use App\Models\Companies\CompanyAdmin;
+use App\Support\CompanyAccountLink;
 use App\Models\ePermit\ApplicationInvoice;
 use App\Models\ePermit\ePermitApplication;
 use App\Models\ePermit\PromotionEventType;
 use App\Models\exhibition\exhibition_products;
 use App\Models\Inquiry\BookingInquiry;
 use App\Models\setting\ExchangeRate;
+use App\Models\space\booths;
+use App\Models\space\pavilions;
 use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Traits\ThirdPartIntergrationTraits;
 
@@ -46,41 +49,88 @@ class userDashboardController extends Controller
         // Create company link for exhibitor (kama haipo)
         if ((int) $user->account_type === 2) {
             try {
-                // FIX: Use company_admins mapping instead of companies::find()
-                $companyAdmin = CompanyAdmin::where('adminId', $user->user_uuid)->first();
-                $myCompany = $companyAdmin ? companies::find($companyAdmin->companyId) : null;
-                if ($myCompany) {
-                    // Mapping already exists, no need to create
-                    \Log::info("Exhibitor {$user->user_uuid} linked to company: {$myCompany->companyName}");
-                }
-                $myCompanyCount = CompanyAdmin::where('adminId', $user->user_uuid)->count();
+                CompanyAccountLink::ensureLinked($user);
+                $myCompanyCount = CompanyAccountLink::companyIds($user)->count();
                 session(['myCompany' => $myCompanyCount]);
             } catch (\Throwable $e) {
                 \Log::warning('StartApplication company link error: ' . $e->getMessage());
             }
         }
 
-        return view('FrontEnd.Dashboard.StartDashboard');
+        $canViewEventsChart = $this->userCanViewStartAppChart($user);
+        $eventsChart = ['labels' => [], 'values' => [], 'fullLabels' => []];
+        if ($canViewEventsChart) {
+            $events = events::orderBy('event_start_date')->get(['event_id', 'event_name', 'event_start_date']);
+            foreach ($events as $event) {
+                $eventsChart['labels'][] = $this->shortEventChartLabel($event);
+                $eventsChart['fullLabels'][] = $event->event_name;
+                $eventsChart['values'][] = exhibitors::where('exhibitor_event', $event->event_id)->count();
+            }
+        }
+
+        $hour = (int) now()->format('G');
+        $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+        $displayName = trim(($user->first_name ?? '').' '.($user->last_name ?? ''));
+        if ($displayName === '') {
+            $displayName = $user->email;
+        }
+        $activeEvent = events::where('event_status', 1)->first(['event_name']);
+        $availableModules = startapp_available_modules($user);
+        $externalCompanyStats = $this->externalCompanyStats($user);
+
+        return view('FrontEnd.Dashboard.StartDashboard', compact(
+            'eventsChart',
+            'canViewEventsChart',
+            'greeting',
+            'displayName',
+            'activeEvent',
+            'availableModules',
+            'externalCompanyStats'
+        ));
     }
 
     public function selectModule(string $module)
     {
-        $modules = [
-            'tradefair' => ['moduleNo' => 1, 'url' => url('/dashboard')],
-            'etac' => ['moduleNo' => 3, 'url' => url('/eTAC/gate_Collections')],
-            'epermit' => ['moduleNo' => 2, 'url' => url('/ePermit/apply_permit/create')],
-            '1' => ['moduleNo' => 1, 'url' => url('/dashboard')],
-            '3' => ['moduleNo' => 3, 'url' => url('/eTAC/gate_Collections')],
-            '2' => ['moduleNo' => 2, 'url' => url('/ePermit/apply_permit/create')],
+        $aliases = [
+            '1' => 'tradefair',
+            '2' => 'epermit',
+            '3' => 'etac',
         ];
+        $module = $aliases[$module] ?? $module;
+        $definitions = startapp_module_definitions();
 
-        if (!isset($modules[$module])) {
+        if (!isset($definitions[$module])) {
             return redirect()->route('startApp');
         }
 
-        session(['moduleNo' => $modules[$module]['moduleNo']]);
+        $user = Auth::user();
+        if (!startapp_user_can_module($user, $module)) {
+            return redirect()->route('startApp')->with(
+                'fail',
+                permission_denied_message($definitions[$module]['permission'])
+            );
+        }
 
-        return redirect($modules[$module]['url']);
+        session(['moduleNo' => $definitions[$module]['moduleNo']]);
+
+        return redirect($this->startAppModuleUrl($user, $module));
+    }
+
+    private function startAppModuleUrl($user, string $module): string
+    {
+        if ($module === 'tradefair') {
+            return url('/dashboard');
+        }
+
+        if ($module === 'etac') {
+            return url('/eTAC/gate_Collections');
+        }
+
+        if ($user && $user->can('manage-myapplications')) {
+            return url('/ePermit/apply_permit/create');
+        }
+
+        return route('permitDashboard');
     }
 
     public function index(Request $request)
@@ -89,131 +139,385 @@ class userDashboardController extends Controller
             $user = Auth::user();
             $accountType = (int) $user->account_type;
 
-            // ============================================================
-            // FIX: Only set moduleNo=1 for staff (account_type=1)
-            // Exhibitors/customers MUST NOT get admin sidebar menus
-            // ============================================================
-            if ($accountType === 1) {
-                session(['moduleNo' => 1]);
-            } else {
-                session()->forget('moduleNo');
-            }
+            session(['moduleNo' => 1]);
 
-            // SHARED DATA
-            $activeEventObj = \DB::table('events')->where('event_status', 1)->first();
+            $activeEventObj = events::where('event_status', 1)->first();
             $eventName = $activeEventObj ? $activeEventObj->event_name : 'No Active Event';
-            $event_id = $activeEventObj ? $activeEventObj->event_id : null;
+            $eventId = $activeEventObj ? $activeEventObj->event_id : null;
+            $dashboard = [
+                'user' => $user,
+                'accountType' => $accountType,
+                'activeEventObj' => $activeEventObj,
+                'eventName' => $eventName,
+                'event_id' => $eventId,
+            ];
 
-            // ADMIN DATA (account_type = 1)
-            $adminData = [];
             if ($accountType === 1) {
-                $adminData['companies'] = \DB::table('companies')->where('status', 1)->count();
-                $adminData['total_events'] = \DB::table('events')->count();
-                $adminData['sectorCount'] = \DB::table('sectors')->count();
-                $adminData['allExhibitors'] = \DB::table('exhibitors')->count();
-                $adminData['currentExhibitors'] = $event_id ? \DB::table('exhibitors')->where('exhibitor_event', $event_id)->count() : 0;
-                $adminData['exhibited_products'] = $event_id ? \DB::table('exhibition_products')->where('event', $event_id)->count() : 0;
-                $adminData['total_invoices'] = \DB::table('advice_notes')->where('advice_note_status', '!=', 'CANCELED')->count();
-                $adminData['expected_tzs'] = \DB::table('advice_notes')->where('advice_note_status', '!=', 'CANCELED')->where('currency', 'TZS')->sum('total_amount') ?? 0;
-                $adminData['expected_usd'] = \DB::table('advice_notes')->where('advice_note_status', '!=', 'CANCELED')->where('currency', 'USD')->sum('total_amount') ?? 0;
-                $adminData['amount_paid_tzs'] = \DB::table('advice_notes')->where('advice_note_status', '!=', 'CANCELED')->where('currency', 'TZS')->sum('amount_paid') ?? 0;
-                $adminData['amount_paid_usd'] = \DB::table('advice_notes')->where('advice_note_status', '!=', 'CANCELED')->where('currency', 'USD')->sum('amount_paid') ?? 0;
-                $adminData['newRequest'] = $event_id ? \DB::table('booking_inquiries')->where('eventId', $event_id)->where('inquiryStatus', 0)->count() : 0;
-                $adminData['attendedRequest'] = $event_id ? \DB::table('booking_inquiries')->where('eventId', $event_id)->where('inquiryStatus', '!=', 'CANCELED')->count() : 0;
-
-                $adminData['liveStats'] = [
-                    'booths_total' => \Schema::hasTable('booths') ? \DB::table('booths')->count() : 0,
-                ];
-
-                $adminData['eventsChart'] = ['labels' => [], 'values' => []];
-                try {
-                    $events = \DB::table('events')->select('event_id', 'event_name')->orderByDesc('event_start_date')->limit(8)->get();
-                    foreach ($events as $ev) {
-                        $adminData['eventsChart']['labels'][] = substr($ev->event_name, 0, 20);
-                        $adminData['eventsChart']['values'][] = \DB::table('exhibitors')->where('exhibitor_event', $ev->event_id)->count();
-                    }
-                } catch (\Throwable $e) {}
-
-                $adminData['sectorsChart'] = ['labels' => [], 'values' => []];
-                try {
-                    $sectors = \DB::table('companies')->select('companySector', \DB::raw('COUNT(*) as total'))
-                        ->whereNotNull('companySector')->where('companySector', '!=', '')
-                        ->groupBy('companySector')->orderByDesc('total')->limit(8)->get();
-                    foreach ($sectors as $s) {
-                        $adminData['sectorsChart']['labels'][] = substr($s->companySector, 0, 25);
-                        $adminData['sectorsChart']['values'][] = $s->total;
-                    }
-                } catch (\Throwable $e) {}
+                $dashboard = array_merge($dashboard, $this->staffDashboardData($user, $eventId));
             }
 
-            // EXHIBITOR DATA (account_type = 2)
-            $exhibitorData = [];
             if ($accountType === 2) {
-                $myCompany = null;
-                try {
-                    $myCompany = \DB::table('company_admins')
-                        ->join('companies', 'companies.companyID', '=', 'company_admins.companyId')
-                        ->where('company_admins.adminId', $user->user_uuid)
-                        ->select('companies.*')
-                        ->first();
-                } catch (\Throwable $e) {}
-
-                $exhibitorData['myCompany'] = $myCompany;
-                $companyId = $myCompany->companyID ?? null;
-
-                $exhibitorData['myBooths'] = $companyId ? \DB::table('booked_booths')
-                    ->leftJoin('booths', 'booked_booths.boothID', '=', 'booths.boothID')
-                    ->where('booked_booths.companyID', $companyId)->count() : 0;
-
-                $exhibitorData['myInvoices'] = $companyId ? \DB::table('advice_notes')
-                    ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')->count() : 0;
-
-                $exhibitorData['myOutstandingTzs'] = $companyId ? \DB::table('advice_notes')
-                    ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')
-                    ->where('currency', 'TZS')->where('advice_note_status', '!=', 'PAID')
-                    ->sum(\DB::raw('total_amount - amount_paid')) ?? 0 : 0;
-
-                $exhibitorData['myOutstandingUsd'] = $companyId ? \DB::table('advice_notes')
-                    ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')
-                    ->where('currency', 'USD')->where('advice_note_status', '!=', 'PAID')
-                    ->sum(\DB::raw('total_amount - amount_paid')) ?? 0 : 0;
-
-                $exhibitorData['boothsList'] = $companyId ? \DB::table('booked_booths')
-                    ->leftJoin('booths', 'booked_booths.boothID', '=', 'booths.boothID')
-                    ->leftJoin('pavilions', 'booths.pavilionID', '=', 'pavilions.pavilionID')
-                    ->where('booked_booths.companyID', $companyId)
-                    ->select('booths.boothNo', 'booths.location', 'booths.boothSize', 'pavilions.pavilionName')
-                    ->limit(10)->get() : collect();
-
-                $exhibitorData['invoicesList'] = $companyId ? \DB::table('advice_notes')
-                    ->where('companyID', $companyId)->where('advice_note_status', '!=', 'CANCELED')
-                    ->orderByDesc('created_at')->limit(5)->get() : collect();
+                $dashboard = array_merge($dashboard, $this->exhibitorDashboardData($user, $eventId));
             }
 
-            // RETURN Ã¢â‚¬â€ pass everything
-            return view('dashboard', array_merge(
-                ['user' => $user, 'accountType' => $accountType, 'activeEventObj' => $activeEventObj, 'eventName' => $eventName, 'event_id' => $event_id],
-                $adminData,
-                $exhibitorData
-            ));
-
+            return view('dashboard', $dashboard);
         } catch (\Throwable $th) {
             \Log::error('Dashboard error: ' . $th->getMessage());
+            $user = Auth::user();
+            $accountType = (int) $user->account_type;
+            $myCompany = null;
+            if ($accountType === 2) {
+                try {
+                    CompanyAccountLink::ensureLinked($user);
+                    $myCompany = CompanyAccountLink::primaryCompany($user);
+                } catch (\Throwable $e) {}
+            }
+
             return view('dashboard', [
-                'user' => Auth::user(),
-                'accountType' => (int) Auth::user()->account_type,
+                'user' => $user,
+                'accountType' => $accountType,
                 'activeEventObj' => null,
                 'eventName' => 'Error',
                 'error' => $th->getMessage(),
+                'myCompany' => $myCompany,
             ]);
         }
+    }
+
+    private function staffDashboardData($user, ?string $eventId): array
+    {
+        $canViewOccupancy = $this->userCanViewDashboardGraph($user, 'view-dashboard-occupancy-graph');
+        $canViewCategory = $this->userCanViewDashboardGraph($user, 'view-dashboard-category-occupancy-graph');
+        $canViewExhibitors = $this->userCanViewDashboardGraph($user, 'view-dashboard-exhibitors-graph');
+        $canViewInvoices = $this->userCanViewDashboardGraph($user, 'view-dashboard-invoice-status-graph');
+        $canViewCollectionsTzs = $this->userCanViewDashboardGraph($user, 'view-dashboard-collections-tzs-graph');
+        $canViewCollectionsUsd = $this->userCanViewDashboardGraph($user, 'view-dashboard-collections-usd-graph');
+
+        $occupancy = ($canViewOccupancy || $canViewCategory)
+            ? $this->occupancyForEvent($eventId)
+            : ['booked' => 0, 'available' => 0, 'closed' => 0, 'categories' => ['labels' => [], 'fullLabels' => [], 'booked' => [], 'available' => []]];
+        $exhibitorsChart = $canViewExhibitors ? $this->exhibitorsByEventChart() : ['labels' => [], 'fullLabels' => [], 'values' => []];
+        $collections = ($canViewCollectionsTzs || $canViewCollectionsUsd)
+            ? $this->collectionsByEventChart()
+            : ['labels' => [], 'fullLabels' => [], 'paidTzs' => [], 'dueTzs' => [], 'paidUsd' => [], 'dueUsd' => [], 'hasUsd' => false];
+        $invoiceStatus = $canViewInvoices ? $this->invoiceStatusChart($eventId) : ['labels' => [], 'values' => []];
+        $currentExhibitors = ($canViewExhibitors && $eventId) ? exhibitors::where('exhibitor_event', $eventId)->count() : 0;
+        $openInvoices = ($canViewInvoices && $eventId)
+            ? advice_notes::where('event', $eventId)->whereNotIn('advice_note_status', ['CANCELED', 'REJECTED'])->count()
+            : 0;
+
+        return [
+            'chartPermissions' => [
+                'occupancy' => $canViewOccupancy,
+                'category' => $canViewCategory,
+                'exhibitors' => $canViewExhibitors,
+                'invoices' => $canViewInvoices,
+                'collectionsTzs' => $canViewCollectionsTzs,
+                'collectionsUsd' => $canViewCollectionsUsd,
+            ],
+            'kpis' => [
+                'booked' => $occupancy['booked'],
+                'available' => $occupancy['available'],
+                'exhibitors' => $currentExhibitors,
+                'invoices' => $openInvoices,
+            ],
+            'occupancyChart' => [
+                'labels' => ['Booked', 'Available', 'Not open'],
+                'values' => [$occupancy['booked'], $occupancy['available'], $occupancy['closed']],
+            ],
+            'categoryChart' => $occupancy['categories'],
+            'exhibitorsChart' => $exhibitorsChart,
+            'collectionsChart' => $collections,
+            'invoiceStatusChart' => $invoiceStatus,
+        ];
+    }
+
+    private function exhibitorDashboardData($user, ?string $eventId): array
+    {
+        $myCompany = null;
+        $companyIds = collect();
+        try {
+            CompanyAccountLink::ensureLinked($user);
+            $companyIds = CompanyAccountLink::companyIds($user);
+            $myCompany = CompanyAccountLink::primaryCompany($user);
+        } catch (\Throwable $e) {
+        }
+
+        $canViewPaymentsTzs = $this->userCanViewDashboardGraph($user, 'view-dashboard-exhibitor-payments-tzs-graph');
+        $canViewPaymentsUsd = $this->userCanViewDashboardGraph($user, 'view-dashboard-exhibitor-payments-usd-graph');
+        $canViewInvoices = $this->userCanViewDashboardGraph($user, 'view-dashboard-exhibitor-invoice-status-graph');
+
+        $bookedSpaces = 0;
+        $invoiceCount = 0;
+        $outstandingTzs = 0;
+        $outstandingUsd = 0;
+        $paidTzs = 0;
+        $paidUsd = 0;
+        $invoiceStatus = ['labels' => [], 'values' => []];
+
+        if ($companyIds->isNotEmpty()) {
+            $bookedQuery = booked_pavilions::whereIn('companyID', $companyIds);
+            if ($eventId) {
+                $bookedQuery->where('exhibition_year', $eventId);
+            }
+            $bookedSpaces = $bookedQuery->count();
+
+            if ($canViewPaymentsTzs || $canViewPaymentsUsd || $canViewInvoices) {
+                $invoices = advice_notes::whereIn('company_id', $companyIds)
+                    ->where('advice_note_status', '!=', 'CANCELED');
+
+                $invoiceCount = (clone $invoices)->count();
+                $rows = (clone $invoices)->get(['advice_note_status', 'currency', 'total_amount', 'amount_paid']);
+                foreach ($rows as $invoice) {
+                    $total = (float) $invoice->total_amount;
+                    $paid = (float) $invoice->amount_paid;
+                    $due = max($total - $paid, 0);
+                    if ($invoice->currency === 'USD') {
+                        $paidUsd += $paid;
+                        $outstandingUsd += $due;
+                    } else {
+                        $paidTzs += $paid;
+                        $outstandingTzs += $due;
+                    }
+                }
+
+                if ($canViewInvoices) {
+                    $statusCounts = (clone $invoices)
+                        ->select('advice_note_status', DB::raw('COUNT(*) as total'))
+                        ->groupBy('advice_note_status')
+                        ->pluck('total', 'advice_note_status');
+                    foreach ($statusCounts as $status => $count) {
+                        $invoiceStatus['labels'][] = $this->invoiceStatusLabel($status);
+                        $invoiceStatus['values'][] = (int) $count;
+                    }
+                }
+            }
+        }
+
+        return [
+            'chartPermissions' => [
+                'paymentsTzs' => $canViewPaymentsTzs,
+                'paymentsUsd' => $canViewPaymentsUsd,
+                'invoices' => $canViewInvoices,
+            ],
+            'myCompany' => $myCompany,
+            'companyCount' => $companyIds->count(),
+            'myBooths' => $bookedSpaces,
+            'myInvoices' => $invoiceCount,
+            'myOutstandingTzs' => $outstandingTzs,
+            'myOutstandingUsd' => $outstandingUsd,
+            'paymentChart' => [
+                'labels' => ['Paid', 'Outstanding'],
+                'tzs' => [$paidTzs, $outstandingTzs],
+                'usd' => [$paidUsd, $outstandingUsd],
+            ],
+            'invoiceStatusChart' => $invoiceStatus,
+        ];
+    }
+
+    private function occupancyForEvent(?string $eventId): array
+    {
+        $empty = ['booked' => 0, 'available' => 0, 'closed' => 0, 'categories' => ['labels' => [], 'fullLabels' => [], 'booked' => [], 'available' => []]];
+        if (! $eventId) {
+            return $empty;
+        }
+
+        $bookedLookup = booked_pavilions::where('exhibition_year', $eventId)->pluck('pavilionID')->unique()->flip();
+        $pavilions = pavilions::query()
+            ->leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
+            ->where('space_categories.category_event', $eventId)
+            ->get([
+                'pavilions.pavilionID',
+                'pavilions.space_status',
+                'space_categories.category_name',
+            ]);
+
+        if ($pavilions->isEmpty()) {
+            return $empty;
+        }
+
+        $booths = booths::whereIn('pavilionID', $pavilions->pluck('pavilionID'))
+            ->get(['boothID', 'pavilionID', 'bookingStatus'])
+            ->groupBy('pavilionID');
+
+        $totals = ['booked' => 0, 'available' => 0, 'closed' => 0];
+        $categories = [];
+
+        foreach ($pavilions as $pavilion) {
+            $category = $pavilion->category_name ?: 'Uncategorised';
+            if (! isset($categories[$category])) {
+                $categories[$category] = ['booked' => 0, 'available' => 0, 'closed' => 0];
+            }
+
+            $pavilionBooths = $booths->get($pavilion->pavilionID, collect());
+            $states = [];
+            if ($pavilionBooths->isNotEmpty()) {
+                foreach ($pavilionBooths as $booth) {
+                    $isBooked = $bookedLookup->has($booth->boothID);
+                    $inLayout = $pavilion->space_status !== 'SUNSPENDED'
+                        && ($booth->bookingStatus === null || $booth->bookingStatus !== 'SUNSPENDED');
+                    if (! $inLayout && ! $isBooked) {
+                        continue;
+                    }
+                    $bookable = $pavilion->space_status === 'UNRESERVED'
+                        && $booth->bookingStatus !== null
+                        && $booth->bookingStatus !== 'SUNSPENDED';
+                    $states[] = $isBooked ? 'booked' : ($bookable ? 'available' : 'closed');
+                }
+            } else {
+                $isBooked = $bookedLookup->has($pavilion->pavilionID);
+                if ($pavilion->space_status === 'SUNSPENDED' && ! $isBooked) {
+                    continue;
+                }
+                $states[] = $isBooked ? 'booked' : ($pavilion->space_status === 'UNRESERVED' ? 'available' : 'closed');
+            }
+
+            foreach ($states as $state) {
+                $totals[$state]++;
+                $categories[$category][$state]++;
+            }
+        }
+
+        ksort($categories, SORT_NATURAL | SORT_FLAG_CASE);
+        $chart = ['labels' => [], 'fullLabels' => [], 'booked' => [], 'available' => []];
+        foreach ($categories as $name => $counts) {
+            if (($counts['booked'] + $counts['available'] + $counts['closed']) === 0) {
+                continue;
+            }
+            $chart['labels'][] = $this->shortCategoryLabel($name);
+            $chart['fullLabels'][] = $name;
+            $chart['booked'][] = $counts['booked'];
+            $chart['available'][] = $counts['available'];
+        }
+
+        return [
+            'booked' => $totals['booked'],
+            'available' => $totals['available'],
+            'closed' => $totals['closed'],
+            'categories' => $chart,
+        ];
+    }
+
+    private function exhibitorsByEventChart(): array
+    {
+        $chart = ['labels' => [], 'fullLabels' => [], 'values' => []];
+        $events = events::orderBy('event_start_date')->get(['event_id', 'event_name', 'event_start_date']);
+        $counts = exhibitors::select('exhibitor_event', DB::raw('COUNT(*) as total'))
+            ->groupBy('exhibitor_event')
+            ->pluck('total', 'exhibitor_event');
+
+        foreach ($events as $event) {
+            $chart['labels'][] = $this->shortEventChartLabel($event);
+            $chart['fullLabels'][] = $event->event_name;
+            $chart['values'][] = (int) ($counts[$event->event_id] ?? 0);
+        }
+
+        return $chart;
+    }
+
+    private function collectionsByEventChart(): array
+    {
+        $chart = [
+            'labels' => [],
+            'fullLabels' => [],
+            'paidTzs' => [],
+            'dueTzs' => [],
+            'paidUsd' => [],
+            'dueUsd' => [],
+            'hasUsd' => false,
+        ];
+
+        $events = events::orderBy('event_start_date')->get(['event_id', 'event_name', 'event_start_date']);
+        $rows = advice_notes::where('advice_note_status', 'APPROVED')
+            ->whereIn('event', $events->pluck('event_id'))
+            ->select(
+                'event',
+                'currency',
+                DB::raw('SUM(total_amount) as expected'),
+                DB::raw('SUM(COALESCE(amount_paid, 0)) as paid')
+            )
+            ->groupBy('event', 'currency')
+            ->get()
+            ->groupBy('event');
+
+        foreach ($events as $event) {
+            $eventRows = $rows->get($event->event_id, collect());
+            $tzs = $eventRows->firstWhere('currency', 'TZS');
+            $usd = $eventRows->firstWhere('currency', 'USD');
+            $paidTzs = (float) ($tzs->paid ?? 0);
+            $dueTzs = max((float) ($tzs->expected ?? 0) - $paidTzs, 0);
+            $paidUsd = (float) ($usd->paid ?? 0);
+            $dueUsd = max((float) ($usd->expected ?? 0) - $paidUsd, 0);
+
+            if ($paidTzs == 0 && $dueTzs == 0 && $paidUsd == 0 && $dueUsd == 0) {
+                continue;
+            }
+
+            $chart['labels'][] = $this->shortEventChartLabel($event);
+            $chart['fullLabels'][] = $event->event_name;
+            $chart['paidTzs'][] = round($paidTzs, 2);
+            $chart['dueTzs'][] = round($dueTzs, 2);
+            $chart['paidUsd'][] = round($paidUsd, 2);
+            $chart['dueUsd'][] = round($dueUsd, 2);
+            if ($paidUsd > 0 || $dueUsd > 0) {
+                $chart['hasUsd'] = true;
+            }
+        }
+
+        return $chart;
+    }
+
+    private function invoiceStatusChart(?string $eventId): array
+    {
+        $chart = ['labels' => [], 'values' => []];
+        if (! $eventId) {
+            return $chart;
+        }
+
+        $counts = advice_notes::where('event', $eventId)
+            ->where('advice_note_status', '!=', 'CANCELED')
+            ->select('advice_note_status', DB::raw('COUNT(*) as total'))
+            ->groupBy('advice_note_status')
+            ->pluck('total', 'advice_note_status');
+
+        foreach ($counts as $status => $count) {
+            $chart['labels'][] = $this->invoiceStatusLabel($status);
+            $chart['values'][] = (int) $count;
+        }
+
+        return $chart;
+    }
+
+    private function shortCategoryLabel(string $name): string
+    {
+        $short = [
+            'International Halls' => 'Int. Halls',
+            'International Open Space (Plot)' => 'Open Space',
+            'Restaurant Spaces' => 'Restaurants',
+        ];
+
+        return $short[$name] ?? Str::limit($name, 16, '');
+    }
+
+    private function invoiceStatusLabel(?string $status): string
+    {
+        $labels = [
+            'UNDER_REVIEW' => 'Under review',
+            'APPROVED' => 'Approved',
+            'REJECTED' => 'Rejected',
+            'POSTPONED' => 'Postponed',
+            'GENERATED' => 'Generated',
+            'PENDING' => 'Pending',
+        ];
+
+        return $labels[$status] ?? Str::title(str_replace('_', ' ', (string) $status));
     }
 
     public function ePermitDashboard(Request $request)
     {
         try {
             if ($request->user()->cannot('view-epermitdashboard')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-epermitdashboard'));
             }
             session(['moduleNo' => 2]);
             $promotionEventTypes = PromotionEventType::get();
@@ -232,5 +536,81 @@ class userDashboardController extends Controller
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500'));
         }
+    }
+
+    private function externalCompanyStats($user): ?array
+    {
+        if ((int) $user->account_type !== 2) {
+            return null;
+        }
+
+        $companyIds = CompanyAccountLink::companyIds($user);
+        $stats = [
+            'companies' => $companyIds->count(),
+            'participations' => 0,
+            'companiesAsExhibitor' => 0,
+            'events' => 0,
+        ];
+
+        if ($companyIds->isEmpty()) {
+            return $stats;
+        }
+
+        $visibleEventIds = events::pluck('event_id');
+        if ($visibleEventIds->isEmpty()) {
+            return $stats;
+        }
+
+        $participations = exhibitors::whereIn('exhibitor_id', $companyIds)
+            ->whereIn('exhibitor_event', $visibleEventIds);
+
+        $stats['participations'] = (clone $participations)->count();
+        $stats['companiesAsExhibitor'] = (clone $participations)->distinct()->count('exhibitor_id');
+        $stats['events'] = (clone $participations)->distinct()->count('exhibitor_event');
+
+        return $stats;
+    }
+
+    private function userCanViewStartAppChart($user): bool
+    {
+        return $this->userCanViewDashboardGraph($user, 'view-startapp-exhibitors-chart');
+    }
+
+    private function userCanViewDashboardGraph($user, string $permission): bool
+    {
+        if (method_exists($user, 'hasRole') && $user->hasRole('Super Admin')) {
+            return true;
+        }
+
+        try {
+            return $user->hasPermissionTo($permission);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    private function shortEventChartLabel($event): array
+    {
+        $name = (string) $event->event_name;
+        $year = $event->event_start_date ? substr((string) $event->event_start_date, 0, 4) : '';
+
+        if (preg_match('/^(\d+)/', $name, $matches)) {
+            $edition = $matches[1];
+            if (stripos($name, 'Industrial') !== false) {
+                return [$edition.'th TIE', $year];
+            }
+
+            return [$edition.'th DITF', $year];
+        }
+
+        if (stripos($name, 'NANENANE') !== false) {
+            return ['Nanenane', $year];
+        }
+
+        if (stripos($name, 'TIMEXPO') !== false) {
+            return ['TIMEXPO', $year];
+        }
+
+        return [\Illuminate\Support\Str::limit($name, 12, ''), $year];
     }
 }

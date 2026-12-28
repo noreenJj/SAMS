@@ -53,7 +53,7 @@ class BookingSuspensionController extends Controller
         [$from, $to, $action, $permission] = self::MOVES[$move];
 
         if ($request->user()->cannot($permission, Role::class)) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message($permission));
         }
 
         $rules = ['reason' => 'required|string|max:2000'];

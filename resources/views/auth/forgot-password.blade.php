@@ -1,226 +1,142 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>Password Recovery | TanTrade</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <link rel="icon" href="{{ asset('images/nembo.png') }}">
-
-    <!-- Core CSS -->
-    <link href="{{ asset('assets/css/bootstrap.css') }}" rel="stylesheet">
-    <link href="{{ asset('assets/css/icons/icomoon/styles.css') }}" rel="stylesheet">
-
-    <!-- Core JS -->
-    <script src="{{ asset('assets/js/core/libraries/jquery.min.js') }}"></script>
-    <script src="{{ asset('assets/js/core/libraries/bootstrap.min.js') }}"></script>
-
-    <style>
-        body.login-container {
-            margin: 0;
-            min-height: 100vh;
-            font-family: "Segoe UI", Roboto, Arial, sans-serif;
-            background: radial-gradient(circle at top, #0a3d62, #043d3a, #021f1f);
-            overflow: hidden;
-        }
-
-        canvas#networkCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .recovery-wrapper {
-            position: relative;
-            z-index: 2;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .recovery-card {
-            background: rgba(255,255,255,0.96);
-            max-width: 420px;
-            width: 100%;
-            border-radius: 16px;
-            padding: 40px 35px;
-            box-shadow: 0 30px 60px rgba(0,0,0,.35);
-        }
-
-        .recovery-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .recovery-header .icon {
-            font-size: 48px;
-            color: #1e90a8;
-            margin-bottom: 10px;
-        }
-
-        .form-floating {
-            position: relative;
-        }
-
-        .form-floating input {
-            height: 50px;
-            padding: 16px 12px 6px;
-            border-radius: 8px;
-        }
-
-        .form-floating label {
-            position: absolute;
-            top: 50%;
-            left: 12px;
-            font-size: 14px;
-            color: #777;
-            transform: translateY(-50%);
-            pointer-events: none;
-            transition: .2s ease;
-            background: #fff;
-            padding: 0 4px;
-        }
-
-        .form-floating input:focus + label,
-        .form-floating input:not(:placeholder-shown) + label {
-            top: 6px;
-            font-size: 12px;
-            color: #1e90a8;
-        }
-
-        .btn-primary:disabled {
-            opacity: .5;
-            cursor: not-allowed;
-        }
-
-        .recovery-actions {
-            margin-top: 20px;
-        }
-    </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Password Recovery | {{ env('APP_NAME', 'SAMS') }} - TANTRADE</title>
+    <link rel="icon" href="{{ asset('images/tanzania-coat-of-arms.jpg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    @include('auth.partials.auth-shell-styles')
 </head>
+<body>
+    <a class="skip-link" href="#recoveryForm">{{ __('auth.forgot_title') }}</a>
 
-<body class="login-container">
+    <div class="auth-page">
+        <header class="auth-topbar">
+            <div class="auth-topbar-inner">
+                <a href="{{ route('index') }}" class="auth-brand">
+                    <img class="coat" src="{{ asset('images/tanzania-coat-of-arms.jpg') }}" alt="Tanzania Coat of Arms">
+                    <img class="tantrade" src="{{ asset('images/tantrade-logo-v2.jpg') . '?v=20261110185250' }}" alt="TanTrade">
+                    <span class="auth-brand-copy">
+                        <strong>SAMS</strong>
+                        <span>{{ __('auth.copyright') }}</span>
+                    </span>
+                </a>
+                <a href="{{ route('index') }}" class="btn-home">
+                    <i class="bi bi-house-door" aria-hidden="true"></i>
+                    <span>{{ __('common.back_to_home') }}</span>
+                </a>
+            </div>
+        </header>
 
-<canvas id="networkCanvas"></canvas>
+        <main class="auth-main">
+            <div class="auth-shell">
+                <aside class="auth-aside">
+                    <div>
+                        <h1>{{ __('auth.forgot_eyebrow') }} <span>SAMS</span></h1>
+                        <p>{{ __('auth.hero_subtitle') }}</p>
+                    </div>
+                    <ul class="auth-features">
+                        <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ __('auth.feature_spaces') }}</span></li>
+                        <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ __('auth.feature_certificates') }}</span></li>
+                        <li><i class="bi bi-check-lg" aria-hidden="true"></i><span>{{ __('auth.feature_maps') }}</span></li>
+                    </ul>
+                </aside>
 
-<div class="recovery-wrapper">
-<form action="{{ route('auth.resertPassword') }}" method="POST" id="recoveryForm" class="recovery-card">
-@csrf
+                <section class="auth-panel">
+                    <div class="auth-panel-header">
+                        <div class="auth-kicker">{{ __('auth.forgot_eyebrow') }}</div>
+                        <h2>{{ __('auth.forgot_title') }}</h2>
+                        <p>{{ __('auth.forgot_subtitle') }}</p>
+                    </div>
 
-<div class="recovery-header">
-    <div class="icon">
-        <a href="{{ route('index') }}"><i class="icon-lock2"></i></a>
+                    @if ($errors->any())
+                        <div class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                            <span>{{ $errors->first() }}</span>
+                        </div>
+                    @endif
+
+                    @if (session('status'))
+                        <div class="alert alert-success" role="status">
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                            <span>{{ session('status') }}</span>
+                        </div>
+                    @endif
+
+                    @if (session('success'))
+                        <div class="alert alert-success" role="status">
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                            <span>{{ session('success') }}</span>
+                        </div>
+                    @endif
+
+                    @if (session('fail'))
+                        <div class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                            <span>{{ session('fail') }}</span>
+                        </div>
+                    @endif
+
+                    <form method="POST" action="{{ route('auth.resertPassword') }}" id="recoveryForm">
+                        @csrf
+
+                        <div class="form-group">
+                            <label for="email">{{ __('auth.email') }} <span class="required">*</span></label>
+                            <div class="input-wrap">
+                                <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
+                                <input type="email"
+                                       id="email"
+                                       name="email"
+                                       value="{{ old('email') }}"
+                                       placeholder="{{ __('auth.email_placeholder') }}"
+                                       required
+                                       autofocus
+                                       autocomplete="email"
+                                       inputmode="email"
+                                       class="{{ $errors->has('email') ? 'is-invalid' : '' }}">
+                            </div>
+                            <small class="field-hint">{{ __('auth.forgot_help') }}</small>
+                            @error('email')<small class="field-error">{{ $message }}</small>@enderror
+                        </div>
+
+                        <button type="submit" class="btn-submit" id="resetBtn">
+                            <i class="bi bi-envelope-check" aria-hidden="true"></i>
+                            {{ __('auth.reset_password') }}
+                        </button>
+                    </form>
+
+                    <div class="auth-switch">
+                        <a href="{{ route('login') }}" class="text-link">{{ __('auth.back_to_login') }}</a>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="auth-footer">
+            &copy; 2022 - {{ date('Y') }} <strong>{{ __('auth.copyright') }}</strong>
+        </footer>
     </div>
-    <h4>Password Recovery</h4>
-    <p class="text-muted">
-        We will send reset instructions to your email if it exists.
-    </p>
-</div>
 
-@if (Session::get('fail'))
-    <div class="alert alert-danger">{{ Session::get('fail') }}</div>
-@endif
+    <script>
+        (function () {
+            var form = document.getElementById('recoveryForm');
+            var submitBtn = document.getElementById('resetBtn');
 
-@if (Session::get('success'))
-    <div class="alert alert-success">{{ Session::get('success') }}</div>
-@endif
-
-<div class="form-group form-floating">
-    <input type="email"
-           name="email"
-           class="form-control required-field"
-           placeholder=" "
-           value="{{ old('email') }}"
-           required>
-    <label>Email Address *</label>
-    <span class="text-danger">@error('email') {{ $message }} @enderror</span>
-</div>
-
-<div class="recovery-actions">
-    <button type="submit" id="resetBtn" class="btn btn-primary btn-block" disabled>
-        Reset Password <i class="icon-arrow-right14"></i>
-    </button>
-
-    <a href="{{ route('login') }}" class="btn btn-default btn-block" style="margin-top:10px;">
-        Back to Login <i class="icon-unlocked position-right"></i>
-    </a>
-</div>
-
-</form>
-</div>
-
-<script>
-/* ===== NETWORK BACKGROUND ===== */
-const canvas = document.getElementById('networkCanvas');
-const ctx = canvas.getContext('2d');
-let nodes = [];
-
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
-
-for (let i = 0; i < 60; i++) {
-    nodes.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - .5) * 0.6,
-        vy: (Math.random() - .5) * 0.6
-    });
-}
-
-function animateNetwork() {
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-
-    nodes.forEach(n => {
-        n.x += n.vx;
-        n.y += n.vy;
-        if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
-        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
-    });
-
-    for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-            const dx = nodes[i].x - nodes[j].x;
-            const dy = nodes[i].y - nodes[j].y;
-            const dist = Math.sqrt(dx*dx + dy*dy);
-            if (dist < 120) {
-                ctx.strokeStyle = 'rgba(0, 200, 180, 0.15)';
-                ctx.beginPath();
-                ctx.moveTo(nodes[i].x, nodes[i].y);
-                ctx.lineTo(nodes[j].x, nodes[j].y);
-                ctx.stroke();
-            }
-        }
-    }
-    requestAnimationFrame(animateNetwork);
-}
-animateNetwork();
-
-/* ===== FRONTEND VALIDATION (UI ONLY) ===== */
-function validateRecovery() {
-    let valid = true;
-    $('.required-field').each(function () {
-        if (!this.value.trim()) valid = false;
-    });
-    $('#resetBtn').prop('disabled', !valid);
-}
-
-$('.required-field').on('input', validateRecovery);
-
-$(document).ready(validateRecovery);
-
-$('#recoveryForm').on('submit', function () {
-    $('#resetBtn').prop('disabled', true);
-});
-</script>
-
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    form.reportValidity();
+                    return;
+                }
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+            });
+        })();
+    </script>
 </body>
 </html>

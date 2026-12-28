@@ -31,7 +31,7 @@ class TicketBookingControllers extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-ticket-booking')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-ticket-booking'));
         }
         session(['phone_number' => '']);
         session(['date' => date('Y')]);
@@ -70,7 +70,7 @@ class TicketBookingControllers extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('view-ticket-booking')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-ticket-booking'));
         }
 
         try {
@@ -89,7 +89,7 @@ class TicketBookingControllers extends Controller
     {
         try {
             if ($request->user()->cannot('resend-control-number')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('resend-control-number'));
             }
             $reference = $request->bookingId;
             $booking = VipTicketBookings::find($reference);
@@ -106,7 +106,7 @@ class TicketBookingControllers extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('resend-ticket')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('resend-ticket'));
         }
         try {
             $reference = $id;
@@ -151,7 +151,7 @@ Do not share this link with anybody!';
 
         try {
             if ($request->user()->cannot('cancel-booking')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('cancel-booking'));
             }
             $bookings = VipTicketBookings::where('ticket_booking_id', $id)->first();
             $customer_no = $bookings->sp_customer_no;

@@ -29,34 +29,57 @@ class usersController extends Controller
     {
         if($request->user()->cannot('view-users',User::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-users'));
         }
 
-        $users=User::leftJoin('roles','users.role','=','roles.id')
-        ->orderBy('user_created_at','DESC')
-        ->orderBy('first_name','ASC')
-        ->paginate(25,['users.id','first_name','middle_name','last_name','name','email','user_uuid','user_ip_address','role','phone_number','account_status','account_type','myCompany']);
-
-        if($request->userName!=Null)
-        {
-            $users=User::orderBy('account_status','DESC')->leftJoin('roles','users.role','=','roles.id')
-            ->where('email','LIKE','%'.$request->userName.'%')
-            ->orderBy('account_status','DESC')->orderBy('first_name','ASC')
-            ->paginate(25,['users.id','first_name','middle_name','last_name','name','email','user_uuid','user_ip_address','role','phone_number','account_status','account_type','myCompany']);
+        $search = trim((string) $request->query('q', $request->query('userName', '')));
+        $userType = (string) $request->query('user_type', '');
+        if (!in_array($userType, ['1', '2'], true)) {
+            $userType = '';
         }
 
-        if($request->user_type!=null){
-            $users=User::orderBy('account_status','DESC')->leftJoin('roles','users.role','=','roles.id')
-            ->where('account_type',$request->user_type)
-            ->orderBy('account_status','DESC')->orderBy('first_name','ASC')
-            ->paginate(25,['users.id','first_name','middle_name','last_name','name','email','user_uuid','user_ip_address','role','phone_number','account_status','account_type','myCompany']);
-        }
+        $users = User::query()
+            ->leftJoin('roles', 'users.role', '=', 'roles.id')
+            ->leftJoin('companies', 'users.myCompany', '=', 'companies.companyID')
+            ->select([
+                'users.id',
+                'users.first_name',
+                'users.middle_name',
+                'users.last_name',
+                'users.email',
+                'users.user_uuid',
+                'users.role',
+                'users.phone_number',
+                'users.account_status',
+                'users.account_type',
+                'users.myCompany',
+                'roles.name as role_name',
+                'companies.companyName',
+                'companies.registrationID',
+            ])
+            ->when($userType !== '', function ($query) use ($userType) {
+                $query->where('users.account_type', $userType);
+            })
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%'.$search.'%';
+                $query->where(function ($query) use ($like) {
+                    $query->where('users.email', 'like', $like)
+                        ->orWhere('users.phone_number', 'like', $like)
+                        ->orWhere('users.first_name', 'like', $like)
+                        ->orWhere('users.middle_name', 'like', $like)
+                        ->orWhere('users.last_name', 'like', $like)
+                        ->orWhere('roles.name', 'like', $like)
+                        ->orWhereRaw("CONCAT_WS(' ', users.first_name, users.middle_name, users.last_name) LIKE ?", [$like]);
+                });
+            })
+            ->orderBy('users.user_created_at', 'DESC')
+            ->orderBy('users.first_name', 'ASC')
+            ->paginate(25)
+            ->appends($request->only(['q', 'user_type']));
 
-       
-        $roles=Role::get();
-        $companies=companies::orderBy('companyName','ASC')->where('status',1)->get();
+        $roles = Role::orderBy('name')->get();
 
-        return view('users.users',compact('users','roles','companies'));
+        return view('users.users', compact('users', 'roles', 'search', 'userType'));
     }
 
     /**
@@ -68,7 +91,7 @@ class usersController extends Controller
     {
         if($request->user()->cannot('create-users',User::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-users'));
         }
         $roles=DB::table('roles')->get();
         return view('users.add_user',compact('roles'));
@@ -84,7 +107,7 @@ class usersController extends Controller
     {
         if($request->user()->cannot('create-users',User::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-users'));
         }
 
         #validating user inputs
@@ -140,6 +163,13 @@ class usersController extends Controller
 
             ]);
             $user->assignRole($request->role);//assign role to user if selected
+            if ($userCompany) {
+                CompanyAdmin::create([
+                    'referenceId' => Str::uuid(),
+                    'adminId' => $user_uuid,
+                    'companyId' => $userCompany,
+                ]);
+            }
          //    end of registration
 
              #if User creation EmailPasswordNotification with default password.
@@ -173,7 +203,7 @@ class usersController extends Controller
         //
         if($request->user()->cannot('view-users',User::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-users'));
         }
         else
         {
@@ -191,7 +221,7 @@ class usersController extends Controller
     {
         if($request->user()->cannot('update-users',User::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-users'));
         }
         // return $id;
         // $users=DB::table('users')->leftJoin('roles','users.role','=','roles.id')->where('user_uuid',$id)->get();
@@ -210,50 +240,59 @@ class usersController extends Controller
     {
         if($request->user()->cannot('update-users',User::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-users'));
         }
-        #validating user inputs
+        $user = User::find($id);
+        if (!$user) {
+            return back()->with('fail', 'User not found.');
+        }
+
         $request->validate([
-            'first_name'=>'required',
-            'last_name'=>'required',
-            'phone_number'=>'required|numeric',
-            'email'=>'required|email',
+            'first_name' => 'required',
+            'last_name' => 'required',
+            'phone_number' => 'required|numeric',
+            'email' => 'required|email|unique:users,email,'.$id.',id',
+            'role_name' => 'required|exists:roles,id',
+            'account_status' => 'required|in:0,1,2',
+            'TSRN' => 'nullable|exists:companies,registrationID',
         ]);
-        #end of validation
+
         try {
-            $user = User::find($id);
             if (!empty($request->TSRN)) {
-                $company=companies::where('registrationID',$request->TSRN)->first();
-                  
-                if ($company) { 
-                  $exist=CompanyAdmin::where('companyId',$company->companyID)
-                  ->where('adminId',$user->user_uuid);
-                  
-                  if (!$exist) {
-                   CompanyAdmin::create([
-                       'referenceId'=>Str::uuid(),
-                       'adminId'=>$id,
-                       'companyId'=>$company->companyID
-                   ]);
-                  }
-                  }
-               }
+                $company = companies::where('registrationID', $request->TSRN)->first();
+                if ($company) {
+                    $exist = CompanyAdmin::where('companyId', $company->companyID)
+                        ->where('adminId', $user->user_uuid)
+                        ->exists();
 
-           User::find($id)->update([
-           'first_name'=>$request->first_name,
-            'middle_name'=>$request->middle_name,
-            'last_name'=>$request->last_name,
-            'phone_number'=>$request->phone_number,
-            'role'=>$request->role_name,
-            'account_status'=>1,
-        ]);
-            DB::table('model_has_roles')->where('model_id',$id)->delete();
-            $name=Role::where('id',$request->role_name)->first()->name;
-            $user->assignRole($name);
+                    if (!$exist) {
+                        CompanyAdmin::create([
+                            'referenceId' => Str::uuid(),
+                            'adminId' => $user->user_uuid,
+                            'companyId' => $company->companyID,
+                        ]);
+                    }
+                    $user->myCompany = $company->companyID;
+                }
+            }
 
-            return back()->with('success',config('Messages.200'));
+            $user->first_name = $request->first_name;
+            $user->middle_name = $request->middle_name;
+            $user->last_name = $request->last_name;
+            $user->phone_number = $request->phone_number;
+            $user->email = $request->email;
+            $user->role = $request->role_name;
+            $user->account_status = $request->account_status;
+            $user->save();
+
+            $role = Role::where('id', $request->role_name)->first();
+            if ($role) {
+                $user->syncRoles([$role->name]);
+            }
+
+            return back()->with('success', config('Messages.200'));
         } catch (\Throwable $th) {
-            return back()->with('fail',config('Messages.500').$th->getMessage());
+            return back()->with('fail', config('Messages.500').$th->getMessage());
         }
 
     }
@@ -268,7 +307,7 @@ class usersController extends Controller
     {
         if($request->user()->cannot('delete-users',User::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('delete-users'));
         }
 
         #------- DISABLE ACCOUNT -----#

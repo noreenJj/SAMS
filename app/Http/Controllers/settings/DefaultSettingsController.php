@@ -25,7 +25,7 @@ class DefaultSettingsController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-default-settings')) {
-            return back()->with('fail', 'You do not have permission to perform this action.');
+            return back()->with('fail', permission_denied_message('view-default-settings'));
         }
 
         $settings = DefaultSettings::limit(1)->get();
@@ -40,7 +40,7 @@ class DefaultSettingsController extends Controller
     public function update(Request $request, DefaultSettings $defaultSettings)
     {
         if ($request->user()->cannot('create-default-settings')) {
-            return back()->with('fail', 'You do not have permission to perform this action.');
+            return back()->with('fail', permission_denied_message('create-default-settings'));
         }
 
         
@@ -60,12 +60,14 @@ class DefaultSettingsController extends Controller
             /**
              * 1. ENSURE SINGLE ACTIVE EVENT
              */
-            events::where('event_status', 1)
+            events::includingHidden()->where('event_status', 1)
                 ->where('event_id', '!=', $request->active_event)
                 ->update(['event_status' => 0]);
 
-            events::where('event_id', $request->active_event)
-                ->update(['event_status' => 1]);
+            events::includingHidden()->where('event_id', $request->active_event)
+                ->update(['event_status' => 1, 'visibility' => 1]);
+
+            session(['liveEvent' => $request->active_event]);
 
             /**
              * 2. UPSERT SYSTEM SETTINGS

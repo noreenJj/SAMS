@@ -35,16 +35,6 @@
         <div class="panel panel-white">
             <div class=" panel-body table-responsive">
                 
-                <div class=" row">
-                    <div class=" form-group col-md-6">
-                    </div>
-                    <div class=" form-group text-right col-md-6">
-                        <a data-toggle="modal" data-target="#additional-service" class=" btn btn-success">Add Services
-                            <i class=" icon-plus2"></i></a>
-                    </div>
-                </div>
-
-
                 <div class=" form-group">
                     <table class="table table-bordered">
                         <thead>

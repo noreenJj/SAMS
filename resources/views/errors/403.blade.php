@@ -46,7 +46,7 @@
 					<!-- Error title -->
 					<div class="text-center content-group">
 						<h1 class="error-title">403</h1>
-						<h5 class=" text-danger">Oops, an error has occurred. Access Fobidden</h5>
+						<h5 class=" text-danger">{{ $exception->getMessage() ?: 'You do not have permission to perform this Action' }}</h5>
 					</div>
 					<!-- /error title -->
 

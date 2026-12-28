@@ -6,56 +6,75 @@ use App\Http\Controllers\Controller;
 use App\Models\booking\booked_booths;
 use App\Models\booking\booked_pavilions;
 use App\Models\exhibition\VirtualService;
-use App\Models\sectors;
+use App\Models\settings\events;
 use App\Models\space\pavilions;
-use App\Models\space\space_categories;
 use Illuminate\Http\Request;
 use App\Traits\VistorsTrait;
-use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
 class VirtualExhibitionController extends Controller
 {
   use VistorsTrait;
-  /**
-   * Display a listing of the resource.
-   *
-   * @return \Illuminate\Http\Response
-   */
+
   public function index(Request $request)
   {
-    $this->Vistors($ip = $request->ip()); // save new vistor
+    $this->Vistors($ip = $request->ip());
 
-    $myProducts = VirtualService::InrandomOrder()->leftJoin('exhibitors', 'virtual_services.participation_id', '=', 'exhibitors.participation_id')
-      ->leftJoin('events', 'exhibitors.exhibitor_event', '=', 'events.event_id')
-      ->leftJoin('companies', 'exhibitors.exhibitor_id', '=', 'companies.companyID')
-      ->leftJoin('company_details', 'exhibitors.exhibitor_id', '=', 'company_details.companyID')
-      ->get();
+    $search = trim((string) $request->get('q', ''));
+    $myProducts = $this->productQuery()
+      ->when($search !== '', function ($query) use ($search) {
+        $query->where(function ($inner) use ($search) {
+          $inner->where('virtual_services.service_name', 'like', '%' . $search . '%')
+            ->orWhere('virtual_services.service_descriptions', 'like', '%' . $search . '%')
+            ->orWhere('companies.companyName', 'like', '%' . $search . '%');
+        });
+      })
+      ->orderBy('virtual_services.service_name')
+      ->orderBy('virtual_services.virtual_service_id')
+      ->paginate(12)
+      ->withQueryString();
 
-    return view('FrontEnd.Public_Pages.VirtualExhibition.welcomeVirtualExhibition', compact('myProducts'));
+    $activeEvent = events::where('event_status', 1)->first();
+
+    return view('FrontEnd.Public_Pages.VirtualExhibition.welcomeVirtualExhibition', compact('myProducts', 'search', 'activeEvent'));
   }
 
-  /**
-   * Display the specified resource.
-   *
-   * @param  int  $id
-   * @return \Illuminate\Http\Response
-   */
   public function show($id)
   {
-    $myProducts = VirtualService::InrandomOrder()->leftJoin('exhibitors', 'virtual_services.participation_id', '=', 'exhibitors.participation_id')
-      ->leftJoin('events', 'exhibitors.exhibitor_event', '=', 'events.event_id')
-      ->leftJoin('companies', 'exhibitors.exhibitor_id', '=', 'companies.companyID')
-      ->leftJoin('company_details', 'exhibitors.exhibitor_id', '=', 'company_details.companyID')
-      ->where('virtual_service_id', $id)->get();
-    return view('FrontEnd.Public_Pages.VirtualExhibition.ExhibitedProductDescription', compact('myProducts'));
+    $myProducts = $this->productQuery()
+      ->where('virtual_services.virtual_service_id', $id)
+      ->get();
+
+    if ($myProducts->isEmpty()) {
+      return redirect()->route('exhibited_products.index')->with('fail', 'The requested product was not found.');
+    }
+
+    $activeEvent = events::where('event_status', 1)->first();
+
+    return view('FrontEnd.Public_Pages.VirtualExhibition.ExhibitedProductDescription', compact('myProducts', 'activeEvent'));
   }
 
-  /**
-   * Show the form for editing the specified resource.
-   *
-   * @param  int  $id
-   * @return \Illuminate\Http\Response
-   */
+  public function create()
+  {
+    return redirect()->route('exhibited_products.index');
+  }
+
+  public function store(Request $request)
+  {
+    return redirect()->route('exhibited_products.index');
+  }
+
+  public function update(Request $request, $id)
+  {
+    return redirect()->route('exhibited_products.index');
+  }
+
+  public function destroy($id)
+  {
+    return redirect()->route('exhibited_products.index');
+  }
+
   public function edit($id)
   {
     $pavilion = pavilions::where('pavilionID', $id)->first();
@@ -69,5 +88,37 @@ class VirtualExhibitionController extends Controller
       ->orderBy('boothNo', 'ASC')->where('pavilionID', $id)->get();
 
     return view('FrontEnd.Public_Pages.VirtualExhibition.PavilionMembers', compact('pavilion', 'pav_members', 'both_members'));
+  }
+
+  private function productQuery()
+  {
+    return VirtualService::query()
+      ->leftJoin('exhibitors', 'virtual_services.participation_id', '=', 'exhibitors.participation_id')
+      ->leftJoin('events', 'exhibitors.exhibitor_event', '=', 'events.event_id')
+      ->leftJoin('companies', 'exhibitors.exhibitor_id', '=', 'companies.companyID')
+      ->leftJoin('company_details', 'exhibitors.exhibitor_id', '=', 'company_details.companyID')
+      ->select(
+        'virtual_services.virtual_service_id',
+        'virtual_services.participation_id',
+        'virtual_services.service_descriptions',
+        'virtual_services.service_image_name',
+        'virtual_services.service_name',
+        'companies.companyName',
+        'exhibitors.exhibitor_id',
+        'events.event_status',
+        'events.event_name',
+        DB::raw('COALESCE(NULLIF(company_details.website, ""), companies.website) as website')
+      );
+  }
+
+  public static function productImageUrl(?string $imageName): string
+  {
+    $fallback = asset('images/ditflogo.jpg');
+    if (!$imageName) {
+      return $fallback;
+    }
+
+    $path = public_path('VirtualImages/' . $imageName);
+    return File::exists($path) ? asset('VirtualImages/' . $imageName) : $fallback;
   }
 }

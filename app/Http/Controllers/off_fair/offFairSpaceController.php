@@ -32,7 +32,7 @@ class offFairSpaceController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-offfairspace')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-offfairspace'));
         }
         $spaces = off_fair_spaces::leftJoin('off_fair_space_categories', 'off_fair_spaces.space_category', '=', 'off_fair_space_categories.space_category_id')
             ->leftJoin('space_size_category_costs', 'off_fair_spaces.space_category_cost', '=', 'space_size_category_costs.space_size_category_cost_id')
@@ -63,7 +63,7 @@ class offFairSpaceController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('manage-offfairspace')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-offfairspace'));
         }
         //
     }
@@ -78,7 +78,7 @@ class offFairSpaceController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-offfairspace')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-offfairspace'));
             }
             $validator = Validator::make($request->all(), [
                 'space_name' => 'required|unique:off_fair_spaces,space_name',
@@ -130,7 +130,7 @@ class offFairSpaceController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('manage-offfairspace')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-offfairspace'));
         }
         //
         //
@@ -147,7 +147,7 @@ class offFairSpaceController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-offfairspace')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-offfairspace'));
             }
             $validator = Validator::make($request->all(), [
                 'space_cost' => 'required|numeric|min:0',
@@ -202,7 +202,7 @@ class offFairSpaceController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-offfairspace')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-offfairspace'));
             }
             off_fair_spaces::find($id)->delete();
             return back()->with('success', config('Messages.200'));

@@ -26,7 +26,7 @@ class RegisterApiRequestController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-all-api-requests')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-all-api-requests'));
         }
 
         $api_requests = ApiRequest::get();
@@ -42,7 +42,7 @@ class RegisterApiRequestController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-api-requests')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-api-requests'));
         }
         try {
             $token = str::random(80);
@@ -95,7 +95,7 @@ class RegisterApiRequestController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-api-requests')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-api-requests'));
         }
 
         try {
@@ -121,7 +121,7 @@ class RegisterApiRequestController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-api-requests')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-api-requests'));
         }
 
         try {

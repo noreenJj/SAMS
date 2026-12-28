@@ -24,7 +24,7 @@ class boothCategoryController extends Controller
         try {
             if($request->user()->cannot('manage-spaces'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('manage-spaces'));
         }
         //
         $boothCategories=booth_categories::orderBy('created_at','DESC')->get(['booth_category_id','category_name','type_of_currency','category_cost','created_at','updated_at','categoryCode']);
@@ -43,7 +43,7 @@ class boothCategoryController extends Controller
     {
         if($request->user()->cannot('create-booth-categories'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-booth-categories'));
         }
         //
         $request->validate([
@@ -79,7 +79,7 @@ class boothCategoryController extends Controller
     {
         if($request->user()->cannot('update-booth-categories'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-booth-categories'));
         }
         //
         $request->validate([
@@ -126,7 +126,7 @@ class boothCategoryController extends Controller
     {
         if($request->user()->cannot('delete-booth-categories'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('delete-booth-categories'));
         }
         //
            try {

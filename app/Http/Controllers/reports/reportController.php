@@ -29,7 +29,7 @@ class reportController extends Controller
     {
         if($request->user()->cannot('view-all-report'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-all-report'));
         }
         //
         $companies=companies::get('companyID')->count();//count number of companies

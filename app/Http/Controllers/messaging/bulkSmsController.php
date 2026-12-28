@@ -30,7 +30,7 @@ class bulkSmsController extends Controller
     {
         if($request->user()->cannot('view-bulk-sms'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-bulk-sms'));
         }
 
         $draft_messages=BulkSms::where('sms_status',0)->get(); //return draft messages
@@ -52,7 +52,7 @@ class bulkSmsController extends Controller
     {
         if($request->user()->cannot('create-bulk-sms'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-bulk-sms'));
         }
         try {
         $sms_content=$request->sms_body;
@@ -144,7 +144,7 @@ class bulkSmsController extends Controller
     {
         if($request->user()->cannot('update-bulk-sms'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-bulk-sms'));
         }
         $request->validate([
             'companyPhone'=>'required|starts_with:255|digits:12',
@@ -182,7 +182,7 @@ class bulkSmsController extends Controller
     {
         if($request->user()->cannot('delete-bulk-sms'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-bulk-sms'));
         }
 
         try {

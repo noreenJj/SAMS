@@ -28,10 +28,12 @@ class additionaServiceController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-service')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-service'));
         }
         $events = events::orderBy('event_start_date', 'DESC')->where('event_status', 1)->get();
-        $services = additional_services::leftJoin('events', 'additional_services.service_event', '=', 'events.event_id')->get();
+        $services = additional_services::leftJoin('events', 'additional_services.service_event', '=', 'events.event_id')
+            ->where('events.visibility', 1)
+            ->get();
         $income = Income::get();
         return view('space.additional-service', compact('services', 'events', 'income'));
     }
@@ -45,7 +47,7 @@ class additionaServiceController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-services')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-services'));
         }
         //
 
@@ -110,7 +112,7 @@ class additionaServiceController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-services')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-services'));
         }
         $request->validate([
             'service_name' => 'required',
@@ -172,7 +174,7 @@ class additionaServiceController extends Controller
     public function update_cost(Request $request, $id)
     {
        if ($request->user()->cannot('update-services')) {
-        return back()->with('fail', config('Messages.401'));
+        return back()->with('fail', permission_denied_message('update-services'));
     }
 
     $request->validate([
@@ -210,7 +212,7 @@ class additionaServiceController extends Controller
     public function verify_cost(Request $request, $id)
     {
        if ($request->user()->cannot('update-services')) {
-        return back()->with('fail', config('Messages.401'));
+        return back()->with('fail', permission_denied_message('update-services'));
     }
 
     $request->validate([
@@ -244,7 +246,7 @@ class additionaServiceController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-services')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-services'));
         }
         //
 

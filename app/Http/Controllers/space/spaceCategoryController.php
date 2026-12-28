@@ -30,10 +30,11 @@ class spaceCategoryController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             //
             $categories = space_categories::leftJoin('events', 'space_categories.category_event', '=', 'events.event_id')
+                ->where('events.visibility', 1)
                 ->orderBy('created_at', 'DESC')->get();
             return view('space.space-category', compact('categories'));
         } catch (\Throwable $th) {
@@ -50,7 +51,7 @@ class spaceCategoryController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             $events = events::orderBy('event_status', 'DESC')->orderBy('event_start_date', 'DESC')->get();
             return view('space.add-space-category', compact('events'));
@@ -69,7 +70,7 @@ class spaceCategoryController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             //
             $validator = Validator::make($request->all(), [
@@ -125,7 +126,7 @@ class spaceCategoryController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             $events = events::orderBy('event_status', 'DESC')->orderBy('event_start_date', 'DESC')->get();
             $categories = space_categories::leftJoin('events', 'space_categories.category_event', '=', 'events.event_id')
@@ -148,7 +149,7 @@ class spaceCategoryController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             //
             $validator = Validator::make($request->all(), [
@@ -218,7 +219,7 @@ class spaceCategoryController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-spacescategory')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-spacescategory'));
             }
             $category = space_categories::find($id);
             $img = str_replace(env('APP_URL') . '/public/uploadedFiles/','',$category->category_icon);

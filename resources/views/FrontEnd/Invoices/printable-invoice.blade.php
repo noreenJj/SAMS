@@ -166,7 +166,7 @@
 
             </div>
             <div id="printableArea">
-                @include('advice_note.invoice')
+                @include('advice_note.partials.invoice-document')
                 @endforeach
             </div>
 

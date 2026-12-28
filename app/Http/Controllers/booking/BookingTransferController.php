@@ -37,7 +37,7 @@ class BookingTransferController extends Controller
     {
         try {
             if ($request->user()->cannot('transfer-booking')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('transfer-booking'));
             }
             if ($request->eventName!= null) {
                 session(['transferEvent' => $request->eventName]);
@@ -76,7 +76,7 @@ class BookingTransferController extends Controller
     {
         try {
             if ($request->user()->cannot('transfer-booking')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('transfer-booking'));
             }
             // Its own key: badges and catalogues also write companyID, which would preselect their company here.
             if ($request->companyName) {
@@ -169,7 +169,7 @@ class BookingTransferController extends Controller
     {
         try {
             if ($request->user()->cannot('transfer-booking')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('transfer-booking'));
             }
             $validator = Validator::make($request->all(), [
                 'bookingId' => 'required',
@@ -263,7 +263,7 @@ class BookingTransferController extends Controller
     {
         try {
             if ($request->user()->cannot('approve-transfer')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('approve-transfer'));
             }
             if (! in_array($request->transferStatus, ['APPROVED', 'REJECTED'], true)) {
                 return back()->with('fail', 'Please select a decision.');

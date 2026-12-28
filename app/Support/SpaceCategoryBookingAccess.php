@@ -36,7 +36,7 @@ class SpaceCategoryBookingAccess
             return collect();
         }
 
-        return CompanyAdmin::where('adminId', $user->user_uuid)->pluck('companyId');
+        return CompanyAccountLink::companyIds($user);
     }
 
     public static function hasCompanyAdmin(?Authenticatable $user): bool

@@ -32,7 +32,7 @@ class BookingReportsController extends Controller
     public function suspended(Request $request)
     {
         if ($request->user()->cannot('transfer-booking', Role::class)) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('transfer-booking'));
         }
         [$event, $from, $to] = $this->filters($request);
 
@@ -69,7 +69,7 @@ class BookingReportsController extends Controller
     public function relocated(Request $request)
     {
         if ($request->user()->cannot('transfer-booking', Role::class)) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('transfer-booking'));
         }
         [$event, $from, $to] = $this->filters($request);
 
@@ -80,6 +80,7 @@ class BookingReportsController extends Controller
         $older = booked_pavilions::withReleased()
             ->join('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
             ->join('events', 'booked_pavilions.exhibition_year', '=', 'events.event_id')
+            ->where('events.visibility', 1)
             ->whereNotNull('booked_pavilions.oldPavilionId')
             ->whereNotIn('booked_pavilions.bookingID', BookingMovement::where('action', 'TRANSFER_REQUESTED')->select('booking_id'))
             ->when($event, function ($query) use ($event) {
@@ -190,6 +191,7 @@ class BookingReportsController extends Controller
             ->join('booked_pavilions', 'booking_movements.booking_id', '=', 'booked_pavilions.bookingID')
             ->join('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
             ->join('events', 'booked_pavilions.exhibition_year', '=', 'events.event_id')
+            ->where('events.visibility', 1)
             ->whereIn('booking_movements.action', $actions)
             ->when($event, function ($query) use ($event) {
                 return $query->where('booked_pavilions.exhibition_year', $event);

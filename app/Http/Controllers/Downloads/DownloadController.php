@@ -30,7 +30,7 @@ class DownloadController extends Controller
     function ExportCompanies(Request $request){
         if($request->user()->cannot('export-all-companies'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('export-all-companies'));
         }
         return Excel::download(new companyExport, 'companies.xlsx');
 
@@ -45,7 +45,7 @@ class DownloadController extends Controller
     function DownloadInvoice(Request $request){
         if($request->user()->cannot('download-invoice'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('download-invoice'));
         }
 
         $id=$request->id;
@@ -126,7 +126,7 @@ class DownloadController extends Controller
     function ExportCollectionReport(Request $request){
         if($request->user()->cannot('download-collection-report'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('download-collection-report'));
         }
             $from_date=session('from_date');
             $to_date=session('to_date');
@@ -156,7 +156,7 @@ class DownloadController extends Controller
     function ExportSpaceReport(Request $request){
         if($request->user()->cannot('export-space-report'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('export-space-report'));
         }
     }
     #Space Booking

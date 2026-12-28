@@ -25,7 +25,7 @@ class PackageGroupController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-packagegroups')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-packagegroups'));
             }
             $packageCategories = PackageGroup::get();
             return view('sponsorship.PackageGroups', compact('packageCategories'));
@@ -44,7 +44,7 @@ class PackageGroupController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-packagegroups')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-packagegroups'));
             }
             $packageCategories = PackageGroup::where('packageGroupId', $id)->get();
             return view('sponsorship.UpdatePackageGroups', compact('packageCategories'));
@@ -63,7 +63,7 @@ class PackageGroupController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('manage-packagegroups')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-packagegroups'));
         }
         $request->validate([
             'packageGroupName' => 'required',

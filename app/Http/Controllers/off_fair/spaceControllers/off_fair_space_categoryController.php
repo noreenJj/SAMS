@@ -27,7 +27,7 @@ class off_fair_space_categoryController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-spaces')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-spaces'));
         }
         //
         $categories = off_fair_space_categories::get();
@@ -44,7 +44,7 @@ class off_fair_space_categoryController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-offfairspaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-offfairspaces'));
             }
             $validator = Validator::make($request->all(), [
                 'space_category_name' => 'required|unique:off_fair_space_categories,category_name',
@@ -94,7 +94,7 @@ class off_fair_space_categoryController extends Controller
     {
         try {
             if ($request->user()->cannot('update-off-fair-space-categories')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('update-off-fair-space-categories'));
             }
 
             $validator = Validator::make($request->all(), [
@@ -147,7 +147,7 @@ class off_fair_space_categoryController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-space')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-space'));
         }
         //
         $category = off_fair_space_categories::find($id);

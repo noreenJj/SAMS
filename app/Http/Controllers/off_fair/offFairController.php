@@ -23,7 +23,7 @@ class offFairController extends Controller
     {
         if($request->user()->cannot('view-off-fair-booking'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-off-fair-booking'));
         }
         $booked_spaces=off_fair_space_bookings::get();
         $customers=off_fair_customers::get(['customer_id','customer_name']);

@@ -25,13 +25,13 @@ class CanceledInvoiceController extends Controller
     {
         if($request->user()->cannot('view-canceled-invoice'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-canceled-invoice'));
         }
         //
          #---------------------------------- INTERNAL USERS--------------------------#
          if (Auth::user()->account_type == 1) {
             if ($request->user()->cannot('view-canceled-invoice')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-canceled-invoice'));
             }
 
             $advice_note = advice_notes::leftJoin('companies', 'advice_notes.company_id', '=', 'companies.companyID')
@@ -57,7 +57,7 @@ class CanceledInvoiceController extends Controller
         #------------------------- EXTERNAL USERS----------------------------#
         elseif (Auth::user()->account_type == 2) {
             if ($request->user()->cannot('view-canceled-invoice')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-canceled-invoice'));
             }
             //CURRENT EVENT INVOICES
            return $advice_note = advice_notes::leftJoin('companies', 'advice_notes.company_id', '=', 'companies.companyID')

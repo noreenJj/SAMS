@@ -30,7 +30,7 @@ class sacPolicyController extends Controller
     {
         if($request->user()->cannot('create-policy',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-policy'));
         }
         $content=policies::get(['policy_id','policy_content']);
         return view('guideline.add-policy',compact('content'));
@@ -46,7 +46,7 @@ class sacPolicyController extends Controller
     {
         if($request->user()->cannot('create-policy',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-policy'));
         }
         //
 

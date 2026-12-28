@@ -25,7 +25,7 @@ class pavilionReportController extends Controller
     {
         if($request->user()->cannot('view-pavilion-reports'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-pavilion-reports'));
         }
         //
 
@@ -68,7 +68,7 @@ class pavilionReportController extends Controller
         //
         if($request->user()->cannot('view-pavilion-reports'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-pavilion-reports'));
         }
         return view('reports.booked-unbooked');
     }
@@ -84,7 +84,7 @@ class pavilionReportController extends Controller
         //
         if($request->user()->cannot('view-pavilion-reports'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-pavilion-reports'));
         }
         $pavilions=pavilions::leftJoin('space_categories','pavilions.pavilionCategory','=','space_categories.category_id')
 

@@ -24,7 +24,7 @@ class LevelOneMenusController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-all-menu')) {
-            return back()->with(config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-all-menu'));
         }
         //
         $level_one_menus = level_one_menus::get();
@@ -39,7 +39,7 @@ class LevelOneMenusController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('create-menu')) {
-            return back()->with(config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-menu'));
         }
         //
         return view('controls.register_level_one_menu');
@@ -54,7 +54,7 @@ class LevelOneMenusController extends Controller
     public function store(Storelevel_one_menusRequest $request)
     {
         if ($request->user()->cannot('create-menu')) {
-            return back()->with(config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-menu'));
         }
         //
 
@@ -95,7 +95,7 @@ class LevelOneMenusController extends Controller
     {
         try {
             if ($request->user()->cannot('update-menu')) {
-                return back()->with(config('Messages.401'));
+                return back()->with('fail', permission_denied_message('update-menu'));
             }
             //
             $level_one_menus = level_one_menus::get()->where('level_one_menu_id', $id);
@@ -115,7 +115,7 @@ class LevelOneMenusController extends Controller
     public function update(Updatelevel_one_menusRequest $request, $id)
     {
         if ($request->user()->cannot('create-menu')) {
-            return back()->with(config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-menu'));
         }
         //
         $request->validate([
@@ -151,7 +151,7 @@ class LevelOneMenusController extends Controller
     {
         try {
             if ($request->user()->cannot('create-menu')) {
-                return back()->with(config('Messages.401'));
+                return back()->with('fail', permission_denied_message('create-menu'));
             }
             level_one_menus::find($id)->delete();
             return back()->with('success', config('Messages.200'));

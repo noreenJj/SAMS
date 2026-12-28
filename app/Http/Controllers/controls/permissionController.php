@@ -25,7 +25,7 @@ class permissionController extends Controller
         //
         if($request->user()->cannot('view-permissions',Permission::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-permissions'));
         }
         $permissions=Permission::orderBy('name','ASC')->paginate(25);
         return view('controls.permissions',compact('permissions'));
@@ -54,7 +54,7 @@ class permissionController extends Controller
         //
         if($request->user()->cannot('create-permissions',Permission::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-permissions'));
         }
         $permissions=DB::table('permissions')->get();
         return response()->json(['status'=>0,'permissions'=>$permissions]);
@@ -71,7 +71,7 @@ class permissionController extends Controller
 
         if($request->user()->cannot('create-permissions',Permission::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-permissions'));
         }
 
         $validator=Validator::make($request->all(),
@@ -106,7 +106,7 @@ class permissionController extends Controller
         //
         if($request->user()->cannot('update-permissions',Permission::class))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-permissions'));
         }
         // return $request;
         $permission=Permission::find($id);
@@ -128,7 +128,7 @@ class permissionController extends Controller
         //
         if($request->user()->cannot('delete-permissions',Permission::class))
         {
-            abort(403);
+            abort(403, permission_denied_message('delete-permissions'));
         }
         try {
             $permission=Permission::find($id);

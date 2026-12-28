@@ -23,7 +23,7 @@ class ViewSpacesController extends Controller
     {
         if($request->user()->cannot('view-customer-booking'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-customer-booking'));
         }
 
     }
@@ -48,7 +48,7 @@ class ViewSpacesController extends Controller
     {
         if($request->user()->cannot('create-customer-booking'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-customer-booking'));
         }
     }
 
@@ -62,7 +62,7 @@ class ViewSpacesController extends Controller
     {
         if($request->user()->cannot('view-customer-booking'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-customer-booking'));
         }
 
         $spaces=pavilions::leftJoin('space_categories','pavilions.pavilionCategory','=','space_categories.category_id')
@@ -87,7 +87,7 @@ class ViewSpacesController extends Controller
     {
         if($request->user()->cannot('update-customer-booking'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-customer-booking'));
         }
 
         $companies=companies::get(['companyID','companyName']);
@@ -138,7 +138,7 @@ class ViewSpacesController extends Controller
     {
         if($request->user()->cannot('update-customer-booking'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-customer-booking'));
         }
     }
 
@@ -152,7 +152,7 @@ class ViewSpacesController extends Controller
     {
         if($request->user()->cannot('delete-customer-booking'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-customer-booking'));
         }
     }
 }

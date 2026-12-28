@@ -26,7 +26,7 @@ class ApplicationInvoiceController extends Controller
     {
         try {
             if ($request->user()->cannot('view-advice-note')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-advice-note'));
             }
             if (Auth::user()->account_type==1) {
                 $invoices = ApplicationInvoice::orderBy('invoiceDate', 'ASC')
@@ -63,7 +63,7 @@ class ApplicationInvoiceController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('view-advice-note')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-advice-note'));
         }
     }
 
@@ -76,7 +76,7 @@ class ApplicationInvoiceController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('view-advice-note')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-advice-note'));
         }
     }
 
@@ -90,7 +90,7 @@ class ApplicationInvoiceController extends Controller
     {
         try {
             if ($request->user()->cannot('view-advice-note')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-advice-note'));
             }
             $invoices = ApplicationInvoice::leftJoin('e_permit_applications', 'application_invoices.referenceApplication', '=', 'e_permit_applications.applicationId')
                 ->leftJoin('trade_promotion_events', 'e_permit_applications.applicationId', '=', 'trade_promotion_events.eventApplicationId')
@@ -130,7 +130,7 @@ class ApplicationInvoiceController extends Controller
     {
         try {
             if ($request->user()->cannot('view-advice-note')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-advice-note'));
             }
 
             $payments = ApplicationInvoice::leftJoin('payment_details', 'application_invoices.invoiceNo', '=', 'payment_details.referenceId')
@@ -165,7 +165,7 @@ class ApplicationInvoiceController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('view-advice-note')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-advice-note'));
         }
     }
 
@@ -179,7 +179,7 @@ class ApplicationInvoiceController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-invoices')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-invoices'));
             }
             $validator=Validator::make($request->all(),[
                 'cancelReasons'=>'required|max:200|min:5'

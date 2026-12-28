@@ -22,7 +22,7 @@ class ProductReportController extends Controller
     {
         if($request->user()->cannot('view-product-reports'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-product-reports'));
         }
 
         $events=events::orderBy('event_created_at','ASC')->get();
@@ -60,7 +60,7 @@ class ProductReportController extends Controller
     {
         if($request->user()->cannot('delete-product-reports'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('delete-product-reports'));
         }
         //
         try {

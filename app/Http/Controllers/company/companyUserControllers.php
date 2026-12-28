@@ -49,7 +49,7 @@ class companyUserControllers extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('view-company-users')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-company-users'));
         }
 
         $users = User::leftJoin('companies', 'users.myCompany', '=', 'companies.companyID')
@@ -89,7 +89,7 @@ class companyUserControllers extends Controller
     {
         try {
             if ($request->user()->cannot('update-company-users')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('update-company-users'));
             }
             $userId = User::where('user_uuid', $id)->first()->id;
 
@@ -125,7 +125,7 @@ class companyUserControllers extends Controller
     {
         try {
             if ($request->user()->cannot('sunspend-user-account')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('sunspend-user-account'));
             }
             $user = User::where('user_uuid', $id)->first();
             if ($user->account_status == 0) {

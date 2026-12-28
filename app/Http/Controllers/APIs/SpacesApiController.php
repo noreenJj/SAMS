@@ -19,7 +19,7 @@ class SpacesApiController extends Controller
     {
         if($request->user()->cannot('view-company'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-company'));
         }
         try {
 
@@ -37,6 +37,7 @@ class SpacesApiController extends Controller
             }
             $spaces=pavilions::leftJoin('space_categories','pavilions.pavilionCategory','=','space_categories.category_id')
             ->leftJoin('events','pavilions.event','=','events.event_id')
+            ->where('events.visibility', 1)
             ->get(['pavilionID','pavilionName','pavilion_size','category_name','bookingStatus','cost_one_msq','space_Status','event_name']);
             return response()->json([
                 'status'=>true,

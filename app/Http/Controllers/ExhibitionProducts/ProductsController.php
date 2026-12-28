@@ -23,7 +23,7 @@ class ProductsController extends Controller
     {
         if($request->user()->cannot('view-products'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-products'));
         }
         //
         $products=Product::get();
@@ -43,7 +43,7 @@ class ProductsController extends Controller
         //
         if($request->user()->cannot('create-products'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-products'));
         }
 
         try {
@@ -72,7 +72,7 @@ class ProductsController extends Controller
     {
         if($request->user()->cannot('update-products'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-products'));
         }
         //
 
@@ -101,7 +101,7 @@ class ProductsController extends Controller
     {
         if($request->user()->cannot('delete-products'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-products'));
         }
         //
 

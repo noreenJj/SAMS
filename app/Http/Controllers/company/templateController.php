@@ -22,7 +22,7 @@ class templateController extends Controller
     {
         if($request->user()->cannot('download-company-upload-template'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('download-company-upload-template'));
         }
 
         //

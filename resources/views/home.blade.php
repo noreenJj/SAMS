@@ -4,983 +4,632 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>TanTrade — Advertise Your Business | SAMS Trade Fair</title>
-
-    <link rel="icon" href="{{ asset('images/nembo.png') }}">
+    <meta name="description" content="Space Allocation Management System of the Tanzania Trade Development Authority. Book exhibition space, apply for trade permits, and access SabaSaba services.">
+    <title>Space Allocation Management System | TanTrade</title>
+    <link rel="icon" href="{{ asset('images/tanzania-coat-of-arms.jpg') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
+    <link rel="stylesheet" href="{{ asset('frontEndAssets/css/font-awesome.min.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <style>
         :root {
-            --navy: rgb(0, 143, 245);
-            --navy-dark: rgb(16, 140, 230);
-            --navy-light: #2196F3;
-            --gold: #FF9800;
-            --gold-light: #ffffff;
-            --gold-dark: rgb(16, 140, 230);
-            --gray-50: #f5f5f5;
-            --gray-100: #eeeeee;
-            --gray-200: #dddddd;
-            --gray-500: #777777;
-            --gray-700: #555555;
-            --gray-900: #333333;
+            --sams-blue: rgb(0, 143, 245);
+            --sams-blue-dark: rgb(16, 140, 230);
+            --sams-text: #1f2933;
+            --sams-muted: #5f6b76;
+            --sams-line: #d9e2ec;
+            --sams-soft: #f4f8fb;
         }
 
         * { box-sizing: border-box; }
         body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            color: var(--gray-900);
+            margin: 0;
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            color: var(--sams-text);
             background: #fff;
-            overflow-x: hidden;
         }
 
-        /* ============ NAVBAR ============ */
-        .site-navbar {
+        .skip-link {
+            position: absolute;
+            left: -999px;
+            top: 8px;
             background: #fff;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-            padding: 14px 0;
-            position: sticky; top: 0; z-index: 1000;
+            color: var(--sams-blue);
+            padding: 8px 12px;
+            z-index: 5000;
         }
-        .site-navbar .brand-logo-img {
-            height: 48px;
-            width: auto;
-            max-width: 200px;
-            object-fit: contain;
-        }
-        .site-navbar .nav-link {
-            color: var(--gray-700);
-            font-weight: 500;
-            font-size: 14px;
-            margin: 0 4px;
-            padding: 8px 14px !important;
-            border-radius: 8px;
-            transition: all 0.2s;
-        }
-        .site-navbar .nav-link:hover {
-            color: var(--navy);
-            background: var(--gray-50);
-        }
-        .site-navbar .btn-login {
-            background: var(--navy);
-            color: #fff;
-            font-weight: 600;
-            font-size: 14px;
-            padding: 9px 22px;
-            border-radius: 8px;
-            border: none;
-            transition: all 0.2s;
-        }
-        .site-navbar .btn-login:hover {
-            background: var(--navy-light);
-            color: #fff;
-            transform: translateY(-1px);
-        }
+        .skip-link:focus { left: 8px; }
 
-        /* ============ HERO ============ */
         .hero {
-            background: rgb(0, 143, 245);
+            background: #0b1f33;
             color: #fff;
-            padding: 80px 0;
             position: relative;
-            overflow: hidden;
         }
-        .hero .container { position: relative; z-index: 1; }
-        .hero-eyebrow {
-            display: inline-block;
-            background: rgba(255,255,255,0.18);
-            border: 1px solid rgba(255,255,255,0.35);
-            color: #fff;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-bottom: 20px;
+        .hero-fallback {
+            background: var(--sams-blue);
+            padding: 56px 0 48px;
         }
         .hero h1 {
-            font-size: 52px;
-            font-weight: 900;
-            line-height: 1.1;
-            margin-bottom: 18px;
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 0 0 12px;
         }
-        .hero h1 .accent { color: var(--gold-light); }
         .hero p.lead {
             font-size: 18px;
-            opacity: 0.9;
-            margin-bottom: 32px;
-            max-width: 560px;
-        }
-        .hero .btn-primary-cta {
-            background: #fff;
-            color: rgb(0, 143, 245);
-            font-weight: 700;
-            padding: 15px 34px;
-            border-radius: 10px;
-            border: none;
-            font-size: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.18);
-            transition: all 0.2s;
-        }
-        .hero .btn-primary-cta:hover {
-            background: #e3f2fd;
-            color: rgb(16, 140, 230);
-            transform: translateY(-2px);
-            box-shadow: 0 14px 40px rgba(0,0,0,0.22);
-        }
-        .hero .btn-outline-cta {
-            background: transparent;
-            color: #fff;
-            font-weight: 600;
-            padding: 15px 34px;
-            border: 2px solid rgba(255,255,255,0.4);
-            border-radius: 10px;
-            transition: all 0.2s;
-        }
-        .hero .btn-outline-cta:hover {
-            background: rgba(255,255,255,0.1);
-            border-color: #fff;
-            color: #fff;
-        }
-
-        /* Hero preview card */
-        .hero-preview {
-            background: rgba(255,255,255,0.08);
-            border: 2px solid rgba(255,255,255,0.15);
-            border-radius: 20px;
-            padding: 24px;
-            backdrop-filter: blur(10px);
-        }
-        .hero-preview .preview-label {
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--gold-light);
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-        .hero-preview .preview-card {
-            background: #fff;
-            color: var(--gray-900);
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-        }
-        .hero-preview .preview-image {
-            height: 160px;
-            background: #f5f5f5;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--gray-500);
-            font-size: 40px;
-            overflow: hidden;
-        }
-        .hero-preview .preview-image img {
-            width: 100%; height: 100%; object-fit: cover;
-        }
-        .hero-preview .preview-body { padding: 16px; }
-        .hero-preview .preview-body h6 {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            color: var(--navy);
-        }
-        .hero-preview .preview-body p {
-            font-size: 12px;
-            color: var(--gray-500);
-            margin: 0;
-        }
-
-        /* ============ STATS BAR ============ */
-        .stats-bar {
-            background: #fff;
-            border-bottom: 1px solid var(--gray-200);
-            padding: 40px 0;
-        }
-        .stat-item { text-align: center; }
-        .stat-item .stat-value {
-            font-size: 36px;
-            font-weight: 900;
-            color: var(--navy);
-            line-height: 1;
-        }
-        .stat-item .stat-label {
-            font-size: 13px;
-            color: var(--gray-500);
-            margin-top: 6px;
-            font-weight: 500;
-        }
-        .stat-divider {
-            border-right: 1px solid var(--gray-200);
-        }
-
-        /* ============ SECTION HEADERS ============ */
-        .section-eyebrow {
-            font-size: 12px;
-            color: var(--gold-dark);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .section-title {
-            font-size: 36px;
-            font-weight: 800;
-            margin-bottom: 16px;
-            color: var(--gray-900);
-        }
-        .section-subtitle {
-            font-size: 16px;
-            color: var(--gray-500);
             max-width: 640px;
-            margin-bottom: 40px;
+            margin-bottom: 22px;
+            opacity: 0.95;
         }
-
-        /* ============ AD CARDS ============ */
-        .ad-card {
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .hero-meta span {
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .btn-hero {
+            display: inline-block;
             background: #fff;
-            border: 1px solid var(--gray-200);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: all 0.25s;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
+            color: var(--sams-blue);
+            font-weight: 700;
+            padding: 11px 18px;
+            text-decoration: none;
+            margin: 0 8px 8px 0;
+            border: 0;
+            cursor: pointer;
         }
-        .ad-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px rgba(0,143,245,0.12);
-            border-color: var(--navy-light);
-        }
-        .ad-card .ad-image {
-            height: 180px;
-            background: rgb(0, 143, 245);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .btn-hero:hover { background: #e8f4fe; color: var(--sams-blue-dark); }
+        .btn-hero-outline {
+            display: inline-block;
+            border: 1px solid #fff;
             color: #fff;
-            font-size: 42px;
-            font-weight: 900;
-            letter-spacing: 4px;
+            font-weight: 700;
+            padding: 10px 18px;
+            text-decoration: none;
+            margin: 0 8px 8px 0;
+            background: transparent;
+            cursor: pointer;
+        }
+        .btn-hero-outline:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+        .hero-slider {
             position: relative;
             overflow: hidden;
+            height: 460px;
+            background: #0b1f33;
         }
-        .ad-card .ad-image img {
-            width: 100%; height: 100%; object-fit: cover;
-        }
-        .ad-card .ad-image .featured-badge {
+        .hero-slide {
+            display: none;
             position: absolute;
-            top: 12px; right: 12px;
-            background: var(--gold);
-            color: #fff;
-            font-size: 10px;
+            inset: 0;
+        }
+        .hero-slide.is-active {
+            display: block;
+        }
+        .hero-slide img {
+            width: 100%;
+            height: 460px;
+            object-fit: contain;
+            display: block;
+            background: #0b1f33;
+        }
+        .hero-slide-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 72px 0 40px;
+            background: linear-gradient(180deg, rgba(11,31,51,0) 0%, rgba(11,31,51,0.88) 68%);
+        }
+        .hero-slide-caption h2 {
+            font-size: 28px;
             font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-            letter-spacing: 1px;
+            margin: 0 0 8px;
+        }
+        .hero-slide-caption p {
+            margin: 0 0 14px;
+            max-width: 680px;
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        .hero-slide-caption a.ad-link {
+            display: inline-block;
+            background: #fff;
+            color: var(--sams-blue);
+            font-weight: 700;
+            padding: 9px 16px;
+            text-decoration: none;
+        }
+        .hero-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 42px;
+            border: 0;
+            background: rgba(255,255,255,0.92);
+            color: var(--sams-text);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
             z-index: 2;
         }
-        .ad-card .ad-body {
-            padding: 20px;
-            flex-grow: 1;
+        .hero-nav.prev { left: 16px; }
+        .hero-nav.next { right: 16px; }
+        .hero-dots {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            z-index: 2;
+        }
+        .hero-dots button {
+            width: 10px;
+            height: 10px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.45);
+            padding: 0;
+            cursor: pointer;
+        }
+        .hero-dots button.is-active { background: #fff; }
+        .hero-actions {
+            background: var(--sams-blue);
+            padding: 16px 0;
+        }
+        .hero-actions .btn-hero-outline {
+            border-color: #fff;
+        }
+        .swal2-popup.sams-howto {
+            font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
+            width: 32em;
+        }
+        .swal2-popup.sams-howto .swal2-html-container {
+            text-align: left;
+            color: var(--sams-muted);
+        }
+        .swal2-popup.sams-howto ol {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .swal2-popup.sams-howto li { margin-bottom: 8px; }
+        .swal2-confirm.sams-howto-btn {
+            background: var(--sams-blue) !important;
+        }
+
+        .section {
+            padding: 52px 0;
+        }
+        .section.alt { background: var(--sams-soft); }
+        .section h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 0 8px;
+        }
+        .section .intro {
+            color: var(--sams-muted);
+            max-width: 680px;
+            margin-bottom: 28px;
+        }
+
+        .info-card {
             display: flex;
             flex-direction: column;
+            height: 100%;
+            background: #fff;
+            border: 1px solid var(--sams-line);
+            border-top: 3px solid var(--sams-blue);
+            padding: 22px 20px;
+            color: inherit;
         }
-        .ad-card .ad-category {
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--gold-dark);
+        .info-card:hover {
+            border-color: var(--sams-blue);
+        }
+        .info-card i {
+            color: var(--sams-blue);
+            font-size: 26px;
+            margin-bottom: 12px;
+        }
+        .info-card h3 {
+            font-size: 18px;
             font-weight: 700;
-            margin-bottom: 8px;
+            margin: 0 0 8px;
         }
-        .ad-card .ad-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--gray-900);
-            margin-bottom: 8px;
-            line-height: 1.35;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .ad-card .ad-desc {
-            font-size: 13px;
-            color: var(--gray-500);
+        .info-card p {
+            margin: 0 0 16px;
+            color: var(--sams-muted);
+            font-size: 15px;
             line-height: 1.55;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            margin-bottom: 16px;
-            flex-grow: 1;
+            flex: 1;
         }
-        .ad-card .ad-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-top: 1px solid var(--gray-100);
-            padding-top: 14px;
-        }
-        .ad-card .ad-link {
-            color: var(--navy);
-            font-weight: 700;
-            font-size: 13px;
-            text-decoration: none;
+        .info-card .read-more {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            transition: color 0.2s;
-        }
-        .ad-card .ad-link:hover { color: var(--navy-light); }
-        .ad-card .ad-region {
-            font-size: 11px;
-            color: var(--gray-500);
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        /* ============ WHY ADVERTISE ============ */
-        .why-section {
-            background: var(--gray-50);
-            padding: 80px 0;
-        }
-        .why-card {
-            background: #fff;
-            border-radius: 16px;
-            padding: 28px;
-            border: 1px solid var(--gray-200);
-            height: 100%;
-            transition: all 0.2s;
-        }
-        .why-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0,143,245,0.08);
-        }
-        .why-card .why-icon {
-            width: 48px; height: 48px;
-            background: rgb(0, 143, 245);
-            color: #fff;
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 22px;
-            margin-bottom: 16px;
-        }
-        .why-card h5 {
-            font-size: 16px;
+            color: var(--sams-blue);
             font-weight: 700;
-            margin-bottom: 10px;
-            color: var(--gray-900);
-        }
-        .why-card p {
-            font-size: 13px;
-            color: var(--gray-500);
-            line-height: 1.6;
-            margin: 0;
-        }
-
-        /* ============ PACKAGES ============ */
-        .package-card {
-            background: #fff;
-            border: 2px solid var(--gray-200);
-            border-radius: 20px;
-            padding: 32px 28px;
-            height: 100%;
-            position: relative;
-            transition: all 0.25s;
-        }
-        .package-card:hover {
-            border-color: var(--navy-light);
-            box-shadow: 0 20px 40px rgba(0,143,245,0.12);
-            transform: translateY(-4px);
-        }
-        .package-card.featured-pkg {
-            border-color: #2196F3;
-            background: #e3f2fd;
-            box-shadow: 0 10px 40px rgba(0,143,245,0.15);
-        }
-        .package-card .pkg-badge {
-            position: absolute;
-            top: -14px; left: 50%;
-            transform: translateX(-50%);
-            background: var(--gold);
-            color: #fff;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 6px 18px;
-            border-radius: 999px;
-            letter-spacing: 1.5px;
-            white-space: nowrap;
-        }
-        .package-card h4 {
             font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--gray-500);
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .package-card .pkg-price {
-            font-size: 42px;
-            font-weight: 900;
-            color: var(--navy);
-            line-height: 1;
-            margin-bottom: 6px;
-        }
-        .package-card .pkg-price small {
-            font-size: 14px;
-            color: var(--gray-500);
-            font-weight: 600;
-        }
-        .package-card .pkg-duration {
-            font-size: 13px;
-            color: var(--gray-500);
-            margin-bottom: 24px;
-            font-weight: 500;
-        }
-        .package-card ul {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 28px 0;
-        }
-        .package-card ul li {
-            font-size: 14px;
-            color: var(--gray-700);
-            padding: 8px 0;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-        .package-card ul li i {
-            color: #4CAF50;
-            font-size: 16px;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-        .package-card .pkg-cta {
-            display: block;
-            width: 100%;
-            background: var(--navy);
-            color: #fff;
-            padding: 13px;
-            border-radius: 10px;
             text-decoration: none;
-            text-align: center;
-            font-weight: 700;
-            font-size: 14px;
-            transition: all 0.2s;
         }
-        .package-card .pkg-cta:hover {
-            background: var(--navy-light);
-            color: #fff;
-        }
-        .package-card.featured-pkg .pkg-cta {
-            background: rgb(16, 140, 230);
-        }
-        .package-card.featured-pkg .pkg-cta:hover {
-            background: #2196F3;
+        .info-card .read-more:hover {
+            color: var(--sams-blue-dark);
+            text-decoration: underline;
         }
 
-        /* ============ FINAL CTA ============ */
-        .final-cta {
-            background: rgb(16, 140, 230);
+        .stats {
+            background: #111827;
             color: #fff;
-            padding: 80px 0;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
+            padding: 28px 0;
         }
-        .final-cta .container { position: relative; z-index: 1; }
-        .final-cta h2 {
-            font-size: 40px;
-            font-weight: 900;
-            margin-bottom: 16px;
-        }
-        .final-cta p {
-            font-size: 17px;
-            opacity: 0.85;
-            margin-bottom: 32px;
-        }
-        .final-cta .btn-primary-cta {
-            background: #fff;
-            color: rgb(0, 143, 245);
+        .stat-value {
+            font-size: 28px;
             font-weight: 700;
-            padding: 15px 40px;
-            border-radius: 10px;
-            border: none;
-            font-size: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.18);
-            transition: all 0.2s;
         }
-        .final-cta .btn-primary-cta:hover {
-            background: #e3f2fd;
-            color: rgb(16, 140, 230);
-            transform: translateY(-2px);
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.8;
         }
 
-        /* ============ FOOTER ============ */
+        .sponsor-logo {
+            max-height: 64px;
+            max-width: 140px;
+            object-fit: contain;
+        }
+
         .site-footer {
-            background: var(--navy-dark);
-            color: rgba(255,255,255,0.8);
-            padding: 40px 0 20px;
+            background: #111827;
+            color: rgba(255,255,255,0.82);
+            padding: 18px 0 12px;
         }
-        .site-footer h6 {
+        .site-footer h3 {
             color: #fff;
+            font-size: 13px;
             font-weight: 700;
-            margin-bottom: 16px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin: 0 0 8px;
+        }
+        .site-footer p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.45;
         }
         .site-footer a {
-            color: rgba(255,255,255,0.7);
+            color: rgba(255,255,255,0.82);
             text-decoration: none;
-            font-size: 14px;
-            line-height: 2;
-            display: block;
-            transition: color 0.2s;
         }
-        .site-footer a:hover { color: var(--gold-light); }
-        .site-footer .footer-bottom {
-            border-top: 1px solid rgba(255,255,255,0.1);
-            margin-top: 30px;
-            padding-top: 20px;
-            text-align: center;
+        .site-footer a:hover { color: #fff; }
+        .footer-contact a,
+        .footer-links a {
+            display: inline-block;
             font-size: 13px;
-            opacity: 0.7;
+            line-height: 1.5;
+        }
+        .footer-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px 16px;
+        }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.12);
+            margin-top: 12px;
+            padding-top: 10px;
+            font-size: 12px;
         }
 
-        /* ============ FILTERS ============ */
-        .filter-pills .btn-filter {
-            background: #fff;
-            color: var(--gray-700);
-            border: 1px solid var(--gray-200);
-            padding: 8px 18px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
-            margin: 4px;
-            transition: all 0.2s;
-        }
-        .filter-pills .btn-filter:hover {
-            background: var(--navy);
-            color: #fff;
-            border-color: var(--navy);
-        }
-        .filter-pills .btn-filter.active {
-            background: var(--navy);
-            color: #fff;
-            border-color: var(--navy);
-        }
-
-        /* ============ EMPTY STATE ============ */
-        .empty-ads {
-            text-align: center;
-            padding: 60px 20px;
-            background: var(--gray-50);
-            border-radius: 20px;
-            color: var(--gray-500);
-        }
-        .empty-ads i {
-            font-size: 64px;
-            color: var(--gray-200);
-            margin-bottom: 16px;
-        }
-
-        /* ============ RESPONSIVE ============ */
         @media (max-width: 768px) {
-            .hero h1 { font-size: 34px; }
-            .hero { padding: 50px 0; }
-            .section-title { font-size: 26px; }
-            .stat-item .stat-value { font-size: 26px; }
-            .stat-divider { border-right: none; border-bottom: 1px solid var(--gray-200); padding-bottom: 20px; margin-bottom: 20px; }
-            .final-cta h2 { font-size: 26px; }
-            .package-card .pkg-price { font-size: 32px; }
+            .hero-fallback { padding: 36px 0; }
+            .hero h1 { font-size: 30px; }
+            .hero-slider,
+            .hero-slide img { height: 320px; }
+            .hero-slide-caption { padding: 56px 48px 42px; }
+            .hero-slide-caption h2 { font-size: 22px; }
+            .hero-nav { width: 36px; height: 36px; top: 38%; }
+            .section { padding: 36px 0; }
+            .site-footer { padding: 14px 0 10px; }
+            .site-footer .row > [class*="col-"] { margin-bottom: 8px; }
         }
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    @include('FrontEnd.Public_Pages.Layouts.Header')
 
-{{-- ============ NAVBAR ============ --}}
-<nav class="site-navbar">
-    <div class="container">
-        <div class="d-flex align-items-center justify-content-between">
-            <a href="{{ url('/') }}" class="text-decoration-none d-flex align-items-center">
-                <img src="{{ asset('images/tantrade-logo.jpg') }}" alt="TANTRADE" class="brand-logo-img">
-            </a>
-            <div class="d-none d-lg-flex align-items-center">
-                <a href="#ads" class="nav-link">{{ __('home.nav.ads') }}</a>
-                <a href="#why" class="nav-link">{{ __('home.nav.why') }}</a>
-                <a href="#packages" class="nav-link">{{ __('home.nav.packages') }}</a>
-                <a href="#contact" class="nav-link">{{ __('home.nav.contact') }}</a>
-            </div>
-            <div>
-                <div class="d-flex align-items-center gap-2">
-                    @include('partials.language-switcher')
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="btn-login">Dashboard <i class="bi bi-arrow-right ms-1"></i></a>
-                @else
-                    <a href="{{ route('login') }}" class="btn-login">{{ __('common.sign_in') }}</a>
-                @endauth
-            </div>
-        </div>
-    </div>
-</nav>
-
-{{-- ============ HERO ============ --}}
-<section class="hero">
-    <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-7">
-                <div class="hero-eyebrow">
-                    <i class="bi bi-megaphone-fill me-1"></i> {{ __('home.hero.badge') }}
-                </div>
-                <h1>{{ __('home.hero.title_line1') }} <br><span class="accent">{{ __('home.hero.title_line2') }}</span></h1>
-                <p class="lead">
-                    {{ __('home.hero.subtitle') }}
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="#packages" class="btn btn-primary-cta">
-                        <i class="bi bi-rocket-takeoff-fill me-2"></i>{{ __('home.hero.cta_primary') }}
-                    </a>
-                    <a href="#ads" class="btn btn-outline-cta">
-                        <i class="bi bi-grid-fill me-2"></i>Browse Ads
-                    </a>
-                </div>
-            </div>
-            <div class="col-lg-5">
-                <div class="hero-preview">
-                    <div class="preview-label"><i class="bi bi-star-fill me-1"></i> {{ __('home.hero.featured_label') }}</div>
-                    @if($featuredAds->isNotEmpty())
-                        @php $fp = $featuredAds->first(); @endphp
-                        <div class="preview-card">
-                            <div class="preview-image">
-                                @if($fp->image_url)
-                                    <img src="{{ $fp->image_url }}" alt="{{ $fp->advertisement_title }}">
-                                @else
-                                    <i class="bi bi-image"></i>
-                                @endif
-                            </div>
-                            <div class="preview-body">
-                                <h6>{{ Str::limit($fp->advertisement_title, 60) }}</h6>
-                                <p>{{ Str::limit($fp->imageDescription ?? __('home.hero.default_description'), 80) }}</p>
-                            </div>
-                        </div>
-                    @else
-                        <div class="preview-card">
-                            <div class="preview-image"><i class="bi bi-image"></i></div>
-                            <div class="preview-body">
-                                <h6>{{ __('home.hero.empty_title') }}</h6>
-                                <p>{{ __('home.hero.empty_subtitle') }}</p>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- ============ STATS ============ --}}
-<section class="stats-bar">
-    <div class="container">
-        <div class="row">
-            <div class="col-6 col-md stat-divider"><div class="stat-item"><div class="stat-value">238</div><div class="stat-label">{{ __('home.stats.products') }}</div></div></div>
-            <div class="col-6 col-md stat-divider"><div class="stat-item"><div class="stat-value">220</div><div class="stat-label">{{ __('home.stats.markets') }}</div></div></div>
-            <div class="col-6 col-md stat-divider"><div class="stat-item"><div class="stat-value">32</div><div class="stat-label">{{ __('home.stats.sectors') }}</div></div></div>
-            <div class="col-6 col-md stat-divider"><div class="stat-item"><div class="stat-value">165</div><div class="stat-label">{{ __('home.stats.councils') }}</div></div></div>
-            <div class="col-6 col-md"><div class="stat-item"><div class="stat-value">32</div><div class="stat-label">{{ __('home.stats.regions') }}</div></div></div>
-        </div>
-    </div>
-</section>
-
-{{-- ============ ADS GRID ============ --}}
-<section id="ads" style="padding: 80px 0;">
-    <div class="container">
-        <div class="text-center">
-            <div class="section-eyebrow">{{ __('home.ads_section.eyebrow') }}</div>
-            <h2 class="section-title">{{ __('home.ads_section.title') }}</h2>
-            <p class="section-subtitle mx-auto">
-                {{ __('home.ads_section.subtitle') }}
-            </p>
-        </div>
-
-        @if($categories->isNotEmpty())
-            <div class="filter-pills text-center mb-4">
-                <button class="btn btn-filter active" data-filter="all">{{ __('home.ads_section.filter_all') }}</button>
-                @foreach($categories as $cat)
-                    <button class="btn btn-filter" data-filter="{{ $cat }}">{{ $cat }}</button>
-                @endforeach
-            </div>
-        @endif
-
-        @if($liveAds->count() > 0)
-            <div class="row g-4" id="adsGrid">
-                @foreach($liveAds as $ad)
-                    <div class="col-md-6 col-lg-4 ad-grid-item" data-category="{{ $ad->category ?? 'all' }}">
-                        <div class="ad-card">
-                            <div class="ad-image">
-                                @if($ad->image_url)
-                                    <img src="{{ $ad->image_url }}" alt="{{ $ad->advertisement_title }}">
-                                @else
-                                    {{ strtoupper(substr(preg_replace('/\s+/', '', $ad->advertisement_title ?? 'AD'), 0, 2)) }}
-                                @endif
-                                @if(in_array($ad->package_type, ['featured','premium']))
-                                    <span class="featured-badge">★ {{ __("home.ads_section.featured_badge") }}</span>
-                                @endif
-                            </div>
-                            <div class="ad-impression-tracker" data-ad-id="{{ $ad->advertisement_id }}"></div>
-                            <div class="ad-body">
-                                @if($ad->category)
-                                    <div class="ad-category">{{ $ad->category }}</div>
-                                @endif
-                                <div class="ad-title">{{ $ad->advertisement_title }}</div>
-                                <div class="ad-desc">{{ $ad->imageDescription ?? __('home.ads_section.default_desc') }}</div>
-                                <div class="ad-footer">
-                                    <a href="{{ route('ads.go', $ad->advertisement_id) }}" target="_blank" rel="noopener" class="ad-link">
-                                        {{ __('home.ads_section.learn_more') }} <i class="bi bi-arrow-right"></i>
-                                    </a>
-                                    @if($ad->region)
-                                        <span class="ad-region"><i class="bi bi-geo-alt"></i> {{ $ad->region }}</span>
+    <main id="main">
+        <section class="hero">
+            @if(isset($slidings) && $slidings->count())
+                <div class="hero-slider" id="heroSlider" aria-roledescription="carousel" aria-label="Advertisements">
+                    @foreach ($slidings as $index => $ad)
+                        @php
+                            $adImage = $ad->image_url;
+                            if ($ad->slidingImage && !preg_match('/^https?:\/\//i', $ad->slidingImage) && !file_exists(public_path($ad->slidingImage))) {
+                                $adImage = asset('uploadedFiles/' . ltrim($ad->slidingImage, '/'));
+                            }
+                        @endphp
+                        <article class="hero-slide {{ $index === 0 ? 'is-active' : '' }}" data-slide="{{ $index }}" aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
+                            <img src="{{ $adImage ?: asset('images/ditflogo.jpg') }}" alt="{{ $ad->advertisement_title }}"
+                                onerror="this.onerror=null;this.src='{{ asset('images/ditflogo.jpg') }}';">
+                            <div class="hero-slide-caption">
+                                <div class="container">
+                                    <h2>{{ $ad->advertisement_title }}</h2>
+                                    @if (!empty($ad->imageDescription))
+                                        <p>{{ $ad->imageDescription }}</p>
+                                    @endif
+                                    @if (!empty($ad->advertisement_link))
+                                        <a class="ad-link" href="{{ $ad->advertisement_link }}" target="_blank" rel="noopener">View advertisement</a>
                                     @endif
                                 </div>
                             </div>
+                        </article>
+                    @endforeach
+                    @if ($slidings->count() > 1)
+                        <button type="button" class="hero-nav prev" aria-label="Previous advertisement">‹</button>
+                        <button type="button" class="hero-nav next" aria-label="Next advertisement">›</button>
+                        <div class="hero-dots" role="tablist" aria-label="Advertisement slides">
+                            @foreach ($slidings as $index => $ad)
+                                <button type="button" class="{{ $index === 0 ? 'is-active' : '' }}" data-slide-to="{{ $index }}" aria-label="Show advertisement {{ $index + 1 }}"></button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @else
+                <div class="hero-fallback">
+                    <div class="container">
+                        <h1>Space Allocation Management System</h1>
+                        <p class="lead">
+                            Apply for exhibition space, manage trade fair participation, and access Tanzania Trade Development Authority services for SabaSaba and other trade promotion events.
+                        </p>
+                        <div class="hero-meta">
+                            @if (!empty($activeEvent?->event_name))
+                                <span>{{ $activeEvent->event_name }}</span>
+                            @endif
+                            @if (!empty($activeEvent?->event_start_date) && !empty($activeEvent?->event_end_date))
+                                <span>{{ date('d M Y', strtotime($activeEvent->event_start_date)) }} – {{ date('d M Y', strtotime($activeEvent->event_end_date)) }}</span>
+                            @endif
+                            @if (!empty($activeEvent?->event_location))
+                                <span>{{ $activeEvent->event_location }}</span>
+                            @endif
                         </div>
                     </div>
-                @endforeach
+                </div>
+            @endif
+            <div class="hero-actions">
+                <div class="container">
+                    <a class="btn-hero" href="{{ route('exhibition_space_booking.index') }}">Book exhibition space</a>
+                    <a class="btn-hero-outline" href="{{ route('login') }}">Login to SAMS</a>
+                    <button type="button" class="btn-hero-outline" id="howToBookBtn">How to book</button>
+                </div>
             </div>
+        </section>
 
-            <div class="mt-5 d-flex justify-content-center">
-                {{ $liveAds->links() }}
+        <section class="stats">
+            <div class="container">
+                <div class="row text-center g-3">
+                    <div class="col-md-4">
+                        <div class="stat-value">500,000 +</div>
+                        <div class="stat-label">Total Visitors</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-value">4,000 +</div>
+                        <div class="stat-label">Total Exhibitors</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-value">20+</div>
+                        <div class="stat-label">Total Countries</div>
+                    </div>
+                </div>
             </div>
-        @else
-            <div class="empty-ads">
-                <i class="bi bi-megaphone d-block"></i>
-                <h4 class="mt-3">{{ __('home.ads_section.empty_title') }}</h4>
-                <p>{{ __('home.ads_section.empty_text') }}</p>
-                <a href="#packages" class="btn btn-primary-cta mt-3">
-                    <i class="bi bi-rocket-takeoff-fill me-2"></i>Post Your Ad
-                </a>
+        </section>
+
+        <section class="section alt">
+            <div class="container">
+                <h2>About SabaSaba</h2>
+                <p class="intro">Find official event information before you visit or exhibit.</p>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <article class="info-card">
+                            <i class="bi bi-info-circle"></i>
+                            <h3>Understanding SabaSaba</h3>
+                            <p>The Dar es Salaam International Trade Fair, known as SabaSaba, is TanTrade’s annual exhibition at Mwalimu J.K. Nyerere Trade Fair Grounds. It brings together exhibitors, buyers, and visitors to promote trade in Tanzania and the region.</p>
+                            <a class="read-more" href="{{ route('About_ditf') }}">Read more <i class="bi bi-arrow-right"></i></a>
+                        </article>
+                    </div>
+                    <div class="col-md-4">
+                        <article class="info-card">
+                            <i class="bi bi-journal-text"></i>
+                            <h3>Event programs</h3>
+                            <p>The exhibition programme sets out the official schedule, ceremonies, and activities for the current SabaSaba. Exhibitors and visitors can use it to plan meetings, visits, and participation during the fair.</p>
+                            <a class="read-more" href="{{ route('preview_programs.index') }}">Read more <i class="bi bi-arrow-right"></i></a>
+                        </article>
+                    </div>
+                    <div class="col-md-4">
+                        <article class="info-card">
+                            <i class="bi bi-geo-alt"></i>
+                            <h3>Ground map</h3>
+                            <p>Mwalimu Nyerere International Fair Grounds hosts SabaSaba along Kilwa Road in Dar es Salaam. The ground map helps visitors locate pavilions, halls, and facilities across the exhibition site.</p>
+                            <a class="read-more" href="{{ route('ditf_map') }}">Read more <i class="bi bi-arrow-right"></i></a>
+                        </article>
+                    </div>
+                </div>
             </div>
+        </section>
+
+        @if(isset($sponsors) && $sponsors->count())
+            <section class="section">
+                <div class="container">
+                    <h2>Our sponsors</h2>
+                    <p class="intro">Organisations supporting the exhibition.</p>
+                    <div class="d-flex flex-wrap align-items-center gap-4">
+                        @foreach ($sponsors as $sponsor)
+                            <a href="{{ $sponsor->sponsor_website ?: '#' }}" target="_blank" rel="noopener" title="{{ $sponsor->sponsor_name }}">
+                                <img class="sponsor-logo" src="{{ asset('VirtualImages/'.$sponsor->sponsor_logo) }}" alt="{{ $sponsor->sponsor_name }}">
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
         @endif
-    </div>
-</section>
+    </main>
 
-{{-- ============ WHY ADVERTISE ============ --}}
-<section id="why" class="why-section">
-    <div class="container">
-        <div class="text-center">
-            <div class="section-eyebrow">{{ __('home.why_section.eyebrow') }}</div>
-            <h2 class="section-title">{{ __('home.why_section.title') }}</h2>
-            <p class="section-subtitle mx-auto">
-                {{ __('home.why_section.subtitle') }}
-            </p>
-        </div>
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-3">
-                <div class="why-card">
-                    <div class="why-icon"><i class="bi bi-patch-check-fill"></i></div>
-                    <h5>{{ __('home.why_section.made_in_tz_title') }}</h5>
-                    <p>{{ __('home.why_section.made_in_tz_desc') }}</p>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-3 align-items-start">
+                <div class="col-6 col-md-4">
+                    <h3>TanTrade SAMS</h3>
+                    <p>Tanzania Trade Development Authority<br>P.O. Box 5402, Dar es Salaam</p>
+                </div>
+                <div class="col-6 col-md-3 footer-contact">
+                    <h3>Contact</h3>
+                    <a href="mailto:dtp@tantrade.go.tz">dtp@tantrade.go.tz</a><br>
+                    <a href="tel:+255733002014">+255 733 002 014</a><br>
+                    <a href="https://www.tantrade.go.tz/" target="_blank" rel="noopener">tantrade.go.tz</a>
+                </div>
+                <div class="col-12 col-md-5">
+                    <h3>Quick links</h3>
+                    <div class="footer-links">
+                        <a href="{{ route('exhibition_space_booking.index') }}">Book exhibition space</a>
+                        <a href="{{ url('/ePermit') }}">Apply event permit</a>
+                        <a href="{{ route('discover_exhibitor.index') }}">Discover exhibitors</a>
+                        <a href="{{ route('About_ditf') }}">Understanding SabaSaba</a>
+                        <a href="{{ route('login') }}">SAMS login</a>
+                        <a href="{{ route('registration') }}">Create an account</a>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="why-card">
-                    <div class="why-icon"><i class="bi bi-people-fill"></i></div>
-                    <h5>{{ __('home.why_section.b2b_title') }}</h5>
-                    <p>{{ __('home.why_section.b2b_desc') }}</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="why-card">
-                    <div class="why-icon"><i class="bi bi-graph-up-arrow"></i></div>
-                    <h5>{{ __('home.why_section.data_title') }}</h5>
-                    <p>{{ __('home.why_section.data_desc') }}</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="why-card">
-                    <div class="why-icon"><i class="bi bi-globe2"></i></div>
-                    <h5>{{ __('home.why_section.reach_title') }}</h5>
-                    <p>{{ __('home.why_section.reach_desc') }}</p>
-                </div>
+            <div class="footer-bottom">
+                &copy; {{ date('Y') }} Tanzania Trade Development Authority. All rights reserved.
             </div>
         </div>
-    </div>
-</section>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        var heroSliderApi = null;
 
-{{-- ============ PACKAGES ============ --}}
-<section id="packages" style="padding: 80px 0;">
-    <div class="container">
-        <div class="text-center">
-            <div class="section-eyebrow">{{ __('home.packages_section.eyebrow') }}</div>
-            <h2 class="section-title">{{ __('home.packages_section.title') }}</h2>
-            <p class="section-subtitle mx-auto">
-                {{ __('home.packages_section.subtitle') }}
-            </p>
-        </div>
-        <div class="row g-4 align-items-stretch">
-            {{-- Basic --}}
-            <div class="col-md-6 col-lg-4">
-                <div class="package-card">
-                    <h4>{{ __('home.packages.basic.label') }}</h4>
-                    <div class="pkg-price">TSh 50K <small>{{ __('home.packages.basic.duration') }}</small></div>
-                    <div class="pkg-duration">{{ __('home.packages.basic.tagline') }}</div>
-                    <ul>
-                        <li><i class="bi bi-check-circle-fill"></i> 1 ad on the grid</li>
-                        <li><i class="bi bi-check-circle-fill"></i> 1 image</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Short description</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Admin verification</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Views/clicks report</li>
-                    </ul>
-                    <a href="{{ route('login') }}" class="pkg-cta">{{ __('home.packages_section.choose') }} {{ __('home.packages.basic.label') }}</a>
-                </div>
-            </div>
-            {{-- Premium --}}
-            <div class="col-md-6 col-lg-4">
-                <div class="package-card featured-pkg">
-                    <span class="pkg-badge">★ {{ __('home.packages_section.popular') }}</span>
-                    <h4>{{ __('home.packages.premium.label') }}</h4>
-                    <div class="pkg-price">TSh 150K <small>{{ __('home.packages.premium.duration') }}</small></div>
-                    <div class="pkg-duration">{{ __('home.packages.premium.tagline') }}</div>
-                    <ul>
-                        <li><i class="bi bi-check-circle-fill"></i> 1 highlighted ad</li>
-                        <li><i class="bi bi-check-circle-fill"></i> 3 images</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Full description + link</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Priority on the grid</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Detailed performance report</li>
-                    </ul>
-                    <a href="{{ route('login') }}" class="pkg-cta">{{ __('home.packages_section.choose') }} {{ __('home.packages.premium.label') }}</a>
-                </div>
-            </div>
-            {{-- Featured --}}
-            <div class="col-md-6 col-lg-4">
-                <div class="package-card">
-                    <h4>{{ __('home.packages.featured.label') }}</h4>
-                    <div class="pkg-price">TSh 500K <small>{{ __('home.packages.featured.duration') }}</small></div>
-                    <div class="pkg-duration">{{ __('home.packages.featured.tagline') }}</div>
-                    <ul>
-                        <li><i class="bi bi-check-circle-fill"></i> Ad in the homepage carousel</li>
-                        <li><i class="bi bi-check-circle-fill"></i> 6 gallery images</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Description + video/link</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Featured badge</li>
-                        <li><i class="bi bi-check-circle-fill"></i> Full report + analytics</li>
-                    </ul>
-                    <a href="{{ route('login') }}" class="pkg-cta">{{ __('home.packages_section.choose') }} {{ __('home.packages.featured.label') }}</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- ============ FINAL CTA ============ --}}
-<section class="final-cta" id="contact">
-    <div class="container">
-        <h2>{{ __('home.cta_section.title') }}</h2>
-        <p>{{ __('home.cta_section.subtitle') }}</p>
-        <div class="d-flex flex-wrap justify-content-center gap-3">
-            <a href="{{ route('login') }}" class="btn btn-primary-cta">
-                <i class="bi bi-rocket-takeoff-fill me-2"></i>{{ __('home.hero.cta_primary') }}
-            </a>
-            <a href="mailto:info@tantrade.go.tz" class="btn btn-outline-cta">
-                <i class="bi bi-envelope me-2"></i>info@tantrade.go.tz
-            </a>
-        </div>
-    </div>
-</section>
-
-{{-- ============ FOOTER ============ --}}
-<footer class="site-footer">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-md-4">
-                <img src="{{ asset('images/tantrade-logo.jpg') }}" alt="TANTRADE" style="height: 44px; background: #fff; padding: 6px 10px; border-radius: 8px; margin-bottom: 12px;">
-                <p style="font-size: 13px; line-height: 1.7; opacity: 0.7;">
-                    {{ __('home.footer.about') }}
-                </p>
-            </div>
-            <div class="col-md-2">
-                <h6>{{ __('home.nav.ads') }}</h6>
-                <a href="#ads">{{ __('home.footer.view_all') }}</a>
-                <a href="#packages">{{ __('home.nav.packages') }}</a>
-                <a href="#why">{{ __('home.nav.why') }}</a>
-            </div>
-            <div class="col-md-2">
-                <h6>TanTrade</h6>
-                <a href="#">{{ __('home.footer.about_us') }}</a>
-                <a href="#">{{ __('home.footer.services') }}</a>
-                <a href="#">{{ __('home.footer.news') }}</a>
-            </div>
-            <div class="col-md-4">
-                <h6>{{ __('home.nav.contact') }}</h6>
-                <a href="mailto:info@tantrade.go.tz"><i class="bi bi-envelope me-2"></i>info@tantrade.go.tz</a>
-                <a href="tel:+255000000000"><i class="bi bi-telephone me-2"></i>+255 000 000 000</a>
-                <a href="#"><i class="bi bi-geo-alt me-2"></i>{{ __('home.footer.address') }}</a>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            © {{ date('Y') }} Tanzania Trade Development Authority · {{ __('home.footer.copyright') }}
-        </div>
-    </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // Filter buttons
-    document.querySelectorAll('.btn-filter').forEach(btn => {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            const filter = this.dataset.filter;
-            document.querySelectorAll('.ad-grid-item').forEach(item => {
-                const cat = item.dataset.category || 'all';
-                item.style.display = (filter === 'all' || cat === filter) ? '' : 'none';
+        function showHowToBook() {
+            if (heroSliderApi) {
+                heroSliderApi.stopAutoplay();
+            }
+            Swal.fire({
+                title: 'How to book exhibition space',
+                html: '<ol><li>Create or login to your SAMS account.</li><li>Register your company or institution with TanTrade.</li><li>Choose an available pavilion, booth, or open space.</li><li>Submit the booking and follow the invoice for payment.</li></ol>',
+                confirmButtonText: 'Close',
+                showCloseButton: true,
+                allowOutsideClick: true,
+                position: 'center',
+                showClass: { popup: '', backdrop: '', icon: '' },
+                hideClass: { popup: '', backdrop: '', icon: '' },
+                customClass: {
+                    popup: 'sams-howto',
+                    confirmButton: 'sams-howto-btn'
+                },
+                didClose: function () {
+                    document.querySelectorAll('.swal2-container').forEach(function (el) {
+                        el.remove();
+                    });
+                    document.body.classList.remove('swal2-shown', 'swal2-height-auto');
+                    document.documentElement.classList.remove('swal2-shown', 'swal2-height-auto');
+                    if (heroSliderApi) {
+                        heroSliderApi.startAutoplay();
+                    }
+                }
             });
-        });
-    });
-</script>
-<script>
-    // === Ad Impression Tracking ===
-    (function() {
-        if (!('IntersectionObserver' in window)) return;
+        }
 
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-        if (!csrfToken) return;
+        document.addEventListener('DOMContentLoaded', function () {
+            var howToBtn = document.getElementById('howToBookBtn');
+            if (howToBtn) {
+                howToBtn.addEventListener('click', showHowToBook);
+            }
 
-        const fired = new Set();
+            var slider = document.getElementById('heroSlider');
+            if (slider) {
+                var slides = Array.prototype.slice.call(slider.querySelectorAll('.hero-slide'));
+                var dots = Array.prototype.slice.call(slider.querySelectorAll('.hero-dots button'));
+                var index = 0;
+                var timer = null;
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                const adId = entry.target.dataset.adId;
-                if (!adId || fired.has(adId)) return;
-
-                // Session dedup
-                const sessionKey = 'ad_impression_' + adId;
-                if (sessionStorage.getItem(sessionKey)) {
-                    fired.add(adId);
-                    return;
+                function showSlide(nextIndex) {
+                    index = (nextIndex + slides.length) % slides.length;
+                    slides.forEach(function (slide, i) {
+                        slide.classList.toggle('is-active', i === index);
+                        slide.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+                    });
+                    dots.forEach(function (dot, i) {
+                        dot.classList.toggle('is-active', i === index);
+                    });
                 }
 
-                fired.add(adId);
-                sessionStorage.setItem(sessionKey, '1');
+                function startAutoplay() {
+                    stopAutoplay();
+                    if (slides.length < 2 || document.querySelector('.swal2-container')) {
+                        return;
+                    }
+                    timer = setInterval(function () {
+                        showSlide(index + 1);
+                    }, 5000);
+                }
 
-                fetch('/ads/' + encodeURIComponent(adId) + '/impression', {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': csrfToken,
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: '{}',
-                    keepalive: true
-                }).catch(() => {});
-            });
-        }, { threshold: 0.5 });
+                function stopAutoplay() {
+                    if (timer) {
+                        clearInterval(timer);
+                        timer = null;
+                    }
+                }
 
-        document.querySelectorAll('.ad-impression-tracker').forEach(el => observer.observe(el));
-    })();
-</script>
+                heroSliderApi = { startAutoplay: startAutoplay, stopAutoplay: stopAutoplay };
+
+                var prev = slider.querySelector('.hero-nav.prev');
+                var next = slider.querySelector('.hero-nav.next');
+                if (prev) {
+                    prev.addEventListener('click', function () {
+                        showSlide(index - 1);
+                        startAutoplay();
+                    });
+                }
+                if (next) {
+                    next.addEventListener('click', function () {
+                        showSlide(index + 1);
+                        startAutoplay();
+                    });
+                }
+                dots.forEach(function (dot) {
+                    dot.addEventListener('click', function () {
+                        showSlide(parseInt(dot.getAttribute('data-slide-to'), 10));
+                        startAutoplay();
+                    });
+                });
+
+                slider.addEventListener('mouseenter', stopAutoplay);
+                slider.addEventListener('mouseleave', startAutoplay);
+                document.addEventListener('keydown', function (event) {
+                    if (document.querySelector('.swal2-container')) {
+                        return;
+                    }
+                    if (event.key === 'ArrowLeft') {
+                        showSlide(index - 1);
+                        startAutoplay();
+                    }
+                    if (event.key === 'ArrowRight') {
+                        showSlide(index + 1);
+                        startAutoplay();
+                    }
+                });
+                showSlide(0);
+                startAutoplay();
+            }
+
+            showHowToBook();
+        });
+    </script>
 </body>
 </html>

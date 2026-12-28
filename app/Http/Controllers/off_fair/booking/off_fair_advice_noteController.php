@@ -36,7 +36,7 @@ class off_fair_advice_noteController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-advice-note')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-advice-note'));
         }
         //
         if (Auth::user()->account_type == 1) {
@@ -91,7 +91,7 @@ class off_fair_advice_noteController extends Controller
     {
         try {
             if ($request->user()->cannot('view-advice-note')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-advice-note'));
             }
             # ------ CHECKING CUSTOMER REGISTRATION ---- #
             $customer = companies::where('companyID', $request->customer_name)->where('sp_customer_no', null)->first();
@@ -162,7 +162,7 @@ class off_fair_advice_noteController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('view-advice-note')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-advice-note'));
         }
         $adviceNotes = off_fair_advice_notes::leftJoin('off_fair_customers', 'off_fair_advice_notes.advice_note_owned_by', '=', 'off_fair_customers.customer_id')
             ->leftJoin('companies', 'off_fair_advice_notes.advice_note_owned_by', '=', 'companies.companyID')
@@ -201,7 +201,7 @@ class off_fair_advice_noteController extends Controller
     {
 
         if ($request->user()->cannot('view-advice-note')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-advice-note'));
         }
 
 
@@ -231,7 +231,7 @@ class off_fair_advice_noteController extends Controller
     {
         try {
             if ($request->user()->cannot('cancel-invoices')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('cancel-invoices'));
             }
             $adviceNote = off_fair_advice_notes::find($id);
 

@@ -22,7 +22,7 @@ class TextAdvertisementController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-advatisment')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-advatisment'));
         }
         $advertisements = TextAdvertisement::get();
         return view('Advertisements.TextAdvertisements', compact('advertisements'));
@@ -37,7 +37,7 @@ class TextAdvertisementController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('manage-advatisment')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-advatisment'));
         }
         $request->validate([
             'advertisement_title' => 'required',
@@ -77,7 +77,7 @@ class TextAdvertisementController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('manage-advatisments')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-advatisments'));
         }
 
         try {

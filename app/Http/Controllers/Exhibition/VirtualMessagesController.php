@@ -25,7 +25,7 @@ class VirtualMessagesController extends Controller
     {
         if($request->user()->cannot('view-virtual-messages'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-virtual-messages'));
         }
 
         $messages=VirtualMessages::orderBy('message_sent_on','DESC')->where('message_from',Auth::user()->user_uuid)->get();
@@ -45,7 +45,7 @@ class VirtualMessagesController extends Controller
     {
         if($request->user()->cannot('send-virtual-messages'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('send-virtual-messages'));
         }
 
         try {
@@ -103,7 +103,7 @@ class VirtualMessagesController extends Controller
     {
         if($request->user()->cannot('view-virtual-message'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-virtual-message'));
         }
        try {
         session(['message_to'=>$id]);
@@ -127,7 +127,7 @@ class VirtualMessagesController extends Controller
     {
         if($request->user()->cannot('delete-virtual-messages'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-virtual-messages'));
         }
        try
        {

@@ -35,7 +35,7 @@ class SpaceOccupancyController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('transfer-booking', Role::class)) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('transfer-booking'));
         }
         session(['moduleNo' => 1]);
 
@@ -59,7 +59,7 @@ class SpaceOccupancyController extends Controller
     public function export(Request $request)
     {
         if ($request->user()->cannot('transfer-booking', Role::class)) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('transfer-booking'));
         }
 
         $event = events::where('event_status', 1)->first(['event_id', 'event_name']);

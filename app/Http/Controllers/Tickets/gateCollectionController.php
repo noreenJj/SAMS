@@ -20,7 +20,7 @@ class gateCollectionController extends Controller
     {
         try {
             if ($request->user()->cannot('view-gate-collection')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-gate-collection'));
             }
             session(['moduleNo' => 3]);
             $totalCollections = PosTransaction::where('ticketDate', 'LIKE', '%' . date('Y-m-d') . '%')->sum('ticketAmount');
@@ -54,7 +54,7 @@ class gateCollectionController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('manage-collections')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('manage-collections'));
         }
 
         try {
@@ -102,7 +102,7 @@ class gateCollectionController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('manage-collections')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('manage-collections'));
         }
 
         try {
@@ -126,7 +126,7 @@ class gateCollectionController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('manage-collections')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('manage-collections'));
         }
         try {
             PosTransaction::find($id)->delete();

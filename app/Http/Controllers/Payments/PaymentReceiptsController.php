@@ -27,7 +27,7 @@ class PaymentReceiptsController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-payments')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-payments'));
             }
 
             if (Auth::user()->account_type == 1) {
@@ -77,7 +77,7 @@ class PaymentReceiptsController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-payments')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-payments'));
             }
             $search = $request->get('q');
             if (Auth::user()->account_type == 1) {
@@ -136,7 +136,7 @@ class PaymentReceiptsController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-payment-receipt')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-payment-receipt'));
         }
         try {
 
@@ -202,7 +202,7 @@ class PaymentReceiptsController extends Controller
 
         try {
             if ($request->user()->cannot('manage-payments')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-payments'));
             }
 
             $data=PaymentDetails::leftJoin('advice_notes','payment_details.referenceId','=','advice_notes.advice_note_id')
@@ -262,7 +262,7 @@ class PaymentReceiptsController extends Controller
 
         try {
             if ($request->user()->cannot('manage-payments')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-payments'));
             }
             $payments = PaymentDetails::orderBy('payment_made_on', 'DESC')
                 ->leftJoin('advice_notes', 'payment_details.referenceId', '=', 'advice_notes.advice_note_id')

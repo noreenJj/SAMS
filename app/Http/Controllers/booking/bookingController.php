@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
 use Spatie\Permission\Models\Role;
 use App\Traits\BookingTimeController;
 use App\Traits\System;
+use App\Support\BookingCategoryCatalog;
 use App\Support\SpaceCategoryBookingAccess;
 use Illuminate\Support\Facades\DB;
 
@@ -51,15 +52,15 @@ class bookingController extends Controller
             return back()->with('fail','Application is currently not opened, please stay tuned for updates');
         }
         if ($request->user()->cannot('book-space')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('book-space'));
         }
         # $this->Vistors($ip = $request->ip()); # save new vistor
-        $space_categories = space_categories::orderBy('category_name', 'ASC')
-            ->where('category_event', session('liveEvent'))->get()
-            ->filter(function ($category) use ($request) {
-                return SpaceCategoryBookingAccess::canViewCategory($request->user(), $category->categoryType);
-            })->values();
-        $event = events::find(session('liveEvent'));
+        $event = events::where('event_status', 1)->first();
+        if ($event) {
+            session(['liveEvent' => $event->event_id]);
+        }
+
+        $space_categories = BookingCategoryCatalog::forUser($request->user(), $event);
 
         return view('booking.space-category-booking', compact('space_categories', 'event'));
     }
@@ -72,15 +73,22 @@ class bookingController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('view-booking-space-categories')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-booking-space-categories'));
         }
         #
         $companies = companies::get(['companyID', 'companyName']);
 
-        $space_categories = space_categories::orderBy('category_name', 'ASC')->get();
+        $event = events::where('event_status', 1)->first();
+        $event_id = optional($event)->event_id;
+        if ($event_id) {
+            session(['liveEvent' => $event_id]);
+        }
 
-        $spaces = pavilions::leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')->get()->where('event', $request->event_id);
-        $event_id = $request->event_id;
+        $space_categories = $event_id
+            ? space_categories::orderBy('category_name', 'ASC')->where('category_event', $event_id)->get()
+            : collect();
+
+        $spaces = pavilions::leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')->get()->where('event', $event_id);
 
         return view('booking.space-category-booking', compact('companies', 'spaces', 'space_categories', 'event_id'));
     }
@@ -99,7 +107,7 @@ class bookingController extends Controller
         }
        
         if ($request->user()->cannot('book-space')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('book-space'));
         }
         #
        
@@ -277,7 +285,7 @@ class bookingController extends Controller
             return back()->with('fail','Application is currently not opened, please stay tuned for updates');
         }
         if ($request->user()->cannot('book-space')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('book-space'));
         }
         #
         session(['moduleNo' => 1]);
@@ -289,9 +297,9 @@ class bookingController extends Controller
         if (Auth::user()->account_type == 1) {
             $companies = companies::where('status', 1)->get(['companyID', 'companyName']);
         } elseif (Auth::user()->account_type == 2) {
-            $companies = companies::leftJoin('company_admins', 'companies.companyID', '=', 'company_admins.companyId')
-                ->where('status', 1)->where('adminId', Auth::user()->user_uuid)
-                ->get(['companies.companyID', 'companyName']);
+            $companies = companies::where('status', 1)
+                ->whereIn('companyID', SpaceCategoryBookingAccess::userCompanyIds(Auth::user()))
+                ->get(['companyID', 'companyName']);
         }
         $uid = Auth::user()->user_uuid;
         $booked_pavilion = pavilions::leftJoin('booked_pavilions', 'pavilions.pavilionID', '=', 'booked_pavilions.pavilionID')
@@ -398,7 +406,7 @@ class bookingController extends Controller
             return back()->with('fail','Application is currently not opened, please stay tuned for updates');
         }
         if ($request->user()->cannot('book-space')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('book-space'));
         }
         #
         $booking = booked_pavilions::where('advice_note_id', Null)
@@ -490,7 +498,7 @@ class bookingController extends Controller
         }
         try {
             if ($request->user()->cannot('cancel-booking')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('cancel-booking'));
             }
 
             $space = booked_pavilions::find($id);
@@ -579,7 +587,7 @@ class bookingController extends Controller
     public function pendingBooking(Request $request)
     {
         if ($request->user()->cannot('view-pending-booking')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-pending-booking'));
         }
         $bookedBooths = booked_pavilions::leftJoin('booths', 'booths.boothID', '=', 'booked_pavilions.pavilionID')
             ->leftJoin('pavilions', 'booked_pavilions.pavilionID', '=', 'pavilions.pavilionID')

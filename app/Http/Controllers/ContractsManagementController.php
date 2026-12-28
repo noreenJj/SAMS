@@ -20,6 +20,10 @@ class ContractsManagementController extends Controller
 
     public function index()
     {
+        if ((int) optional(auth()->user())->account_type === 2) {
+            return redirect()->route('contracts.my-contract');
+        }
+
         try {
             $contracts = DB::table('signed_contracts')
                 ->leftJoin('companies', 'signed_contracts.registration_id', '=', 'companies.registrationID')

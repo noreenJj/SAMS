@@ -28,7 +28,7 @@ class AssociateCompanyController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-associate-companies')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-associate-companies'));
         }
         $associates = companies::where('associate_company', '!=', Null)->get();
         return view('company.associate_companies', compact('associates'));
@@ -44,7 +44,7 @@ class AssociateCompanyController extends Controller
     public function edit(Request $request, $id)
     {
         if ($request->user()->cannot('view-associate-companies')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-associate-companies'));
         }
         $sectors = sectors::orderBy('sectorName', 'ASC')
             ->get(['sectorID', 'sectorName']);
@@ -93,7 +93,7 @@ class AssociateCompanyController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('view-associate-companies')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-associate-companies'));
         }
 
         $sectors = sectors::orderBy('sectorName', 'ASC')
@@ -160,7 +160,7 @@ class AssociateCompanyController extends Controller
     {
         try {
             if ($request->user()->cannot('allocate-associates-badges')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('allocate-associates-badges'));
             }
             $validator = Validator::make($request->all(), [
                 'parentCompany' => 'required|exists:companies,companyID',

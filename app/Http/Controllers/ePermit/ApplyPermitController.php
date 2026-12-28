@@ -45,7 +45,7 @@ class ApplyPermitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-myapplications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-myapplications'));
             }
 
             $applications = ePermitApplication::orderBy('applicationDate', 'DESC')
@@ -76,7 +76,7 @@ class ApplyPermitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-myapplications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-myapplications'));
             }
             session(['moduleNo' => 2]);
             $proEvents = PromotionEventType::get([
@@ -107,7 +107,7 @@ class ApplyPermitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-myapplications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-myapplications'));
             }
             $validator = Validator::make($request->all(), [
                 'typeOfPromotionEvent' => 'required',
@@ -154,7 +154,7 @@ class ApplyPermitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-myapplications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-myapplications'));
             }
             $products = Product::get();
             $sectors = sectors::get(['sectorID', 'sectorName']);
@@ -208,7 +208,7 @@ class ApplyPermitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-myapplications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-myapplications'));
             }
             $permit = ApplicationInvoice::leftJoin('e_permit_applications', 'application_invoices.referenceApplication', '=', 'e_permit_applications.applicationId')
                 ->leftJoin('trade_promotion_events', 'e_permit_applications.applicationId', '=', 'trade_promotion_events.eventApplicationId')
@@ -246,7 +246,7 @@ class ApplyPermitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-myapplications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-myapplications'));
             }
             if ($request->source == 1) {
                 $MOFAttachment = Null;
@@ -344,7 +344,7 @@ class ApplyPermitController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-myapplications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-myapplications'));
             }
             $application = ePermitApplication::where('applicationId', $id)->where('applicationStatus', '<', 6)->first();
             if ($application) {

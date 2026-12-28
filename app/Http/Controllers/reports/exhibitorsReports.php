@@ -30,7 +30,7 @@ class exhibitorsReports extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-exhibitorreports')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-exhibitorreports'));
         }
 
         $events = events::orderBy('event_status', 'DESC')->orderBy('event_created_at', 'ASC')->get();

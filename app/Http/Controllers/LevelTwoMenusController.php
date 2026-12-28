@@ -26,7 +26,7 @@ class LevelTwoMenusController extends Controller
     {
         if($request->user()->cannot('view-all-menu'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-all-menu'));
         }
         //
         $level_two_menus=level_two_menus::leftJoin('level_one_menuses','level_two_menuses.upper_level_id','=','level_one_menuses.level_one_menu_id')
@@ -47,7 +47,7 @@ class LevelTwoMenusController extends Controller
     {
         if($request->user()->cannot('create-menu'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-menu'));
         }
         //
         $level_one_menus=level_one_menus::orderBy('level_one_common_name','ASC')->get();
@@ -65,7 +65,7 @@ class LevelTwoMenusController extends Controller
     {
         if($request->user()->cannot('create-menu'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-menu'));
         }
         //
 
@@ -104,7 +104,7 @@ class LevelTwoMenusController extends Controller
     {
         if($request->user()->cannot('update-menu'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-menu'));
         }
         //
         $level_two_menus=level_two_menus::leftJoin('level_one_menuses','level_two_menuses.upper_level_id','=','level_one_menuses.level_one_menu_id')
@@ -128,7 +128,7 @@ class LevelTwoMenusController extends Controller
         //
         if($request->user()->cannot('update-menu'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-menu'));
         }
         //
 
@@ -169,7 +169,7 @@ class LevelTwoMenusController extends Controller
     {
         if($request->user()->cannot('delete-menu'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('delete-menu'));
         }
         //
 

@@ -43,7 +43,7 @@ class ReUseBadgesController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('reuse-badges')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('reuse-badges'));
         }
         try {
             CompanyMember::create([
@@ -73,7 +73,7 @@ class ReUseBadgesController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('view-member-badges')) {
-            return back()->with('fail', 'Not allowed to access this resource!');
+            return back()->with('fail', permission_denied_message('view-member-badges'));
         }
         $events = events::where('event_status', 1)->first();
         $badges = BadgesAllocation::where('company_id', $id)->where('event_id', $events->event_id)->get();
@@ -142,7 +142,7 @@ class ReUseBadgesController extends Controller
     {
 
         if ($request->user()->cannot('view-member-badges')) {
-            return back()->with('fail', 'Not allowed to perform this Activity!');
+            return back()->with('fail', permission_denied_message('view-member-badges'));
         }
         $request->validate([
             'first_name' => 'required',
@@ -193,7 +193,7 @@ class ReUseBadgesController extends Controller
     {
         try {
             if ($request->user()->cannot('view-member-badges')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-member-badges'));
             }
             $badge = CompanyMember::find($id);
             if ($badge) {

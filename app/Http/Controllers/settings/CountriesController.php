@@ -24,7 +24,7 @@ class CountriesController extends Controller
 
         if($request->user()->cannot('view-company'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-company'));
         }
 
         $countries=Country::orderBy('country_name','ASC')->get(['country_id','country_name','country_short_code','phone_code']);
@@ -50,7 +50,7 @@ class CountriesController extends Controller
     {
         if($request->user()->cannot('view-company'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-company'));
         }
         //
 
@@ -83,7 +83,7 @@ class CountriesController extends Controller
     {
         if($request->user()->cannot('update-countries'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-countries'));
         }
         //
         $request->validate([
@@ -113,7 +113,7 @@ class CountriesController extends Controller
     {
         if($request->user()->cannot('delete-countries'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('delete-countries'));
         }
         //
         try {

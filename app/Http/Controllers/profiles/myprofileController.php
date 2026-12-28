@@ -34,7 +34,7 @@ class myprofileController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-profile')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-profile'));
         }
         $user = User::find(Auth::user()->id);
         $role = $user->getRoleNames();
@@ -70,7 +70,7 @@ class myprofileController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('change-my-password')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('change-my-password'));
         }
 
         // return $request;
@@ -106,7 +106,7 @@ class myprofileController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('change-my-password')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('change-my-password'));
         }
         $user = User::find(Auth::user()->id);
         $role = $user->getRoleNames();
@@ -125,7 +125,7 @@ class myprofileController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('manage-profile')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-profile'));
         }
         $request->validate([
             'first_name'=>'required',

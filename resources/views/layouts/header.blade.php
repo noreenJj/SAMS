@@ -36,42 +36,25 @@
                     </div>
 
                     <ul class="media-list dropdown-content-body width-350">
-                        
+                        @forelse (startapp_available_modules() as $module)
                         <li class="media">
                             <div class="media-left">
-                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-certificate"></i></a>
+                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon {{ $module['icon'] }}"></i></a>
                             </div>
 
                             <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('startApp.select', 'tradefair') }}">Tradefair
-                                <div class="media-annotation">Space allocation, invoices, and exhibition management</div>
+                                 <a href="{{ route('startApp.select', $module['key']) }}">{{ $module['title'] }}
+                                <div class="media-annotation">{{ $module['description'] }}</div>
                             </a>
                             </div>
                         </li>
-
+                        @empty
                         <li class="media">
-                            <div class="media-left">
-                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-ticket"></i> </a>
-                            </div>
-
-                            <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('startApp.select', 'etac') }}">eTAC
-                                <div class="media-annotation">Gate collections and ticket management</div>
-                            </a>
+                            <div class="media-body">
+                                No modules are assigned to your account.
                             </div>
                         </li>
-
-                        <li class="media">
-                            <div class="media-left">
-                                <a href="#" class="btn border-primary text-primary btn-flat btn-rounded btn-icon btn-sm"><i class=" icon icon-certificate"></i> </a>
-                            </div>
-
-                            <div class="media-body" title="click to shift Module">
-                                 <a href="{{ route('startApp.select', 'epermit') }}">e-Permit
-                                <div class="media-annotation">Apply and manage electronic permits</div>
-                            </a>
-                            </div>
-                        </li>
+                        @endforelse
                     </ul>
 
                     <div class="dropdown-content-footer">

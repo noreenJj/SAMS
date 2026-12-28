@@ -28,7 +28,7 @@ class OurSponsorController extends Controller
     {
         if($request->user()->cannot('view-sponsors'))
         {
-            return back()->with('fail',config('Messages.500'));
+            return back()->with('fail', permission_denied_message('view-sponsors'));
         }
         $sponsors=booked_sponsorship_packages::leftJoin('sponsorship_packages','booked_sponsorship_packages.package_id','=','sponsorship_packages.package_id')
         ->leftJoin('advice_notes','booked_sponsorship_packages.advice_note_id','=','advice_notes.advice_note_id')
@@ -73,7 +73,7 @@ class OurSponsorController extends Controller
     {
         if($request->user()->cannot('create-sponsors'))
         {
-            return back()->with('fail',config('Messages.500'));
+            return back()->with('fail', permission_denied_message('create-sponsors'));
         }
         try {
            foreach ($request->service as $value) {
@@ -103,7 +103,7 @@ class OurSponsorController extends Controller
     {
         if($request->user()->cannot('view-sponsors'))
         {
-            return back()->with('fail',config('Messages.500'));
+            return back()->with('fail', permission_denied_message('view-sponsors'));
         }
         //
         $advice_note=advice_notes::leftJoin('companies','advice_notes.company_id','=','companies.companyID')

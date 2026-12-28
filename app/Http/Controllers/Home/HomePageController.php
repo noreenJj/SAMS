@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Home;
 
 use App\Http\Controllers\Controller;
 use App\Models\Advertisements\TextAdvertisement;
+use App\Models\settings\events;
 use App\Models\sponsorships\EventSponsor;
 use Illuminate\Http\Request;
 use App\Traits\VistorsTrait;
@@ -16,13 +17,11 @@ class HomePageController extends Controller
 
     public function index(Request $request)
     {
-        // === Legacy support ===
         $sponsors = EventSponsor::inRandomOrder()->get();
-        $slidings = TextAdvertisement::where('status', 1)
+        $slidings = TextAdvertisement::live()
             ->orderBy('advertising_days', 'ASC')
             ->get();
 
-        // === New paid-ads platform ===
         try {
             $featuredAds = TextAdvertisement::featured()
                 ->orderByDesc('paid_at')
@@ -41,13 +40,27 @@ class HomePageController extends Controller
                 ->filter()
                 ->values();
         } catch (\Throwable $e) {
-            // Safe fallback if migration hasn't run yet
             $featuredAds = collect();
             $liveAds = TextAdvertisement::where('status', 1)->paginate(12);
             $categories = collect();
         }
 
-        return view('home', compact('sponsors', 'slidings', 'featuredAds', 'liveAds', 'categories'));
+        $activeEvent = events::where('event_status', 1)->first([
+            'event_id',
+            'event_name',
+            'event_start_date',
+            'event_end_date',
+            'event_location',
+        ]);
+
+        return view('home', compact(
+            'sponsors',
+            'slidings',
+            'featuredAds',
+            'liveAds',
+            'categories',
+            'activeEvent'
+        ));
     }
 
     public function getAllTextAdvertisment(Request $request)

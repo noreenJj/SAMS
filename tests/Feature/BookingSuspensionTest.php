@@ -142,7 +142,7 @@ class BookingSuspensionTest extends TestCase
 
     public function test_a_customer_cannot_put_a_booking_on_hold()
     {
-        $this->hold($this->customer)->assertSessionHas('fail', config('Messages.401'));
+        $this->hold($this->customer)->assertSessionHas('fail', permission_denied_message('suspend-booking'));
         $this->assertSame('ACTIVE', $this->status());
     }
 
@@ -476,7 +476,7 @@ class BookingSuspensionTest extends TestCase
 
     public function test_a_customer_cannot_download_the_export()
     {
-        $this->as($this->customer)->get(route('space_occupancy.export'))->assertSessionHas('fail', config('Messages.401'));
+        $this->as($this->customer)->get(route('space_occupancy.export'))->assertSessionHas('fail', permission_denied_message('transfer-booking'));
     }
 
     private function report(string $route, array $query = [])
@@ -562,7 +562,7 @@ class BookingSuspensionTest extends TestCase
 
     public function test_a_customer_cannot_open_the_reports()
     {
-        $this->as($this->customer)->get(route('booking_reports.suspended'))->assertSessionHas('fail', config('Messages.401'));
-        $this->as($this->customer)->get(route('booking_reports.relocated'))->assertSessionHas('fail', config('Messages.401'));
+        $this->as($this->customer)->get(route('booking_reports.suspended'))->assertSessionHas('fail', permission_denied_message('transfer-booking'));
+        $this->as($this->customer)->get(route('booking_reports.relocated'))->assertSessionHas('fail', permission_denied_message('transfer-booking'));
     }
 }

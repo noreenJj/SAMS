@@ -24,7 +24,7 @@ class scheduleController extends Controller
     {
 
         if ($request->user()->cannot('view-off-fair-booking-calender')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('view-off-fair-booking-calender'));
         }
 
         if (!empty($request->space_id)) {

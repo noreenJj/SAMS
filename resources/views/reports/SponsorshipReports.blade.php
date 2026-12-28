@@ -1,5 +1,5 @@
 <x-app-layout>
-    <title>{{ env('APP_NAME') }} | Invoice Reports</title>
+    <title>{{ env('APP_NAME') }} | Sponsorship Reports</title>
     <div class="page-header">
         <div class="page-header-content">
             @include('layouts.heading-elements')
@@ -7,7 +7,7 @@
         <div class="breadcrumb-line breadcrumb-line-component">
             <ul class="breadcrumb">
                 <li><a href="{{ route('dashboard') }}"><i class="icon-home2 position-left"></i>Home</a></li>
-                <li class="active">View Invoice Report</li>
+                <li class="active">View Sponsorship Report</li>
             </ul>
             <ul class="breadcrumb-elements">
                 @include('layouts.help')

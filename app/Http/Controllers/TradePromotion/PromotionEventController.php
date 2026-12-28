@@ -20,7 +20,7 @@ class PromotionEventController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-promotionevents')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-promotionevents'));
         }
         $promotionEvents = PromotionEvent::get(['eventId', 'eventTitle', 'startFrom', 'endTo', 'eventParticipants', 'eventDescription', 'eventPoster', 'eventStatus', 'registrationDeadline','eventNumber']);
         return view('TradePromotion.PromotionEvents', compact('promotionEvents'));
@@ -35,7 +35,7 @@ class PromotionEventController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('manage-promotionevent')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-promotionevent'));
         }
         $request->validate([
             'eventTitle' => 'required|max:200',
@@ -82,7 +82,7 @@ class PromotionEventController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('manage-promotionevents')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-promotionevents'));
         }
 
         $request->validate([
@@ -134,7 +134,7 @@ class PromotionEventController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-promotionevents')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-promotionevents'));
         }
         try {
             $event = PromotionEvent::find($id);

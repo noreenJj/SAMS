@@ -23,7 +23,7 @@ class messagingController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-all-messages')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-all-messages'));
         }
         $draft_messages = CreatedEmails::get();
         $sectors = sectors::orderBy('sectorName', 'ASC')->get();
@@ -40,7 +40,7 @@ class messagingController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-messages')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-messages'));
         }
         try {
             $email = CreatedEmails::get()->where('email_status', 0);

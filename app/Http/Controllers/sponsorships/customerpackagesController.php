@@ -26,7 +26,7 @@ class customerpackagesController extends Controller
     {
         if($request->user()->cannot('manage-bookedpackages'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('manage-bookedpackages'));
         }
         //
         $packages=booked_sponsorship_packages::leftJoin('advice_notes','booked_sponsorship_packages.advice_note_id','=','advice_notes.advice_note_id')
@@ -48,7 +48,7 @@ class customerpackagesController extends Controller
     {
         if($request->user()->cannot('create-customer-packages'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-customer-packages'));
         }
         //
         $companies=companies::get(['companyID','companyName']);
@@ -65,7 +65,7 @@ class customerpackagesController extends Controller
     {
         if($request->user()->cannot('create-customer-packages'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-customer-packages'));
         }
         //
         $request->validate([
@@ -104,7 +104,7 @@ class customerpackagesController extends Controller
     {
         if($request->user()->cannot('update-customer-packages'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-customer-packages'));
         }
         //
 
@@ -144,7 +144,7 @@ class customerpackagesController extends Controller
     {
         if($request->user()->cannot('delete-customer-packages'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('delete-customer-packages'));
         }
         //
         $package=customer_packages::find($id);

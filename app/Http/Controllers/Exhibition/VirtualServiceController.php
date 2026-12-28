@@ -23,9 +23,15 @@ class VirtualServiceController extends Controller
     {
         try {
             if ($request->user()->cannot('view-virtual-services')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-virtual-services'));
             }
-            $virtual_pavilions = VirtualService::get();
+            $virtual_pavilions = VirtualService::query();
+            if ((int) $request->user()->account_type === 2) {
+                $companyIds = \App\Support\CompanyAccountLink::companyIds($request->user());
+                $participationIds = \App\Models\exhibition\exhibitors::whereIn('exhibitor_id', $companyIds)->pluck('participation_id');
+                $virtual_pavilions->whereIn('participation_id', $participationIds);
+            }
+            $virtual_pavilions = $virtual_pavilions->get();
             return view('Exhibition.VirtualPavilions', compact('virtual_pavilions'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500'));
@@ -41,7 +47,7 @@ class VirtualServiceController extends Controller
     {
         try {
             if ($request->user()->cannot('create-virtual-services')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('create-virtual-services'));
             }
             //
 
@@ -65,7 +71,7 @@ class VirtualServiceController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-virtual-services')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-virtual-services'));
         }
         $id = session('participation_id');
         $request->validate([
@@ -76,6 +82,7 @@ class VirtualServiceController extends Controller
         try {
             $image = Image::make($request->service_image_name)->resize(1600, 830);
             $image_name = 'virtualService_' . Str::uuid() . "." . $request->service_image_name->extension();
+            File::ensureDirectoryExists(public_path('VirtualImages'));
             $request->service_image_name->move(public_path('VirtualImages'), $image_name);
             #---- RESIZE IMAGE -----#
             $path = public_path('VirtualImages/');
@@ -104,7 +111,7 @@ class VirtualServiceController extends Controller
     {
         try {
             if ($request->user()->cannot('view-virtual-services')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-virtual-services'));
             }
             //
             session(['participation_id' => $id]); // save participation id in session.
@@ -126,7 +133,7 @@ class VirtualServiceController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-virtual-services')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-virtual-services'));
         }
         //
         $request->validate([
@@ -167,7 +174,7 @@ class VirtualServiceController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-virtual-service')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-virtual-service'));
         }
         //
         try {

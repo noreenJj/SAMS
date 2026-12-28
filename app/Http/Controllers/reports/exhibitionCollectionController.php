@@ -23,7 +23,7 @@ class exhibitionCollectionController extends Controller
     {
         if($request->user()->cannot('manage-collectionreports'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('manage-collectionreports'));
         }
         //
 

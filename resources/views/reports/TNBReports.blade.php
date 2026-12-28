@@ -124,6 +124,7 @@
                     <div class=" form-group text-right col-md-12">
                         {{-- {{ $applications->links() }} --}}
                     </div>
+                    <div class=" text-right text-muted">Requested on: {{ date('M d, Y h:i:s') }}</div>
                 </div>
                 <!-- /main charts -->
             </div>

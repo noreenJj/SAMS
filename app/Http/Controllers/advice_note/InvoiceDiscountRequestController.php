@@ -17,7 +17,7 @@ class InvoiceDiscountRequestController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('apply-discount')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('apply-discount'));
         }
 
         $requestDates = DB::table('comments')
@@ -31,7 +31,7 @@ class InvoiceDiscountRequestController extends Controller
             ->groupBy('comments.referenceId')
             ->select('comments.referenceId', DB::raw('MIN(comments.commentDate) as request_date'));
 
-        $events = DB::table('events')->orderByDesc('event_start_date')->get(['event_id', 'event_name']);
+        $events = DB::table('events')->where('visibility', 1)->orderByDesc('event_start_date')->get(['event_id', 'event_name']);
         $event = (string) $request->query('event', '');
         $search = trim((string) $request->query('q', ''));
         $status = $request->exists('status') ? (string) $request->query('status') : 'UNDER_REVIEW';

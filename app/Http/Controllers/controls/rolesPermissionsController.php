@@ -22,7 +22,7 @@ class rolesPermissionsController extends Controller
     {
         if($request->user()->cannot('view-roles-permissions'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-roles-permissions'));
         }
 
         //

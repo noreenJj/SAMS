@@ -25,7 +25,7 @@ class PrintStickerController extends Controller
     {
         if($request->user()->cannot('print-stickers'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('print-stickers'));
         }
 
         $stickers=CarSticker::leftJoin('companies','car_stickers.company_id','=','companies.companyID')
@@ -56,7 +56,7 @@ class PrintStickerController extends Controller
     {
         if($request->user()->cannot('print-stickers'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('print-stickers'));
         }
 
        try
@@ -108,7 +108,7 @@ class PrintStickerController extends Controller
     {
         if($request->user()->cannot('print-stickers'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('print-stickers'));
         }
     try {
         $print_id=Str::uuid();
@@ -163,7 +163,7 @@ class PrintStickerController extends Controller
     {
         if($request->user()->cannot('print-stickers'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('print-stickers'));
         }
 
 

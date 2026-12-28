@@ -29,7 +29,7 @@ class CompanyRegistrationController extends Controller
     {
         try {
             if ($request->user()->cannot('view-company')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-company'));
             }
             $myCompanies = CompanyAdmin::leftJoin('companies', 'company_admins.companyId', '=', 'companies.companyID')
                 ->where('adminId', Auth::user()->user_uuid)
@@ -53,7 +53,7 @@ class CompanyRegistrationController extends Controller
         try {
 
             if ($request->user()->cannot('view-company')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-company'));
             }
             if ($request->TSRN) {
                 $myCompany = companies::leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
@@ -74,7 +74,7 @@ class CompanyRegistrationController extends Controller
                 }
             } elseif ($request->TIN) {
                 if ($request->user()->cannot('create-company')) {
-                    return back()->with('fail', config('Messages.401'));
+                    return back()->with('fail', permission_denied_message('create-company'));
                 }
                 $countries = Country::get(['country_name', 'country_short_code']);
                 $sectors = sectors::get(['sectorID', 'sectorName']);
@@ -100,7 +100,7 @@ class CompanyRegistrationController extends Controller
 
         try {
             if ($request->user()->cannot('create-company')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('create-company'));
             }
             $validator = Validator::make($request->all(), [
                 'TIN' => 'nullable',

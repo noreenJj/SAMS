@@ -34,10 +34,11 @@ class CatalogueSettingController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-catalogue')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-catalogue'));
             }
             $catalogueSettings = CatalogueSetting::orderBy('order_number', 'ASC')
                 ->leftJoin('events', 'catalogue_settings.event', '=', 'events.event_id')
+                ->where('events.visibility', 1)
                 ->get();
             $events = events::orderBy('event_created_at', 'DESC')->get();
             return view('Catalogy.CatalogueSettings', compact('catalogueSettings', 'events'));
@@ -57,7 +58,7 @@ class CatalogueSettingController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-catalogue')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-catalogue'));
             }
             $validator = Validator::make($request->all(), [
                 'leader_name' => 'required',
@@ -98,7 +99,7 @@ class CatalogueSettingController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-catalogue')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-catalogue'));
             }
             $validator = Validator::make($request->all(), [
                 'leader_name' => 'required',
@@ -141,7 +142,7 @@ class CatalogueSettingController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-catalogue')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-catalogue'));
             }
             $leader = CatalogueSetting::find($id);
             if (File::delete(public_path('CatalogueImages/') . $leader->leader_image)) {
@@ -158,7 +159,7 @@ class CatalogueSettingController extends Controller
     {
         try {
             if ($request->user()->cannot('confirm-participation')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('confirm-participation'));
             }
 
             $companyId = $request->companyId;
@@ -260,7 +261,7 @@ class CatalogueSettingController extends Controller
     {
         try {
             if ($request->user()->cannot('book-space')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('book-space'));
             }
             $validator = Validator::make($request->all(), [
                 'participationForm' => 'required|mimes:pdf'

@@ -31,7 +31,7 @@ class resendPasswordController extends Controller
     {
         if($request->user()->cannot('resend-password',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('resend-password'));
         }
 
         $password=str::random(8);
@@ -74,7 +74,7 @@ class resendPasswordController extends Controller
     public function update(Request $request,$id){
         if($request->user()->cannot('resert-password',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('resert-password'));
         }
 
         try

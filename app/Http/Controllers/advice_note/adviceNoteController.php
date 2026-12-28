@@ -56,7 +56,7 @@ class adviceNoteController extends Controller
         #---------------------------------- INTERNAL USERS--------------------------#
         if (Auth::user()->account_type == 1) {
             if ($request->user()->cannot('view-advice-note')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-advice-note'));
             }
 
             $advice_note = advice_notes::orderBy('advice_note_created_at', 'DESC')
@@ -89,7 +89,7 @@ class adviceNoteController extends Controller
         #------------------------- EXTERNAL USERS----------------------------#
         elseif (Auth::user()->account_type == 2) {
             if ($request->user()->cannot('view-advice-note')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-advice-note'));
             }
             //CURRENT EVENT INVOICES
             $advice_note = advice_notes::orderBy('advice_note_created_at', 'DESC')
@@ -133,7 +133,7 @@ class adviceNoteController extends Controller
         #---------------------------------- INTERNAL USERS--------------------------#
         if (Auth::user()->account_type == 1) {
             if ($request->user()->cannot('view-advice-note')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-advice-note'));
             }
 
             $advice_note = advice_notes::orderBy('advice_note_created_at', 'DESC')
@@ -166,7 +166,7 @@ class adviceNoteController extends Controller
         #------------------------- EXTERNAL USERS----------------------------#
         elseif (Auth::user()->account_type == 2) {
             if ($request->user()->cannot('view-advice-note')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-advice-note'));
             }
             // CURRENT EVENT INVOICES
             $advice_note = advice_notes::orderBy('advice_note_created_at', 'DESC')
@@ -211,7 +211,7 @@ class adviceNoteController extends Controller
     {
         DB::beginTransaction();
         if ($request->user()->cannot('create-advice-note')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-advice-note'));
         }
         $request->validate([
             'company_id' => 'required',
@@ -313,8 +313,12 @@ class adviceNoteController extends Controller
 
     public function applyWithholding(Request $request, $id)
     {
-        abort_unless($request->user()->can('view-advice-note')
-            && $request->user()->can('apply-withholding-tax'), 403);
+        if ($request->user()->cannot('view-advice-note')) {
+            abort(403, permission_denied_message('view-advice-note'));
+        }
+        if ($request->user()->cannot('apply-withholding-tax')) {
+            abort(403, permission_denied_message('apply-withholding-tax'));
+        }
 
         $input = $request->validate([
             'mode' => 'required|in:amount,percent',
@@ -350,7 +354,7 @@ class adviceNoteController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('view-advice-note')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-advice-note'));
         }
         //advice note details
         $adviceNotes = advice_notes::leftJoin('companies', 'companies.companyID', '=', 'advice_notes.company_id')
@@ -452,7 +456,7 @@ class adviceNoteController extends Controller
     public function edit(Request $request, $id)
     {
         if ($request->user()->cannot('mapp-invoices')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('mapp-invoices'));
         }
         try {
             advice_notes::find($id)->update([
@@ -488,7 +492,7 @@ class adviceNoteController extends Controller
             #----- APPROVE INVOICE -----#
             if ($request->source == 1) {
                 if ($request->user()->cannot('request-controlnumber')) {
-                    return back()->with('fail', config('Messages.401'));
+                    return back()->with('fail', permission_denied_message('request-controlnumber'));
                 }
                 DB::transaction(function () use ($request, $id) {
                     $note = advice_notes::lockForUpdate()->findOrFail($id);
@@ -539,7 +543,7 @@ class adviceNoteController extends Controller
 
         try {
             if ($request->user()->cannot('cancel-invoices')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('cancel-invoices'));
             }
             if (empty($request->reasons)) {
                 return back()->with('fail', 'Please, give reasons why do you cancel this Advice Note');
@@ -590,7 +594,7 @@ class adviceNoteController extends Controller
     {
         try {
             if ($request->user()->cannot('apply-discount')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('apply-discount'));
             }
             $adviceNotes = advice_notes::leftJoin('companies', 'companies.companyID', '=', 'advice_notes.company_id')
                 ->leftJoin('users', 'advice_notes.user_id', '=', 'users.user_uuid')
@@ -655,7 +659,7 @@ class adviceNoteController extends Controller
     {
         try {
             if ($request->user()->cannot('apply-discount') && $request->user()->cannot('apply-discount')) {
-                return back()->with('fail', 'You do not have permission to request a discount.');
+                return back()->with('fail', permission_denied_message('apply-discount', 'You do not have permission to request a discount.'));
             }
             $validator = Validator::make($request->all(), [
                 'discount_mode' => 'required|in:percent,amount',
@@ -763,7 +767,7 @@ class adviceNoteController extends Controller
     {
         try {
             if ($request->user()->cannot('apply-discount')) {
-                return back()->with('fail', 'You do not have permission to review this discount request.');
+                return back()->with('fail', permission_denied_message('apply-discount', 'You do not have permission to review this discount request.'));
             }
             $validator = Validator::make($request->all(), [
                 'comment' => 'required',
@@ -792,7 +796,7 @@ class adviceNoteController extends Controller
 
             if ($request->descision == 'APPROVED') {
                 if ($request->user()->cannot('approve-discount')) {
-                    return back()->with('fail', 'You do not have permission to approve this discount.');
+                    return back()->with('fail', permission_denied_message('approve-discount', 'You do not have permission to approve this discount.'));
                 }
                 if (Auth::user()->user_uuid == $invoice->initially_assessed_by) {
                     return back()->with('fail', 'You requested this discount, so another officer needs to approve it.');

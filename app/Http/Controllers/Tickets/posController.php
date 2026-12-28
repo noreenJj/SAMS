@@ -19,7 +19,7 @@ class posController extends Controller
     {
         if($request->user()->cannot('manage-pos'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('manage-pos'));
         }
         try {
             $pos=PosList::get();
@@ -50,7 +50,7 @@ class posController extends Controller
     {
         if($request->user()->cannot('manage-pos'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('manage-pos'));
         }
 
         try {
@@ -100,7 +100,7 @@ class posController extends Controller
     {
         if($request->user()->cannot('manage-pos'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('manage-pos'));
         }
 
         try {
@@ -127,7 +127,7 @@ class posController extends Controller
     {
         if($request->user()->cannot('manage-pos'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('manage-pos'));
         }
         try {
             PosList::find($id)->delete();

@@ -19,7 +19,7 @@ class AdvertisementsController extends Controller
     {
         if($request->user()->cannot('view-advertisements'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-advertisements'));
         }
         $advertisements=ClipsAdvertisement::orderBy('advertisement_created_at','DESC')->get();
         return view('Advertisements.advertisements',compact('advertisements'));
@@ -36,7 +36,7 @@ class AdvertisementsController extends Controller
     {
         if($request->user()->cannot('create-advertisements'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-advertisements'));
         }
         //
         $request->validate([
@@ -80,7 +80,7 @@ class AdvertisementsController extends Controller
     {
         if($request->user()->cannot('update-advertisements'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-advertisements'));
         }
 
       $request->validate([
@@ -127,7 +127,7 @@ class AdvertisementsController extends Controller
     {
         if($request->user()->cannot('delete-advertisements'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-advertisements'));
         }
 
         try {

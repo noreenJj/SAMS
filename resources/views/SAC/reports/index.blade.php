@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'SAC Reports')
+@section('title', 'Reports')
 
 @section('content')
 <div class="page-header">
@@ -8,7 +8,7 @@
         <h4><i class="icon-arrow-left52 position-left"></i> <span class="text-semibold">SAC</span> — Reports</h4>
         <ul class="breadcrumb breadcrumb-caret position-right">
             <li><a href="/home">Home</a></li>
-            <li class="active">SAC Reports</li>
+            <li class="active">Reports</li>
         </ul>
     </div>
 </div>

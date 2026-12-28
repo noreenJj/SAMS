@@ -1,100 +1,240 @@
 <!doctype html>
-<html class="no-js" lang="zxx">
+<html class="no-js" lang="en">
 
-<head>   
-    <!-- Meta Tags -->
-    <!-- Title -->
-    <title>{{ env('APP_NAME') }} | Space Categories</title>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Sponsorship Packages | {{ env('APP_NAME') }}</title>
     @include('FrontEnd.Public_Pages.Layouts.CssDesigns')
     <style>
-        .changeColor:hover {
-            background-color: rgb(214, 212, 212);
+        .sponsor-page {
+            padding: 24px 0 40px;
+            background: #f7fafc;
+        }
+        .sponsor-intro {
+            background: #fff;
+            border: 1px solid #d9e2ec;
+            padding: 20px 22px;
+            margin-bottom: 18px;
+        }
+        .sponsor-intro h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f2933;
+            margin: 0 0 8px;
+        }
+        .sponsor-intro p {
+            color: #5f6b76;
+            margin: 0;
+            max-width: 860px;
+            line-height: 1.55;
+        }
+        .sponsor-benefits {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        .sponsor-benefit {
+            background: #fff;
+            border: 1px solid #d9e2ec;
+            padding: 14px 16px;
+        }
+        .sponsor-benefit strong {
+            display: block;
+            color: #1f2933;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .sponsor-benefit span {
+            color: #5f6b76;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .sponsor-section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2933;
+            margin: 0 0 12px;
+        }
+        .sponsor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .sponsor-card {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border: 1px solid #d9e2ec;
+            min-height: 100%;
+            overflow: hidden;
+        }
+        .sponsor-card-accent {
+            height: 6px;
+        }
+        .sponsor-card-body {
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .sponsor-card h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2933;
+            margin: 0 0 8px;
+        }
+        .sponsor-card-meta {
+            color: #5f6b76;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .sponsor-card ul {
+            margin: 0 0 16px;
+            padding: 0 0 0 18px;
+            color: #3e4c59;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .sponsor-card li + li {
+            margin-top: 4px;
+        }
+        .sponsor-card-actions {
+            margin-top: auto;
+        }
+        .sponsor-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgb(0, 143, 245);
+            color: #fff;
+            border: 0;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .sponsor-btn:hover {
+            background: rgb(16, 140, 230);
+            color: #fff;
+        }
+        .sponsor-empty {
+            background: #fff;
+            border: 1px solid #d9e2ec;
+            padding: 24px;
+            color: #5f6b76;
+        }
+        @media (max-width: 991px) {
+            .sponsor-benefits,
+            .sponsor-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 767px) {
+            .sponsor-intro h1 {
+                font-size: 22px;
+            }
+            .sponsor-benefits,
+            .sponsor-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
-
-    <!-- Preloader -->
     @include('FrontEnd.Public_Pages.Layouts.PageLoader')
-    <!-- End Preloader -->
-
-
-    <!-- Get Pro Button -->
     @include('FrontEnd.Public_Pages.Layouts.NewsButton')
 
-    <!-- Header Area -->
     <header class="header">
-        <!-- Topbar -->
         @include('FrontEnd.Public_Pages.Layouts.TopHeader')
-        <!-- End Topbar -->
-        <!-- Header Inner -->
         @include('FrontEnd.Public_Pages.Layouts.Header')
-        <!--/ End Header Inner -->
     </header>
-    <!-- End Header Area -->
 
-    <!-- Breadcrumbs -->
     <div class="breadcrumbs overlay" style="background-image: url({{ asset('images/BackGround.jpg') }})">
         <div class="container">
             <div class="bread-inner">
-                <div class="row">
-                    <div class="col-12">
-                        <h2 class=" text-uppercase">SABASABA SPONSORSHIP PACKAGE GROUPS</h2>
-                    </div>
-                </div>
-
+                <h2>Sponsorship Packages</h2>
+                <ul class="bread-list">
+                    <li><a href="{{ route('index') }}">Home</a></li>
+                    <li><i class="icofont-simple-right"></i></li>
+                    <li class="active">Sponsorship Packages</li>
+                </ul>
             </div>
         </div>
     </div>
-    <!-- End Breadcrumbs -->
 
-    <section class=" col-md-12">
-        <div class=" card-body">
-            <div class="row" style="padding: 3%">
-                <div class=" col-md-12">
-                   The 2026 edition of the Dar es Salaam International Trade Fair (DITF) marks a historic milestone—its 50th Anniversary (Golden Jubilee)- celebrating five decades of advancing trade, investment, and economic cooperation in domestic and external Markets.  We are thrilled to welcome our esteemed sponsors, your support plays a crucial role in making this prestigious event possible. As a sponsor, you will gain unparalleled exposure and the opportunity to connect with prominent leaders, innovators, and decision-makers from around the globe. This is not just an event; it’s a platform for growth, collaboration and innovation.
-                    <br> 
-                    <h4> What’s in it for you?</h4>
+    <section class="sponsor-page">
+        <div class="container">
+            <div class="sponsor-intro">
+                <h1>SabaSaba sponsorship opportunities</h1>
+                <p>
+                    Sponsor {{ $event->event_name ?? 'the Dar es Salaam International Trade Fair' }} and place your brand in front of visitors, exhibitors, media, and decision-makers.
+                    Choose a package group below to review the available sponsorship packages.
+                </p>
+            </div>
 
-                    <b>Brand Visibility:</b> Brand Visibility: Showcase your brand to thousands of visitors, media outlets and exhibitors
-                    <b> Networking Opportunities:</b> Engage with potential customers, partners and industry stakeholders.
-                    <b> Market Insights:</b> Gain valuable insights into market trends and customer preferences. 
-                    <b> Community Impact:</b> Contribute to the economic growth and development of your Nation
-                    <br><br>
-                    <h5> Select a package group below suitable for your corporate visibility</h5>
+            <div class="sponsor-benefits">
+                <div class="sponsor-benefit">
+                    <strong>Brand visibility</strong>
+                    <span>Present your organisation to visitors, exhibitors, and media throughout the fair.</span>
                 </div>
-                @foreach ($spaceCategories as $item)
-                    <div class="col-lg-12 col-md-6 col-12 zoom ml-3 mt-3"
-                        style="background-color: {{ $item->backgroundColor }};color:{{ $item->textColor }}">
-                        <!-- Single Blog -->
-                        <div class="single-news">
-                            <div class="news-body p-15">
-                                <div class="news-content">
-                                    <a href="{{ route('sponsorship_package_list', ['packageId' => $item->packageGroupId]) }}"
-                                        class=" " style="color: {{ $item->textColor }}">
-                                        <h1 class=" text-uppercase">{{ $item->packageGroupName }}</h1>
-                                        <div class="p-1 text-justify">{{ $item->packageGroupDescription }} <b
-                                                class="text-white btn">View packages . . . <i
-                                                    class=" fa fa-arrow-circle-right"></i></b>
-                                        </div>
+                <div class="sponsor-benefit">
+                    <strong>Networking</strong>
+                    <span>Meet customers, partners, and industry stakeholders in one official trade platform.</span>
+                </div>
+                <div class="sponsor-benefit">
+                    <strong>Market insight</strong>
+                    <span>Observe market trends and customer interest across sectors at the fairgrounds.</span>
+                </div>
+                <div class="sponsor-benefit">
+                    <strong>National impact</strong>
+                    <span>Support trade promotion and economic cooperation through an official TanTrade event.</span>
+                </div>
+            </div>
 
+            <h2 class="sponsor-section-title">Select a package group</h2>
+
+            @if ($spaceCategories->count())
+                <div class="sponsor-grid">
+                    @foreach ($spaceCategories as $item)
+                        <article class="sponsor-card">
+                            <div class="sponsor-card-accent" style="background-color: {{ $item->backgroundColor ?: 'rgb(0, 143, 245)' }};"></div>
+                            <div class="sponsor-card-body">
+                                <h2>{{ $item->packageGroupName }}</h2>
+                                <div class="sponsor-card-meta">
+                                    @if ($item->publishedPackageCount > 0)
+                                        {{ $item->publishedPackageCount }}
+                                        {{ $item->publishedPackageCount === 1 ? 'published package' : 'published packages' }}
+                                    @else
+                                        Open this group to review package details
+                                    @endif
+                                </div>
+                                @if ($item->benefitLines->count())
+                                    <ul>
+                                        @foreach ($item->benefitLines->take(6) as $benefit)
+                                            <li>{{ $benefit }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                                <div class="sponsor-card-actions">
+                                    <a class="sponsor-btn" href="{{ route('sponsorship_package_list', ['packageId' => $item->packageGroupId]) }}">
+                                        View packages <i class="fa fa-arrow-right"></i>
                                     </a>
                                 </div>
-                                <br>
                             </div>
-                        </div>
-                        <!-- End Single Blog -->
-                    </div>
-                @endforeach
-            </div>
-            <br><br>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <div class="sponsor-empty">
+                    No sponsorship package groups are published at the moment. Please check again later or contact TanTrade.
+                </div>
+            @endif
         </div>
     </section>
 
-    <!-- Footer Area -->
     @include('FrontEnd.Public_Pages.Layouts.Footer')
-    <!--/ End Footer Area -->
 </body>
 
 </html>

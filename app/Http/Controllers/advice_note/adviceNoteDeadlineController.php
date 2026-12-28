@@ -24,7 +24,7 @@ class adviceNoteDeadlineController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-advicenote-deadline')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-advicenote-deadline'));
         }
         //
         $today = date('Y-m-d');
@@ -58,7 +58,7 @@ class adviceNoteDeadlineController extends Controller
     {
         try {
             if ($request->user()->cannot('extend-deadline')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('extend-deadline'));
             }
             $request->validate([
                 'reasons' => 'required',

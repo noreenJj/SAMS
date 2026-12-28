@@ -25,7 +25,7 @@ class userAuditController extends Controller
         //
         if($request->user()->cannot('view-user-logs',Permission::class))
         {
-           return back()->with('fail','You do not have permission to access this resource.');
+           return back()->with('fail', permission_denied_message('view-user-logs', 'You do not have permission to access this resource.'));
         }
         $data=DB::table('audits')->orderBy('created_at','DESC')->leftJoin('users','audits.user_id','=','users.id')
         ->paginate(10,['first_name','middle_name','last_name','audits.id','auditable_type','audits.created_at','event']);
@@ -43,7 +43,7 @@ class userAuditController extends Controller
     {
         if($request->user()->cannot('view-user-logs',Permission::class))
         {
-           return back()->with('fail','You do not have permission to access this resource.');
+           return back()->with('fail', permission_denied_message('view-user-logs', 'You do not have permission to access this resource.'));
         }
 
 
@@ -62,7 +62,7 @@ class userAuditController extends Controller
     {
         if($request->user()->cannot('view-user-logs',Permission::class))
         {
-           return back()->with('fail','You do not have permission to access this resource.');
+           return back()->with('fail', permission_denied_message('view-user-logs', 'You do not have permission to access this resource.'));
         }
         //
 
@@ -91,7 +91,7 @@ class userAuditController extends Controller
     {
         if($request->user()->cannot('delete-user-logs',Permission::class))
         {
-            return back()->with("fail, You don't have parmission to perform this Action!");
+            return back()->with('fail', permission_denied_message('delete-user-logs'));
         }
         try {
             DB::delete("delete from audits where id ='$id'");

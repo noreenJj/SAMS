@@ -33,7 +33,7 @@ class pavilionController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-spaces')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-spaces'));
         }
         $pavilions = pavilions::orderBy('pavilions.updated_at', 'DESC')
             ->leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
@@ -65,7 +65,7 @@ class pavilionController extends Controller
     {
         $search = $request->get('q');
         if ($request->user()->cannot('manage-spaces')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-spaces'));
         }
         $categories = space_categories::orderBy('category_name', 'ASC')->get(['category_id', 'category_name', 'category_event']);
         if ($search != Null) {
@@ -106,7 +106,7 @@ class pavilionController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
             $validator = Validator::make($request->all(), [
                 'pavilion_name' => 'required',
@@ -179,7 +179,7 @@ class pavilionController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('manage-spaces')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-spaces'));
         }
         //
         session(['event_id' => $id]); // save event session.
@@ -217,7 +217,7 @@ class pavilionController extends Controller
     public function edit(Request $request, $id)
     {
         if ($request->user()->cannot('manage-spaces')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-spaces'));
         }
 
         $pavilions = pavilions::leftJoin('space_categories', 'pavilions.pavilionCategory', '=', 'space_categories.category_id')
@@ -263,7 +263,7 @@ class pavilionController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-spaces'));
             }
 
             $validator = Validator::make($request->all(), [
@@ -337,7 +337,7 @@ class pavilionController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-spaces'));
             }
             //
             $pavilion = pavilions::find($id);

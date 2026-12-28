@@ -30,7 +30,7 @@ class packageContentController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('manage-sponsorship')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-sponsorship'));
         }
         //
 
@@ -76,7 +76,7 @@ class packageContentController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-packagebenefits')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-packagebenefits'));
             }
             $benefit = sponsorship_package_contents::leftJoin('sponsorship_benefits', 'sponsorship_package_contents.benefitId', '=', 'sponsorship_benefits.benefitId')
                 ->find($id);

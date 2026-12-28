@@ -65,13 +65,7 @@
                             </li>
                         @endif
 
-                        @php
-                            $sidebarUser = auth()->user();
-                            $sidebarIsAdmin = $sidebarUser && (int) $sidebarUser->account_type === 1;
-                        @endphp
-
-                        @if($sidebarIsAdmin)
-                            @if ((int) session('moduleNo') === 1)
+                        @if ((int) session('moduleNo') === 1)
                             @can('view-b2b-networking-menu')
                             <li class="navigation-item @if(menu_link_is_active('exhibitor.b2b.analytics') || menu_link_is_active('exhibitor.b2b.dashboard') || menu_link_is_active('exhibitor.b2b.matches') || menu_link_is_active('exhibitor.b2b.edit') || menu_link_is_active('exhibitor.b2b.meeting-inbox') || menu_link_is_active('exhibitor.b2b.subscription') || menu_link_is_active('exhibitor.b2b.notifications') || menu_link_is_active('exhibitor.b2b.pricing')) active @endif" data-menu-key="44444444-4444-4444-4444-444444444444">
                                 <a href="#">
@@ -226,20 +220,12 @@
                             @endcan
 
                             @can('view-communications-menu')
-                            <li class="navigation-item @if(menu_link_is_active('advertisements.index') || menu_link_is_active('bulk_sms.index') || menu_link_is_active('customer_reg.index') || menu_link_is_active('customer_groups.index') || menu_link_is_active('messaging.index') || menu_link_is_active('text_advertisements.index')) active @endif" data-menu-key="261b8a83-b4da-48e7-9f4a-8810bd4267bd">
+                            <li class="navigation-item @if(menu_link_is_active('bulk_sms.index') || menu_link_is_active('customer_reg.index') || menu_link_is_active('customer_groups.index') || menu_link_is_active('messaging.index') || menu_link_is_active('text_advertisements.index')) active @endif" data-menu-key="261b8a83-b4da-48e7-9f4a-8810bd4267bd">
                                 <a href="#">
                                     <i class="icon-megaphone"></i>
                                     <span>Communications</span>
                                 </a>
                                 <ul>
-                                    @can('view-advertisements-submenu')
-                                    <li class="@if(menu_link_is_active('advertisements.index') ) active @endif">
-                                        <a href="{{ menu_link_url('advertisements.index') }}">
-                                            <i class="icon-arrow-right15"></i>
-                                            Advertisements
-                                        </a>
-                                    </li>
-                                    @endcan
                                     @can('view-bulk-sms-submenu')
                                     <li class="@if(menu_link_is_active('bulk_sms.index') ) active @endif">
                                         <a href="{{ menu_link_url('bulk_sms.index') }}">
@@ -285,7 +271,7 @@
                             @endcan
 
                             @can('view-company-menu')
-                            <li class="navigation-item @if(menu_link_is_active('companies.index') || menu_link_is_active('sectors.index') || menu_link_is_active('contract.index')) active @endif" data-menu-key="8c947bcc-a035-484f-8060-adc9c8d7a49a">
+                            <li class="navigation-item @if(menu_link_is_active('companies.index') || menu_link_is_active('sectors.index') || menu_link_is_active('contracts.index') || menu_link_is_active('contracts.my-contract')) active @endif" data-menu-key="8c947bcc-a035-484f-8060-adc9c8d7a49a">
                                 <a href="#">
                                     <i class="icon-office"></i>
                                     <span>Companies</span>
@@ -316,8 +302,8 @@
                                     </li>
                                     @endcan
                                     @can('view-contracts-submenu')
-                                    <li class="@if(menu_link_is_active('contract.index') ) active @endif">
-                                        <a href="{{ menu_link_url('contract.index') }}">
+                                    <li class="@if(menu_link_is_active('contracts.index') || menu_link_is_active('contracts.my-contract') ) active @endif">
+                                        <a href="{{ menu_link_url(Auth::user()->account_type == 2 ? 'contracts.my-contract' : 'contracts.index') }}">
                                             <i class="icon-file-text2"></i>
                                             Manage Contracts
                                         </a>
@@ -626,13 +612,21 @@
                             </li>
                             @endcan
 
-                            @can('view-reports-menu')
-                            <li class="navigation-item @if(menu_link_is_active('collectionReport') || menu_link_is_active('exhibitors.index') || menu_link_is_active('invoice-reports.index') || menu_link_is_active('space-booking-report.index') || menu_link_is_active('sponsorship_report') || menu_link_is_active('tnblc_report') || menu_link_is_active('ground_visitors.index')) active @endif" data-menu-key="f2798e45-d2d3-4afa-8b08-6a2c1f319c7f">
+                            @canany(['view-reports-menu', 'view-applicants-by-group-submenu', 'view-main-sub-exhibitors-submenu', 'view-participating-countries-submenu', 'view-regions-councils-submenu', 'view-registered-spaces-submenu', 'view-year-on-year-submenu'])
+                            <li class="navigation-item @if(menu_link_is_active('collectionReport') || menu_link_is_active('exhibitors.index') || menu_link_is_active('invoice-reports.index') || menu_link_is_active('space-booking-report.index') || menu_link_is_active('sponsorship_report') || menu_link_is_active('tnblc_report') || menu_link_is_active('ground_visitors.index') || menu_link_is_active('reports.applicants-by-group') || menu_link_is_active('reports.main-sub-exhibitors') || menu_link_is_active('reports.participating-countries') || menu_link_is_active('reports.regions-councils') || menu_link_is_active('reports.registered-spaces') || menu_link_is_active('reports.year-on-year')) active @endif" data-menu-key="f2798e45-d2d3-4afa-8b08-6a2c1f319c7f">
                                 <a href="#">
                                     <i class="icon-stats-dots"></i>
                                     <span>Reports</span>
                                 </a>
                                 <ul>
+                                    @can('view-applicants-by-group-submenu')
+                                    <li class="@if(menu_link_is_active('reports.applicants-by-group') ) active @endif">
+                                        <a href="{{ menu_link_url('reports.applicants-by-group') }}">
+                                            <i class="icon-arrow-right15"></i>
+                                            Applicants by Group
+                                        </a>
+                                    </li>
+                                    @endcan
                                     @can('view-collections-reports-submenu')
                                     <li class="@if(menu_link_is_active('collectionReport') ) active @endif">
                                         <a href="{{ menu_link_url('collectionReport') }}">
@@ -654,57 +648,6 @@
                                         <a href="{{ menu_link_url('invoice-reports.index') }}">
                                             <i class="icon-arrow-right15"></i>
                                             Invoice Reports
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('view-space-booking-reports-submenu')
-                                    <li class="@if(menu_link_is_active('space-booking-report.index') ) active @endif">
-                                        <a href="{{ menu_link_url('space-booking-report.index') }}">
-                                            <i class="icon-arrow-right15"></i>
-                                            Space Booking Reports
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('view-sponsorship-report-submenu')
-                                    <li class="@if(menu_link_is_active('sponsorship_report') ) active @endif">
-                                        <a href="{{ menu_link_url('sponsorship_report') }}">
-                                            <i class="icon-arrow-right15"></i>
-                                            Sponsorship Report
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('view-tnb-competition-report-submenu')
-                                    <li class="@if(menu_link_is_active('tnblc_report') ) active @endif">
-                                        <a href="{{ menu_link_url('tnblc_report') }}">
-                                            <i class="icon-arrow-right15"></i>
-                                            TNB Competition Report
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('view-visitor-counter-submenu')
-                                    <li class="@if(menu_link_is_active('ground_visitors.index') ) active @endif">
-                                        <a href="{{ menu_link_url('ground_visitors.index') }}">
-                                            <i class="icon-arrow-right15"></i>
-                                            Visitor Counter
-                                        </a>
-                                    </li>
-                                    @endcan
-                                </ul>
-                            </li>
-                            @endcan
-
-                            @can('view-sac-reports-menu')
-                            <li class="navigation-item @if(menu_link_is_active('reports.applicants-by-group') || menu_link_is_active('reports.main-sub-exhibitors') || menu_link_is_active('reports.participating-countries') || menu_link_is_active('reports.regions-councils') || menu_link_is_active('reports.registered-spaces') || menu_link_is_active('reports.year-on-year')) active @endif" data-menu-key="11111111-1111-1111-1111-111111111111">
-                                <a href="#">
-                                    <i class="icon-stack2"></i>
-                                    <span>SAC Reports</span>
-                                </a>
-                                <ul>
-                                    @can('view-applicants-by-group-submenu')
-                                    <li class="@if(menu_link_is_active('reports.applicants-by-group') ) active @endif">
-                                        <a href="{{ menu_link_url('reports.applicants-by-group') }}">
-                                            <i class="icon-arrow-left15"></i>
-                                            Applicants by Group
                                         </a>
                                     </li>
                                     @endcan
@@ -740,6 +683,38 @@
                                         </a>
                                     </li>
                                     @endcan
+                                    @can('view-space-booking-reports-submenu')
+                                    <li class="@if(menu_link_is_active('space-booking-report.index') ) active @endif">
+                                        <a href="{{ menu_link_url('space-booking-report.index') }}">
+                                            <i class="icon-arrow-right15"></i>
+                                            Space Booking Reports
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('view-sponsorship-report-submenu')
+                                    <li class="@if(menu_link_is_active('sponsorship_report') ) active @endif">
+                                        <a href="{{ menu_link_url('sponsorship_report') }}">
+                                            <i class="icon-arrow-right15"></i>
+                                            Sponsorship Report
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('view-tnb-competition-report-submenu')
+                                    <li class="@if(menu_link_is_active('tnblc_report') ) active @endif">
+                                        <a href="{{ menu_link_url('tnblc_report') }}">
+                                            <i class="icon-arrow-right15"></i>
+                                            TNB Competition Report
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('view-visitor-counter-submenu')
+                                    <li class="@if(menu_link_is_active('ground_visitors.index') ) active @endif">
+                                        <a href="{{ menu_link_url('ground_visitors.index') }}">
+                                            <i class="icon-arrow-right15"></i>
+                                            Visitor Counter
+                                        </a>
+                                    </li>
+                                    @endcan
                                     @can('view-year-on-year-submenu')
                                     <li class="@if(menu_link_is_active('reports.year-on-year') ) active @endif">
                                         <a href="{{ menu_link_url('reports.year-on-year') }}">
@@ -750,7 +725,7 @@
                                     @endcan
                                 </ul>
                             </li>
-                            @endcan
+                            @endcanany
 
                             @can('view-service-cost-management-menu')
                             <li class="navigation-item @if(menu_link_is_active('additional_services.index')) active @endif" data-menu-key="68045b5b-e6dd-44dd-b1c6-428dcbee8bb4">
@@ -1008,7 +983,7 @@
                             @endcan
 
                             @can('view-virtual-exhibition-management-menu')
-                            <li class="navigation-item @if(menu_link_is_active('virtual_pavilions.index')) active @endif" data-menu-key="aefcf710-231b-43b3-a16b-90f24aeb820a">
+                            <li class="navigation-item @if(menu_link_is_active('virtual_pavilions.index') || menu_link_is_active('virtual_services.index')) active @endif" data-menu-key="aefcf710-231b-43b3-a16b-90f24aeb820a">
                                 <a href="#">
                                     <i class="icon-earth"></i>
                                     <span>Virtual Exhibition Management</span>
@@ -1019,6 +994,14 @@
                                         <a href="{{ menu_link_url('virtual_pavilions.index') }}">
                                             <i class="icon-arrow-right15"></i>
                                             Virtual Pavilions
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('view-virtual-services')
+                                    <li class="@if(menu_link_is_active('virtual_services.index') ) active @endif">
+                                        <a href="{{ menu_link_url('virtual_services.index') }}">
+                                            <i class="icon-arrow-right15"></i>
+                                            Virtual Services
                                         </a>
                                     </li>
                                     @endcan
@@ -1240,88 +1223,6 @@
                             </li>
                             @endcan
                             @endif
-
-                        @else
-                            {{-- MY ACCOUNT --}}
-                            <li class="navigation-header"><span>My Account</span></li>
-                            <li class="@if(request()->is('dashboard')) active @endif">
-                                <a href="{{ route('dashboard') }}"><i class="icon-home4"></i> <span>My Dashboard</span></a>
-                            </li>
-                            <li class="@if(request()->is('profiles/*')) active @endif">
-                                <a href="{{ url('/account/profiles') }}"><i class="icon-user"></i> <span>My Profile</span></a>
-                            </li>
-                            @if(Auth::check() && (int) Auth::user()->account_type === 2)
-                            <li class="@if(request()->is('customerReg/mycompanies') || request()->is('customerReg/company_profile/*')) active @endif">
-                                <a href="{{ url('/customerReg/mycompanies') }}"><i class="icon-office"></i> <span>My Company</span></a>
-                            </li>
-                            @endif
-
-                            {{-- SPACE BOOKING --}}
-                            <li class="navigation-header"><span>Space Booking</span></li>
-                            @if(Auth::check() && (int) Auth::user()->account_type === 2)
-                            <li class="@if(request()->is('spaceManagement/booths') || request()->is('spaceManagement/booths/*')) active @endif">
-                                <a href="{{ url('/exhibition_space_booking') }}"><i class="icon-cart-add"></i> <span>Browse & Book Booth</span></a>
-                            </li>
-                            @endif
-                            <li class="@if(request()->is('my-bookings')) active @endif">
-                                <a href="{{ url('/my-bookings') }}"><i class="icon-list"></i> <span>My Bookings</span></a>
-                            </li>
-                            <li class="@if(request()->is('my-pavilions')) active @endif">
-                                <a href="{{ url('/my-pavilions') }}"><i class="icon-office"></i> <span>My Pavilions</span></a>
-                            </li>
-
-                            {{-- SERVICES --}}
-                            <li class="navigation-header"><span>Services</span></li>
-                            <li class="@if(request()->is('spaceAllocation/book-services') || request()->is('spaceAllocation/book-services/*')) active @endif">
-                                <a href="{{ url('/spaceAllocation/book-services') }}"><i class="icon-cogs"></i> <span>Order Services</span></a>
-                            </li>
-                            <li class="@if(request()->is('my-services')) active @endif">
-                                <a href="{{ url('/my-services') }}"><i class="icon-file-text2"></i> <span>My Orders</span></a>
-                            </li>
-
-                            {{-- PAYMENTS --}}
-                            <li class="navigation-header"><span>Payments</span></li>
-                            <li class="@if(request()->is('my-invoices')) active @endif">
-                                <a href="{{ url('/my-invoices') }}"><i class="icon-file-text2"></i> <span>My Invoices</span></a>
-                            </li>
-                            <li class="@if(request()->is('accountingManagement/invoice_with_balance')) active @endif">
-                                <a href="{{ url('/accountingManagement/invoice_with_balance') }}"><i class="icon-warning2"></i> <span>Outstanding Balance</span></a>
-                            </li>
-                            <li class="@if(request()->is('accountingManagement/payments')) active @endif">
-                                <a href="{{ url('/accountingManagement/payments') }}"><i class="icon-coin-dollar"></i> <span>Payment History</span></a>
-                            </li>
-
-                            {{-- EXHIBITOR INFO --}}
-                            <li class="navigation-header"><span>Exhibitor Info</span></li>
-                            <li class="@if(request()->is('exhibited_products') || request()->is('exhibited_products/*')) active @endif">
-                                <a href="{{ url('/exhibited_products') }}"><i class="icon-box"></i> <span>My Products</span></a>
-                            </li>
-                            <li class="@if(request()->is('my-contract') || request()->is('contract-signing')) active @endif">
-                                <a href="{{ url('/my-contract') }}"><i class="icon-file-text2"></i> <span>My Contracts</span></a>
-                            </li>
-                            <li class="@if(request()->is('my-badges')) active @endif">
-                                <a href="{{ url('/my-badges') }}"><i class="icon-vcard"></i> <span>My Badges</span></a>
-                            </li>
-                            <li class="@if(request()->is('my-stickers')) active @endif">
-                                <a href="{{ url('/my-stickers') }}"><i class="icon-sticker"></i> <span>My Stickers</span></a>
-                            </li>
-
-                            {{-- B2B NETWORKING --}}
-                            <li class="navigation-header"><span>B2B Networking</span></li>
-                            <li class="@if(request()->is('exhibitor/b2b') && !request()->is('exhibitor/b2b/*')) active @endif">
-                                <a href="{{ url('/exhibitor/b2b') }}"><i class="icon-users2"></i> <span>B2B Dashboard</span></a>
-                            </li>
-                            <li class="@if(request()->is('exhibitor/b2b/matches')) active @endif">
-                                <a href="{{ url('/exhibitor/b2b/matches') }}"><i class="icon-git-compare"></i> <span>My Matches</span></a>
-                            </li>
-                            <li class="@if(request()->is('exhibitor/b2b/meetings') || request()->is('exhibitor/b2b/meetings/*')) active @endif">
-                                <a href="{{ url('/exhibitor/b2b/meetings') }}"><i class="icon-calendar"></i> <span>My Meetings</span></a>
-                            </li>
-                            <li class="@if(request()->is('exhibitor/b2b/notifications')) active @endif">
-                                <a href="{{ url('/exhibitor/b2b/notifications') }}"><i class="icon-bell2"></i> <span>Notifications</span></a>
-                            </li>
-
-                        @endif
                     </ul>
                 </div>
             </div>

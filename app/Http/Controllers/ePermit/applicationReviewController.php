@@ -30,7 +30,7 @@ class applicationReviewController extends Controller
     {
         try {
             if ($request->user()->cannot('review-applications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('review-applications'));
             }
             if ($request->user()->cannot('review-allapplications')) {
                 if (!$request->applicationStatus) {
@@ -106,7 +106,7 @@ class applicationReviewController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('review-applications')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('review-applications'));
         }
         $query = $request->get('q');
 
@@ -131,7 +131,7 @@ class applicationReviewController extends Controller
     {
         try {
             if ($request->user()->cannot('review-applications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('review-applications'));
             }
 
             $validator = Validator::make($request->all(), [
@@ -170,7 +170,7 @@ class applicationReviewController extends Controller
     {
         try {
             if ($request->user()->cannot('review-applications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('review-applications'));
             }
             $sectors = sectors::get(['sectorID', 'sectorName']);
             $application = ePermitApplication::leftJoin('companies', 'e_permit_applications.companyId', '=', 'companies.companyID')
@@ -201,13 +201,13 @@ class applicationReviewController extends Controller
     {
         try {
             if ($request->user()->cannot('review-applications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('review-applications'));
             }
             $application = ePermitApplication::find($id);
 
             if ($request->decision == 1) {
                 if ($request->user()->cannot('return-application')) {
-                    return back()->with('fail', config('Messages.401'));
+                    return back()->with('fail', permission_denied_message('return-application'));
                 }
                 $application->update([
                     'lastComment' => Auth::user()->user_uuid,
@@ -217,7 +217,7 @@ class applicationReviewController extends Controller
                 ]);
             } elseif ($request->decision == 2) {
                 if ($request->user()->cannot('verify-application')) {
-                    return back()->with('fail', config('Messages.401'));
+                    return back()->with('fail', permission_denied_message('verify-application'));
                 }
                 $application->update([
                     'lastComment' => Auth::user()->user_uuid,
@@ -226,7 +226,7 @@ class applicationReviewController extends Controller
                 ]);
             } elseif ($request->decision == 3) {
                 if ($request->user()->cannot('review-stagetwo')) {
-                    return back()->with('fail', config('Messages.401'));
+                    return back()->with('fail', permission_denied_message('review-stagetwo'));
                 }
                 $application->update([
                     'lastComment' => Auth::user()->user_uuid,
@@ -235,7 +235,7 @@ class applicationReviewController extends Controller
                 ]);
             } elseif ($request->decision == 4) {
                 if ($request->user()->cannot('review-stagethree')) {
-                    return back()->with('fail', config('Messages.401'));
+                    return back()->with('fail', permission_denied_message('review-stagethree'));
                 }
                 $application->update([
                     'lastComment' => Auth::user()->user_uuid,
@@ -244,7 +244,7 @@ class applicationReviewController extends Controller
                 ]);
             } elseif ($request->decision == 5) {
                 if ($request->user()->cannot('review-stagefour')) {
-                    return back()->with('fail', config('Messages.401'));
+                    return back()->with('fail', permission_denied_message('review-stagefour'));
                 }
                 #---------- CREATE INVOICE TO CUSTOMER --------#
                 if (!ApplicationInvoice::where('referenceApplication', $id)->exists()) {
@@ -320,7 +320,7 @@ class applicationReviewController extends Controller
     {
         try {
             if ($request->user()->cannot('review-applications')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('review-applications'));
             }
             $applications = ePermitApplication::orderBy('applicationStatus', 'ASC')
                 ->orderBy('applicationDate', 'ASC')

@@ -23,7 +23,7 @@ class ApiLogsController extends Controller
     {
         if($request->user()->cannot('view-api-logs'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-api-logs'));
         }
 
      $data=ApiLogs::orderBy('response_date','DESC')->paginate(20);
@@ -42,7 +42,7 @@ class ApiLogsController extends Controller
     {
         if($request->user()->cannot('delete-api-logs'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-api-logs'));
         }
 
         try {

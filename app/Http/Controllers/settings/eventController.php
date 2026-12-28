@@ -22,17 +22,18 @@ class eventController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-events')) {
-            return back()->with('fail', 'You do not have permission to perform this action.');
+            return back()->with('fail', permission_denied_message('view-events'));
         }
 
-        $events = events::orderBy('event_start_date', 'DESC')->get([
+        $events = events::includingHidden()->orderBy('event_start_date', 'DESC')->get([
             'event_id',
             'event_name',
             'event_location',
             'event_start_date',
             'event_end_date',
             'event_status',
-            'event_descriptions'
+            'event_descriptions',
+            'visibility',
         ]);
 
         return view('settings.exhibition-events-settings', compact('events'));
@@ -45,10 +46,10 @@ class eventController extends Controller
     {
         DB::transaction(function () use ($request) {
 
-            events::where('event_status', 1)->update(['event_status' => 0]);
+            events::includingHidden()->where('event_status', 1)->update(['event_status' => 0]);
 
-            events::where('event_id', $request->liveEvent)
-                ->update(['event_status' => 1]);
+            events::includingHidden()->where('event_id', $request->liveEvent)
+                ->update(['event_status' => 1, 'visibility' => 1]);
 
             session(['liveEvent' => $request->liveEvent]);
         });
@@ -62,18 +63,19 @@ class eventController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-events')) {
-            return back()->with('fail', 'You do not have permission to perform this action.');
+            return back()->with('fail', permission_denied_message('create-events'));
         }
 
         $makeActive = $request->event_status === 'on';
+        $visible = $request->visibility === 'on' || $makeActive;
 
-        DB::transaction(function () use ($request, $makeActive) {
+        DB::transaction(function () use ($request, $makeActive, $visible) {
 
             if ($makeActive) {
-                events::where('event_status', 1)->update(['event_status' => 0]);
+                events::includingHidden()->where('event_status', 1)->update(['event_status' => 0]);
             }
 
-            events::create([
+            events::includingHidden()->create([
                 'event_id'           => Str::uuid(),
                 'event_name'         => $request->event_name,
                 'event_location'     => $request->event_location,
@@ -81,10 +83,12 @@ class eventController extends Controller
                 'event_end_date'     => $request->event_end_date,
                 'event_descriptions' => $request->event_descriptions,
                 'event_status'       => $makeActive ? 1 : 0,
+                'visibility'         => $visible ? 1 : 0,
             ]);
         });
 
         $this->ensureSingleActiveEvent();
+        $this->syncLiveEventSession();
 
         return back()->with('success', 'Event created successfully.');
     }
@@ -95,15 +99,20 @@ class eventController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-events')) {
-            return back()->with('fail', 'You do not have permission to perform this action.');
+            return back()->with('fail', permission_denied_message('update-events'));
         }
 
-        $event      = events::findOrFail($id);
+        $event      = events::includingHidden()->findOrFail($id);
         $makeActive = $request->event_status === 'on';
+        $visible    = $request->visibility === 'on' || $makeActive;
 
-        // â— Prevent deactivating the last active event (NO EXCEPTION)
+        if (!$visible && $event->event_status == 1 && !$makeActive) {
+            return back()->with('fail', 'The active event must stay visible. Activate another event first.');
+        }
+
+        // Prevent deactivating the last active event
         if (!$makeActive && $event->event_status == 1) {
-            $activeCount = events::where('event_status', 1)->count();
+            $activeCount = events::includingHidden()->where('event_status', 1)->count();
 
             if ($activeCount <= 1) {
                 return back()->with(
@@ -113,10 +122,10 @@ class eventController extends Controller
             }
         }
 
-        DB::transaction(function () use ($event, $request, $makeActive) {
+        DB::transaction(function () use ($event, $request, $makeActive, $visible) {
 
             if ($makeActive) {
-                events::where('event_status', 1)
+                events::includingHidden()->where('event_status', 1)
                     ->where('event_id', '!=', $event->event_id)
                     ->update(['event_status' => 0]);
             }
@@ -128,10 +137,12 @@ class eventController extends Controller
                 'event_end_date'     => $request->event_end_date,
                 'event_descriptions' => $request->event_descriptions,
                 'event_status'       => $makeActive ? 1 : 0,
+                'visibility'         => $visible ? 1 : 0,
             ]);
         });
 
         $this->ensureSingleActiveEvent();
+        $this->syncLiveEventSession();
 
         return back()->with('success', 'Event updated successfully.');
     }
@@ -142,13 +153,13 @@ class eventController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-events')) {
-            return back()->with('fail', 'You do not have permission to perform this action.');
+            return back()->with('fail', permission_denied_message('delete-events'));
         }
 
-        $event = events::findOrFail($id);
+        $event = events::includingHidden()->findOrFail($id);
 
         if ($event->event_status == 1) {
-            $activeCount = events::where('event_status', 1)->count();
+            $activeCount = events::includingHidden()->where('event_status', 1)->count();
 
             if ($activeCount <= 1) {
                 return back()->with(
@@ -174,22 +185,30 @@ class eventController extends Controller
      */
     private function ensureSingleActiveEvent(): void
     {
-        $activeEvents = events::where('event_status', 1)
+        $activeEvents = events::includingHidden()->where('event_status', 1)
             ->orderBy('event_start_date', 'DESC')
             ->get();
 
         if ($activeEvents->count() === 0) {
-            events::orderBy('event_start_date', 'DESC')
+            events::includingHidden()->orderBy('event_start_date', 'DESC')
                 ->limit(1)
-                ->update(['event_status' => 1]);
+                ->update(['event_status' => 1, 'visibility' => 1]);
         }
 
         if ($activeEvents->count() > 1) {
             $keep = $activeEvents->first();
 
-            events::where('event_status', 1)
+            events::includingHidden()->where('event_status', 1)
                 ->where('event_id', '!=', $keep->event_id)
                 ->update(['event_status' => 0]);
+        }
+    }
+
+    private function syncLiveEventSession(): void
+    {
+        $activeEvent = events::includingHidden()->where('event_status', 1)->first();
+        if ($activeEvent) {
+            session(['liveEvent' => $activeEvent->event_id]);
         }
     }
 }

@@ -27,7 +27,7 @@ class sectorController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-sectors')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-sectors'));
         }
         $sectors = sectors::leftJoin('users', 'sectors.userID', '=', 'users.user_uuid')
             ->get(['sectorID', 'sectorName', 'sectorDate', 'sectorDescription', 'sectorImage', 'sectorStatus']);
@@ -52,7 +52,7 @@ class sectorController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sectors')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sectors'));
             }
             //
             $validator = Validator::make($request->all(), [
@@ -94,7 +94,7 @@ class sectorController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sectors')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sectors'));
             }
             //
             $validator = Validator::make($request->all(), [
@@ -141,7 +141,7 @@ class sectorController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-sector')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-sector'));
             }
             $sector = sectors::find($id);
             File::delete(public_path('VirtualImages/' . $sector->sectorImage));

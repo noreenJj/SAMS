@@ -30,7 +30,7 @@ class VirtualPavilionController extends Controller
     {
         if($request->user()->cannot('view-virtual-pavilions'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-virtual-pavilions'));
         }
 
         try {
@@ -39,7 +39,7 @@ class VirtualPavilionController extends Controller
             {
                 $virtual_pavilions=exhibitors::leftJoin('companies','exhibitor_id','=','companies.companyID')
                 ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-                ->where('event_status',1)->get(['companyName','participation_id','pavilion_descriptions','pavilion_image_name','visibility_status','exhibitor_id']);
+                ->where('event_status',1)->where('events.visibility',1)->get(['companyName','participation_id','pavilion_descriptions','pavilion_image_name','visibility_status','exhibitor_id']);
             }
             #-------------------------END INTERNAL USERS -------------------#
 
@@ -48,7 +48,7 @@ class VirtualPavilionController extends Controller
             {
              $virtual_pavilions=exhibitors::leftJoin('companies','exhibitor_id','=','companies.companyID')
             ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-            ->where('event_status',1)->where('exhibitor_id',Auth::user()->myCompany)
+            ->where('event_status',1)->where('events.visibility',1)->where('exhibitor_id',Auth::user()->myCompany)
             ->get(['companyName','participation_id','pavilion_descriptions','pavilion_image_name','visibility_status','exhibitor_id']);
             }
             #-------------------------END EXTERNAL USERS -------------------#
@@ -71,7 +71,7 @@ class VirtualPavilionController extends Controller
     {
         if($request->user()->cannot('create-virtual-pavilions'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-virtual-pavilions'));
         }
         //
        $id=session('participation_id');
@@ -127,7 +127,7 @@ class VirtualPavilionController extends Controller
     {
         if($request->user()->cannot('update-virtual-pavilions'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-virtual-pavilions'));
         }
         //
         session(['participation_id'=>$id]);
@@ -150,7 +150,7 @@ class VirtualPavilionController extends Controller
     {
         if($request->user()->cannot('update-virtual-pavilions'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-virtual-pavilions'));
         }
 
         // return $request;
@@ -190,7 +190,7 @@ class VirtualPavilionController extends Controller
     {
         // if($request->user()->cannot('delete-virtual-pavilions'))
         // {
-        //     return back()->with('fail','You do not have permission to perform this Action');
+        //     return back()->with('fail',permission_denied_message('delete-virtual-pavilions'));
         // }
         //
         try {

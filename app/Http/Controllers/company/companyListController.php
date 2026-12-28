@@ -28,7 +28,7 @@ class companyListController extends Controller
     {
         if($request->user()->cannot('view-company'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-company'));
         }
         //
         $company_list=companies::leftJoin('company_details','companies.companyID','=','company_details.companyID')->limit(300)
@@ -49,7 +49,7 @@ class companyListController extends Controller
 
         if($request->user()->cannot('view-company'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-company'));
         }
 
         $sectors=sectors::orderBy('sectorName','ASC')->get(['sectorID','sectorName']);
@@ -78,7 +78,7 @@ class companyListController extends Controller
     {
         if($request->user()->cannot('update-company'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-company'));
         }
         //
         $sectors=sectors::orderBy('sectorName','ASC')->get(['sectorID','sectorName']);
@@ -107,7 +107,7 @@ class companyListController extends Controller
 
         if($request->user()->cannot('view-company'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-company'));
         }
         try
         {

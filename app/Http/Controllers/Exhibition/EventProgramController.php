@@ -27,7 +27,7 @@ class EventProgramController extends Controller
     {
         try {
             if ($request->user()->cannot('view-eventprograms')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-eventprograms'));
             }
             $programs = EventProgram::leftJoin('events', 'event_programs.event', '=', 'events.event_id')
                 ->where('event_status', 1)->get();
@@ -46,7 +46,7 @@ class EventProgramController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('create-eventprograms')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-eventprograms'));
         }
     }
 
@@ -59,7 +59,7 @@ class EventProgramController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-eventprograms')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-eventprograms'));
         }
         $request->validate([
             'program_title' => 'required',
@@ -102,7 +102,7 @@ class EventProgramController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('view-event-programs')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-event-programs'));
         }
     }
 
@@ -116,7 +116,7 @@ class EventProgramController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-event-programs')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-event-programs'));
         }
         $request->validate([
             'program_title' => 'required',
@@ -164,7 +164,7 @@ class EventProgramController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-event-programs')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-event-programs'));
         }
 
         try {

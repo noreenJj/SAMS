@@ -25,7 +25,7 @@ class utilityController extends Controller
     {
         if($request->user()->cannot('manage-utilities'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('manage-utilities'));
         }
         //
         $utilities=off_fair_utilities::orderBy('utility_name','ASC')
@@ -45,7 +45,7 @@ class utilityController extends Controller
     {
         if($request->user()->cannot('manage-utilities'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('manage-utilities'));
         }
         //
         $request->validate([
@@ -84,7 +84,7 @@ class utilityController extends Controller
     {
         if($request->user()->cannot('manage-utilities'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('manage-utilities'));
         }
         //
 
@@ -124,7 +124,7 @@ class utilityController extends Controller
     {
         if($request->user()->cannot('delete-utilities'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-utilities'));
         }
         //
         $utility=off_fair_utilities::find($id);

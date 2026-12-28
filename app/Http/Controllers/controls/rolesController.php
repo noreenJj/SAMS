@@ -25,7 +25,7 @@ class rolesController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-roles')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-roles'));
         }
         $roles = Role::withCount('permissions')->orderBy('name')->get();
 
@@ -40,7 +40,7 @@ class rolesController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('manage-roles', Role::class,)) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-roles'));
         }
 
         $roles = DB::table('roles')->get();
@@ -57,7 +57,7 @@ class rolesController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('manage-roles')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-roles'));
         }
         $request->validate([
             'role_name' => 'required|string|max:100|unique:roles,name',
@@ -83,7 +83,7 @@ class rolesController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('manage-roles')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-roles'));
         }
         //
         $roles = Role::where('roles.id', $id)->get();
@@ -106,7 +106,7 @@ class rolesController extends Controller
     {
         //
         if ($request->user()->cannot('view-roles')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-roles'));
         }
 
         $roles = Role::where('roles.id', $id)
@@ -130,7 +130,7 @@ class rolesController extends Controller
 
         try {
             if ($request->user()->cannot('update-roles')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('update-roles'));
             }
             $validator = Validator::make($request->all(), [
                 'role_name' => 'required|string|max:100'
@@ -157,7 +157,7 @@ class rolesController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-roles')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-roles'));
             }
             $role = role::find($id);
             if ($role->name == 'Super Admin') {

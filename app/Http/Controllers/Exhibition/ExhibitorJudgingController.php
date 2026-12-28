@@ -30,7 +30,7 @@ class ExhibitorJudgingController extends Controller
     {
         try {
             if ($request->user()->cannot('confirm-judging')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('confirm-judging'));
             }
 
             $sectors = JudgingCategory::where('categoryStatus', 1)->get();
@@ -67,7 +67,7 @@ class ExhibitorJudgingController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('confirm-judging')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('confirm-judging'));
         }
 
         $url = 'https://www.tantrade.go.tz/award/api/judgingCategoryApi';
@@ -103,7 +103,7 @@ class ExhibitorJudgingController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('confirm-judging')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('confirm-judging'));
         }
         try {
 

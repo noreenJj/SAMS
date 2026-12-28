@@ -24,7 +24,7 @@ class CustomerRegistrationController extends Controller
     {
         if($request->user()->cannot('view-sms-customer'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-sms-customer'));
         }
 
         if($request->group_name)
@@ -51,7 +51,7 @@ class CustomerRegistrationController extends Controller
     {
         if($request->user()->cannot('create-sms-customer'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-sms-customer'));
         }
 
         try {
@@ -82,7 +82,7 @@ class CustomerRegistrationController extends Controller
     {
         if($request->user()->cannot('update-sms-customer'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-sms-customer'));
         }
 
         $request->validate([
@@ -113,7 +113,7 @@ class CustomerRegistrationController extends Controller
     {
         if($request->user()->cannot('delete-sms-customer'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-sms-customer'));
         }
 
         try {

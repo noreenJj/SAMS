@@ -21,7 +21,7 @@ class bookingStatusController extends Controller
     {
         if($request->user()->cannot('off-fair-booking-status',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('off-fair-booking-status'));
         }
 
         $spaces=off_fair_spaces::get();

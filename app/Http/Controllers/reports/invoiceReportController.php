@@ -33,7 +33,7 @@ class invoiceReportController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-invoicereports')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-invoicereports'));
         }
 
         $events = events::orderBy('event_created_at', 'DESC')
@@ -188,7 +188,7 @@ class invoiceReportController extends Controller
     public function collectionReport(Request $request)
     {
         if ($request->user()->cannot('manage-collectionreports')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-collectionreports'));
         }
         $events = events::orderBy('event_status', 'DESC')
             ->orderBy('event_created_at', 'DESC')

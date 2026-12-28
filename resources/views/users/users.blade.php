@@ -1,5 +1,4 @@
 <x-app-layout>
-    <!-- dashboard -->
     <title>{{ env('APP_NAME') }} | Users</title>
     <div class="page-header">
         <div class="page-header-content">
@@ -7,453 +6,375 @@
         </div>
         <div class="breadcrumb-line breadcrumb-line-component">
             <ul class="breadcrumb">
-                <li><a href="{{ route('users.index') }}"><i class=" icon-users2 position-left"></i>Users</a></li>
-                <li class="active">View-All-User</li>
+                <li><a href="{{ route('users.index') }}"><i class="icon-users2 position-left"></i>Users</a></li>
+                <li class="active">View all users</li>
             </ul>
-
             <ul class="breadcrumb-elements">
                 @include('layouts.help')
             </ul>
         </div>
     </div>
-    <!-- /page header -->
 
-    <!-- Content area -->
     <div class="content">
         <div class="panel panel-white">
-
-
-            <div class=" panel-body table-responsive">
-
-                <div class=" col-md-12 row form-group">
-
-                    <div class=" col-md-12 form-group table-header">
-                        <h3 class=" text-center">LIST OF SYSTEM USERS</h3>
+            <div class="panel-body">
+                <div class="users-toolbar form-group">
+                    <div>
+                        <h4 class="users-title">List of system users</h4>
+                        <p class="text-muted users-subtitle">Search updates the list as you type. Filter by internal staff or external exhibitors.</p>
                     </div>
-
+                    @can('create-users')
+                        <a href="{{ route('users.create') }}" class="btn btn-primary">
+                            Register new user <i class="icon-user-plus"></i>
+                        </a>
+                    @endcan
                 </div>
 
-
-                <div class=" col-md-6 form-group">
-                    {{-- Error or success messages --}}
-                    @if ($errors->any())
+                @if ($errors->any())
+                    <div class="alert alert-danger">
                         @foreach ($errors->all() as $error)
-                            <span class=" text-danger">{{ $error }} ,</span>
+                            <div>{{ $error }}</div>
                         @endforeach
-                    @endif
-                    {{-- //error messages --}}
-                </div>
-
-
-
-
-
-                {{-- search --}}
-                <div class=" col-md-12 form-group">
-                    <form action="{{ route('users.index') }}" method="POST">
-                        @csrf
-                        @method('GET')
-                        <div class=" row">
-                            <div class="col-md-3 form-group" id="usersType">
-                                <select name="user_type" class=" form-control" onchange="this.form.submit()">
-                                    <option value=""> - - - Filter By Type of Users - - - </option>
-                                    <option value="1" class=" text-capitalize"> Internal System Users (TanTrade Staff)</option>
-                                    <option value="2" class=" text-capitalize">External System Users (Exhibitors)</option>
-                                </select>
-                                <span class="text-danger"> @error('role')
-                                        {{ $message }}
-                                    @enderror
-                                </span>
-                            </div>
-
-                            <div class="col-md-5 form-group" id="userRole">
-                                
-                                <input type="text" name="userName" class=" form-control" placeholder="Enter Email">
-                                <span class="text-danger"> @error('role')
-                                        {{ $message }}
-                                    @enderror
-                                </span>
-                            </div>
-                           
-
-                            <div class="col-md-3 form-group text-right">
-                                <button class=" btn btn-default text-primary btn-ladda btn-ladda-spinner">Load Data <i
-                                        class=" icon-database-refresh"></i></button>
-                            </div>
-
-                        </div>
-                    </form>
-                </div>
-                {{-- //search --}}
-
-                <div class=" col-md-12 row form-group">
-                    <div class=" text-right">
-                        <a href="{{ route('users.create') }}" class=" btn btn-default border-primary">Register new user
-                            <i class=" icon-user-plus"></i></a>
                     </div>
-                </div>
+                @endif
 
-                <div class=" col-md-12 form-group">
-                    <table class="table datatable-save-state table-striped table-bordered  table-responsive">
-                        <thead>
-                            <tr class=" text-bold">
-                                <th>#</th>
-                                <th class=" text-uppercase text-bold text-center">User Name</th>
-                                <th class=" text-uppercase text-bold text-center">Phone Number</th>
-                                <th class=" text-uppercase text-bold text-center">User email</th>
-                                <th class=" text-uppercase text-bold text-center">User Role</th>
-                                <th class=" text-uppercase text-bold text-center">Account Status</th>
-                                <th class=" text-uppercase text-bold text-center">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                <form id="userFilter" method="GET" action="{{ route('users.index') }}">
+                    <div class="users-filter-row form-group">
+                        <div class="users-search">
+                            <div class="input-group">
+                                <span class="input-group-addon"><i class="icon-search4"></i></span>
+                                <input type="search" name="q" value="{{ $search }}" class="form-control"
+                                    placeholder="Search name, email, phone, or role" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="users-type-filter">
+                            <select name="user_type" class="form-control" aria-label="Filter by user type">
+                                <option value="">All users</option>
+                                <option value="1" {{ $userType === '1' ? 'selected' : '' }}>Internal users</option>
+                                <option value="2" {{ $userType === '2' ? 'selected' : '' }}>External users</option>
+                            </select>
+                        </div>
+                        @if ($search !== '' || $userType !== '')
+                            <a href="{{ route('users.index') }}" class="btn btn-default">Clear</a>
+                        @endif
+                    </div>
+                </form>
+
+                <table class="table sams-table" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>User name</th>
+                            <th>Phone number</th>
+                            <th>Email</th>
+                            <th>User type</th>
+                            <th>User role</th>
+                            <th>Account status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($users as $key => $item)
                             @php
-                                $i = 1;
+                                $fullName = trim($item->first_name.' '.$item->middle_name.' '.$item->last_name);
+                                $isInternal = (string) $item->account_type === '1';
+                                $isExternal = (string) $item->account_type === '2';
                             @endphp
-                            @foreach ($users as $key => $item)
-                                <tr>
-                                    <td>{{ $key + 1 }}</td>
-                                    <td>{{ $item->first_name }} {{ $item->middle_name }} {{ $item->last_name }}</td>
-                                    <td><a
-                                            href="tel:{{ $item->phone_number }}">{{ trim(strrev(chunk_split(strrev($item->phone_number), 3, ' '))) }}</a>
-                                    </td>
-                                    <td><a href="mailto:{{ $item->email }}">{{ $item->email }}</a></td>
-                                    <td class=" text-bold text-uppercase">{{ $item->name }}</td>
-                                    <td class=" text-center">
-                                       
-                                        @if ($item->account_status == 1)
-                                            <span class=" label label-success label-block" title="Active Account">
-                                                Active</span>
-                                        @elseif ($item->account_status==0)
-                                            <span class=" label label-danger label-block" title="Suspended Account">
-                                                Suspended</span>
-                                                @elseif ($item->account_status==2)
-                                            <span class=" label label-default label-block" title="Suspended Account">
-                                                UNVERIFIED</span>
-                                        @endif
-                                    </td>
-
-                                    {{--  action selector  --}}
-                                    <td class="text-center">
-                                        <ul class="icons-list">
-                                            <li class="dropdown">
-                                                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                                                    <i class="icon-menu4"></i>
-                                                </a>
-                                                <ul class="dropdown-menu dropdown-menu-right">
-                                                    @can('update-users')
-                                                        <li>
-                                                            <a data-toggle="modal"
-                                                                data-target="#editUser{{ $item->id }}"
-                                                                class=" text-primary"><i class=" icon-pencil7"></i> Edit
-                                                                Account</a>
-                                                        </li>
-                                                    @endcan
-
-                                                    @can('resert-password')
-                                                        <li>
-                                                            <a data-toggle="modal"
-                                                                data-target="#ResertPassword{{ $item->user_uuid }}"
-                                                                class=" text-primary text-bold"><i
-                                                                    class=" icon-envelop2"></i> Resert Password</a>
-                                                        </li>
-                                                    @endcan
-
-                                                    @if ($item->account_type==2 && $item->myCompany!=Null)
-                                                    @can('view-company')
+                            <tr>
+                                <td class="text-semibold">{{ $fullName }}</td>
+                                <td>
+                                    @if ($item->phone_number)
+                                        <a href="tel:{{ $item->phone_number }}">{{ trim(strrev(chunk_split(strrev($item->phone_number), 3, ' '))) }}</a>
+                                    @else
+                                        <span class="text-muted">—</span>
+                                    @endif
+                                </td>
+                                <td><a href="mailto:{{ $item->email }}">{{ $item->email }}</a></td>
+                                <td>
+                                    @if ($isInternal)
+                                        <span class="label label-primary label-block">Internal</span>
+                                    @elseif ($isExternal)
+                                        <span class="label label-info label-block">External</span>
+                                    @else
+                                        <span class="label label-default label-block">Unknown</span>
+                                    @endif
+                                </td>
+                                <td>{{ $item->role_name ?: '—' }}</td>
+                                <td>
+                                    @if ((string) $item->account_status === '1')
+                                        <span class="label label-success label-block" title="Active account">Active</span>
+                                    @elseif ((string) $item->account_status === '0')
+                                        <span class="label label-danger label-block" title="Suspended account">Suspended</span>
+                                    @elseif ((string) $item->account_status === '2')
+                                        <span class="label label-default label-block" title="Unverified account">Unverified</span>
+                                    @else
+                                        <span class="label label-default label-block">Unknown</span>
+                                    @endif
+                                </td>
+                                <td class="text-center">
+                                    <ul class="icons-list">
+                                        <li class="dropdown">
+                                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-label="Actions" title="Actions">
+                                                <i class="icon-menu9"></i>
+                                            </a>
+                                            <ul class="dropdown-menu dropdown-menu-right">
+                                                @can('update-users')
                                                     <li>
-                                                        <a href="{{ route('companies.edit',['company'=>$item->myCompany]) }}"
-                                                            
-                                                            class=" text-primary text-bold"><i
-                                                                class=" icon-office"></i> View Company</a>
+                                                        <a data-toggle="modal" data-target="#editUser{{ $item->id }}" class="text-primary">
+                                                            <i class="icon-pencil7"></i> Edit account
+                                                        </a>
                                                     </li>
                                                 @endcan
-                                                    @endif
-                                                    
-
-                                                    @can('delete-users')
+                                                @can('resert-password')
+                                                    <li>
+                                                        <a data-toggle="modal" data-target="#ResertPassword{{ $item->user_uuid }}" class="text-primary">
+                                                            <i class="icon-envelop2"></i> Reset password
+                                                        </a>
+                                                    </li>
+                                                @endcan
+                                                @if ($isExternal && $item->myCompany != null)
+                                                    @can('view-company')
                                                         <li>
-                                                            <a data-toggle="modal"
-                                                                data-target="#delete_user{{ $item->user_uuid }}"
-                                                                class=" text-danger"><i class=" icon-cross2"></i> Suspend
-                                                                Account</a>
+                                                            <a href="{{ route('companies.edit', ['company' => $item->myCompany]) }}" class="text-primary">
+                                                                <i class="icon-office"></i> View company
+                                                            </a>
                                                         </li>
                                                     @endcan
-                                                </ul>
-                                            </li>
-                                        </ul>
-                                    </td>
-                                    {{--  //end action selector  --}}
+                                                @endif
+                                                @can('delete-users')
+                                                    <li>
+                                                        <a data-toggle="modal" data-target="#delete_user{{ $item->user_uuid }}" class="text-danger">
+                                                            <i class="icon-cross2"></i> Suspend account
+                                                        </a>
+                                                    </li>
+                                                @endcan
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">No users match the current search or filter.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
 
-
-
-                                    {{-- edit user modal --}}
-                                    <div id="editUser{{ $item->id }}" class="modal fade" aria-modal="true">
-                                        <div class="modal-dialog modal-lg">
-                                            <div class="modal-content">
-                                                <div class="modal-header bg-primary">
-                                                    <button type="button" class="close"
-                                                        data-dismiss="modal">&times;</button>
-                                                    <h5 class="modal-title text-uppercase">Update
-                                                        <b>{{ $item->first_name }} {{ $item->last_name }}'S </b>
-                                                        Informations</h5>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <form action="{{ route('users.update', ['user' => $item->id]) }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <div class=" row">
-                                                            <div class="form-group col-md-6">
-                                                                <label>First Name<i class=" text-danger">*</i></label>
-                                                                <input type="text" name="first_name"
-                                                                    class=" form-control input-lg"
-                                                                    placeholder="First Name"
-                                                                    value="{{ $item->first_name }}">
-                                                                <span class="text-danger"> @error('first_name')
-                                                                        {{ $message }}
-                                                                    @enderror
-                                                                </span>
-                                                            </div>
-                                                            <div class=" form-group col-md-6">
-                                                                <label>Middle Name</label>
-                                                                <input type="text" name="middle_name"
-                                                                    class=" form-control input-lg"
-                                                                    placeholder="Middle Name"
-                                                                    value="{{ $item->middle_name }}">
-                                                                <span class="text-danger"> @error('middle_name')
-                                                                        {{ $message }}
-                                                                    @enderror
-                                                                </span>
-                                                            </div>
-
-                                                        </div>
-
-                                                        <div class=" row">
-                                                            <div class=" form-group col-md-6">
-                                                                <label>Last Name<i class=" text-danger">*</i></label>
-                                                                <input type="text" name="last_name"
-                                                                    class=" form-control input-lg"
-                                                                    placeholder="Last  name"
-                                                                    value="{{ $item->last_name }}">
-                                                                <span class="text-danger"> @error('last_name')
-                                                                        {{ $message }}
-                                                                    @enderror
-                                                                </span>
-                                                            </div>
-                                                            <div class=" form-group col-md-6">
-                                                                <label>user phone<i class=" text-danger">*</i></label>
-                                                                <input type="text" name="phone_number"
-                                                                    class=" form-control input-lg"
-                                                                    placeholder=" start with: 255..., 254...., etc"
-                                                                    value="{{ $item->phone_number }}">
-                                                                <span class="text-danger"> @error('phone_number')
-                                                                        {{ $message }}
-                                                                    @enderror
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class=" row">
-                                                            <div class=" form-group col-md-6">
-                                                                <label>user Email<i class=" text-danger">*</i></label>
-                                                                <input type="text" name="email"
-                                                                    class=" form-control" placeholder=" user email"
-                                                                    value="{{ $item->email }}">
-                                                                <span class="text-danger"> @error('email')
-                                                                        {{ $message }}
-                                                                    @enderror
-                                                                </span>
-                                                            </div>
-                                                            <div class=" form-group col-md-6">
-                                                                <label>User Role </label>
-                                                                <select name="role_name"
-                                                                    class=" form-control input-lg">
-                                                                    <option value="{{ $item->role }}">
-                                                                        {{ $item->name }}</option>
-                                                                    @foreach ($roles as $role)
-                                                                        <option value="{{ $role->id }}">
-                                                                            {{ $role->name }}</option>
-                                                                    @endforeach
-                                                                </select>
-                                                                <span class="text-danger"> @error('role')
-                                                                        {{ $message }}
-                                                                    @enderror
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                       @if ($item->account_type==2)
-                                                       <div class=" row form-group">
-                                                        <div class=" col-md-6">
-                                                            <select name="accountStatus" class=" form-control">
-                                                                <option value="{{ $item->account_status }}">{{ $item->account_status }}</option>
-                                                                <option value="1">VERIFY ACCOUNT</option>
-                                                            </select>
-                                                        </div>
-                                                        <div class=" col-md-6">
-                                                            <label>Mapp user to Company (Optional)</label>
-                                                            <input type="text" name="TSRN" class=" form-control">
-                                                        </div>
-                                                    </div>
-                                                       @endif
-                                                        <div class=" row">
-                                                            <div class=" form-group col-md-12 text-right">
-                                                                <button type="submit"
-                                                                    class="btn btn-primary btn-ladda btn-ladda-spinner"><span
-                                                                        class="ladda-label">Save Changes</span></button>
-                                                            </div>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- /edit user modal -->
-
-
-
-
-                                    {{-- disableAccount --}}
-                                    <div id="disableAccount{{ $item->user_uuid }}" class="modal fade"
-                                        aria-modal="true">
-                                        <div class="modal-dialog modal-md">
-                                            <div class="modal-content">
-                                                <div class="modal-header bg-warning-800">
-                                                    <button type="button" class="close"
-                                                        data-dismiss="modal">&times;</button>
-                                                    <h5 class="modal-title text-uppercase">Are you sure you whant to
-                                                        disable <b>{{ $item->first_name }}</b> Account ?</h5>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <p><code>Note!:</code> This action will lock user to login in the
-                                                        system unless enabled</p>
-
-
-                                                    <form action="{{ route('users.destroy', ['user' => $item->id]) }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <input type="hidden" name="disable_ccount" value="account">
-                                                        <div class=" text-right">
-                                                            <button type="button" data-dismiss="modal"
-                                                                class=" btn btn-secondary">Close</button>
-                                                            <button type="submit" class="btn btn-danger ml-20">Yes,
-                                                                Disable</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{-- disableAccount --}}
-
-
-                                    {{-- delete modal --}}
-                                    <div id="delete_user{{ $item->user_uuid }}" class="modal fade"
-                                        aria-modal="true">
-                                        <div class="modal-dialog modal-md">
-                                            <div class="modal-content">
-                                                <div class="modal-header bg-danger">
-                                                    <button type="button" class="close"
-                                                        data-dismiss="modal">&times;</button>
-                                                    <h5 class="modal-title">Are you sure you whant to delete
-                                                        <b>{{ $item->user_name }}</b> from the list ?</h5>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <p><code>Note!:</code> By deleting this user He or she will not able
-                                                        to access system.</p>
-                                                    <form action="{{ route('users.destroy', ['user' => $item->id]) }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <div class=" text-right">
-                                                            <button type="button" data-dismiss="modal"
-                                                                class=" btn btn-secondary">Close</button>
-                                                            <button type="submit" class="btn btn-danger ml-20">Yes,
-                                                                Delete</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{-- delete modal --}}
-
-
-
-                                    {{-- ResertPassword --}}
-                                    <div id="ResertPassword{{ $item->user_uuid }}" class="modal fade"
-                                        aria-modal="true">
-                                        @csrf
-                                        <div class="modal-dialog modal-md">
-                                            <div class="modal-content">
-                                                <div class="modal-header bg-primary">
-                                                    <h5 class="modal-title text-uppercase">
-                                                        <b>{{ $item->first_name }}</b> PASSWORD RESERT</h5>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <form
-                                                        action="{{ route('resert_password.update', ['resert_password' => $item->id]) }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <div class=" form-group col-md-12">
-                                                            <label>User Name</label>
-                                                            <input type="text" class=" form-control" readonly
-                                                                value="{{ $item->email }}">
-                                                        </div>
-                                                        <div class=" form-group col-md-12">
-                                                            <label>New Password</label>
-                                                            <input type="text" name="new_password"
-                                                                placeholder="New password" class=" form-control"
-                                                                readonly value="12345{{ $item->id }}">
-                                                        </div>
-                                                        <div class=" text-right">
-                                                            <button type="button" data-dismiss="modal"
-                                                                class=" btn btn-secondary">Close</button>
-                                                            <button type="submit" class="btn btn-primary ml-20">Yes
-                                                                Resert</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {{-- ResertPassword --}}
-                                </tr>
-                                @php
-                                    $i++;
-                                @endphp
-                            @endforeach
-                        </tbody>
-
-                    </table>
-                </div>
-                <div class=" col-md-12 form-group text-right">
+                <div class="text-right form-group">
                     {{ $users->links() }}
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
+    @foreach ($users as $item)
+        @php
+            $fullName = trim($item->first_name.' '.$item->last_name);
+            $isExternal = (string) $item->account_type === '2';
+        @endphp
+
+        <div id="editUser{{ $item->id }}" class="modal fade" aria-modal="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h5 class="modal-title">Update {{ $fullName }}</h5>
+                    </div>
+                    <div class="modal-body">
+                        <form action="{{ route('users.update', ['user' => $item->id]) }}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label>First name <span class="text-danger">*</span></label>
+                                    <input type="text" name="first_name" class="form-control" value="{{ $item->first_name }}" required>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Middle name</label>
+                                    <input type="text" name="middle_name" class="form-control" value="{{ $item->middle_name }}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label>Last name <span class="text-danger">*</span></label>
+                                    <input type="text" name="last_name" class="form-control" value="{{ $item->last_name }}" required>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Phone number <span class="text-danger">*</span></label>
+                                    <input type="text" name="phone_number" class="form-control" value="{{ $item->phone_number }}" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label>Email <span class="text-danger">*</span></label>
+                                    <input type="email" name="email" class="form-control" value="{{ $item->email }}" required>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>User type</label>
+                                    <input type="text" class="form-control" value="{{ $isExternal ? 'External user (Exhibitor)' : 'Internal user (TanTrade staff)' }}" readonly>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label>User role <span class="text-danger">*</span></label>
+                                    <select name="role_name" class="form-control" required>
+                                        @foreach ($roles as $role)
+                                            <option value="{{ $role->id }}" {{ (string) $item->role === (string) $role->id ? 'selected' : '' }}>
+                                                {{ $role->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Account status <span class="text-danger">*</span></label>
+                                    <select name="account_status" class="form-control" required>
+                                        <option value="1" {{ (string) $item->account_status === '1' ? 'selected' : '' }}>Active</option>
+                                        <option value="0" {{ (string) $item->account_status === '0' ? 'selected' : '' }}>Suspended</option>
+                                        <option value="2" {{ (string) $item->account_status === '2' ? 'selected' : '' }}>Unverified</option>
+                                    </select>
+                                </div>
+                            </div>
+                            @if ($isExternal)
+                                <div class="row">
+                                    <div class="form-group col-md-6">
+                                        <label>Linked company</label>
+                                        <input type="text" class="form-control" readonly
+                                            value="{{ $item->companyName ? $item->companyName.($item->registrationID ? ' ('.$item->registrationID.')' : '') : 'No company linked' }}">
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label>Map user to company (optional)</label>
+                                        <input type="text" name="TSRN" class="form-control" placeholder="Enter TSRN, for example T-025-200-637"
+                                            value="{{ $item->registrationID }}">
+                                    </div>
+                                </div>
+                            @endif
+                            <div class="text-right">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary">Save changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="delete_user{{ $item->user_uuid }}" class="modal fade" aria-modal="true">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h5 class="modal-title">Suspend {{ $fullName }}?</h5>
+                    </div>
+                    <div class="modal-body">
+                        <p>This account will not be able to sign in until it is activated again.</p>
+                        <form action="{{ route('users.destroy', ['user' => $item->id]) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <div class="text-right">
+                                <button type="button" data-dismiss="modal" class="btn btn-default">Close</button>
+                                <button type="submit" class="btn btn-danger">Yes, suspend</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ResertPassword{{ $item->user_uuid }}" class="modal fade" aria-modal="true">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h5 class="modal-title">Reset password for {{ $item->first_name }}</h5>
+                    </div>
+                    <div class="modal-body">
+                        <form action="{{ route('resert_password.update', ['resert_password' => $item->id]) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <div class="form-group">
+                                <label>User email</label>
+                                <input type="text" class="form-control" readonly value="{{ $item->email }}">
+                            </div>
+                            <div class="form-group">
+                                <label>New password</label>
+                                <input type="text" name="new_password" class="form-control" readonly value="12345{{ $item->id }}">
+                            </div>
+                            <div class="text-right">
+                                <button type="button" data-dismiss="modal" class="btn btn-default">Close</button>
+                                <button type="submit" class="btn btn-primary">Yes, reset</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
 </x-app-layout>
 
+<style>
+    .users-toolbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .users-title {
+        margin: 0 0 4px;
+        font-weight: 600;
+    }
+    .users-subtitle {
+        margin: 0;
+    }
+    .users-filter-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .users-search {
+        flex: 1 1 280px;
+    }
+    .users-type-filter {
+        flex: 0 0 220px;
+    }
+    .users-filter-row .form-control,
+    .users-filter-row .input-group-addon,
+    .users-filter-row .btn {
+        height: 36px;
+    }
+    #usersTable .label-block {
+        display: inline-block;
+        min-width: 84px;
+    }
+</style>
 
-<script type="text/javascript">
-    $(function() {
-        $("#filterBy").change(function() {
-            if ($(this).val() == "userType") {
-                $("#UsersType").show();
-                $("#userRole").hide();
-                $("#limit").hide();
-            } else {
-                $("#userRole").hide();
-                $("#limit").hide();
-                $("#usersType").hide();
-                $("#limit").hide();
-            }
+<script>
+    (function () {
+        var form = document.getElementById('userFilter');
+        if (!form) {
+            return;
+        }
+        var search = form.querySelector('[name="q"]');
+        var type = form.querySelector('[name="user_type"]');
+        var timer = null;
+
+        function submitNow() {
+            form.submit();
+        }
+
+        type.addEventListener('change', submitNow);
+        search.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(submitNow, 350);
         });
-    });
+
+        if (search.value) {
+            search.focus();
+            var length = search.value.length;
+            if (search.setSelectionRange) {
+                search.setSelectionRange(length, length);
+            }
+        }
+    })();
 </script>

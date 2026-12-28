@@ -21,7 +21,7 @@ class EmergenceBadgesController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-badges-list')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('view-badges-list'));
         }
       
         $badges = PDF::loadView('Badges.VIP')->setPaper('A4', 'portrait');

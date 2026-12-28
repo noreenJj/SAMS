@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
+use App\Models\settings\events;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,5 +43,9 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultSimpleView('vendor.pagination.google-simple');
         Carbon::setLocale(config('app.locale'));
         date_default_timezone_set(config('app.timezone'));
+
+        View::composer(['WelcomePageLayouts.welcomeHeaderMenu', 'layouts.ExhibitionTime'], function ($view) {
+            $view->with('activeEvent', events::where('event_status', 1)->first());
+        });
     }
 }

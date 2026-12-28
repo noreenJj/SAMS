@@ -21,7 +21,7 @@ class facialNameController extends Controller
     {
         if($request->user()->cannot('view-facial-names',Permission::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-facial-names'));
         }
 
         $groups=FacialNameGroup::get();
@@ -39,7 +39,7 @@ class facialNameController extends Controller
     {
         if($request->user()->cannot('view-facial-names',Permission::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-facial-names'));
         }
         $companies=FacialName::leftJoin('facial_name_groups','facial_name_groups.group_id','=','facial_names.group_id')->get();
         return view('FacialNames.print_facial_name',compact('companies'));
@@ -55,7 +55,7 @@ class facialNameController extends Controller
     {
         if($request->user()->cannot('create-facial-names',Permission::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-facial-names'));
         }
 
         try {
@@ -83,7 +83,7 @@ class facialNameController extends Controller
     {
         if($request->user()->cannot('delete-facial-names',Permission::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-facial-names'));
         }
         //
         try {

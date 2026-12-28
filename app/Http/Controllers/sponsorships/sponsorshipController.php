@@ -30,7 +30,7 @@ class sponsorshipController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorship'));
             }
             $gfs_code = Income::get();
 
@@ -64,7 +64,7 @@ class sponsorshipController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorship'));
             }
             $packageGroups = PackageGroup::get(['packageGroupId', 'packageGroupName']);
             return view('sponsorship.create-sponsorship', compact('packageGroups'));
@@ -83,7 +83,7 @@ class sponsorshipController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorship'));
             }
             //
             $validator = Validator::make($request->all(), [
@@ -119,7 +119,7 @@ class sponsorshipController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorship'));
             }
             $packages = sponsorship_packages::where('package_id', $id)->get();
             $contents = sponsorship_package_contents::leftJoin('sponsorship_benefits', 'sponsorship_package_contents.benefitId', '=', 'sponsorship_benefits.benefitId')
@@ -147,7 +147,7 @@ class sponsorshipController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorship'));
             }
             $validator = Validator::make($request->all(), [
                 'package_name' => 'required',
@@ -185,7 +185,7 @@ class sponsorshipController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-sponsorshippackages')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-sponsorshippackages'));
             }
             sponsorship_packages::find($id)->delete();
             return back()->with('success', config('Messages.200'));

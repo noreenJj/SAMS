@@ -51,10 +51,14 @@
         </li>
     @endif --}}
     
-    <li class="  text-bold menuBtn"><a href="{{ route('login') }}">Login</a></li>
-    <li class="  text-bold menuBtn {{ Route::is('registration') ? 'active' : '' }} "><a href="{{ route('registration') }}"
-            class="">Register <i class=" icon-user-plus"></i></a>
-    </li>
+    @auth
+        <li class="  text-bold menuBtn"><a href="{{ route('dashboard') }}">Dashboard</a></li>
+    @else
+        <li class="  text-bold menuBtn"><a href="{{ route('login') }}">Login</a></li>
+        <li class="  text-bold menuBtn {{ Route::is('registration') ? 'active' : '' }} "><a href="{{ route('registration') }}"
+                class="">Register <i class=" icon-user-plus"></i></a>
+        </li>
+    @endauth
     
     
     <div id="login" class="modal fade" aria-modal="true" data-backdrop="static" data-keyboard="false">

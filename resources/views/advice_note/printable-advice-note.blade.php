@@ -3,6 +3,126 @@
 <x-app-layout>
     <link rel="stylesheet" type="text/css"
         href="https://fonts.googleapis.com/css?family=Open+Sans|Rock+Salt|Shadows+Into+Light|Cedarville+Cursive">
+    <style>
+        .invoice-page {
+            --sams-blue: rgb(0, 143, 245);
+            --sams-line: #d9e2ec;
+            overflow-x: hidden;
+        }
+
+        .invoice-page .panel-body {
+            overflow: visible;
+        }
+
+        .invoice-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-start;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .invoice-toolbar-message {
+            flex: 1 1 280px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .invoice-toolbar-message .alert {
+            margin-bottom: 0;
+        }
+
+        .invoice-toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: flex-end;
+            flex: 1 1 auto;
+            max-width: 100%;
+            margin-left: auto;
+        }
+
+        .invoice-toolbar-actions .btn,
+        .invoice-toolbar-actions .dropdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            min-height: 36px;
+            max-width: 100%;
+        }
+
+        .invoice-toolbar-actions .icons-list {
+            display: flex;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .invoice-toolbar-actions .icons-list > li {
+            float: none;
+            display: block;
+        }
+
+        .invoice-toolbar-actions .dropdown-menu {
+            min-width: 220px;
+            right: 0;
+            left: auto;
+        }
+
+        .invoice-preview {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: #fff;
+            border: 1px solid var(--sams-line);
+            border-radius: 4px;
+            padding: 16px;
+        }
+
+        .invoice-preview .invoice-document,
+        .invoice-preview .invoice-document table {
+            max-width: 100%;
+        }
+
+        .invoice-preview footer {
+            position: static !important;
+            height: auto !important;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 991px) {
+            .invoice-toolbar-actions {
+                width: 100%;
+                margin-left: 0;
+                justify-content: stretch;
+            }
+
+            .invoice-toolbar-actions .btn,
+            .invoice-toolbar-actions .dropdown,
+            .invoice-toolbar-actions .dropdown-toggle,
+            .invoice-toolbar-actions .icons-list,
+            .invoice-toolbar-actions .icons-list > li {
+                width: 100%;
+            }
+
+            .invoice-toolbar-actions .dropdown-menu {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .invoice-preview {
+                padding: 12px;
+            }
+        }
+    </style>
     {{-- page header --}}
     <div class="page-header">
         <div class="page-header-content">
@@ -22,9 +142,9 @@
     <!-- /page header -->
 
     <!-- Content area -->
-    <div class="content">
+    <div class="content invoice-page">
         <div class="panel panel-flat">
-            <div class=" panel-body table-responsive">
+            <div class="panel-body">
 
 
                 {{-- error message --}}
@@ -42,17 +162,8 @@
                 {{--  message  --}}
                 @foreach ($adviceNotes as $item)
                     @php $canWithhold = $item->canAdjustWithholding() && auth()->user()->can('apply-withholding-tax'); @endphp
-                    <div class=" row form-group">
-                        {{-- <div class=" col-md-2 text-center" style="font-size:1vmin">
-                            <b style="font-size:150%;">PAID: <b
-                                    class=" text-success">{{ number_format($item->amount_paid, 2) }}
-                                    {{ $item->currency }}</b></b>
-                            <b style="font-size:150%;" class=" ml-10">|</b>
-                            <b style="font-size:150%;" class=" ml-10">BALANCE: <b
-                                    class=" text-warning">{{ number_format($item->balance, 2) }}
-                                    {{ $item->currency }}</b></b>
-                        </div> --}}
-                        <div class=" col-md-9">
+                    <div class="invoice-toolbar">
+                        <div class="invoice-toolbar-message">
                             @if ($exhibitor)
                                 @if ($item->control_number == null)
                                     <div class="alert alert-info no-border">
@@ -98,15 +209,13 @@
                                 @endif
                             @endif
                         </div>
-                        <div class=" col-md-2 text-center">
+                        <div class="invoice-toolbar-actions">
                             @if ($item->sp_invoice_no == null)
                                 <a data-toggle="modal" data-target="#requestControlNumber{{ $item->advice_note_id }}"
                                     class="text-bold btn btn-primary" title="Request Control Number">Request
                                     Control Number<i class=" icon-arrow-right13"></i>
                                 </a>
                             @endif
-                        </div>
-                        <div class="col-md-1 text-center">
                             <ul class="icons-list">
                                 <li class="dropdown">
                                     <a href="#"
@@ -423,9 +532,8 @@
                         {{-- ******** END UPLOAD PARTICIPATION FORM --}}
 
                     </div>
-                    <hr>
-                    <div style="font-size: 12px;">
-                        @include('advice_note.invoice')
+                    <div class="invoice-preview printable">
+                        @include('advice_note.partials.invoice-document')
                     </div>
                 @endforeach
             </div>

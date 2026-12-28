@@ -23,7 +23,7 @@ class BankAccountController extends Controller
     {
         if($request->user()->cannot('view-bank-accounts'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('view-bank-accounts'));
         }
         $banks=BankAccount::get();
         return view('settings.BankAccounts',compact('banks'));
@@ -38,7 +38,7 @@ class BankAccountController extends Controller
     {
         if($request->user()->cannot('create-bank-accounts'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-bank-accounts'));
         }
 
         // return $request;
@@ -79,7 +79,7 @@ class BankAccountController extends Controller
     {
         if($request->user()->cannot('create-bank-accounts'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('create-bank-accounts'));
         }
     }
 
@@ -94,7 +94,7 @@ class BankAccountController extends Controller
     {
         if($request->user()->cannot('update-bank-accounts'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('update-bank-accounts'));
         }
         // return $request;
         $request->validate([
@@ -134,7 +134,7 @@ class BankAccountController extends Controller
     {
         if($request->user()->cannot('delete-bank-accounts'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('delete-bank-accounts'));
         }
     }
 }

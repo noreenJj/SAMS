@@ -23,7 +23,7 @@ class EventTypeController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-eventtypes')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-eventtypes'));
             }
             $eventTypes = PromotionEventType::get();
             return view('ePermit.eventTypes.eventTypeList', compact('eventTypes'));
@@ -40,7 +40,7 @@ class EventTypeController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-eventtypes')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-eventtypes'));
             }
             return view('ePermit.eventTypes.CreateEventType');
         } catch (Throwable $e) {
@@ -58,7 +58,7 @@ class EventTypeController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-eventtypes')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-eventtypes'));
             }
             $validator = Validator::make($request->all(), [
                 'promotionEventTypeName' => 'required',
@@ -98,7 +98,7 @@ class EventTypeController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('manage-eventtypes')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-eventtypes'));
         }
     }
 
@@ -112,7 +112,7 @@ class EventTypeController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-eventtypes')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-eventtypes'));
             }
             $eventType = PromotionEventType::where('eventTypeId', $id)->get();
             return view('ePermit.eventTypes.EditEventType', compact('eventType'));
@@ -132,7 +132,7 @@ class EventTypeController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-eventtypes')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-eventtypes'));
             }
             $validator = Validator::make($request->all(), [
                 'promotionEventTypeName' => 'required',
@@ -183,7 +183,7 @@ class EventTypeController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-eventtypes')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-eventtypes'));
             }
             $eventType = PromotionEventType::find($id);
             $eventTypePoster = $eventType->eventTypePoster;

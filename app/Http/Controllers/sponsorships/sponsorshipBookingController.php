@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use App\Models\sponsorships\PackageGroup;
+use App\Models\settings\events;
 use Spatie\Permission\Models\Role;
 
 class sponsorshipBookingController extends Controller
@@ -29,7 +30,7 @@ class sponsorshipBookingController extends Controller
     {
         try {
             if ($request->user()->cannot('book-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('book-sponsorship'));
             }
             //
             $companies = companies::orderBy('companyName', 'ASC')->get(['companyID', 'companyName']);
@@ -37,12 +38,13 @@ class sponsorshipBookingController extends Controller
             $packages = sponsorship_packages::orderBy('package_name', 'ASC')->where('packageStatus', 1)
                 ->get(['package_name', 'package_id', 'type_of_currency', 'package_amount']);
 
-            $packageGroups = PackageGroup::get();
+            $packageGroups = $this->packageGroupsForBooking();
+            $event = events::where('event_status', 1)->first();
             $booked_package = booked_sponsorship_packages::leftJoin('sponsorship_packages', 'booked_sponsorship_packages.package_id', '=', 'sponsorship_packages.package_id')
                 ->leftJoin('companies', 'booked_sponsorship_packages.customer_id', '=', 'companies.companyID')
                 ->where('approved_by', Auth::user()->user_uuid)->get()->where('advice_note_id', Null);
 
-            return view('sponsorship.book-sponsorship-package', compact('companies', 'packages', 'contents', 'booked_package', 'packageGroups'));
+            return view('sponsorship.book-sponsorship-package', compact('companies', 'packages', 'contents', 'booked_package', 'packageGroups', 'event'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500'));
         }
@@ -57,7 +59,7 @@ class sponsorshipBookingController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('book-sponsorship-package')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('book-sponsorship-package'));
         }
 
         // add data to sponsorship booking table
@@ -97,7 +99,7 @@ class sponsorshipBookingController extends Controller
     {
         try {
             if ($request->user()->cannot('book-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('book-sponsorship'));
             }
             //
             $packages = sponsorship_packages::orderBy('package_name', 'ASC')
@@ -107,6 +109,11 @@ class sponsorshipBookingController extends Controller
                 ->leftJoin('companies', 'booked_sponsorship_packages.customer_id', '=', 'companies.companyID')
                 ->where('approved_by', Auth::user()->user_uuid)
                 ->where('advice_note_id', Null)->get();
+            $packageGroup = PackageGroup::where('packageGroupId', $id)->first();
+            $event = events::where('event_status', 1)->first();
+            if ($packageGroup) {
+                $packageGroup->benefitLines = $this->benefitLines($packageGroup->packageGroupDescription);
+            }
                 
             $contents = booked_sponsorship_packages::leftJoin('sponsorship_package_contents', 'booked_sponsorship_packages.package_id', '=', 'sponsorship_package_contents.package_id')
             ->where('approved_by',Auth::user()->user_uuid)
@@ -117,7 +124,7 @@ class sponsorshipBookingController extends Controller
             array_push($packageBenefits,$value->content_description);
         }
         $packageBenefits=implode(', ',$packageBenefits);
-            return view('sponsorship.BookSponsorshipPackages', compact('packages', 'booked_package','packageBenefits'));
+            return view('sponsorship.BookSponsorshipPackages', compact('packages', 'booked_package','packageBenefits', 'packageGroup', 'event'));
         } catch (\Throwable $th) {
             return back()->with('fail', config('Messages.500'));
         }
@@ -132,7 +139,7 @@ class sponsorshipBookingController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('view-sponsorship-packages')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('view-sponsorship-packages'));
         }
 
         session(['event_id' => $id]); // save event id session.
@@ -144,7 +151,45 @@ class sponsorshipBookingController extends Controller
 
 
 
-        return view('sponsorship.book-sponsorship-package', compact('companies', 'packages', 'contents', 'booked_package'));
+        $packageGroups = $this->packageGroupsForBooking();
+        $event = events::where('event_status', 1)->first();
+
+        return view('sponsorship.book-sponsorship-package', compact('companies', 'packages', 'contents', 'booked_package', 'packageGroups', 'event'));
+    }
+
+    private function packageGroupsForBooking()
+    {
+        $packageCounts = sponsorship_packages::where('packageStatus', 'PUBLISHED')
+            ->whereNotNull('packageGroup')
+            ->selectRaw('packageGroup, COUNT(*) as total')
+            ->groupBy('packageGroup')
+            ->pluck('total', 'packageGroup');
+
+        return PackageGroup::get()
+            ->sortByDesc(function ($group) {
+                if (preg_match('/(\d+)/', (string) $group->packageGroupName, $matches)) {
+                    return (int) $matches[1];
+                }
+
+                return 0;
+            })
+            ->values()
+            ->map(function ($group) use ($packageCounts) {
+                $group->publishedPackageCount = (int) ($packageCounts[$group->packageGroupId] ?? 0);
+                $group->benefitLines = $this->benefitLines($group->packageGroupDescription);
+
+                return $group;
+            });
+    }
+
+    private function benefitLines($description)
+    {
+        return collect(preg_split('/\r\n|\r|\n/', (string) $description))
+            ->map(function ($line) {
+                return trim($line, " \t,");
+            })
+            ->filter()
+            ->values();
     }
 
 
@@ -158,7 +203,7 @@ class sponsorshipBookingController extends Controller
     {
 
         if ($request->user()->cannot('delete-sponsorship-packages')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('delete-sponsorship-packages'));
         }
         //
         $sponsor = booked_sponsorship_packages::find($id);

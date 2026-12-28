@@ -32,15 +32,14 @@
                 </div>
                 <div class=" panel-body">
                     <div class=" form-group">
-                        <form action="{{ route('booking_transfer.index') }}" method="POST">
-                            @csrf
-                            @method('GET')
-                            <label>Select Event</label>
-                            <select name="eventName" class=" form-control" onchange="this.form.submit()">
+                        <form action="{{ route('booking_transfer.index') }}" method="GET" id="transferEventForm">
+                            <label for="transferEventSelect">Select Event</label>
+                            <select name="eventName" id="transferEventSelect" class="form-control">
                                 <option value="">Select Event . . . .</option>
                                 @foreach ($events as $event)
-                                    <option value="{{ $event->event_id }}">
-                                        {{ $event->event_name }}</option>
+                                    <option value="{{ $event->event_id }}" {{ (string) session('transferEvent') === (string) $event->event_id ? 'selected' : '' }}>
+                                        {{ $event->event_name }}
+                                    </option>
                                 @endforeach
                             </select>
                         </form>
@@ -197,7 +196,28 @@
             </div>
         </div>
 </x-app-layout>
-<script type="text/javascript" src="{{ asset('assets/js/pages/form_multiselect.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets/js/plugins/forms/styling/uniform.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets/js/plugins/notifications/pnotify.min.js') }}"></script>
-<script type="text/javascript" src="{{ asset('assets/js/plugins/forms/selects/bootstrap_multiselect.js') }}"></script>
+<script>
+    (function () {
+        var select = document.getElementById('transferEventSelect');
+        if (!select || !select.form) {
+            return;
+        }
+
+        var initialValue = select.value;
+        var submitted = false;
+
+        function submitIfChanged() {
+            if (submitted || select.value === initialValue) {
+                return;
+            }
+            submitted = true;
+            select.form.submit();
+        }
+
+        select.addEventListener('change', submitIfChanged);
+
+        if (window.jQuery) {
+            jQuery(select).on('select2:select select2:clear', submitIfChanged);
+        }
+    })();
+</script>

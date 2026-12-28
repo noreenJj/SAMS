@@ -28,7 +28,7 @@ class mySpaceController extends Controller
     {
         if($request->user()->cannot('view-my-space'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-my-space'));
         }
         //
         $specific=$request->space_name;

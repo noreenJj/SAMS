@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\settings\events;
 use App\Models\space\space_categories;
 use App\Models\space\pavilions;
+use App\Support\BookingCategoryCatalog;
 use App\Support\SpaceCategoryBookingAccess;
 use Spatie\Permission\Models\Role;
 
@@ -26,15 +27,17 @@ class eventBookingController extends Controller
     {
         if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
-        $events=Events::where('event_id',session('liveEvent'))->get();
-        foreach ($events as $key) {
-            $event_name=$key->event_name;
+        $event = events::where('event_status', 1)->first();
+        $event_id = optional($event)->event_id;
+        $event_name = optional($event)->event_name;
+        if ($event_id) {
+            session(['liveEvent' => $event_id]);
         }
-        $space_categories=space_categories::orderBy('category_name','ASC')->where('category_event',session('event_id'))->get();
+        $space_categories = BookingCategoryCatalog::forUser($request->user(), $event);
         $spaces=pavilions::get();
-            return view('booking.space-category-booking',compact('space_categories','event_id','event_name','spaces'));
+            return view('booking.space-category-booking',compact('space_categories','event','event_id','event_name','spaces'));
 
     }
 
@@ -50,24 +53,29 @@ class eventBookingController extends Controller
         try {
             if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
+        $event = events::where('event_status', 1)->first();
         $spaceCategory = space_categories::find($id);
-        if (!$spaceCategory || !SpaceCategoryBookingAccess::canViewCategory($request->user(), $spaceCategory->categoryType)) {
-            return redirect()->route('booking.index')->with('fail', SpaceCategoryBookingAccess::denyMessage(optional($spaceCategory)->categoryType));
+        if (!$event || !$spaceCategory || $spaceCategory->category_event !== $event->event_id) {
+            return redirect()->route('booking.index')->with('fail', 'This space category is not available for the active event.');
         }
+        if (!SpaceCategoryBookingAccess::canViewCategory($request->user(), $spaceCategory->categoryType)) {
+            return redirect()->route('booking.index')->with('fail', SpaceCategoryBookingAccess::denyMessage($spaceCategory->categoryType));
+        }
+        session(['liveEvent' => $event->event_id]);
 
         $spaces=pavilions::leftJoin('space_categories','pavilions.pavilionCategory','=','space_categories.category_id')
         ->where('space_status','UNRESERVED')->orderBy('pavilionName','ASC')->distinct()
         ->where('pavilionCategory',$id)->get([
             'pavilionName','pavilions.pavilionID','pavilion_size','category_name','cost_one_msq','type_of_currency',
-        'numberOfPartitions'
+        'numberOfPartitions','pavilionDescription'
         ]);
         
         $bookedPavilions=pavilions::where('pavilionCategory',$id)
-        ->whereIn('pavilionID',booked_pavilions::where('exhibition_year',session('liveEvent'))->get(['pavilionID']))->get(['pavilionID']);
+        ->whereIn('pavilionID',booked_pavilions::where('exhibition_year',$event->event_id)->get(['pavilionID']))->get(['pavilionID']);
         $pavilionCategories=space_categories::where('category_id','!=',$id)
-        ->where('category_event',session('liveEvent'))->get(['category_id','category_name','categoryType'])
+        ->where('category_event',$event->event_id)->get(['category_id','category_name','categoryType'])
         ->filter(function ($category) use ($request) {
             return SpaceCategoryBookingAccess::canViewCategory($request->user(), $category->categoryType);
         })->values();
@@ -75,11 +83,28 @@ class eventBookingController extends Controller
         $bookedBooths=booked_pavilions::leftJoin('booths','booked_pavilions.pavilionID','=','booths.boothID')
         ->leftJoin('pavilions','booths.pavilionID','=','pavilions.pavilionID')
         ->where('pavilions.pavilionCategory',$id)
-        ->where('booked_pavilions.exhibition_year',session('liveEvent'))
+        ->where('booked_pavilions.exhibition_year',$event->event_id)
         ->where('advice_note_id','!=',Null)
         ->get('pavilions.pavilionID');
 
-        return view('booking.space_list',compact('spaces','bookedPavilions','pavilionCategories','bookedBooths'));
+        $canViewBookedSpaceDetails = (int) $request->user()->account_type === 1;
+        $bookedSpaceDetails = collect();
+        if ($canViewBookedSpaceDetails) {
+            $bookedSpaceDetails = booked_pavilions::leftJoin('companies', 'booked_pavilions.companyID', '=', 'companies.companyID')
+                ->leftJoin('advice_notes', 'booked_pavilions.advice_note_id', '=', 'advice_notes.advice_note_id')
+                ->where('booked_pavilions.exhibition_year', $event->event_id)
+                ->whereIn('booked_pavilions.pavilionID', $spaces->pluck('pavilionID'))
+                ->get([
+                    'booked_pavilions.pavilionID',
+                    'companies.companyName',
+                    'booked_pavilions.advice_note_id',
+                    'advice_notes.advice_note_status',
+                    'booked_pavilions.booking_status',
+                ])
+                ->keyBy('pavilionID');
+        }
+
+        return view('booking.space_list',compact('spaces','bookedPavilions','pavilionCategories','bookedBooths','bookedSpaceDetails','canViewBookedSpaceDetails','event','spaceCategory'));
         } catch (\Throwable $th) {
            return back()->with('fail',config('Messages.500').$th->getMessage());
         }

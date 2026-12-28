@@ -29,7 +29,7 @@ class serviceBookingController extends Controller
     {
         try {
             if ($request->user()->cannot('book-services')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('book-services'));
             }
             //
             $booked_services = service_charges::leftJoin('companies', 'service_charges.company_id', '=', 'companies.companyID')
@@ -84,7 +84,7 @@ class serviceBookingController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('book-services')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('book-services'));
         }
 
         //
@@ -117,7 +117,7 @@ class serviceBookingController extends Controller
     {
         try {
             if ($request->user()->cannot('book-services')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('book-services'));
             }
             if (config('global.BOOKING_STATUS') == 0) {
                 return back()->with('fail', 'Exciting news! Our bookings aren’t open just yet, but stay tuned—reserve your spot soon for an unforgettable experience!');
@@ -153,7 +153,7 @@ class serviceBookingController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('book-services')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('book-services'));
         }
         //
         session(['event_id' => $id]);
@@ -205,7 +205,7 @@ class serviceBookingController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('cancel-service-booking')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('cancel-service-booking'));
         }
         //
 

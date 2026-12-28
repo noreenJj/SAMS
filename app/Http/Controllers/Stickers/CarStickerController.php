@@ -31,7 +31,7 @@ class CarStickerController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-stickers')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-stickers'));
         }
         #************* INTERNAL USERS **************#
         if (Auth::user()->account_type == 1) {
@@ -56,7 +56,7 @@ class CarStickerController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('create-stickers')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-stickers'));
         }
         //
         $stickers = CarSticker::leftJoin('companies', 'car_stickers.company_id', '=', 'companies.companyID')
@@ -83,7 +83,7 @@ class CarStickerController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-stickers')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-stickers'));
         }
         //
 
@@ -133,7 +133,7 @@ class CarStickerController extends Controller
     {
         try {
             if ($request->user()->cannot('view-stickers')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-stickers'));
             }
             if (session('serviceId') == null && !$request->serviceId) {
                 session(['serviceId' => additional_services::where('is_printable', 1)->where('service_event', session('liveEvent'))->first()->serviceID]);
@@ -239,7 +239,7 @@ class CarStickerController extends Controller
     public function edit(Request $request, $id)
     {
         if ($request->user()->cannot('update-stickers')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-stickers'));
         }
         #************* INTERNAL USERS **************#
         if (Auth::user()->account_type == 1) {
@@ -310,7 +310,7 @@ class CarStickerController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-stickers')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-stickers'));
         }
 
         try {
@@ -358,7 +358,7 @@ class CarStickerController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-stickers')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-stickers'));
         }
 
         try {

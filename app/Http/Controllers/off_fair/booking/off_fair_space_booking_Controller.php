@@ -36,7 +36,7 @@ class off_fair_space_booking_Controller extends Controller
     {
         session(['moduleNo' => 1]);
         if ($request->user()->cannot('book-space')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('book-space'));
         }
 
         $user_id = Auth::user()->user_uuid;
@@ -107,7 +107,7 @@ class off_fair_space_booking_Controller extends Controller
     {
         try {
             if ($request->user()->cannot('book-space')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('book-space'));
             }
 
             $validator = Validator::make($request->all(), [
@@ -203,7 +203,7 @@ class off_fair_space_booking_Controller extends Controller
         session(['moduleNo' => 1]);
         session(['selectedSpace' => $id]);
         if ($request->user()->cannot('book-space')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('book-space'));
         }
 
         $user_id = Auth::user()->user_uuid;
@@ -263,7 +263,7 @@ class off_fair_space_booking_Controller extends Controller
     {
         try {
             if ($request->user()->cannot('cancel-booking')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('cancel-booking'));
             }
             booked_utilities::where('user_id', '=', Auth::user()->user_uuid)
                 ->where('advice_note_id', '=', NULL)->delete();

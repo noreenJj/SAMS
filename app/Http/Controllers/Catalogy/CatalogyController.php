@@ -38,12 +38,12 @@ class CatalogyController extends Controller
         $exhibitors = exhibitors::inRandomOrder()->leftJoin('companies', 'exhibitors.exhibitor_id', '=', 'companies.companyID')
             ->leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
             ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-            ->where('event_status', 1)->where('companySector',$sectorId)->paginate();
+            ->where('event_status', 1)->where('events.visibility', 1)->where('companySector',$sectorId)->paginate();
 
         $totalExhibitorCount =exhibitors::inRandomOrder()->leftJoin('companies', 'exhibitors.exhibitor_id', '=', 'companies.companyID')
         ->leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
         ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-        ->where('event_status', 1)->where('companySector',$sectorId)->count();
+        ->where('event_status', 1)->where('events.visibility', 1)->where('companySector',$sectorId)->count();
 
         $event = events::where('event_status', 1)->first();
         $exhibitedProducts = exhibition_products::where('event', $event->event_id)->get();
@@ -77,7 +77,7 @@ class CatalogyController extends Controller
             ->leftJoin('company_details', 'exhibitors.exhibitor_id', '=', 'company_details.companyID')
             ->leftJoin('events', 'exhibitors.exhibitor_event', '=', 'events.event_id')
             ->leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
-            ->where('event_status',1)->where('exhibitor_id',$id)->first();
+            ->where('event_status',1)->where('events.visibility',1)->where('exhibitor_id',$id)->first();
 
         $totalVisitors=exhibitors::where('exhibitor_id',$id)->count();
         $exhibitorCount=SiteVistor::where('page_visted','LIKE','%'.$id.'%')->count();
@@ -86,7 +86,7 @@ class CatalogyController extends Controller
 
         $catalogueSettings = CatalogueSetting::orderBy('order_number', 'ASC')
             ->leftJoin('events', 'catalogue_settings.event', '=', 'events.event_id')
-            ->where('event_status', 1)->get();
+            ->where('event_status', 1)->where('events.visibility', 1)->get();
 
         $event = events::where('event_status', 1)->first();
         $exhibitedProducts = exhibition_products::where('event', $event->event_id)->get();
@@ -127,13 +127,13 @@ class CatalogyController extends Controller
             ->leftJoin('company_details', 'exhibitors.exhibitor_id', '=', 'company_details.companyID')
             ->leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
             ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-            ->where('event_status', 1)->where('companySector',$sectorId)->get();
+            ->where('event_status', 1)->where('events.visibility', 1)->where('companySector',$sectorId)->get();
 
             $totalExhibitorCount = exhibitors::inRandomOrder()->leftJoin('companies', 'exhibitors.exhibitor_id', '=', 'companies.companyID')
             ->leftJoin('company_details', 'exhibitors.exhibitor_id', '=', 'company_details.companyID')
             ->leftJoin('sectors', 'companies.companySector', '=', 'sectors.sectorID')
             ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-            ->where('event_status', 1)->where('companySector',$sectorId)->count();
+            ->where('event_status', 1)->where('events.visibility', 1)->where('companySector',$sectorId)->count();
 
         $sectors = sectors::orderBy('sectorName','ASC')->get();
         $sector=sectors::find($sectorId);

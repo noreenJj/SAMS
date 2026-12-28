@@ -1,95 +1,207 @@
 <!doctype html>
-<html class="no-js" lang="zxx">
+<html class="no-js" lang="en">
 
 <head>
-    <!-- Meta Tags -->
-    <!-- Title -->
-    <title>{{ env('APP_NAME') }} | Space Categories</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{{ $spaceCategories->packageGroupName }} | {{ env('APP_NAME') }}</title>
     @include('FrontEnd.Public_Pages.Layouts.CssDesigns')
     <style>
-        .changeColor:hover {
-            background-color: rgb(214, 212, 212);
+        .sponsor-page {
+            padding: 24px 0 40px;
+            background: #f7fafc;
+        }
+        .sponsor-intro {
+            background: #fff;
+            border: 1px solid #d9e2ec;
+            padding: 20px 22px;
+            margin-bottom: 18px;
+        }
+        .sponsor-intro h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f2933;
+            margin: 0 0 8px;
+        }
+        .sponsor-intro p,
+        .sponsor-intro li {
+            color: #5f6b76;
+            line-height: 1.55;
+        }
+        .sponsor-intro ul {
+            margin: 10px 0 0;
+            padding-left: 18px;
+        }
+        .sponsor-section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1f2933;
+            margin: 0 0 12px;
+        }
+        .sponsor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .sponsor-card {
+            background: #fff;
+            border: 1px solid #d9e2ec;
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+        }
+        .sponsor-card-accent {
+            height: 6px;
+        }
+        .sponsor-card-body {
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .sponsor-card h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1f2933;
+            margin: 0 0 8px;
+        }
+        .sponsor-amount {
+            color: rgb(0, 143, 245);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .sponsor-card p {
+            color: #5f6b76;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0 0 16px;
+        }
+        .sponsor-card-actions {
+            margin-top: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .sponsor-btn,
+        .sponsor-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .sponsor-btn {
+            background: rgb(0, 143, 245);
+            color: #fff;
+        }
+        .sponsor-btn:hover {
+            background: rgb(16, 140, 230);
+            color: #fff;
+        }
+        .sponsor-btn-secondary {
+            background: #fff;
+            color: rgb(0, 143, 245);
+            border: 1px solid rgb(0, 143, 245);
+        }
+        .sponsor-empty {
+            background: #fff;
+            border: 1px solid #d9e2ec;
+            padding: 24px;
+            color: #5f6b76;
+        }
+        @media (max-width: 991px) {
+            .sponsor-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 767px) {
+            .sponsor-intro h1 {
+                font-size: 22px;
+            }
+            .sponsor-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
-
-    <!-- Preloader -->
     @include('FrontEnd.Public_Pages.Layouts.PageLoader')
-    <!-- End Preloader -->
-
-
-    <!-- Get Pro Button -->
     @include('FrontEnd.Public_Pages.Layouts.NewsButton')
 
-    <!-- Header Area -->
     <header class="header">
-        <!-- Topbar -->
         @include('FrontEnd.Public_Pages.Layouts.TopHeader')
-        <!-- End Topbar -->
-        <!-- Header Inner -->
         @include('FrontEnd.Public_Pages.Layouts.Header')
-        <!--/ End Header Inner -->
     </header>
-    <!-- End Header Area -->
 
-    <!-- Breadcrumbs -->
     <div class="breadcrumbs overlay" style="background-image: url({{ asset('images/BackGround.jpg') }})">
         <div class="container">
             <div class="bread-inner">
-                <div class="row">
-                    <div class="col-12">
-                        <h2 class=" text-uppercase">{{ $spaceCategories->packageGroupName }}</h2>
-                    </div>
-                </div>
-
+                <h2>{{ $spaceCategories->packageGroupName }}</h2>
+                <ul class="bread-list">
+                    <li><a href="{{ route('index') }}">Home</a></li>
+                    <li><i class="icofont-simple-right"></i></li>
+                    <li><a href="{{ route('sponsorship_package_groups') }}">Sponsorship Packages</a></li>
+                    <li><i class="icofont-simple-right"></i></li>
+                    <li class="active">{{ $spaceCategories->packageGroupName }}</li>
+                </ul>
             </div>
         </div>
     </div>
-    <!-- End Breadcrumbs -->
 
-    <section class=" col-md-12">
-        <div class=" card-body">
-            <div class="row col-md-12" style="padding: %">
-                <div class=" col-md-12 text-justify p-2">
-                    {{ $spaceCategories->packageGroupDescription }}
-                    <h5>Select a package group below that interests you to view the packages.</h5>
-                </div>
-                
-                @foreach ($packages as $item)
-                    <div class="col-lg-3 col-md-6 col-12 zoom ml-3 mt-3"
-                        style="background-color: {{ $spaceCategories->backgroundColor }};color:{{ $spaceCategories->textColor }}">
-                        <!-- Single Blog -->
-                        <div class="single-news">
-                            <div class="news-body p-15">
-                                <div class="news-content">
-                                    <a href="{{ route('book-packages.edit',['book_package'=>$spaceCategories->packageGroupId]) }}"
-                                        class=" " style="color: {{ $spaceCategories->textColor }}">
-                                        <h5 class=" text-uppercase">{{ $item->package_name }} [ {{ number_format($item->package_amount) }}{{ $item->type_of_currency }} ]</h5>
-                                        <div class="p-1 text-justify">{{ $item->package_description }}<br><br>
-                                            
-                                            <b
-                                                class="text-white btn">Book packages . . . <i
-                                                    class=" fa fa-arrow-circle-right"></i></b>
-                                        </div>
+    <section class="sponsor-page">
+        <div class="container">
+            <div class="sponsor-intro">
+                <h1>{{ $spaceCategories->packageGroupName }}</h1>
+                <p>
+                    Review the packages in this group for {{ $event->event_name ?? 'the Dar es Salaam International Trade Fair' }}.
+                    Sign in to continue with a sponsorship booking.
+                </p>
+                @if ($spaceCategories->benefitLines->count())
+                    <ul>
+                        @foreach ($spaceCategories->benefitLines as $benefit)
+                            <li>{{ $benefit }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
 
+            <h2 class="sponsor-section-title">Available packages</h2>
+
+            @if ($packages->count())
+                <div class="sponsor-grid">
+                    @foreach ($packages as $item)
+                        <article class="sponsor-card">
+                            <div class="sponsor-card-accent" style="background-color: {{ $spaceCategories->backgroundColor ?: 'rgb(0, 143, 245)' }};"></div>
+                            <div class="sponsor-card-body">
+                                <h2>{{ $item->package_name }}</h2>
+                                @if ($item->package_amount)
+                                    <div class="sponsor-amount">{{ number_format($item->package_amount) }} {{ $item->type_of_currency }}</div>
+                                @endif
+                                <p>{{ $item->package_description ?: 'Package details will be confirmed during booking.' }}</p>
+                                <div class="sponsor-card-actions">
+                                    <a class="sponsor-btn" href="{{ route('book-packages.edit', ['book_package' => $spaceCategories->packageGroupId]) }}">
+                                        Book package <i class="fa fa-arrow-right"></i>
                                     </a>
                                 </div>
-                                <br>
                             </div>
-                        </div>
-                        <!-- End Single Blog -->
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <div class="sponsor-empty">
+                    No published packages are available in this group yet.
+                    <div class="sponsor-card-actions" style="margin-top: 14px;">
+                        <a class="sponsor-btn-secondary" href="{{ route('sponsorship_package_groups') }}">Back to package groups</a>
                     </div>
-                @endforeach
-            </div>
-            <br><br>
+                </div>
+            @endif
         </div>
     </section>
 
-    <!-- Footer Area -->
     @include('FrontEnd.Public_Pages.Layouts.Footer')
-    <!--/ End Footer Area -->
 </body>
 
 </html>

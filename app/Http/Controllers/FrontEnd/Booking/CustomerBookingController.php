@@ -35,7 +35,7 @@ class CustomerBookingController extends Controller
     {
         if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
     }
 
@@ -49,7 +49,7 @@ class CustomerBookingController extends Controller
 
         if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
 
         // Validate pavilion
@@ -88,7 +88,7 @@ class CustomerBookingController extends Controller
     {
         if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
 
         $event = session('liveEvent') ?? session('event_id'); // FIX: liveEvent
@@ -136,7 +136,7 @@ class CustomerBookingController extends Controller
              $this->RegisterExhibitedProducts($company_id,$user_id,$product_name,$event);
          }
          //end product exhibited
-         return redirect()->route('exhibitor.my-bookings')->with('success','Booth booked Successfully!');
+         return redirect()->route('booking.index')->with('success','Booth booked Successfully!');
         } catch (\Throwable $th) {
             //throw $th;
             return back()->with('fail','Something went wrong, please contact system adminstrator for your concern'.$th->getMessage());
@@ -187,7 +187,7 @@ class CustomerBookingController extends Controller
        //end product exhibited
         // whole pavilion booking
 
-        return redirect()->route('exhibitor.my-pavilions')->with('success','Space booked successfully!');
+        return redirect()->route('booking.index')->with('success','Space booked successfully!');
              } catch (\Throwable $th) {
                return back()->with('fail','something went wrong!');
              }
@@ -245,7 +245,7 @@ class CustomerBookingController extends Controller
     {
         if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
         //
         $companies=companies::get(['companyID','companyName']);
@@ -300,7 +300,7 @@ class CustomerBookingController extends Controller
     {
         if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
 
             $bookedBooths=booths::leftJoin('pavilions','booths.pavilionID','=','pavilions.pavilionID')
@@ -349,7 +349,7 @@ class CustomerBookingController extends Controller
     {
         if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
     }
 
@@ -363,7 +363,7 @@ class CustomerBookingController extends Controller
     {
         if($request->user()->cannot('book-space'))
         {
-            return back()->with('fail',config('Messages.401'));
+            return back()->with('fail',permission_denied_message('book-space'));
         }
 
         try {

@@ -23,7 +23,7 @@ class WithBalanceInvoiceController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-invoice-balances')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-invoice-balances'));
         }
 
         $totalBalance = advice_notes::leftJoin('companies', 'advice_notes.company_id', 'companies.companyID')
@@ -47,7 +47,7 @@ class WithBalanceInvoiceController extends Controller
     public function show(Request $request,$id)
     {
         if ($request->user()->cannot('view-invoice-balances')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-invoice-balances'));
         }
         $totalBalance = advice_notes::leftJoin('companies', 'advice_notes.company_id', 'companies.companyID')
         ->orderBy('advice_note_deadline','DESC')

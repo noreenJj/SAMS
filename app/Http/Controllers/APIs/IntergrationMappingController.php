@@ -24,7 +24,7 @@ class IntergrationMappingController extends Controller
     {
         if($request->user()->cannot('view-intergration-mapping'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-intergration-mapping'));
         }
         $intergrationMapping=Intergration::get();
         return view('settings.IntergrationMapping',compact('intergrationMapping'));
@@ -39,7 +39,7 @@ class IntergrationMappingController extends Controller
     {
         if($request->user()->cannot('create-intergration-mapping'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-intergration-mapping'));
         }
 
       try {

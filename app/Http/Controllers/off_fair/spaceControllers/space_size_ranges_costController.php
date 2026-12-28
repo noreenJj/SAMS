@@ -23,7 +23,7 @@ class space_size_ranges_costController extends Controller
     {
         if($request->user()->cannot('view-off-fair-space-costs',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-off-fair-space-costs'));
         }
         //
         $costs=space_size_category_costs::get();
@@ -40,7 +40,7 @@ class space_size_ranges_costController extends Controller
     {
         if($request->user()->cannot('create-off-fair-space-costs',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-off-fair-space-costs'));
         }
         //
         $request->validate([
@@ -79,7 +79,7 @@ class space_size_ranges_costController extends Controller
     {
         if($request->user()->cannot('update-off-fair-space-costs',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-off-fair-space-costs'));
         }
         //
 
@@ -116,7 +116,7 @@ class space_size_ranges_costController extends Controller
     {
         if($request->user()->cannot('delete-off-fair-space-costs',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-off-fair-space-costs'));
         }
         //
         $cost=space_size_category_costs::find($id);

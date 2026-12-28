@@ -31,12 +31,12 @@ class DiscoverExhibitorController extends Controller
         $id='';
         $exhibitors=exhibitors::leftJoin('companies','exhibitors.exhibitor_id','=','companies.companyID')
         ->leftJoin('company_details','companies.companyID','=','company_details.companyID')
-        ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')->where('event_status',1)->get();
+        ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')->where('event_status',1)->where('events.visibility',1)->get();
 
         $company=exhibitors::leftJoin('companies','exhibitors.exhibitor_id','=','companies.companyID')
         ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
         ->leftJoin('company_details','companies.companyID','=','company_details.companyID')
-        ->where('event_status',1)->orderBy('companyName','ASC')->limit(4)->get();
+        ->where('event_status',1)->where('events.visibility',1)->orderBy('companyName','ASC')->limit(4)->get();
 
         $services=VirtualService::get();
         $categories=sectors::get();
@@ -75,12 +75,12 @@ class DiscoverExhibitorController extends Controller
         $exhibitors=exhibitors::leftJoin('companies','exhibitors.exhibitor_id','=','companies.companyID')
         ->leftJoin('company_details','companies.companyID','=','company_details.companyID')
         ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-        ->where('event_status',1)->get();
+        ->where('event_status',1)->where('events.visibility',1)->get();
 
         $company=exhibitors::leftJoin('companies','exhibitors.exhibitor_id','=','companies.companyID')
         ->leftJoin('company_details','companies.companyID','=','company_details.companyID')
         ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-        ->where('event_status',1)->where('exhibitor_id',$id)
+        ->where('event_status',1)->where('events.visibility',1)->where('exhibitor_id',$id)
         ->get(['companies.companyID','companyName','exhibitor_id','welcome_word','companyEmail','companyPhone','website','participation_id']);
 
         $categories=sectors::get();
@@ -117,13 +117,13 @@ class DiscoverExhibitorController extends Controller
     {
         $exhibitors=exhibitors::leftJoin('companies','exhibitors.exhibitor_id','=','companies.companyID')
         ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
-        ->leftJoin('company_details','companies.companyID','=','company_details.companyID')->where('event_status',1)->get();
+        ->leftJoin('company_details','companies.companyID','=','company_details.companyID')->where('event_status',1)->where('events.visibility',1)->get();
 
         $company=exhibitors::leftJoin('companies','exhibitors.exhibitor_id','=','companies.companyID')
         ->leftJoin('events','exhibitors.exhibitor_event','=','events.event_id')
         ->leftJoin('company_details','companies.companyID','=','company_details.companyID')
         ->leftJoin('sectors','companies.companySector','=','sectors.sectorID')
-        ->where('event_status',1)->where('companySector',$id)->get(['companies.companyID','companyName','sectorName']);
+        ->where('event_status',1)->where('events.visibility',1)->where('companySector',$id)->get(['companies.companyID','companyName','sectorName']);
 
         $sectors=sectors::orderBy('sectorName','ASC')->get();
 

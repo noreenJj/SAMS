@@ -2,7 +2,10 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Spatie\Permission\Exceptions\UnauthorizedException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class Handler extends ExceptionHandler
 {
@@ -32,7 +35,47 @@ class Handler extends ExceptionHandler
      */
     public function register()
     {
-        //
-        
+        $this->renderable(function (UnauthorizedException $e, $request) {
+            $permissions = $e->getRequiredPermissions();
+            $message = permission_denied_message($permissions ? implode(', ', $permissions) : null);
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 403);
+            }
+
+            return redirect()->back()->with('fail', $message);
+        });
+
+        $this->renderable(function (AuthorizationException $e, $request) {
+            $message = $e->getMessage() ?: 'This action is unauthorized.';
+            if (stripos($message, 'Missing permission:') === false && $message !== 'This action is unauthorized.') {
+                $message = permission_denied_message(null, $message);
+            } elseif ($message === 'This action is unauthorized.') {
+                $message = permission_denied_message();
+            }
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 403);
+            }
+
+            return redirect()->back()->with('fail', $message);
+        });
+
+        $this->renderable(function (HttpException $e, $request) {
+            if ($e->getStatusCode() !== 403) {
+                return null;
+            }
+
+            $message = $e->getMessage() ?: permission_denied_message();
+            if (stripos($message, 'Missing permission:') === false && stripos($message, 'permission') === false) {
+                $message = permission_denied_message(null, $message === 'Forbidden' ? null : $message);
+            }
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 403);
+            }
+
+            return redirect()->back()->with('fail', $message);
+        });
     }
 }

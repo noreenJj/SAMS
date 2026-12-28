@@ -43,7 +43,7 @@ class companyController extends Controller
     {
 
         if ($request->user()->cannot('view-company')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-company'));
         }
         $request->session()->forget('TSRN');
         $companies = companies::orderBy('registrationDate', 'DESC')->where('status', 1)->paginate(config('global.DATA_LIMIT'), ['companyID', 'companyName', 'companyEmail', 'companyPhone', 'registrationID', 'lastUpdatedOn']);
@@ -65,7 +65,7 @@ class companyController extends Controller
     public function create(Request $request)
     {
         if ($request->user()->cannot('create-company')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-company'));
         }
         $countries = Country::get(['country_name', 'country_short_code']);
         $sectors = sectors::get(['sectorID', 'sectorName']);
@@ -83,7 +83,7 @@ class companyController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-company')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-company'));
         }
         //
         $request->validate([
@@ -153,7 +153,7 @@ class companyController extends Controller
     public function show(Request $request, $id)
     {
         if ($request->user()->cannot('view-company')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-company'));
         }
         //
         $sectors = sectors::orderBy('sectorName', 'ASC')
@@ -195,7 +195,7 @@ class companyController extends Controller
     public function edit(Request $request, $id)
     {
         if ($request->user()->cannot('update-company')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-company'));
         }
         //
 
@@ -247,7 +247,7 @@ class companyController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('update-company')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('update-company'));
         }
         try {
             $validator = Validator::make($request->all(), [
@@ -359,7 +359,7 @@ class companyController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-company')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-company'));
         }
         //
         try {

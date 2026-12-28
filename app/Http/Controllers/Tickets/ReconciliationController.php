@@ -75,7 +75,7 @@ class ReconciliationController extends Controller
         try {
             if($request->user()->cannot('delete-reconciliation'))
             {
-                return back()->with('fail',config('Messages.401'));
+                return back()->with('fail',permission_denied_message('delete-reconciliation'));
             }
         $collectionId=$id;
         $ticket=TicketCollection::leftJoin('companies','companyID','=','ticket_collections.customerId')
@@ -131,7 +131,7 @@ class ReconciliationController extends Controller
         try {
             if($request->user()->cannot('delete-reconciliation'))
             {
-                return back()->with('fail','You do not have permission to perform this Action');
+                return back()->with('fail',permission_denied_message('delete-reconciliation'));
             }
             $exists=TicketCollection::find($id);
             if ($exists && empty($exists->controlNumber)) {

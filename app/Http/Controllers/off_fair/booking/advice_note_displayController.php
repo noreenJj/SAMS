@@ -23,7 +23,7 @@ class advice_note_displayController extends Controller
     {
         if($request->user()->cannot('view-confirmed-off-fair-invoice'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-confirmed-off-fair-invoice'));
         }
         // list of advice notes to Accountant dashboard
 
@@ -46,7 +46,7 @@ class advice_note_displayController extends Controller
     {
         if($request->user()->cannot('view-confirmed-off-fair-invoice'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-confirmed-off-fair-invoice'));
         }
         //
         $adviceNotes=off_fair_advice_notes::leftJoin('off_fair_customers','off_fair_advice_notes.advice_note_owned_by','=','off_fair_customers.customer_id')
@@ -88,7 +88,7 @@ class advice_note_displayController extends Controller
     {
         if($request->user()->cannot('update-confirmed-off-fair-invoice'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-confirmed-off-fair-invoice'));
         }
         //
         $advice_note=off_fair_advice_notes::find($id);

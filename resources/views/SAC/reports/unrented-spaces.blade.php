@@ -5,7 +5,7 @@
 @section('content')
 <div class="page-header">
     <div class="page-header-content">
-        <h4><i class="icon-arrow-left52 position-left"></i> <span class="text-semibold">SAC Reports</span> — Unrented Spaces</h4>
+        <h4><i class="icon-arrow-left52 position-left"></i> <span class="text-semibold">Reports</span> — Unrented Spaces</h4>
     </div>
 </div>
 

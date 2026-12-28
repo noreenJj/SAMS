@@ -21,7 +21,7 @@ class eventSpaceController extends Controller
     {
         if($request->user()->cannot('view-registered-spaces'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-registered-spaces'));
         }
         //
         $events=events::orderBy('event_start_date','ASC')->get()->where('event_status',1);

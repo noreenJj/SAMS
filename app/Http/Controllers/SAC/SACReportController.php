@@ -200,7 +200,6 @@ private function subExhibitorsQuery($eventId)
             'ac.company_name',
             'ac.company_phone',
             'ac.company_email',
-            'ac.asscompany_location',
             'c.companyID as main_company_id',
             'c.companyName as main_company_name'
         );
@@ -218,6 +217,7 @@ public function mainSubExhibitors(Request $request)
 
     // Load events for dropdown.
     $events = DB::table('events')
+        ->where('visibility', 1)
         ->orderBy('event_start_date', 'desc')
         ->get();
 
@@ -376,7 +376,7 @@ public function exportSubExhibitors(Request $request)
             $item->company_name,
             $item->company_phone,
             $item->company_email,
-            $item->asscompany_location,
+            $item->asscompany_location ?? '-',
             $item->main_company_name
         ], null, 'A' . $row);
 

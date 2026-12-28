@@ -24,7 +24,7 @@ class SponsorShipReportController extends Controller
     public function loadSponsorshipData(Request $request){
         try {
             if ($request->user()->cannot('manage-sponsorshipreports')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorshipreports'));
             }
             $events=events::orderBy('event_created_at','DESC')->get(['event_id','event_name']);
             $event=$request->event;

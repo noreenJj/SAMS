@@ -1,86 +1,81 @@
-@extends('layouts.app')
-
-@section('title', 'Applicants by Group Report')
-
-@section('content')
-<div class="page-header">
-    <div class="page-header-content">
-        <h4><i class="icon-arrow-left52 position-left"></i> <span class="text-semibold">SAC Reports</span> — Applicants by Group</h4>
-        <ul class="breadcrumb breadcrumb-caret position-right">
-            <li><a href="/home">Home</a></li>
-            <li><a href="#">SAC Reports</a></li>
-            <li class="active">Applicants by Group</li>
-        </ul>
+<x-app-layout>
+    <title>{{ env('APP_NAME') }} | Applicants by Group</title>
+    @include('reports.partials.report-summary-styles')
+    <div class="page-header">
+        <div class="page-header-content">
+            @include('layouts.heading-elements')
+        </div>
+        <div class="breadcrumb-line breadcrumb-line-component">
+            <ul class="breadcrumb">
+                <li><a href="{{ route('dashboard') }}"><i class="icon-home2 position-left"></i>Home</a></li>
+                <li class="active">View Applicants by Group Report</li>
+            </ul>
+            <ul class="breadcrumb-elements">
+                @include('layouts.help')
+            </ul>
+        </div>
     </div>
-</div>
 
-<div class="content">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="panel panel-flat bg-blue-400">
-                <div class="panel-body text-center">
-                    <h1 class="no-margin text-white">{{ number_format($total) }}</h1>
-                    <p class="no-margin text-white">Total Applicants ({{ $year }})</p>
+    <div class=" content">
+        <div class="panel panel-white">
+            <div class=" panel-body">
+                <div class=" col-md-12">
+                    <p class=" alert alert-info">
+                        <i class=" icon-info22"></i>
+                        <b>Applicants by Group Report</b> summarises registered companies by sector or group for {{ $year }}.
+                    </p>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="sams-report-summary">
+                        <div class="sams-report-summary-card">
+                            <p class="value">{{ number_format($total) }}</p>
+                            <p class="label">Total Applicants ({{ $year }})</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <table class="table table-bordered table-responsive table-striped">
+                            <thead>
+                                <tr>
+                                    <th class="text-bold text-center">#</th>
+                                    <th class="text-bold text-center">Group / Sector</th>
+                                    <th class="text-bold text-center">Applicants</th>
+                                    <th class="text-bold text-center">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($data as $index => $item)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $item->group_name ?? 'Uncategorized' }}</td>
+                                        <td class="text-right">{{ number_format($item->count) }}</td>
+                                        <td class="text-right">
+                                            @if($total > 0)
+                                                {{ number_format(($item->count / $total) * 100, 2) }}%
+                                            @else
+                                                0%
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" class="text-center text-muted">No data available</td></tr>
+                                @endforelse
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2">TOTAL</th>
+                                    <th class="text-right">{{ number_format($total) }}</th>
+                                    <th class="text-right">100%</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div class=" text-right text-muted">Requested on: {{ date('M d, Y h:i:s') }}</div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="panel panel-flat">
-        <div class="panel-heading">
-            <h5 class="panel-title">Applicants by Sector / Group</h5>
-            <div class="heading-elements">
-                <button onclick="window.print()" class="btn btn-sm btn-default"><i class="icon-printer"></i> Print</button>
-            </div>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-striped table-hover datatable">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Group / Sector</th>
-                        <th class="text-right">Applicants</th>
-                        <th class="text-right">Percentage</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($data as $index => $item)
-                        <tr>
-                            <td>{{ $index + 1 }}</td>
-                            <td>{{ $item->group_name ?? 'Uncategorized' }}</td>
-                            <td class="text-right">{{ number_format($item->count) }}</td>
-                            <td class="text-right">
-                                @if($total > 0)
-                                    {{ number_format(($item->count / $total) * 100, 2) }}%
-                                @else
-                                    0%
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="4" class="text-center text-muted">No data available</td></tr>
-                    @endforelse
-                </tbody>
-                <tfoot>
-                    <tr class="bg-grey-200">
-                        <th colspan="2">TOTAL</th>
-                        <th class="text-right">{{ number_format($total) }}</th>
-                        <th class="text-right">100%</th>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-    </div>
-</div>
-@endsection
-
-@push('scripts')
-<script>
-$(document).ready(function() {
-    $('.datatable').DataTable({
-        pageLength: 25,
-        order: [[2, 'desc']]
-    });
-});
-</script>
-@endpush
+</x-app-layout>

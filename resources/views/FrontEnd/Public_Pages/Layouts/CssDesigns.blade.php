@@ -49,4 +49,62 @@
         a {
             text-decoration: none;
         }
+
+        .breadcrumbs,
+        .breadcrumbs.overlay {
+            padding: 14px 0 !important;
+            background-color: rgb(0, 143, 245);
+            background-size: cover;
+            background-position: center;
+        }
+        .breadcrumbs.overlay:before {
+            background: rgb(0, 90, 160);
+            opacity: 0.78;
+        }
+        .breadcrumbs .bread-inner {
+            position: relative;
+            z-index: 2;
+            text-align: left;
+        }
+        .breadcrumbs h2 {
+            color: #fff;
+            font-size: 22px !important;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 0;
+            padding: 0;
+            text-transform: none;
+        }
+        .breadcrumbs .bread-list {
+            display: block;
+            margin: 4px 0 0;
+            padding: 0;
+        }
+        .breadcrumbs ul li,
+        .breadcrumbs ul li a {
+            color: #fff;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: none;
+        }
+        .breadcrumbs ul li i {
+            margin: 0 6px;
+            font-size: 12px;
+        }
+        .breadcrumbs ul li a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+        .breadcrumbs br {
+            display: none;
+        }
+        @media (max-width: 767px) {
+            .breadcrumbs,
+            .breadcrumbs.overlay {
+                padding: 12px 0 !important;
+            }
+            .breadcrumbs h2 {
+                font-size: 18px !important;
+            }
+        }
       </style>

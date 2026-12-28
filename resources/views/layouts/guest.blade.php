@@ -82,6 +82,7 @@
  <script type="text/javascript" src="{{ asset('assets/js/core/libraries/jquery_ui/interactions.min.js') }}"></script>
  <script type="text/javascript" src="{{ asset('assets/js/plugins/forms/selects/select2.min.js') }}"></script>
  <script type="text/javascript" src="{{ asset('assets/js/pages/form_select2.js') }}"></script>
+ <script type="text/javascript" src="{{ asset('assets/js/pages/sams-selects.js') }}"></script>
 
 
  <script>

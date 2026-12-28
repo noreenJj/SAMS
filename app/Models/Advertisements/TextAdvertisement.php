@@ -79,6 +79,18 @@ class TextAdvertisement extends Model implements Auditable
             ->whereIn('package_type', ['featured', 'premium']);
     }
 
+    public function getAdvertChannelLabelAttribute(): string
+    {
+        if ((int) $this->status === 2) {
+            return 'SabaSaba App advert';
+        }
+        if ((int) $this->status === 1) {
+            return 'Portal advert';
+        }
+
+        return '—';
+    }
+
     public function getImageUrlAttribute(): ?string
     {
         $img = $this->slidingImage;

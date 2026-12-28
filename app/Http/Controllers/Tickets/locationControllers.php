@@ -20,7 +20,7 @@ class locationControllers extends Controller
 
         try {
             if ($request->user()->cannot('manage-location')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-location'));
             }
             $locations = PointOfSale::get();
             return view('Tickets.PointSale', compact('locations'));
@@ -38,7 +38,7 @@ class locationControllers extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('manage-location')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-location'));
         }
 
         try {
@@ -64,7 +64,7 @@ class locationControllers extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('manage-location')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-location'));
         }
 
         try {
@@ -89,7 +89,7 @@ class locationControllers extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('manage-location')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-location'));
         }
         try {
             PointOfSale::find($id)->delete();

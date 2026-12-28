@@ -31,7 +31,7 @@ class PermitsController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-iopermit')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-iopermit'));
             }
             if (Auth::user()->account_type == 1) {
                 $permits = Permit::leftJoin('companies', 'permits.company_id', '=', 'companies.companyID')
@@ -56,7 +56,7 @@ class PermitsController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-iopermits')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-iopermits'));
             }
             $companies = exhibitors::leftJoin('companies', 'exhibitors.exhibitor_id', '=', 'companies.companyID')
                 ->leftJoin('company_details', 'companies.companyID', '=', 'company_details.companyID')
@@ -77,7 +77,7 @@ class PermitsController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-iopermits')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-iopermits'));
             }
             $exists = exhibitors::where('exhibitor_event', session('liveEvent'))
                 ->where('exhibitor_id', $request->company_id)->first();
@@ -128,7 +128,7 @@ class PermitsController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-iopermits')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-iopermits'));
             }
             $permit = Permit::leftJoin('companies', 'permits.company_id', '=', 'companies.companyID')
                 ->where('permit_id', $id)->get();
@@ -158,7 +158,7 @@ class PermitsController extends Controller
     public function edit(Request $request, $id)
     {
         if ($request->user()->cannot('manage-iopermits')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-iopermits'));
         }
         $products = exhibition_products::where('exhibition_product_id', $id)
             ->where('event', session('liveEvent'))->get();
@@ -177,7 +177,7 @@ class PermitsController extends Controller
         $permit = Permit::find($id);
     if ($permit->permit_type == 'EXIT_PERMIT') {
             if ($request->user()->cannot('approve-permit')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('approve-permit'));
             }
             if ($request->comment) {
                 Comment::create([

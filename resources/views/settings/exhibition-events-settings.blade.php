@@ -40,6 +40,16 @@
             color: #991b1b;
         }
 
+        .status-visible {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-hidden {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
         .table-hover tbody tr:hover {
             background-color: #f9fafb;
         }
@@ -95,6 +105,7 @@
                                 <th>Event</th>
                                 <th>Duration</th>
                                 <th>Status</th>
+                                <th>Visibility</th>
                                 <th class="text-center">Actions</th>
                             </tr>
                         </thead>
@@ -121,6 +132,14 @@
                                         <span class="status-pill status-active">Active</span>
                                     @else
                                         <span class="status-pill status-closed">Closed</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if ($item->visibility)
+                                        <span class="status-pill status-visible">Visible</span>
+                                    @else
+                                        <span class="status-pill status-hidden">Hidden</span>
                                     @endif
                                 </td>
 
@@ -186,11 +205,18 @@
                                                         <label>Description</label>
                                                         <textarea name="event_descriptions" class="form-control">{{ $item->event_descriptions }}</textarea>
                                                     </div>
-                                                    <div class="col-md-12">
+                                                    <div class="col-md-6">
                                                         <label>
                                                             <input type="checkbox" name="event_status" {{ $item->event_status ? 'checked' : '' }}>
                                                             Active Event
                                                         </label>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label>
+                                                            <input type="checkbox" name="visibility" {{ $item->visibility ? 'checked' : '' }}>
+                                                            Visible
+                                                        </label>
+                                                        <div class="event-meta">Hidden events appear only in Event Management.</div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -266,11 +292,18 @@
                                 <label>Description</label>
                                 <textarea name="event_descriptions" class="form-control"></textarea>
                             </div>
-                            <div class="col-md-12">
+                            <div class="col-md-6">
                                 <label>
                                     <input type="checkbox" name="event_status">
                                     Set as Active Event
                                 </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label>
+                                    <input type="checkbox" name="visibility" checked>
+                                    Visible
+                                </label>
+                                <div class="event-meta">Hidden events appear only in Event Management.</div>
                             </div>
                         </div>
                     </div>

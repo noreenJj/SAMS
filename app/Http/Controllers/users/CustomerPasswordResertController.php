@@ -18,7 +18,7 @@ class CustomerPasswordResertController extends Controller
     {
         if($request->user()->cannot('resert-customer-password',User::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('resert-customer-password'));
         }
     // $users=User::orderBy('account_status','DESC')->leftJoin('roles','users.role','=','roles.id')
     // ->where('role',41)->get(['users.id','first_name','middle_name','last_name','name','email','user_uuid','user_ip_address','role',

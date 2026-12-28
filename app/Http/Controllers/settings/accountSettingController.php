@@ -21,7 +21,7 @@ class accountSettingController extends Controller
     {
         if($request->user()->cannot('account-settings'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('account-settings'));
         }
         return view('settings.account_setting');
     }

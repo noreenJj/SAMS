@@ -23,7 +23,7 @@ class EventSponsorController extends Controller
     {
         if($request->user()->cannot('view-event-sponsors'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-event-sponsors'));
         }
 
         $sponsors=EventSponsor::get();
@@ -40,7 +40,7 @@ class EventSponsorController extends Controller
     {
         if($request->user()->cannot('view-event-sponsors'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-event-sponsors'));
         }
 
         $request->validate([
@@ -77,7 +77,7 @@ class EventSponsorController extends Controller
     {
         if($request->user()->cannot('view-event-sponsors'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-event-sponsors'));
         }
 
         $request->validate([
@@ -106,7 +106,7 @@ class EventSponsorController extends Controller
     {
         if($request->user()->cannot('delete-event-sponsors'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-event-sponsors'));
         }
 
         try

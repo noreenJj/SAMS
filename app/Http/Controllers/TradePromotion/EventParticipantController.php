@@ -20,7 +20,7 @@ class EventParticipantController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-eventparticipants')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-eventparticipants'));
         }
         $event=$request->eventNumber;
         $participants = EventParticipant::orderBy('participantRank','ASC')
@@ -45,7 +45,7 @@ class EventParticipantController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('manage-eventparticipants')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-eventparticipants'));
         }
         $request->validate([
             'participantName' => 'required',
@@ -100,7 +100,7 @@ class EventParticipantController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('manage-eventparticipants')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-eventparticipants'));
         }
     }
 
@@ -118,7 +118,7 @@ class EventParticipantController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('delete-eventparticipants')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('delete-eventparticipants'));
         }
 
         try {
@@ -143,7 +143,7 @@ class EventParticipantController extends Controller
 
     public function updateParticipant(Request $request){
         if ($request->user()->cannot('manage-eventparticipants')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-eventparticipants'));
         }
         $id=$request->participantId;
         $request->validate([

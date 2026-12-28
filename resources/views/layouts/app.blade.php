@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/components.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/colors.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/sams-tables.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/sams-sidebar.css') }}">
 
     <!-- ===================== CORE JS ===================== -->
     <script src="{{ asset('assets/js/plugins/loaders/pace.min.js') }}"></script>
@@ -43,6 +44,23 @@
             padding: 5%;
             text-shadow: 1px 1px 1px #000, 2px 2px 1px #000;
             text-align: center;
+        }
+
+        .select2-container {
+            width: 100% !important;
+        }
+        .select2-container .select2-selection--single {
+            height: 36px;
+            border-color: #ddd;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 34px;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 34px;
+        }
+        .select2-container--open .select2-search__field {
+            outline: none;
         }
 
         .zoom {
@@ -218,13 +236,44 @@
             return $item.attr('data-menu-key') || $.trim($item.children('a').find('span').first().text());
         }
 
+        function sidebarScroller() {
+            return document.querySelector('.sidebar-main .sidebar-content');
+        }
+
+        function fitSidebarViewport() {
+            var header = document.querySelector('.navbar');
+            var footer = document.querySelector('.navbar-fixed-bottom');
+            var headerH = header ? Math.round(header.getBoundingClientRect().height) : 48;
+            var footerH = footer ? Math.round(footer.getBoundingClientRect().height) : 48;
+            document.documentElement.style.setProperty('--sams-header-h', headerH + 'px');
+            document.documentElement.style.setProperty('--sams-footer-h', footerH + 'px');
+        }
+
+        function scrollMenuIntoView($item) {
+            var scroller = sidebarScroller();
+            if (!scroller || !$item || !$item.length) {
+                return;
+            }
+
+            var scrollerRect = scroller.getBoundingClientRect();
+            var itemRect = $item.get(0).getBoundingClientRect();
+            if (itemRect.top < scrollerRect.top) {
+                scroller.scrollTop -= (scrollerRect.top - itemRect.top + 8);
+            } else if (itemRect.bottom > scrollerRect.bottom) {
+                scroller.scrollTop += (itemRect.bottom - scrollerRect.bottom + 8);
+            }
+        }
+
         function openMenu($item, animate) {
             $item.addClass('active');
             $item.children('ul').removeClass('hidden-ul');
             if (animate) {
-                $item.children('ul').stop(true, true).slideDown(250);
+                $item.children('ul').stop(true, true).slideDown(250, function () {
+                    scrollMenuIntoView($item);
+                });
             } else {
                 $item.children('ul').show();
+                scrollMenuIntoView($item);
             }
         }
 
@@ -284,6 +333,28 @@
             });
         });
 
+        fitSidebarViewport();
+        $(window).on('resize.samsSidebar', fitSidebarViewport);
+
+        var scroller = sidebarScroller();
+        var scrollKey = 'samsSidebarScroll';
+        if (scroller) {
+            var savedScroll = sessionStorage.getItem(scrollKey);
+            if (savedScroll !== null) {
+                scroller.scrollTop = parseInt(savedScroll, 10) || 0;
+            }
+            $(scroller).on('scroll.samsSidebar', function () {
+                sessionStorage.setItem(scrollKey, String(scroller.scrollTop));
+            });
+        }
+
+        if (!$('.sams-sidebar-backdrop').length) {
+            $('<div class="sams-sidebar-backdrop" aria-hidden="true"></div>').appendTo('body');
+        }
+        $(document).on('click.samsSidebar', '.sams-sidebar-backdrop', function () {
+            $('body').removeClass('sidebar-mobile-main');
+        });
+
         var $activeParent = $nav.children('li.active').has('ul').first();
         if ($activeParent.length) {
             rememberMenu($activeParent);
@@ -319,6 +390,7 @@
 <!-- ===================== DATATABLES ===================== -->
 <script src="{{ asset('assets/js/plugins/tables/datatables/datatables.min.js') }}"></script>
 <script src="{{ asset('assets/js/plugins/forms/selects/select2.min.js') }}"></script>
+<script src="{{ asset('assets/js/pages/sams-selects.js') }}"></script>
 <script src="{{ asset('assets/js/pages/datatables_basic.js') }}"></script>
 <script src="{{ asset('assets/js/pages/sams-tables.js') }}"></script>
 
@@ -355,17 +427,14 @@
 </div>
 
 @php
-    $myCompanies = App\Models\Companies\CompanyAdmin::where('adminId', optional(Auth::user())->user_uuid)->count();
+    $linkedCompanyIds = App\Support\CompanyAccountLink::companyIds(Auth::user());
+    $myCompanies = $linkedCompanyIds->count();
 
-    $myUnupdatedCompanies = App\Models\companies::leftJoin(
-        'company_admins',
-        'companies.companyID',
-        '=',
-        'company_admins.companyId',
-    )
-        ->where('company_admins.adminId', optional(Auth::user())->user_uuid)
-        ->where('companies.lastUpdatedOn', '!=', date('Y'))
-        ->count();
+    $myUnupdatedCompanies = $linkedCompanyIds->isEmpty()
+        ? 0
+        : App\Models\companies::whereIn('companyID', $linkedCompanyIds)
+            ->where('lastUpdatedOn', '!=', date('Y'))
+            ->count();
 @endphp
 
 @if (

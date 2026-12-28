@@ -22,7 +22,7 @@ class SponsorshipBenefitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorship'));
             }
             $benefits = SponsorshipBenefit::get();
             return view('sponsorship.PackagesBenefits', compact('benefits'));
@@ -41,7 +41,7 @@ class SponsorshipBenefitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorship'));
             }
             $validator = Validator::make($request->all(), [
                 'benefitTitle' => 'required|unique:sponsorship_benefits,benefitTitle',
@@ -72,7 +72,7 @@ class SponsorshipBenefitController extends Controller
     {
         try {
             if ($request->user()->cannot('manage-sponsorship')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('manage-sponsorship'));
             }
             $validator = Validator::make($request->all(), [
                 'benefitTitle' => 'required',

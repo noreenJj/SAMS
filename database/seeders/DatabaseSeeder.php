@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             SamsPermissionSeeder::class,
+            ExhibitorMenuPermissionSeeder::class,
             UserSeeder::class,
             AdminUserSeeder::class,
         ]);

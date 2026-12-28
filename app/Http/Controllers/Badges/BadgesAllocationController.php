@@ -40,7 +40,7 @@ class BadgesAllocationController extends Controller
     {
         try {
             if ($request->user()->cannot('view-badge-allocation')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('view-badge-allocation'));
             }
             $allocations = BadgesAllocation::leftJoin('companies', 'badges_allocations.company_id', '=', 'companies.companyID')
                 ->leftJoin('events', 'badges_allocations.event_id', '=', 'events.event_id')
@@ -94,7 +94,7 @@ class BadgesAllocationController extends Controller
     {
         try {
             if ($request->user()->cannot('update-badges-allocations')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('update-badges-allocations'));
             }
 
             $allocations = BadgesAllocation::where('badge_allocation_id', $id)
@@ -123,7 +123,7 @@ class BadgesAllocationController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('clear-badge-allocation')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('clear-badge-allocation'));
         }
     }
 }

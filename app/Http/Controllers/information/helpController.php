@@ -19,7 +19,7 @@ class helpController extends Controller
     {
         if($request->user()->cannot('view-feedback',Permission::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-feedback'));
         }
         //
         $account_type=Auth::user()->account_type;
@@ -53,7 +53,7 @@ class helpController extends Controller
     {
         if($request->user()->cannot('create-feedback',Permission::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-feedback'));
         }
 
         $request->validate([
@@ -83,7 +83,7 @@ class helpController extends Controller
     {
         if($request->user()->cannot('update-feedback',Permission::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-feedback'));
         }
 
       try {
@@ -108,7 +108,7 @@ class helpController extends Controller
     {
         if($request->user()->cannot('delete-feedback',Permission::class))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-feedback'));
         }
         //
         try {

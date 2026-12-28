@@ -24,7 +24,7 @@ class VipTicketPackagesController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-vip-packages')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-vip-packages'));
         }
         $packages = VipTicketPackage::get();
         $incomes = Income::get();
@@ -40,7 +40,7 @@ class VipTicketPackagesController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('create-vip-packages')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-vip-packages'));
         }
 
         $request->validate([
@@ -83,7 +83,7 @@ class VipTicketPackagesController extends Controller
 
         try {
             if ($request->user()->cannot('update-package')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('update-package'));
             }
             VipTicketPackage::find($id)->update([
                 'package_name' => $request->package_name,
@@ -109,7 +109,7 @@ class VipTicketPackagesController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('create-vip-packages')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('create-vip-packages'));
         }
         //
         try {

@@ -295,7 +295,7 @@ class ContractSigningController extends Controller
             ->whereNotIn('advice_note_status', ['CANCELED', 'CANCELLED', 'REJECTED'])
             ->orderByDesc('updated_at');
 
-        $activeEvent = DB::table('events')->where('event_status', 1)->value('event_id');
+        $activeEvent = DB::table('events')->where('event_status', 1)->where('visibility', 1)->value('event_id');
         $invoice = $activeEvent ? (clone $base)->where('event', $activeEvent)->first() : null;
         if (!$invoice) {
             $invoice = (clone $base)->whereYear('updated_at', '>=', now()->year - 1)->first();

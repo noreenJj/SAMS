@@ -24,7 +24,7 @@ class IncomeController extends Controller
     {
         if($request->user()->cannot('view-income'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-income'));
         }
 
         # ----- UPDATE FOR NEW GFS CODE
@@ -60,7 +60,7 @@ class IncomeController extends Controller
     {
         if($request->user()->cannot('create-income'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-income'));
         }
         //
         $validator=Validator::make($request->all(),
@@ -100,7 +100,7 @@ class IncomeController extends Controller
     {
         if($request->user()->cannot('update-income'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-income'));
         }
 
         try {
@@ -122,7 +122,7 @@ class IncomeController extends Controller
     {
         if($request->user()->cannot('delete-income'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-income'));
         }
         //
        try {

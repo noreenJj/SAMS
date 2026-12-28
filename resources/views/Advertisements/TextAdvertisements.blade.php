@@ -50,7 +50,7 @@
                             <tr>
                                 <th class=" text-bold">#</th>
                                 <th class=" text-bold">ARDVERT TITLE</th>
-
+                                <th class=" text-bold">ADVERT TYPE</th>
                                 <th class=" text-bold">ADVERTISING DAYS</th>
                                 <th class=" text-bold">ADVERT PREVIEW</th>
 
@@ -65,10 +65,18 @@
                                 <tr>
                                     <td>{{ $i }}</td>
                                     <td>{{ $item->advertisement_title }}</td>
-
+                                    <td class="text-center">
+                                        @if ((int) $item->status === 1)
+                                            <label class="label label-primary">{{ $item->advert_channel_label }}</label>
+                                        @elseif ((int) $item->status === 2)
+                                            <label class="label label-info">{{ $item->advert_channel_label }}</label>
+                                        @else
+                                            <span class="text-muted">{{ $item->advert_channel_label }}</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $item->advertising_days }}</td>
                                     <td class=" text-center">
-                                        @if ($item->status == 1)
+                                        @if (in_array((int) $item->status, [1, 2], true))
                                             <label class=" label label-success">ACTIVE</label>
                                         @elseif ($item->status == 0)
                                             <label class=" label label-danger">SUNSPENDED</label>
@@ -152,8 +160,8 @@
                                                                 <label>View Status<i class=" text-danger">*</i></label>
                                                                 <select name="status" class=" form-control" required>
                                                                     <option value=""> - - - - Select Status - - - -</option>
-                                                                    <option value="1">PORTAL ADVERT</option>
-                                                                    <option value="2">SABASABA APP ADVERT</option>
+                                                                    <option value="1" {{ (string) $item->status === '1' ? 'selected' : '' }}>PORTAL ADVERT</option>
+                                                                    <option value="2" {{ (string) $item->status === '2' ? 'selected' : '' }}>SABASABA APP ADVERT</option>
                                                                 </select>
                                                             </div>
                                                             <div class=" form-group col-md-6">

@@ -27,7 +27,7 @@ class SponsorshipSpacesController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('view-sponsorship-spaces')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('view-sponsorship-spaces'));
         }
         $packages = sponsorship_packages::leftJoin('package_groups', 'sponsorship_packages.packageGroup', '=', 'package_groups.packageGroupId')
             ->where('packageStatus', 'PUBLISHED')
@@ -62,7 +62,7 @@ class SponsorshipSpacesController extends Controller
     {
         try {
             if ($request->user()->cannot('create-sponsorship-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('create-sponsorship-spaces'));
             }
 
             if (!empty($request->pavilion_name)) {
@@ -93,7 +93,7 @@ class SponsorshipSpacesController extends Controller
     {
 
         if ($request->user()->cannot('view-sponsorship-spaces')) {
-            return back()->with('fail', 'You do not have permission to perform this Action');
+            return back()->with('fail', permission_denied_message('view-sponsorship-spaces'));
         }
 
         $pavilions = pavilions::leftJoin('events', 'pavilions.event', '=', 'events.event_id')
@@ -115,7 +115,7 @@ class SponsorshipSpacesController extends Controller
     {
         try {
             if ($request->user()->cannot('delete-sponsorship-spaces')) {
-                return back()->with('fail', config('Messages.401'));
+                return back()->with('fail', permission_denied_message('delete-sponsorship-spaces'));
             }
             $booking = SponsorSpace::find($id);
             $booking->delete();

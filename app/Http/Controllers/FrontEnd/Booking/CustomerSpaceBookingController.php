@@ -20,9 +20,13 @@ class CustomerSpaceBookingController extends Controller
 
     public function index(Request $request)
     {
+        if ($request->user()) {
+            return redirect()->route('booking.index');
+        }
+
         $spaceCategories = space_categories::orderBy('category_name', 'ASC')
             ->leftJoin('events', 'space_categories.category_event', '=', 'events.event_id')
-            ->where('event_status', 1)->get([
+            ->where('event_status', 1)->where('events.visibility', 1)->get([
                 'category_id',
                 'category_name',
                 'cost_one_msq',
@@ -61,7 +65,7 @@ class CustomerSpaceBookingController extends Controller
         $spaceCategories = space_categories::leftJoin('events', 'space_categories.category_event', '=', 'events.event_id')
             ->orderBy('category_name', 'ASC')
             ->where('category_id', '!=', $id)
-            ->where('event_status', 1)->get();
+            ->where('event_status', 1)->where('events.visibility', 1)->get();
 
         $event = events::where('event_status', 1)->first();
 

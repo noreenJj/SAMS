@@ -22,7 +22,7 @@ class CustomerGroupController extends Controller
     {
         if($request->user()->cannot('view-customer-group'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-customer-group'));
         }
 
         //
@@ -40,7 +40,7 @@ class CustomerGroupController extends Controller
     {
         if($request->user()->cannot('create-customer-group'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-customer-group'));
         }
         try {
             $request->validate([
@@ -70,7 +70,7 @@ class CustomerGroupController extends Controller
     {
         if($request->user()->cannot('update-customer-group'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-customer-group'));
         }
 
         try {
@@ -96,7 +96,7 @@ class CustomerGroupController extends Controller
     {
         if($request->user()->cannot('delete-customer-group'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-customer-group'));
         }
 
         try {

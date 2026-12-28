@@ -42,9 +42,9 @@
                             <div class=" col-md-6">
                                 <label>Category Type<i class=" text-danger">*</i></label>
                                 <select name="categoryType" class="form-control" required>
-                                    <option value="Local" {{ ($item->categoryType ?? 'Joint') == 'Local' ? 'selected' : '' }}>Local</option>
-                                    <option value="Foreign" {{ ($item->categoryType ?? 'Joint') == 'Foreign' ? 'selected' : '' }}>Foreign</option>
-                                    <option value="Joint" {{ ($item->categoryType ?? 'Joint') == 'Joint' ? 'selected' : '' }}>Joint</option>
+                                    <option value="Local" {{ old('categoryType', $item->categoryType ?? 'Joint') == 'Local' ? 'selected' : '' }}>Local</option>
+                                    <option value="Foreign" {{ old('categoryType', $item->categoryType ?? 'Joint') == 'Foreign' ? 'selected' : '' }}>Foreign</option>
+                                    <option value="Joint" {{ old('categoryType', $item->categoryType ?? 'Joint') == 'Joint' ? 'selected' : '' }}>Joint</option>
                                 </select>
                                 <span class="text-danger"> @error('categoryType')
                                         {{ $message }}
@@ -66,13 +66,9 @@
                         <div class=" row form-group">
                             <div class="  col-md-6">
                                 <label>Type Of Currency <i class="text-danger">*</i></label>
-                                <select name="type_of_currency" id="currency" class="bootstrap-select input-sm"
-                                    data-live-search="true" data-width="100%" placehoder="Select department">
-                                    <option value="{{ $item->type_of_currency }}">{{ $item->type_of_currency }}</option>
-                                    <optgroup label="Type of Currency">
-                                        <option value="TZS"> Tanzania shiling (TZS)</option>
-                                        <option value="USD">United Stade Dollar(USD) </option>
-                                    </optgroup>
+                                <select name="type_of_currency" id="currency" class="form-control" required>
+                                    <option value="TZS" {{ old('type_of_currency', $item->type_of_currency) == 'TZS' ? 'selected' : '' }}>Tanzania shilling (TZS)</option>
+                                    <option value="USD" {{ old('type_of_currency', $item->type_of_currency) == 'USD' ? 'selected' : '' }}>United States Dollar (USD)</option>
                                 </select>
                                 <span class="text-danger"> @error('type_of_currecy')
                                         {{ $message }}
@@ -81,11 +77,10 @@
                             </div>
                             <div class=" col-md-6">
                                 <label>Space Category event <i class="text-danger">*</i></label>
-                                <select name="event_name" class="bootstrap-select " data-live-search="true"
-                                    data-width="100%" placehoder="Select Event Name">
-                                    <option value="{{ $item->category_event }}">{{ $item->event_name }}</option>
+                                <select name="event_name" class="form-control" required>
+                                    <option value="">Select event</option>
                                     @foreach ($events as $event)
-                                        <option value="{{ $event->event_id }}">{{ $event->event_name }}</option>
+                                        <option value="{{ $event->event_id }}" {{ old('event_name', $item->category_event) == $event->event_id ? 'selected' : '' }}>{{ $event->event_name }}</option>
                                     @endforeach
                                 </select>
                                 <span class="text-danger"> @error('event_name')

@@ -33,12 +33,9 @@
             <div class=" panel-body">
                 <div class=" row form-group">
                     <div class=" col-md-12">
-                        <form action="{{ route('booking_transfer.create') }}" method="POST">
-                            @csrf
-                            @method('GET')
+                        <form action="{{ route('booking_transfer.create') }}" method="GET" id="transferCompanyForm">
                             <label for="search-select">Select Company</label>
-                            <select id="search-select" name="companyName" onchange="this.form.submit()">
-                            </select>
+                            <select id="search-select" name="companyName"></select>
                         </form>
                     </div>
                 </div>
@@ -153,7 +150,11 @@
 </script>
 <script>
     $(document).ready(function() {
-        $('#search-select').select2({
+        var companySelect = $('#search-select');
+        var initialCompany = companySelect.val() || '';
+        var companySubmitted = false;
+
+        companySelect.select2({
             ajax: {
                 url: '{{ route('search_companies') }}', // URL for the AJAX request
                 dataType: 'json',
@@ -178,6 +179,15 @@
             },
             placeholder: 'Search Companies by company name or Tantrade Service Registration Number',
             minimumInputLength: 0,
+        });
+
+        companySelect.on('select2:select', function () {
+            var selected = companySelect.val() || '';
+            if (companySubmitted || selected === '' || selected === initialCompany) {
+                return;
+            }
+            companySubmitted = true;
+            document.getElementById('transferCompanyForm').submit();
         });
     });
 </script>

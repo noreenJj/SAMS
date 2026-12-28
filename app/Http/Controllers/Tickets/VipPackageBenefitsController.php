@@ -24,7 +24,7 @@ class VipPackageBenefitsController extends Controller
     {
         if($request->user()->cannot('view-vip-tickets-benefits'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-vip-tickets-benefits'));
         }
         //
         $benefits=VipTicketBenefit::get();
@@ -41,7 +41,7 @@ class VipPackageBenefitsController extends Controller
     {
         if($request->user()->cannot('create-vip-tickets-benefits'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-vip-tickets-benefits'));
         }
         //
 
@@ -71,7 +71,7 @@ class VipPackageBenefitsController extends Controller
     {
         if($request->user()->cannot('update-vip-tickets-benefits'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('update-vip-tickets-benefits'));
         }
         //
 
@@ -99,7 +99,7 @@ class VipPackageBenefitsController extends Controller
     {
         if($request->user()->cannot('delete-vip-tickets-benefits'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-vip-tickets-benefits'));
         }
         //
         try {

@@ -35,7 +35,7 @@ class InvoiceController extends Controller
     {
         if($request->user()->cannot('view-my-invoice'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-my-invoice'));
         }
         //
 
@@ -64,7 +64,7 @@ class InvoiceController extends Controller
     {
         if($request->user()->cannot('create-my-invoice'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('create-my-invoice'));
         }
         //
 
@@ -119,7 +119,7 @@ class InvoiceController extends Controller
     {
         if($request->user()->cannot('view-my-invoice'))
         {
-            return response()->json(['status'=>2,'fail'=>'You do not have permission to perform this Action']);
+            return response()->json(['status'=>2,'fail'=>permission_denied_message('view-my-invoice')]);
         }
         //
         $inv = advice_notes::leftJoin('companies', 'companies.companyID', '=', 'advice_notes.company_id')
@@ -200,7 +200,7 @@ class InvoiceController extends Controller
     {
         if($request->user()->cannot('view-my-invoice'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('view-my-invoice'));
         }
         //
 
@@ -239,7 +239,7 @@ class InvoiceController extends Controller
     {
         if($request->user()->cannot('delete-my-invoice'))
         {
-            return back()->with('fail','You do not have permission to perform this Action');
+            return back()->with('fail',permission_denied_message('delete-my-invoice'));
         }
 
         try {

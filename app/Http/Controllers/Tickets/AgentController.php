@@ -23,7 +23,7 @@ class AgentController extends Controller
     public function index(Request $request)
     {
         if ($request->user()->cannot('manage-agent')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-agent'));
         }
         try {
             $agents = PosAgent::orderBy('agentName', 'ASC')->leftJoin('pos_lists', 'pos_agents.asignedPos', '=', 'pos_lists.posId')
@@ -95,7 +95,7 @@ class AgentController extends Controller
     public function store(Request $request)
     {
         if ($request->user()->cannot('manage-agent')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-agent'));
         }
 
         try {
@@ -188,7 +188,7 @@ class AgentController extends Controller
     public function update(Request $request, $id)
     {
         if ($request->user()->cannot('manage-agent')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-agent'));
         }
 
         try {
@@ -217,7 +217,7 @@ class AgentController extends Controller
     public function destroy(Request $request, $id)
     {
         if ($request->user()->cannot('manage-agent')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('manage-agent'));
         }
         try {
             PosAgent::find($id)->delete();
@@ -230,7 +230,7 @@ class AgentController extends Controller
     public function uploadTransactions(Request $request)
     {
         if ($request->user()->cannot('upload-ticket')) {
-            return back()->with('fail', config('Messages.401'));
+            return back()->with('fail', permission_denied_message('upload-ticket'));
         }
         $request->validate([
             'ticketFile' => 'required|file|mimes:xlsx,csv'

@@ -50,7 +50,7 @@
                 <section class="auth-panel">
                     <div class="auth-panel-header">
                         <div class="auth-kicker">{{ __('auth.forgot_eyebrow') }}</div>
-                        <h2>{{ __('auth.forgot_title') }}</h2>
+                        <h2 class="auth-title-accent">{{ __('auth.forgot_title') }}</h2>
                         <p>{{ __('auth.forgot_subtitle') }}</p>
                     </div>
 

@@ -235,6 +235,10 @@
         margin-bottom: 6px;
     }
 
+    .auth-panel-header h2.auth-title-accent {
+        color: #198754;
+    }
+
     .auth-panel-header p {
         font-size: 15px;
         color: var(--sams-muted);

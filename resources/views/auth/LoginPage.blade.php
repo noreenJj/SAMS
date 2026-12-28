@@ -50,7 +50,7 @@
                 <section class="auth-panel">
                     <div class="auth-panel-header">
                         <div class="auth-kicker">{{ __('auth.welcome_back') }}</div>
-                        <h2>{{ __('auth.sign_in_title') }}</h2>
+                        <h2 class="auth-title-accent">{{ __('auth.sign_in_title') }}</h2>
                         <p>{{ __('auth.sign_in_subtitle') }}</p>
                     </div>
 

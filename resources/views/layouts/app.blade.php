@@ -182,10 +182,6 @@
 
 <body class="navbar-top">
 
-    <!-- ===================== BACKGROUND ===================== -->
-    <img src="{{ asset('images/tz-flag.jpg') }}"
-        style="position:absolute;width:100%;height:100%;opacity:10%;z-index:-1;">
-
     <!-- ===================== HEADER ===================== -->
     @include('layouts.header')
 

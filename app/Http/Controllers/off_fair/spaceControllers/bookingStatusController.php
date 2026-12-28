@@ -19,7 +19,7 @@ class bookingStatusController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('Off Fair Booking Status',User::class))
+        if($request->user()->cannot('off-fair-booking-status',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

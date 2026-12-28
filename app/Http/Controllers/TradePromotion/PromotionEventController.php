@@ -19,7 +19,7 @@ class PromotionEventController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage PromotionEvents')) {
+        if ($request->user()->cannot('manage-promotionevents')) {
             return back()->with('fail', config('Messages.401'));
         }
         $promotionEvents = PromotionEvent::get(['eventId', 'eventTitle', 'startFrom', 'endTo', 'eventParticipants', 'eventDescription', 'eventPoster', 'eventStatus', 'registrationDeadline','eventNumber']);
@@ -34,7 +34,7 @@ class PromotionEventController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage PromotionEvent')) {
+        if ($request->user()->cannot('manage-promotionevent')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -81,7 +81,7 @@ class PromotionEventController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage PromotionEvents')) {
+        if ($request->user()->cannot('manage-promotionevents')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -133,7 +133,7 @@ class PromotionEventController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete PromotionEvents')) {
+        if ($request->user()->cannot('delete-promotionevents')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {

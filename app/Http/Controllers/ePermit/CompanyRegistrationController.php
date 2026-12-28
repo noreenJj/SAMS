@@ -28,7 +28,7 @@ class CompanyRegistrationController extends Controller
     public function myCompanyList(Request $request)
     {
         try {
-            if ($request->user()->cannot('Company Registration')) {
+            if ($request->user()->cannot('view-company')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $myCompanies = CompanyAdmin::leftJoin('companies', 'company_admins.companyId', '=', 'companies.companyID')
@@ -52,7 +52,7 @@ class CompanyRegistrationController extends Controller
     {
         try {
 
-            if ($request->user()->cannot('Company Registration')) {
+            if ($request->user()->cannot('view-company')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if ($request->TSRN) {
@@ -73,7 +73,7 @@ class CompanyRegistrationController extends Controller
                     ]);
                 }
             } elseif ($request->TIN) {
-                if ($request->user()->cannot('Company Registration')) {
+                if ($request->user()->cannot('create-company')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 $countries = Country::get(['country_name', 'country_short_code']);
@@ -99,7 +99,7 @@ class CompanyRegistrationController extends Controller
     {
 
         try {
-            if ($request->user()->cannot('Company Registration')) {
+            if ($request->user()->cannot('create-company')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator = Validator::make($request->all(), [

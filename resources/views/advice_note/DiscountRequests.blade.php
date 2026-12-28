@@ -19,12 +19,12 @@
         <div class="panel panel-white">
             <div class="panel-body">
                 <h4 class="text-center text-default text-bold">LIST OF DISCOUNT REQUESTS</h4>
-                <p class="text-center text-muted">Requests waiting for approval are shown first. Search updates the list as you type.</p>
+                <p class="text-center text-muted">Totals include all matching requests across pages, grouped by currency.</p>
 
                 <form id="discountRequestFilter" method="GET" action="{{ route('discount_requests.index') }}">
                     <input type="hidden" name="status" id="discountRequestStatus" value="{{ $status }}">
                     <div class="row discount-filter-row form-group">
-                        <div class="col-xs-6 col-md-6">
+                        <div class="col-xs-6 col-lg-4">
                             <div class="input-group">
                                 <span class="input-group-addon"><i class="icon-search4"></i></span>
                                 <input type="search" name="q" value="{{ $search }}" class="form-control"
@@ -34,7 +34,17 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="col-xs-6 col-md-6">
+                        <div class="col-xs-6 col-lg-3">
+                            <select name="event" class="form-control" aria-label="Filter by event">
+                                <option value="">All events</option>
+                                @foreach ($events as $option)
+                                    <option value="{{ $option->event_id }}" {{ $event === (string) $option->event_id ? 'selected' : '' }}>
+                                        {{ $option->event_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-xs-12 col-lg-5">
                             <div class="btn-group" id="discountStatusTabs" role="group" aria-label="Discount request status">
                                 <button type="button" class="btn {{ $status === 'UNDER_REVIEW' ? 'btn-primary' : 'btn-default' }}" data-status="UNDER_REVIEW">
                                     Under Review <span class="badge" data-count="UNDER_REVIEW">{{ $counts['UNDER_REVIEW'] }}</span>
@@ -101,13 +111,25 @@
         text-align: center;
         color: #777;
     }
+    .discount-totals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 32px;
+        align-items: center;
+        padding: 12px 16px;
+        margin-bottom: 6px;
+        background: #f3f7fa;
+        border-left: 3px solid #2196f3;
+    }
+    .discount-totals strong {
+        display: block;
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 1199px) {
+        #discountStatusTabs { margin-top: 10px; }
+    }
     @media (max-width: 767px) {
-        .discount-filter-row .col-xs-6 {
-            width: 100%;
-        }
-        .discount-filter-row .col-xs-6 + .col-xs-6 {
-            margin-top: 10px;
-        }
         #discount-request-results .table-responsive {
             border: 1px solid #ddd;
         }
@@ -178,10 +200,13 @@
         }
 
         function searchNow() {
+            clearTimeout(timer);
             updateClearButton();
             var params = new URLSearchParams(new FormData(form));
             loadResults(form.action + '?' + params.toString());
         }
+
+        form.querySelector('[name="event"]').addEventListener('change', searchNow);
 
         search.addEventListener('input', function () {
             updateClearButton();

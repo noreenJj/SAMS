@@ -47,7 +47,7 @@ class BookingInquiryController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('View Booking Inquiries')) {
+        if ($request->user()->cannot('view-booking-inquiries')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         $eventId = events::where('event_status', 1)->first()->event_id;
@@ -135,7 +135,7 @@ class BookingInquiryController extends Controller
     public function show(Request $request, $id)
     {
         
-        if ($request->user()->cannot('View Booking Inquiries')) {
+        if ($request->user()->cannot('view-booking-inquiries')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         $inquiries = BookingInquiry::where('enquiryId', $id)->get();
@@ -183,7 +183,7 @@ class BookingInquiryController extends Controller
     public function update(Request $request, $id)
     {
         return back()->with('fail','Booking is now closed!');
-        if ($request->user()->cannot('View Booking Inquiries')) {
+        if ($request->user()->cannot('view-booking-inquiries')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 

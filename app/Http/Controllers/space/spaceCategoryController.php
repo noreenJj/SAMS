@@ -29,7 +29,7 @@ class spaceCategoryController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces')) {
+            if ($request->user()->cannot('manage-spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -49,7 +49,7 @@ class spaceCategoryController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces')) {
+            if ($request->user()->cannot('manage-spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $events = events::orderBy('event_status', 'DESC')->orderBy('event_start_date', 'DESC')->get();
@@ -68,7 +68,7 @@ class spaceCategoryController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces')) {
+            if ($request->user()->cannot('manage-spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -124,7 +124,7 @@ class spaceCategoryController extends Controller
     public function edit(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces')) {
+            if ($request->user()->cannot('manage-spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $events = events::orderBy('event_status', 'DESC')->orderBy('event_start_date', 'DESC')->get();
@@ -147,7 +147,7 @@ class spaceCategoryController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces')) {
+            if ($request->user()->cannot('manage-spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -217,7 +217,7 @@ class spaceCategoryController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete SpacesCategory')) {
+            if ($request->user()->cannot('delete-spacescategory')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $category = space_categories::find($id);

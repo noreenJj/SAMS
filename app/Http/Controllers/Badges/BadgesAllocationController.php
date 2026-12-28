@@ -122,7 +122,7 @@ class BadgesAllocationController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Clear Badge Allocation')) {
+        if ($request->user()->cannot('clear-badge-allocation')) {
             return back()->with('fail', config('Messages.401'));
         }
     }

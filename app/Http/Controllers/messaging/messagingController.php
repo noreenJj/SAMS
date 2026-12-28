@@ -22,7 +22,7 @@ class messagingController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View All Messages')) {
+        if ($request->user()->cannot('view-all-messages')) {
             return back()->with('fail', config('Messages.401'));
         }
         $draft_messages = CreatedEmails::get();
@@ -39,7 +39,7 @@ class messagingController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Messages')) {
+        if ($request->user()->cannot('delete-messages')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {

@@ -73,7 +73,7 @@ class ReconciliationController extends Controller
     public function show(Request $request,$id)
     {
         try {
-            if($request->user()->cannot('Delete Reconciliation'))
+            if($request->user()->cannot('delete-reconciliation'))
             {
                 return back()->with('fail',config('Messages.401'));
             }
@@ -129,7 +129,7 @@ class ReconciliationController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if($request->user()->cannot('Delete Reconciliation'))
+            if($request->user()->cannot('delete-reconciliation'))
             {
                 return back()->with('fail','You do not have permission to perform this Action');
             }

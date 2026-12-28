@@ -21,7 +21,7 @@ class BadgeGroupController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Badge Group'))
+        if($request->user()->cannot('view-badge-group'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -38,7 +38,7 @@ class BadgeGroupController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Badge Group'))
+        if($request->user()->cannot('create-badge-group'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -67,7 +67,7 @@ class BadgeGroupController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Badge Group'))
+        if($request->user()->cannot('update-badge-group'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -94,7 +94,7 @@ class BadgeGroupController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Badge Group'))
+        if($request->user()->cannot('delete-badge-group'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

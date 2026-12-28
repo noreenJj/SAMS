@@ -24,7 +24,7 @@
             <div class=" panel-body table-responsive">
 
                 {{-- <div class=" row form-group col-md-12">
-                    @can('Allocate Stickers')
+                    @can('allocate-stickers')
                         <div class="form-group col-md-6 text-right">
                             <a data-toggle="modal" data-target="#AddFreeStickers"
                                 class=" btn btn-default border-primary text-primary"> Free Sticker <i
@@ -243,7 +243,7 @@
                                                     @if ($item->sticker_status != 2)
                                                         @if (Auth::user()->account_type == 2 && $item->sticker_status == 1)
                                                         @else
-                                                            @can('Update Stickers')
+                                                            @can('update-stickers')
                                                                 <li>
                                                                     <a data-toggle="modal"
                                                                         data-target="#EditSticker{{ $item->sticker_id }}"
@@ -251,7 +251,7 @@
                                                                             class=" icon-pencil"></i></a>
                                                                 </li>
                                                             @endcan
-                                                            @can('Delete Stickers')
+                                                            @can('delete-stickers')
                                                                 <li>
                                                                     <a data-toggle="modal"
                                                                         data-target="#DeleteSticker{{ $item->sticker_id }}"
@@ -260,7 +260,7 @@
                                                                 </li>
                                                             @endcan
                                                         @endif
-                                                        @can('Block Stickers')
+                                                        @can('block-stickers')
                                                             <li>
                                                                 <a data-toggle="modal"
                                                                     data-target="#Block{{ $item->sticker_id }}"

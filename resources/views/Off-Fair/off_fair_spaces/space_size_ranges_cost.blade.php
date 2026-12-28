@@ -157,7 +157,7 @@
                         <form action="{{ route('space_size_costs.destroy',['space_size_cost'=>$item->space_size_category_cost_id]) }}" method="POST">
                             @csrf
                             @method('DELETE')
-                           @can('Delete Utility')
+                           @can('delete-utility')
                            <div class=" form-group p-20">
                             <input type="checkbox" name="deletion_status" value="1"> Complete Delete Data
                            </div>

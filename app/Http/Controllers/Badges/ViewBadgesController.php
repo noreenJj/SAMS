@@ -28,7 +28,7 @@ class ViewBadgesController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Badges List')) {
+        if ($request->user()->cannot('view-badges-list')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -47,7 +47,7 @@ class ViewBadgesController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('View Badges List')) {
+        if ($request->user()->cannot('view-badges-list')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         //
@@ -69,7 +69,7 @@ class ViewBadgesController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Print Exhibitor Badges')) {
+        if ($request->user()->cannot('print-exhibitor-badges')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -144,7 +144,7 @@ class ViewBadgesController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Validate Badges')) {
+        if ($request->user()->cannot('validate-badges')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -201,7 +201,7 @@ Download TanTrade App for more information.";
 
     public function backPage(Request $request)
     {
-        if ($request->user()->cannot('Print Exhibitor Badges')) {
+        if ($request->user()->cannot('print-exhibitor-badges')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         #BackPage

@@ -20,7 +20,7 @@ class CustomerGroupController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Customer Group'))
+        if($request->user()->cannot('view-customer-group'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -38,7 +38,7 @@ class CustomerGroupController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Customer Group'))
+        if($request->user()->cannot('create-customer-group'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -68,7 +68,7 @@ class CustomerGroupController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Customer Group'))
+        if($request->user()->cannot('update-customer-group'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -94,7 +94,7 @@ class CustomerGroupController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Customer Group'))
+        if($request->user()->cannot('delete-customer-group'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

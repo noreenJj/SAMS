@@ -16,7 +16,7 @@ class permitReportController extends Controller
 {
     public function getPermitReports(Request $request){
         try {
-            if ($request->user()->cannot('Manage PermitReports')) {
+            if ($request->user()->cannot('manage-permitreports')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $data=ePermitApplication::leftJoin('companies','e_permit_applications.companyId','=','companies.companyID')

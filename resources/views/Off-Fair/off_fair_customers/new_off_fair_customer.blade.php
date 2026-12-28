@@ -228,13 +228,13 @@
                                                 <i class="icon-menu4"></i>
                                             </a>
                                             <ul class="dropdown-menu dropdown-menu-right">
-                                               @can('Update Off-Fair Customer')
+                                               @can('update-off-fair-customer')
                                             <li>
                                                 <a data-toggle="modal" data-target="#update_customer{{ $customer->customer_id }}" class=" text-primary"><i class=" icon-pencil7"></i> Edit Customer Details</a>
                                             </li>
                                                @endcan
 
-                                               @can('Delete Off-Fair Customer')
+                                               @can('delete-off-fair-customer')
                                                 <li>
                                                         <a  data-toggle="modal" data-target="#delete_customer{{ $customer->customer_id }}" class=" text-danger"><i class="icon-bin"></i> Delete Customer Details</a>
                                                 </li>

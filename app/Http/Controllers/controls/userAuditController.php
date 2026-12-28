@@ -23,7 +23,7 @@ class userAuditController extends Controller
     public function index(Request $request)
     {
         //
-        if($request->user()->cannot('View User Logs',Permission::class))
+        if($request->user()->cannot('view-user-logs',Permission::class))
         {
            return back()->with('fail','You do not have permission to access this resource.');
         }
@@ -41,7 +41,7 @@ class userAuditController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('View User Logs',Permission::class))
+        if($request->user()->cannot('view-user-logs',Permission::class))
         {
            return back()->with('fail','You do not have permission to access this resource.');
         }
@@ -60,7 +60,7 @@ class userAuditController extends Controller
      */
     public function edit(Request $request,$id)
     {
-        if($request->user()->cannot('View User Logs',Permission::class))
+        if($request->user()->cannot('view-user-logs',Permission::class))
         {
            return back()->with('fail','You do not have permission to access this resource.');
         }
@@ -89,7 +89,7 @@ class userAuditController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if($request->user()->cannot('Delete User Logs',Permission::class))
+        if($request->user()->cannot('delete-user-logs',Permission::class))
         {
             return back()->with("fail, You don't have parmission to perform this Action!");
         }

@@ -35,7 +35,7 @@ class off_fair_space_booking_Controller extends Controller
     public function index(Request $request)
     {
         session(['moduleNo' => 1]);
-        if ($request->user()->cannot('Book Space')) {
+        if ($request->user()->cannot('book-space')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -106,7 +106,7 @@ class off_fair_space_booking_Controller extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Book Space')) {
+            if ($request->user()->cannot('book-space')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -202,7 +202,7 @@ class off_fair_space_booking_Controller extends Controller
     {
         session(['moduleNo' => 1]);
         session(['selectedSpace' => $id]);
-        if ($request->user()->cannot('Book Space')) {
+        if ($request->user()->cannot('book-space')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -262,7 +262,7 @@ class off_fair_space_booking_Controller extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Cancel Booking')) {
+            if ($request->user()->cannot('cancel-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
             booked_utilities::where('user_id', '=', Auth::user()->user_uuid)

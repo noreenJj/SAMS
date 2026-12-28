@@ -50,7 +50,7 @@ class bookingController extends Controller
         if($this->checkApplicationStatus() == false){
             return back()->with('fail','Application is currently not opened, please stay tuned for updates');
         }
-        if ($request->user()->cannot('Book Space')) {
+        if ($request->user()->cannot('book-space')) {
             return back()->with('fail', config('Messages.401'));
         }
         # $this->Vistors($ip = $request->ip()); # save new vistor
@@ -71,7 +71,7 @@ class bookingController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('View Booking Space Categories')) {
+        if ($request->user()->cannot('view-booking-space-categories')) {
             return back()->with('fail', config('Messages.401'));
         }
         #
@@ -98,7 +98,7 @@ class bookingController extends Controller
             return back()->with('fail','Application is currently not opened, please stay tuned for updates');
         }
        
-        if ($request->user()->cannot('Book Space')) {
+        if ($request->user()->cannot('book-space')) {
             return back()->with('fail', config('Messages.401'));
         }
         #
@@ -276,7 +276,7 @@ class bookingController extends Controller
         if($this->checkApplicationStatus() == false){
             return back()->with('fail','Application is currently not opened, please stay tuned for updates');
         }
-        if ($request->user()->cannot('Book Space')) {
+        if ($request->user()->cannot('book-space')) {
             return back()->with('fail', config('Messages.401'));
         }
         #
@@ -397,7 +397,7 @@ class bookingController extends Controller
         if($this->checkApplicationStatus() == false){
             return back()->with('fail','Application is currently not opened, please stay tuned for updates');
         }
-        if ($request->user()->cannot('Book Space')) {
+        if ($request->user()->cannot('book-space')) {
             return back()->with('fail', config('Messages.401'));
         }
         #
@@ -489,7 +489,7 @@ class bookingController extends Controller
             return back()->with('fail','Application is currently not opened, please stay tuned for updates');
         }
         try {
-            if ($request->user()->cannot('Cancel Booking')) {
+            if ($request->user()->cannot('cancel-booking')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -578,7 +578,7 @@ class bookingController extends Controller
 
     public function pendingBooking(Request $request)
     {
-        if ($request->user()->cannot('View Pending Booking')) {
+        if ($request->user()->cannot('view-pending-booking')) {
             return back()->with('fail', config('Messages.401'));
         }
         $bookedBooths = booked_pavilions::leftJoin('booths', 'booths.boothID', '=', 'booked_pavilions.pavilionID')

@@ -46,7 +46,7 @@
         </div>
 
         {{--  Register / registered companies  --}}
-        @can('Create Off-Fair Customer')
+        @can('create-off-fair-customer')
         <a href="{{ route('Off-Fair-Customers.create') }}">
             <div class="form-group col-md-3 mt-20">
                 <button class=" btn btn-primary btn-block btn-float btn-float-lg" type="button" data-popup="tooltip" title="Click to view off fair Customer">
@@ -59,7 +59,7 @@
          {{--  //end  --}}
 
         {{--  boked vs Unbooked  --}}
-        @can('View Any Off-Fair Space')
+        @can('view-any-off-fair-space')
         <a href="{{ route('Off-Fair-Spaces.index') }}">
             <div class="form-group col-md-3 mt-20">
                 <button class=" btn bg-success btn-block btn-float btn-float-lg" type="button" data-popup="tooltip" title="Click to view off fair spaces">
@@ -72,7 +72,7 @@
          {{--  //end  --}}
 
              {{--  My space  --}}
-             @can('View All Off-Fair Utilities')
+             @can('view-all-off-fair-utilities')
              <a href="{{ route('Off-Fair-Utilities.index') }}">
                  <div class="form-group col-md-3 mt-20">
                      <button class=" btn bg-brown btn-block btn-float btn-float-lg" type="button" data-popup="tooltip" title="Click to view off fair utilities">
@@ -85,7 +85,7 @@
              @endcan
 
               {{--  My space  --}}
-              @can('View Off-Fair Booking Page')
+              @can('view-off-fair-booking-page')
               <a href="{{ route('off-fair-space-booking.index') }}" >
                   <div class="form-group col-md-3 mt-20">
                       <button class=" btn bg-indigo btn-block btn-float btn-float-lg" type="button" data-popup="tooltip" title="Click to Book Now">
@@ -97,7 +97,7 @@
               @endcan
 
                {{--  My space  --}}
-               @can('View Off-Fair Space Category')
+               @can('view-off-fair-space-category')
                <a href="{{ route('space_categories.index') }}">
                    <div class="form-group col-md-3 mt-20">
                        <button class=" btn bg-purple btn-block btn-float btn-float-lg" type="button" title="Click to view space Categories">
@@ -110,7 +110,7 @@
 
 
                 {{--  My space  --}}
-                @can('View Off Fair Activities')
+                @can('view-off-fair-activities')
                 <a href="{{ route('off-fair-activities.index') }}">
                     <div class="form-group col-md-3 mt-20">
                         <button class=" btn  bg-info btn-block btn-float btn-float-lg" type="button" title="Click to view off fair activities">
@@ -122,7 +122,7 @@
                 @endcan
 
                   {{--  My space  --}}
-                  @can('View Off-Fair Advice Note')
+                  @can('view-off-fair-advice-note')
                   <a href="{{ route('Off-Fair-Advice-Notes.index') }}">
                       <div class="form-group col-md-3 mt-20">
                           <button class=" btn bg-violet btn-block btn-float btn-float-lg" type="button" title="Click to view generated Advice Notes">
@@ -134,7 +134,7 @@
                   @endcan
 
                     {{--  My space  --}}
-                    @can('View Space Size Costs')
+                    @can('view-space-size-costs')
                     <a href="{{ route('space_size_costs.index') }}">
                         <div class="form-group col-md-3 mt-20">
                             <button class=" btn btn-warning btn-block btn-float btn-float-lg" type="button" title="Click to view space cost categories">

@@ -21,7 +21,7 @@ class GuidelinesController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Guidelines'))
+        if($request->user()->cannot('view-guidelines'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -37,7 +37,7 @@ class GuidelinesController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-    { if($request->user()->cannot('Create Guidelines'))
+    { if($request->user()->cannot('create-guidelines'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -64,7 +64,7 @@ class GuidelinesController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if($request->user()->cannot('View Guidelines'))
+        if($request->user()->cannot('view-guidelines'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -78,7 +78,7 @@ class GuidelinesController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
-    { if($request->user()->cannot('Update Guidelines'))
+    { if($request->user()->cannot('update-guidelines'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -100,7 +100,7 @@ class GuidelinesController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request,$id)
-    { if($request->user()->cannot('Delete Guidelines'))
+    { if($request->user()->cannot('delete-guidelines'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

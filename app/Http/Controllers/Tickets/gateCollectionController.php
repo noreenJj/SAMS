@@ -53,7 +53,7 @@ class gateCollectionController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Collections')) {
+        if ($request->user()->cannot('manage-collections')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -101,7 +101,7 @@ class gateCollectionController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Collections')) {
+        if ($request->user()->cannot('manage-collections')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
 
@@ -125,7 +125,7 @@ class gateCollectionController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Collections')) {
+        if ($request->user()->cannot('manage-collections')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         try {

@@ -23,7 +23,7 @@ class utilityController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('Manage Utilities'))
+        if($request->user()->cannot('manage-utilities'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -43,7 +43,7 @@ class utilityController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Manage Utilities'))
+        if($request->user()->cannot('manage-utilities'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -82,7 +82,7 @@ class utilityController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Manage Utilities'))
+        if($request->user()->cannot('manage-utilities'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -122,7 +122,7 @@ class utilityController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Utilities'))
+        if($request->user()->cannot('delete-utilities'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

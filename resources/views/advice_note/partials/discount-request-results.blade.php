@@ -4,6 +4,21 @@
     <span data-count="all">{{ $counts['all'] }}</span>
 </div>
 
+<div aria-live="polite">
+    @forelse ($totals as $total)
+        <div class="discount-totals">
+            <strong>{{ $total->currency ?: 'Currency unspecified' }}</strong>
+            <div>Invoice total<strong>{{ number_format($total->invoice_total, 2) }}</strong></div>
+            <div>Total discount requested<strong>{{ number_format($total->requested_total, 2) }}</strong></div>
+        </div>
+    @empty
+        <div class="discount-totals">
+            <div>Invoice total<strong>0.00</strong></div>
+            <div>Total discount requested<strong>0.00</strong></div>
+        </div>
+    @endforelse
+</div>
+
 <div class="clearfix form-group">
     <p class="text-muted pull-left" style="margin-top: 8px;">
         @if ($discountRequests->total() === 0)
@@ -48,9 +63,6 @@
         <tbody>
             @forelse ($discountRequests as $key => $item)
                 @php
-                    $requestedAmount = $item->discountAmount > 0
-                        ? $item->discountAmount
-                        : ceil(($item->total_amount * ($item->discount / 100)) * 100) / 100;
                     $invoiceNo = $item->sp_invoice_no ?: $item->advice_note_id;
                     $requestedBy = trim(($item->first_name ?? '') . ' ' . ($item->last_name ?? ''));
                     $approved = !empty($item->finally_assessed_by);
@@ -65,7 +77,7 @@
                     <td class="company-cell">{{ $item->companyName ?? 'N/A' }}</td>
                     <td class="text-right nowrap">{{ number_format($item->total_amount, 2) }} {{ $item->currency }}</td>
                     <td class="text-right nowrap">
-                        {{ number_format($requestedAmount, 2) }} {{ $item->currency }}
+                        {{ number_format($item->requested_amount, 2) }} {{ $item->currency }}
                         <span class="text-muted">({{ number_format($item->discount, 2) }}%)</span>
                     </td>
                     <td class="nowrap">{{ $requestedBy !== '' ? $requestedBy : 'N/A' }}</td>

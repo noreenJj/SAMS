@@ -178,7 +178,7 @@ class bookedUnbookedReportController extends Controller
 
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage SpaceReports')) {
+        if ($request->user()->cannot('manage-spacereports')) {
             return back()->with('fail', config('Messages.401'));
         }
         $data = session('data');

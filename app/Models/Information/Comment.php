@@ -15,6 +15,6 @@ class Comment extends Model implements Auditable
     public $incrementing=false;
     protected $keyType='string';
     public $fillable=[
-        'commentId','commentedBy','comment','referenceId','commentStatus'
+        'commentId','commentedBy','comment','referenceId','commentStatus','discount_attachment'
     ];
 }

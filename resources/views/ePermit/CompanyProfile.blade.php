@@ -50,20 +50,20 @@
                                                 </a>
                                             </li>
                                         @endcan
-                                        @can('Company Registration')
+                                        @can('view-company')
                                         <li>
                                             <a href="{{ route('associate_companies.show', ['associate_company' => $item->companyID ?? '12']) }}"
                                                 class=" text-primary">Associate Members<i class=" icon-plus2"></i></a>
                                         </li>
                                         @endcan
-                                        @can('Make AsExhibitor')
+                                        @can('make-asexhibitor')
                                         <li>
                                             <a href="{{ route('company_profiles.edit', ['company_profile' => $item->companyID ?? '12']) }}"
                                                 class=" text-primary">Make Exhibitor<i class=" icon-markup"></i></a>
                                         </li>
                                         @endcan
 
-                                        @can('View CompanyPayments')
+                                        @can('view-companypayments')
                                             <li>
                                                 <a href="{{ route('payments.edit', ['payment' => $item->companyID ?? '12']) }}"
                                                     class=" text-primary"><i class=" icon-coin-dollar"></i> Company Payments
@@ -79,7 +79,7 @@
                                             </li>
                                         @endcan
 
-                                        @can('Delete Companies')
+                                        @can('delete-company')
                                             <li>
                                                 <a class=" text-danger" title="Delete Company" data-toggle="modal"
                                                     data-target="#delete_company"><i class=" icon-bin2"></i> Suspend Company

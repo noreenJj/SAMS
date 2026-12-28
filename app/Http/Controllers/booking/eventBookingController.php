@@ -24,7 +24,7 @@ class eventBookingController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('Book Space'))
+        if($request->user()->cannot('book-space'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -48,7 +48,7 @@ class eventBookingController extends Controller
     public function show(Request $request,$id)
     {
         try {
-            if($request->user()->cannot('Book Space'))
+            if($request->user()->cannot('book-space'))
         {
             return back()->with('fail',config('Messages.401'));
         }

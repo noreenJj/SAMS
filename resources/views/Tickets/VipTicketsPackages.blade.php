@@ -68,13 +68,13 @@
                                         <i class="icon-menu4"></i>
                                     </a>
                                     <ul class="dropdown-menu dropdown-menu-right">
-                                        @can('Update Vip Package')
+                                        @can('update-vip-package')
                                         <li>
                                             <a  data-toggle="modal" data-target="#edit{{ $item->vip_package_id }}" class=" text-primary"><i class="icon-pencil7"></i> Edit Packages</a>
                                         </li>
                                         @endcan
 
-                                        @can('Delete Vip Package')
+                                        @can('delete-vip-package')
                                         <li>
                                             <a  data-toggle="modal" data-target="#delete{{ $item->vip_package_id }}" class="text-danger"> <i class=" icon-bin"></i> Delete Package</a>
                                         </li>

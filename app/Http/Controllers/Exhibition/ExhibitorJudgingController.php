@@ -29,7 +29,7 @@ class ExhibitorJudgingController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Confirm Judging')) {
+            if ($request->user()->cannot('confirm-judging')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -66,7 +66,7 @@ class ExhibitorJudgingController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Confirm Judging')) {
+        if ($request->user()->cannot('confirm-judging')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -102,7 +102,7 @@ class ExhibitorJudgingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Confirm Judging')) {
+        if ($request->user()->cannot('confirm-judging')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {

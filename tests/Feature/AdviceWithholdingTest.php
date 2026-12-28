@@ -24,7 +24,7 @@ class AdviceWithholdingTest extends TestCase
         DB::table('advice_notes')->insert(['advice_note_id' => 'INV-TEST']);
         $user = \Mockery::mock(User::class)->makePartial();
         $user->forceFill(['id' => 1]);
-        $user->shouldReceive('can')->andReturnUsing(fn ($ability) => $ability === 'Manage Invoices' || $this->allowed);
+        $user->shouldReceive('can')->andReturnUsing(fn ($ability) => $ability === 'view-advice-note' || $this->allowed);
         $this->actingAs($user);
     }
 

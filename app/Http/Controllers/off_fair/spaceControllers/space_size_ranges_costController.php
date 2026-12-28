@@ -21,7 +21,7 @@ class space_size_ranges_costController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Off Fair Space Costs',User::class))
+        if($request->user()->cannot('view-off-fair-space-costs',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -38,7 +38,7 @@ class space_size_ranges_costController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Off Fair Space Costs',User::class))
+        if($request->user()->cannot('create-off-fair-space-costs',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -77,7 +77,7 @@ class space_size_ranges_costController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Off Fair Space Costs',User::class))
+        if($request->user()->cannot('update-off-fair-space-costs',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -114,7 +114,7 @@ class space_size_ranges_costController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Off Fair Space Costs',User::class))
+        if($request->user()->cannot('delete-off-fair-space-costs',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

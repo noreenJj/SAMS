@@ -17,7 +17,7 @@ class helpController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->user()->cannot('View FeedBack',Permission::class))
+        if($request->user()->cannot('view-feedback',Permission::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -51,7 +51,7 @@ class helpController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create FeedBack',Permission::class))
+        if($request->user()->cannot('create-feedback',Permission::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -81,7 +81,7 @@ class helpController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update FeedBack',Permission::class))
+        if($request->user()->cannot('update-feedback',Permission::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -106,7 +106,7 @@ class helpController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete FeedBack',Permission::class))
+        if($request->user()->cannot('delete-feedback',Permission::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

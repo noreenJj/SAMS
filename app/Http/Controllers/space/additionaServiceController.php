@@ -27,7 +27,7 @@ class additionaServiceController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Service')) {
+        if ($request->user()->cannot('view-service')) {
             return back()->with('fail', config('Messages.401'));
         }
         $events = events::orderBy('event_start_date', 'DESC')->where('event_status', 1)->get();
@@ -44,7 +44,7 @@ class additionaServiceController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create Services')) {
+        if ($request->user()->cannot('create-services')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -109,7 +109,7 @@ class additionaServiceController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Services')) {
+        if ($request->user()->cannot('update-services')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -171,7 +171,7 @@ class additionaServiceController extends Controller
      */
     public function update_cost(Request $request, $id)
     {
-       if ($request->user()->cannot('Update Services')) {
+       if ($request->user()->cannot('update-services')) {
         return back()->with('fail', config('Messages.401'));
     }
 
@@ -209,7 +209,7 @@ class additionaServiceController extends Controller
      */
     public function verify_cost(Request $request, $id)
     {
-       if ($request->user()->cannot('Update Services')) {
+       if ($request->user()->cannot('update-services')) {
         return back()->with('fail', config('Messages.401'));
     }
 
@@ -243,7 +243,7 @@ class additionaServiceController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Services')) {
+        if ($request->user()->cannot('delete-services')) {
             return back()->with('fail', config('Messages.401'));
         }
         //

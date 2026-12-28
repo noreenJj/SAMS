@@ -67,7 +67,7 @@
                                                 <ul class="dropdown-menu dropdown-menu-right">
 
                                                     @if ($item->ticket_amount <= $item->amount_paid)
-                                                        @can('Confirm Booking')
+                                                        @can('confirm-booking')
                                                             <li>
                                                                 <a data-toggle="modal"
                                                                 data-target="#confirmTicket{{ $item->requestId }}"
@@ -77,7 +77,7 @@
                                                         @endcan
                                                     @endif
 
-                                                    {{-- @can('Resend Control Number')
+                                                    {{-- @can('resend-control-number')
                                                         <li>
                                                             <a data-toggle="modal"
                                                                 data-target="#ResendControlNo{{ $item->requestId }}"
@@ -86,7 +86,7 @@
                                                         </li>
                                                     @endcan --}}
 
-                                                    {{-- @can('Resend Ticket')
+                                                    {{-- @can('resend-ticket')
                                                         <li>
                                                             <a data-toggle="modal"
                                                                 data-target="#ResendTicket{{ $item->requestId }}"
@@ -95,7 +95,7 @@
                                                         </li>
                                                     @endcan --}}
 
-                                                    @can('Cancel Ticket')
+                                                    @can('cancel-ticket')
                                                         <li>
                                                             <a data-toggle="modal"
                                                                 data-target="#delete{{ $item->requestId }}"

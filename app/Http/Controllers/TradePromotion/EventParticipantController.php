@@ -19,7 +19,7 @@ class EventParticipantController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage EventParticipants')) {
+        if ($request->user()->cannot('manage-eventparticipants')) {
             return back()->with('fail', config('Messages.401'));
         }
         $event=$request->eventNumber;
@@ -44,7 +44,7 @@ class EventParticipantController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('manage EventParticipants')) {
+        if ($request->user()->cannot('manage-eventparticipants')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -99,7 +99,7 @@ class EventParticipantController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage EventParticipants')) {
+        if ($request->user()->cannot('manage-eventparticipants')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -117,7 +117,7 @@ class EventParticipantController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete EventParticipants')) {
+        if ($request->user()->cannot('delete-eventparticipants')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -142,7 +142,7 @@ class EventParticipantController extends Controller
     }
 
     public function updateParticipant(Request $request){
-        if ($request->user()->cannot('Manage EventParticipants')) {
+        if ($request->user()->cannot('manage-eventparticipants')) {
             return back()->with('fail', config('Messages.401'));
         }
         $id=$request->participantId;

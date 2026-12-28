@@ -45,10 +45,10 @@
 
             <div class="row">
             {{-- report points --}}
-            @can('View All Advice Note')
+            @can('view-advice-note')
 
                 {{--  off Fair Advice Notes  --}}
-                @can('View On Fair Advice Notes')
+                @can('view-on-fair-advice-notes')
                 <a href="{{ route('adviceNotes.create') }}" class=" form-group col-md-4 zoom ">
                     <button class=" btn btn-success btn-block btn-float btn-float-lg"  title="Click to view on fair Advice notes">
                   <h4 class=" text-uppercase text-bold" id="h2">ON FAIR INVOICES<i class="  icon-stack-text"></i>
@@ -61,7 +61,7 @@
 
 
          {{--  off Fair Advice Notes  --}}
-        @can('View On Fair Advice Notes')
+        @can('view-on-fair-advice-notes')
         <a href="{{ route('Off-Fair-Advice-Notes.index') }}" class=" form-group col-md-4 zoom">
                 <button class=" btn btn-primary btn-block btn-float btn-float-lg" type="button" title="Click to view Off fair Advice notes">
                     <h4 class=" text-uppercase text-bold" id="h2">OFF FAIR INVOICES<i class="  icon-stack-text"></i>

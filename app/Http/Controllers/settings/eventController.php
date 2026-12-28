@@ -21,7 +21,7 @@ class eventController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Events')) {
+        if ($request->user()->cannot('view-events')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 
@@ -61,7 +61,7 @@ class eventController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Create Events')) {
+        if ($request->user()->cannot('create-events')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 
@@ -94,7 +94,7 @@ class eventController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Events')) {
+        if ($request->user()->cannot('update-events')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 
@@ -141,7 +141,7 @@ class eventController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Delete Events')) {
+        if ($request->user()->cannot('delete-events')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 

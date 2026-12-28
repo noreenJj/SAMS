@@ -24,7 +24,7 @@ class DefaultSettingsController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('View Default Settings')) {
+        if ($request->user()->cannot('view-default-settings')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 
@@ -39,7 +39,7 @@ class DefaultSettingsController extends Controller
      */
     public function update(Request $request, DefaultSettings $defaultSettings)
     {
-        if ($request->user()->cannot('Create Default Settings')) {
+        if ($request->user()->cannot('create-default-settings')) {
             return back()->with('fail', 'You do not have permission to perform this action.');
         }
 

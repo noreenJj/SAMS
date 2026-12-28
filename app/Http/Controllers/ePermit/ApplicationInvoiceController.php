@@ -25,7 +25,7 @@ class ApplicationInvoiceController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Invoices')) {
+            if ($request->user()->cannot('view-advice-note')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if (Auth::user()->account_type==1) {
@@ -62,7 +62,7 @@ class ApplicationInvoiceController extends Controller
      */
     public function create(Request $request)
     {
-        if ($request->user()->cannot('Manage Invoices')) {
+        if ($request->user()->cannot('view-advice-note')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -75,7 +75,7 @@ class ApplicationInvoiceController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Invoices')) {
+        if ($request->user()->cannot('view-advice-note')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -89,7 +89,7 @@ class ApplicationInvoiceController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Invoices')) {
+            if ($request->user()->cannot('view-advice-note')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $invoices = ApplicationInvoice::leftJoin('e_permit_applications', 'application_invoices.referenceApplication', '=', 'e_permit_applications.applicationId')
@@ -129,7 +129,7 @@ class ApplicationInvoiceController extends Controller
     public function edit(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Invoices')) {
+            if ($request->user()->cannot('view-advice-note')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -164,7 +164,7 @@ class ApplicationInvoiceController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Invoices')) {
+        if ($request->user()->cannot('view-advice-note')) {
             return back()->with('fail', config('Messages.401'));
         }
     }
@@ -178,7 +178,7 @@ class ApplicationInvoiceController extends Controller
     public function destroy(Request $request,$id)
     {
         try {
-            if ($request->user()->cannot('Delete Invoices')) {
+            if ($request->user()->cannot('delete-invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $validator=Validator::make($request->all(),[

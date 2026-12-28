@@ -29,7 +29,7 @@ class packageContentController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Sponsorship')) {
+        if ($request->user()->cannot('manage-sponsorship')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -75,7 +75,7 @@ class packageContentController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete PackageBenefits')) {
+            if ($request->user()->cannot('delete-packagebenefits')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $benefit = sponsorship_package_contents::leftJoin('sponsorship_benefits', 'sponsorship_package_contents.benefitId', '=', 'sponsorship_benefits.benefitId')

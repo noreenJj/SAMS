@@ -47,7 +47,7 @@
     <div class=" form-group col-md-4 text-right">
 
         @if($item->off_fair_advice_note_status==2)
-        @can('Approve Invoice')
+        @can('approve-invoice')
         <a onclick=" event.preventDefault();document.getElementById('ApproveInvoice').submit();" class=" btn btn-warning "> Approve Invoice</a>
         @endcan
         @else

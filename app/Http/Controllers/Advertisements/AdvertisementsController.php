@@ -17,7 +17,7 @@ class AdvertisementsController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Advertisements'))
+        if($request->user()->cannot('view-advertisements'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -34,7 +34,7 @@ class AdvertisementsController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Advertisements'))
+        if($request->user()->cannot('create-advertisements'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -78,7 +78,7 @@ class AdvertisementsController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Advertisements'))
+        if($request->user()->cannot('update-advertisements'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -125,7 +125,7 @@ class AdvertisementsController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Advertisements'))
+        if($request->user()->cannot('delete-advertisements'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

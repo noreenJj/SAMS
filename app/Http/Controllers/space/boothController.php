@@ -29,7 +29,7 @@ class boothController extends Controller
     public function index(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces')) {
+            if ($request->user()->cannot('manage-spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             return view('space.add-booth');
@@ -47,7 +47,7 @@ class boothController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces')) {
+            if ($request->user()->cannot('manage-spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -117,7 +117,7 @@ class boothController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Spaces')) {
+            if ($request->user()->cannot('manage-spaces')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $booth_categories = booth_categories::get(['booth_category_id', 'category_name']);
@@ -174,7 +174,7 @@ class boothController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Update Booths')) {
+        if ($request->user()->cannot('update-booths')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -239,7 +239,7 @@ class boothController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete Booths')) {
+            if ($request->user()->cannot('delete-booths')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $booth = booths::find($id);

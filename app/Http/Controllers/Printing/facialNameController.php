@@ -19,7 +19,7 @@ class facialNameController extends Controller
     
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Facial Names',Permission::class))
+        if($request->user()->cannot('view-facial-names',Permission::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -37,7 +37,7 @@ class facialNameController extends Controller
      */
     public function create(Request $request)
     {
-        if($request->user()->cannot('View Facial Names',Permission::class))
+        if($request->user()->cannot('view-facial-names',Permission::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -53,7 +53,7 @@ class facialNameController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Facial Names',Permission::class))
+        if($request->user()->cannot('create-facial-names',Permission::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -81,7 +81,7 @@ class facialNameController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Facial Names',Permission::class))
+        if($request->user()->cannot('delete-facial-names',Permission::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

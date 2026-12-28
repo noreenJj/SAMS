@@ -44,7 +44,7 @@
         </div>
 
        {{--  off Fair Advice Notes  --}}
-       @can('View Confirmed Invoice')
+       @can('view-confirmed-invoice')
        <a href="{{ route('controlNoRequests.create') }}" class="form-group col-md-4 zoom">
                <button class=" btn btn-success btn-block btn-float btn-float-lg" type="button"  title="Click to view on fair Advice notes">
                    <h4 class=" text-uppercase text-bold">ON FAIR ADVICE NOTES<i class="  icon-stack-text"></i>
@@ -56,7 +56,7 @@
         {{--  //end  --}}
 
          {{--  off Fair Advice Notes  --}}
-        @can('View Confirmed Invoice')
+        @can('view-confirmed-invoice')
         <a href="{{ route('Generated-Advice-Note.index') }}" class="form-group col-md-4 zoom">
                 <button class=" btn btn-primary btn-block btn-float btn-float-lg" type="button" title="Click to view Off fair Advice notes">
                     <h4 class=" text-uppercase text-bold">OFF FAIR ADVICE NOTES<i class="  icon-stack-text"></i>

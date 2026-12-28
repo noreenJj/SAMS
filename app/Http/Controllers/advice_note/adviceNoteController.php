@@ -55,7 +55,7 @@ class adviceNoteController extends Controller
     {
         #---------------------------------- INTERNAL USERS--------------------------#
         if (Auth::user()->account_type == 1) {
-            if ($request->user()->cannot('Manage Invoices')) {
+            if ($request->user()->cannot('view-advice-note')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -88,7 +88,7 @@ class adviceNoteController extends Controller
 
         #------------------------- EXTERNAL USERS----------------------------#
         elseif (Auth::user()->account_type == 2) {
-            if ($request->user()->cannot('Manage Invoices')) {
+            if ($request->user()->cannot('view-advice-note')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //CURRENT EVENT INVOICES
@@ -132,7 +132,7 @@ class adviceNoteController extends Controller
     {
         #---------------------------------- INTERNAL USERS--------------------------#
         if (Auth::user()->account_type == 1) {
-            if ($request->user()->cannot('Manage Invoices')) {
+            if ($request->user()->cannot('view-advice-note')) {
                 return back()->with('fail', config('Messages.401'));
             }
 
@@ -165,7 +165,7 @@ class adviceNoteController extends Controller
 
         #------------------------- EXTERNAL USERS----------------------------#
         elseif (Auth::user()->account_type == 2) {
-            if ($request->user()->cannot('Manage Invoices')) {
+            if ($request->user()->cannot('view-advice-note')) {
                 return back()->with('fail', config('Messages.401'));
             }
             // CURRENT EVENT INVOICES
@@ -210,7 +210,7 @@ class adviceNoteController extends Controller
     public function store(Request $request)
     {
         DB::beginTransaction();
-        if ($request->user()->cannot('Manage Invoices')) {
+        if ($request->user()->cannot('create-advice-note')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([
@@ -313,8 +313,8 @@ class adviceNoteController extends Controller
 
     public function applyWithholding(Request $request, $id)
     {
-        abort_unless($request->user()->can('Manage Invoices')
-            && $request->user()->can('Apply Withholding Tax'), 403);
+        abort_unless($request->user()->can('view-advice-note')
+            && $request->user()->can('apply-withholding-tax'), 403);
 
         $input = $request->validate([
             'mode' => 'required|in:amount,percent',
@@ -349,7 +349,7 @@ class adviceNoteController extends Controller
 
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Invoices')) {
+        if ($request->user()->cannot('view-advice-note')) {
             return back()->with('fail', config('Messages.401'));
         }
         //advice note details
@@ -451,7 +451,7 @@ class adviceNoteController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('Mapp Invoices')) {
+        if ($request->user()->cannot('mapp-invoices')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -487,7 +487,7 @@ class adviceNoteController extends Controller
 
             #----- APPROVE INVOICE -----#
             if ($request->source == 1) {
-                if ($request->user()->cannot('Request ControlNumber')) {
+                if ($request->user()->cannot('request-controlnumber')) {
                     return back()->with('fail', config('Messages.401'));
                 }
                 DB::transaction(function () use ($request, $id) {
@@ -538,7 +538,7 @@ class adviceNoteController extends Controller
     {
 
         try {
-            if ($request->user()->cannot('Cancel Invoices')) {
+            if ($request->user()->cannot('cancel-invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             if (empty($request->reasons)) {
@@ -623,6 +623,7 @@ class adviceNoteController extends Controller
                 ->orderBy('comments.commentDate')
                 ->get([
                     'comments.commentId',
+                    'comments.discount_attachment',
                     'comments.commentedBy',
                     'comments.comment',
                     'comments.commentDate',
@@ -630,6 +631,18 @@ class adviceNoteController extends Controller
                     'users.last_name',
                     'roles.name',
                 ]);
+            // Older uploads stored only the invoice path, with the upload time in the filename.
+            $legacyAttachment = $adviceNotes->first()->discount_attachment ?? null;
+            if ($legacyAttachment && !$comments->contains('discount_attachment', $legacyAttachment)
+                && preg_match('/_(\d{14})\.pdf$/i', $legacyAttachment, $match)) {
+                $matches = $comments->filter(fn ($comment) =>
+                    date('YmdHis', strtotime($comment->commentDate)) === $match[1]
+                );
+                if ($matches->count() === 1 && !$matches->first()->discount_attachment) {
+                    $matches->first()->discount_attachment = $legacyAttachment;
+                }
+            }
+
             return view('advice_note.InvoiceDiscountManagement', compact('adviceNotes', 'comments'));
         } catch (\Throwable $th) {
             report($th);
@@ -641,22 +654,22 @@ class adviceNoteController extends Controller
     public function applyDiscount(Request $request)
     {
         try {
-            if ($request->user()->cannot('apply-discount') && $request->user()->cannot('Apply Discount')) {
+            if ($request->user()->cannot('apply-discount') && $request->user()->cannot('apply-discount')) {
                 return back()->with('fail', 'You do not have permission to request a discount.');
             }
             $validator = Validator::make($request->all(), [
                 'discount_mode' => 'required|in:percent,amount',
                 'discount' => 'required|numeric|gt:0',
                 'discount_reasons' => 'required',
-                'discount_attachment' => 'nullable|file|max:1024|mimes:pdf,jpg,jpeg,png,doc,docx',
+                'discount_attachment' => $this->discountAttachmentRules(),
             ], [
                 'discount_mode.required' => 'Please choose whether to request the discount by percent or amount.',
                 'discount_mode.in' => 'Please choose whether to request the discount by percent or amount.',
                 'discount.required' => 'Please enter the discount percent or amount.',
                 'discount.gt' => 'Please enter a discount greater than 0.',
                 'discount_reasons.required' => 'Please tell us why this discount is needed.',
-                'discount_attachment.max' => 'Please upload a supporting document smaller than 1 MB.',
-                'discount_attachment.mimes' => 'Please upload a PDF, Word document, or image.',
+                'discount_attachment.max' => 'Please upload a supporting document no larger than 1 MB.',
+                'discount_attachment.mimes' => 'Please upload a PDF file.',
             ]);
             if ($validator->fails()) {
                 return back()->withInput()->with('fail', $validator->errors()->first());
@@ -710,11 +723,21 @@ class adviceNoteController extends Controller
                 'commentedBy' => Auth::user()->user_uuid,
                 'comment' => $request->discount_reasons,
                 'referenceId' => $id,
+                'discount_attachment' => $attachmentUrl,
             ]);
             return back()->with('success', 'Your discount request has been sent. Another officer will review it.');
         } catch (\Throwable $th) {
             return back()->with('fail', 'We could not send the discount request. Please try again.');
         }
+    }
+
+    private function discountAttachmentRules(): array
+    {
+        return ['bail', 'nullable', 'file', 'max:1024', 'mimes:pdf', function ($attribute, $file, $fail) {
+            if (strtolower($file->getClientOriginalExtension()) !== 'pdf') {
+                $fail('Please upload a PDF file.');
+            }
+        }];
     }
 
     private function storeDiscountAttachment(Request $request, $registrationID)
@@ -725,7 +748,7 @@ class adviceNoteController extends Controller
 
         $file = $request->file('discount_attachment');
         $safeRegistrationID = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $registrationID) ?: 'UNKNOWN';
-        $fileName = 'discount_' . $safeRegistrationID . '_' . now()->format('YmdHis') . '.' . strtolower($file->getClientOriginalExtension());
+        $fileName = 'discount_' . $safeRegistrationID . '_' . Str::uuid() . '.pdf';
         $uploadPath = public_path('uploads');
         if (!is_dir($uploadPath)) {
             mkdir($uploadPath, 0755, true);
@@ -745,12 +768,12 @@ class adviceNoteController extends Controller
             $validator = Validator::make($request->all(), [
                 'comment' => 'required',
                 'descision' => 'required|in:UNDER_REVIEW,APPROVED',
-                'discount_attachment' => 'nullable|file|max:1024|mimes:pdf,jpg,jpeg,png,doc,docx',
+                'discount_attachment' => $this->discountAttachmentRules(),
             ], [
                 'comment.required' => 'Please add a short comment with your decision.',
                 'descision.required' => 'Please choose whether to keep this under review or approve it.',
-                'discount_attachment.max' => 'Please upload a supporting document smaller than 1 MB.',
-                'discount_attachment.mimes' => 'Please upload a PDF, Word document, or image.',
+                'discount_attachment.max' => 'Please upload a supporting document no larger than 1 MB.',
+                'discount_attachment.mimes' => 'Please upload a PDF file.',
             ]);
             if ($validator->fails()) {
                 return back()->withInput()->with('fail', $validator->errors()->first());
@@ -781,13 +804,15 @@ class adviceNoteController extends Controller
 
             $attachmentUrl = $this->storeDiscountAttachment($request, $invoice->registrationID);
             if ($attachmentUrl) {
-                advice_notes::where('advice_note_id', $id)->update(['discount_attachment' => $attachmentUrl]);
+                advice_notes::where('advice_note_id', $id)->whereNull('discount_attachment')
+                    ->update(['discount_attachment' => $attachmentUrl]);
             }
             Comment::create([
                 'commentId' => Str::uuid(),
                 'commentedBy' => Auth::user()->user_uuid,
                 'comment' => $request->comment,
                 'referenceId' => $id,
+                'discount_attachment' => $attachmentUrl,
             ]);
 
             if ($request->descision == 'APPROVED') {

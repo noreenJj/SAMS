@@ -28,7 +28,7 @@ class DownloadController extends Controller
     }
 
     function ExportCompanies(Request $request){
-        if($request->user()->cannot('Export All Companies'))
+        if($request->user()->cannot('export-all-companies'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -43,7 +43,7 @@ class DownloadController extends Controller
      * @return \Illuminate\Http\Response
      */
     function DownloadInvoice(Request $request){
-        if($request->user()->cannot('Download Invoice'))
+        if($request->user()->cannot('download-invoice'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -124,7 +124,7 @@ class DownloadController extends Controller
 
     // download collection reports
     function ExportCollectionReport(Request $request){
-        if($request->user()->cannot('Download Collection Report'))
+        if($request->user()->cannot('download-collection-report'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -154,7 +154,7 @@ class DownloadController extends Controller
 
     #Space Booking Reprot
     function ExportSpaceReport(Request $request){
-        if($request->user()->cannot('Export Space Report'))
+        if($request->user()->cannot('export-space-report'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

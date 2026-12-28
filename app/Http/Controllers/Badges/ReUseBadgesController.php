@@ -42,7 +42,7 @@ class ReUseBadgesController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Reuse Badges')) {
+        if ($request->user()->cannot('reuse-badges')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -72,7 +72,7 @@ class ReUseBadgesController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('View Member Badges')) {
+        if ($request->user()->cannot('view-member-badges')) {
             return back()->with('fail', 'Not allowed to access this resource!');
         }
         $events = events::where('event_status', 1)->first();
@@ -141,7 +141,7 @@ class ReUseBadgesController extends Controller
     public function update(Request $request, $id)
     {
 
-        if ($request->user()->cannot('View Member Badges')) {
+        if ($request->user()->cannot('view-member-badges')) {
             return back()->with('fail', 'Not allowed to perform this Activity!');
         }
         $request->validate([
@@ -192,7 +192,7 @@ class ReUseBadgesController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('View Member Badges')) {
+            if ($request->user()->cannot('view-member-badges')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $badge = CompanyMember::find($id);

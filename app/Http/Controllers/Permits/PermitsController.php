@@ -55,7 +55,7 @@ class PermitsController extends Controller
     public function create(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage IOPermits')) {
+            if ($request->user()->cannot('manage-iopermits')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $companies = exhibitors::leftJoin('companies', 'exhibitors.exhibitor_id', '=', 'companies.companyID')
@@ -76,7 +76,7 @@ class PermitsController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage IOPermits')) {
+            if ($request->user()->cannot('manage-iopermits')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $exists = exhibitors::where('exhibitor_event', session('liveEvent'))
@@ -127,7 +127,7 @@ class PermitsController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage IOPermits')) {
+            if ($request->user()->cannot('manage-iopermits')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $permit = Permit::leftJoin('companies', 'permits.company_id', '=', 'companies.companyID')
@@ -157,7 +157,7 @@ class PermitsController extends Controller
      */
     public function edit(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage IoPermits')) {
+        if ($request->user()->cannot('manage-iopermits')) {
             return back()->with('fail', config('Messages.401'));
         }
         $products = exhibition_products::where('exhibition_product_id', $id)

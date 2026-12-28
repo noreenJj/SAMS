@@ -18,22 +18,22 @@ class ContractsMenuSeeder extends Seeder
     {
         // 1. Create the permission if it doesn't exist
         Permission::firstOrCreate([
-            'name' => 'view-contracts',
+            'name' => 'view-contracts-submenu',
             'guard_name' => 'web'
         ]);
 
-        echo "✓ Permission 'view-contracts' created/verified\n";
+        echo "✓ Permission 'view-contracts-submenu' created/verified\n";
 
         // 2. Assign permission to roles 20, 21, and 34
         $roleIds = [20, 21, 34];
         foreach ($roleIds as $roleId) {
             $role = Role::find($roleId);
             if ($role) {
-                if (!$role->hasPermissionTo('view-contracts')) {
-                    $role->givePermissionTo('view-contracts');
-                    echo "✓ Permission 'view-contracts' assigned to role: {$role->name} (ID: {$roleId})\n";
+                if (!$role->hasPermissionTo('view-contracts-submenu')) {
+                    $role->givePermissionTo('view-contracts-submenu');
+                    echo "✓ Permission 'view-contracts-submenu' assigned to role: {$role->name} (ID: {$roleId})\n";
                 } else {
-                    echo "  Permission 'view-contracts' already assigned to role: {$role->name} (ID: {$roleId})\n";
+                    echo "  Permission 'view-contracts-submenu' already assigned to role: {$role->name} (ID: {$roleId})\n";
                 }
             } else {
                 echo "⚠ Warning: Role with ID {$roleId} not found\n";
@@ -62,7 +62,7 @@ class ContractsMenuSeeder extends Seeder
                 DB::table('level_two_menuses')
                     ->where('level_two_menu_id', $existingByName->level_two_menu_id)
                     ->update([
-                        'level_two_gate_name' => 'view-contracts',
+                        'level_two_gate_name' => 'view-contracts-submenu',
                         'level_two_menu_link' => 'contracts.index',
                         'level_two_icon_name' => 'icon-file-text2',
                         'level_two_menu_status' => 1,
@@ -77,7 +77,7 @@ class ContractsMenuSeeder extends Seeder
                     'level_two_menu_status' => 1,
                     'level_two_icon_name' => 'icon-file-text2',
                     'level_two_menu_link' => 'contracts.index',
-                    'level_two_gate_name' => 'view-contracts',
+                    'level_two_gate_name' => 'view-contracts-submenu',
                     'upper_level_id' => $companiesMenuId,
                     'level_two_menu_created_at' => now(),
                     'level_two_menu_updated_at' => now()

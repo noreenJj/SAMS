@@ -158,7 +158,7 @@
                                                 <i class="icon-menu4"></i>
                                             </a>
                                             <ul class="dropdown-menu dropdown-menu-right">
-                                               @can('Return Back Off Fair Advice Note')
+                                               @can('return-back-off-fair-advice-note')
                                                 <li>
                                                         <a  data-toggle="modal" data-target="#back_advice_note{{ $item->off_fair_advice_note_id  }}" class=" text-primary text-bold">Return Back <i class=" icon-reply"></i></a>
                                                 </li>

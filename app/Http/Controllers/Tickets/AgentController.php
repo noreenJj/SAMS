@@ -22,7 +22,7 @@ class AgentController extends Controller
      */
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Agent')) {
+        if ($request->user()->cannot('manage-agent')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -94,7 +94,7 @@ class AgentController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Manage Agent')) {
+        if ($request->user()->cannot('manage-agent')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -187,7 +187,7 @@ class AgentController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Agent')) {
+        if ($request->user()->cannot('manage-agent')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -216,7 +216,7 @@ class AgentController extends Controller
      */
     public function destroy(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Agent')) {
+        if ($request->user()->cannot('manage-agent')) {
             return back()->with('fail', config('Messages.401'));
         }
         try {
@@ -229,7 +229,7 @@ class AgentController extends Controller
 
     public function uploadTransactions(Request $request)
     {
-        if ($request->user()->cannot('Upload Ticket')) {
+        if ($request->user()->cannot('upload-ticket')) {
             return back()->with('fail', config('Messages.401'));
         }
         $request->validate([

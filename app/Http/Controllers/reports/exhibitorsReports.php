@@ -29,7 +29,7 @@ class exhibitorsReports extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage ExhibitorReports')) {
+        if ($request->user()->cannot('manage-exhibitorreports')) {
             return back()->with('fail', config('Messages.401'));
         }
 

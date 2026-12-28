@@ -41,7 +41,7 @@
 
                 {{--  message  --}}
                 @foreach ($adviceNotes as $item)
-                    @php $canWithhold = $item->canAdjustWithholding() && auth()->user()->can('Apply Withholding Tax'); @endphp
+                    @php $canWithhold = $item->canAdjustWithholding() && auth()->user()->can('apply-withholding-tax'); @endphp
                     <div class=" row form-group">
                         {{-- <div class=" col-md-2 text-center" style="font-size:1vmin">
                             <b style="font-size:150%;">PAID: <b
@@ -123,7 +123,7 @@
                                         @endif
                                         {{-- Approve Control Number --}}
                                         @if ($item->sp_invoice_no == null)
-                                            @can('Request ControlNumber')
+                                            @can('request-controlnumber')
                                                 <li>
                                                     <a data-toggle="modal"
                                                         data-target="#requestControlNumber{{ $item->advice_note_id }}"
@@ -137,7 +137,7 @@
                                         @endif
 
                                         {{-- ********download invoice********* --}}
-                                        @can('Download Invoice')
+                                        @can('download-invoice')
                                             @if ($item->control_number)
                                                 <li>
                                                     <a onclick=" event.preventDefault();document.getElementById('download_invoice').submit();"
@@ -162,7 +162,7 @@
                                         {{-- End Apply discount --}}
 
                                         {{-- ****EXTEND DEADLINE********* --}}
-                                        @can('Extend Deadline')
+                                        @can('extend-deadline')
                                             @if (date('Ymd', strtotime($item->advice_note_deadline)) < date('Ymd') &&
                                                     $item->control_number != null &&
                                                     $item->advice_note_status != 'CANCELED')
@@ -176,7 +176,7 @@
                                         {{-- ******END EXTEND DEADLINE******* --}}
 
                                         {{-- ******* CANCEL INVOICE ******* --}}
-                                        @can('Cancel Invoices')
+                                        @can('cancel-invoices')
                                             @if ($item->amount_paid == 0 && $item->advice_note_status != 'CANCELED')
                                                 <li>
                                                     <a data-toggle="modal"

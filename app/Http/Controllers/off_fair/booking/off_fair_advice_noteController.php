@@ -35,7 +35,7 @@ class off_fair_advice_noteController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Invoices')) {
+        if ($request->user()->cannot('view-advice-note')) {
             return back()->with('fail', config('Messages.401'));
         }
         //
@@ -90,7 +90,7 @@ class off_fair_advice_noteController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Invoices')) {
+            if ($request->user()->cannot('view-advice-note')) {
                 return back()->with('fail', config('Messages.401'));
             }
             # ------ CHECKING CUSTOMER REGISTRATION ---- #
@@ -161,7 +161,7 @@ class off_fair_advice_noteController extends Controller
      */
     public function show(Request $request, $id)
     {
-        if ($request->user()->cannot('Manage Invoices')) {
+        if ($request->user()->cannot('view-advice-note')) {
             return back()->with('fail', config('Messages.401'));
         }
         $adviceNotes = off_fair_advice_notes::leftJoin('off_fair_customers', 'off_fair_advice_notes.advice_note_owned_by', '=', 'off_fair_customers.customer_id')
@@ -200,7 +200,7 @@ class off_fair_advice_noteController extends Controller
     public function update(Request $request, $id)
     {
 
-        if ($request->user()->cannot('Manage Invoices')) {
+        if ($request->user()->cannot('view-advice-note')) {
             return back()->with('fail', config('Messages.401'));
         }
 
@@ -230,7 +230,7 @@ class off_fair_advice_noteController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Cancel Invoices')) {
+            if ($request->user()->cannot('cancel-invoices')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $adviceNote = off_fair_advice_notes::find($id);

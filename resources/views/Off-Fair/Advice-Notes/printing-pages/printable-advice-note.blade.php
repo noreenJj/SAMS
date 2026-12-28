@@ -41,7 +41,7 @@
                                     <ul class="dropdown-menu dropdown-menu-right">
                                         <li>
                                             {{-- ********download invoice********* --}}
-                                            @can('Download Invoice')
+                                            @can('download-invoice')
                                                 @if ($item->control_number != null)
                                             <li>
                                                 <a onclick=" event.preventDefault();document.getElementById('download_invoice').submit();"
@@ -62,7 +62,7 @@
                             class=" text-purple"><i class=" icon-reply"></i> Send Advice Note</a>
                     @endif
                 </li>
-                @can('Delete Advice Note')
+                @can('delete-advice-note')
                     @if ($item->advice_note_status != 'CANCELED')
                         <li>
                             <a data-toggle="modal" data-target="#Delete{{ $item->off_fair_advice_note_id }}"

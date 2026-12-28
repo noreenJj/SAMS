@@ -136,7 +136,7 @@
                                                 </a>
                                                 <ul class="dropdown-menu dropdown-menu-right">
                                                     @if ($item->badge_status == 'UNPRINTED')
-                                                        @can('Update Member Badges')
+                                                        @can('update-member-badges')
                                                             @if (Auth::user()->account_type == 1 || $item->badge_status == 'UNPRINTED')
                                                                 <li>
                                                                     <a data-toggle="modal"
@@ -146,7 +146,7 @@
                                                                 </li>
                                                             @endif
                                                         @endcan
-                                                        @can('Delete Member Badges')
+                                                        @can('delete-member-badges')
                                                             @if (Auth::user()->account_type == 1 || $item->badge_status == 'UNPRINTED')
                                                                 <li>
                                                                     <a data-toggle="modal"
@@ -156,7 +156,7 @@
                                                                 </li>
                                                             @endif
                                                         @endcan
-                                                        @can('Block Member Badges')
+                                                        @can('block-member-badges')
                                                             <li>
                                                                 <a data-toggle="modal"
                                                                     data-target="#Block{{ $item->member_id }}"
@@ -165,7 +165,7 @@
                                                             </li>
                                                         @endcan
                                                     @else
-                                                        @can('UnBlock Member Badges')
+                                                        @can('unblock-member-badges')
                                                             <li>
                                                                 <a data-toggle="modal"
                                                                     data-target="#UnBlock{{ $item->member_id }}"
@@ -173,7 +173,7 @@
                                                                         class=" icon-user-check"></i></a>
                                                             </li>
 
-                                                            @can('Revert Badges')
+                                                            @can('revert-badges')
                                                                 <li>
                                                                     <a data-toggle="modal"
                                                                         data-target="#edit_member{{ $item->member_id }}"

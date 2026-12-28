@@ -88,7 +88,7 @@ class companyUserControllers extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Update Company Users')) {
+            if ($request->user()->cannot('update-company-users')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $userId = User::where('user_uuid', $id)->first()->id;
@@ -124,7 +124,7 @@ class companyUserControllers extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Sunspend User Account')) {
+            if ($request->user()->cannot('sunspend-user-account')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $user = User::where('user_uuid', $id)->first();

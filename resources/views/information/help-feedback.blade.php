@@ -173,7 +173,7 @@
     </div>
 
     {{-- external Users --}}
-    @can('Give Feedback')
+    @can('give-feedback')
     <div class="col-lg-5">
         <!-- Search -->
         <div class="panel panel-flat">

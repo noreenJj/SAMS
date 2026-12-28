@@ -26,7 +26,7 @@ class OurSponsorController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Sponsors'))
+        if($request->user()->cannot('view-sponsors'))
         {
             return back()->with('fail',config('Messages.500'));
         }
@@ -71,7 +71,7 @@ class OurSponsorController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Sponsors'))
+        if($request->user()->cannot('create-sponsors'))
         {
             return back()->with('fail',config('Messages.500'));
         }
@@ -101,7 +101,7 @@ class OurSponsorController extends Controller
      */
     public function show(Request $request,$id)
     {
-        if($request->user()->cannot('View Sponsors'))
+        if($request->user()->cannot('view-sponsors'))
         {
             return back()->with('fail',config('Messages.500'));
         }

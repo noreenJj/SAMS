@@ -23,7 +23,7 @@ class permissionController extends Controller
     public function index(Request $request)
     {
         //
-        if($request->user()->cannot('View Permissions',Permission::class))
+        if($request->user()->cannot('view-permissions',Permission::class))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -52,7 +52,7 @@ class permissionController extends Controller
     public function create(Request $request)
     {
         //
-        if($request->user()->cannot('Create Permissions',Permission::class))
+        if($request->user()->cannot('create-permissions',Permission::class))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -69,7 +69,7 @@ class permissionController extends Controller
     public function store(Request $request)
     {
 
-        if($request->user()->cannot('Create Permissions',Permission::class))
+        if($request->user()->cannot('create-permissions',Permission::class))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -104,7 +104,7 @@ class permissionController extends Controller
     public function update(Request $request, $id)
     {
         //
-        if($request->user()->cannot('Update Permissions',Permission::class))
+        if($request->user()->cannot('update-permissions',Permission::class))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -126,7 +126,7 @@ class permissionController extends Controller
     public function destroy(Request $request,$id)
     {
         //
-        if($request->user()->cannot('Delete Permissions',Permission::class))
+        if($request->user()->cannot('delete-permissions',Permission::class))
         {
             abort(403);
         }

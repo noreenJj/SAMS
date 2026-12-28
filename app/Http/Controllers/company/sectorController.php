@@ -26,7 +26,7 @@ class sectorController extends Controller
     }
     public function index(Request $request)
     {
-        if ($request->user()->cannot('Manage Sectors')) {
+        if ($request->user()->cannot('manage-sectors')) {
             return back()->with('fail', config('Messages.401'));
         }
         $sectors = sectors::leftJoin('users', 'sectors.userID', '=', 'users.user_uuid')
@@ -51,7 +51,7 @@ class sectorController extends Controller
     public function store(Request $request)
     {
         try {
-            if ($request->user()->cannot('Manage Sectors')) {
+            if ($request->user()->cannot('manage-sectors')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -93,7 +93,7 @@ class sectorController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Manage Sectors')) {
+            if ($request->user()->cannot('manage-sectors')) {
                 return back()->with('fail', config('Messages.401'));
             }
             //
@@ -140,7 +140,7 @@ class sectorController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            if ($request->user()->cannot('Delete Sector')) {
+            if ($request->user()->cannot('delete-sector')) {
                 return back()->with('fail', config('Messages.401'));
             }
             $sector = sectors::find($id);

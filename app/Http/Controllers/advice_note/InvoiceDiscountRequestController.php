@@ -31,6 +31,8 @@ class InvoiceDiscountRequestController extends Controller
             ->groupBy('comments.referenceId')
             ->select('comments.referenceId', DB::raw('MIN(comments.commentDate) as request_date'));
 
+        $events = DB::table('events')->orderByDesc('event_start_date')->get(['event_id', 'event_name']);
+        $event = (string) $request->query('event', '');
         $search = trim((string) $request->query('q', ''));
         $status = $request->exists('status') ? (string) $request->query('status') : 'UNDER_REVIEW';
         if (!in_array($status, ['', 'UNDER_REVIEW', 'APPROVED'], true)) {
@@ -43,6 +45,9 @@ class InvoiceDiscountRequestController extends Controller
                 $join->on('discount_request_dates.referenceId', '=', 'advice_notes.advice_note_id');
             })
             ->where('advice_notes.discount', '>', 0)
+            ->when($event !== '', function ($query) use ($event) {
+                $query->where('advice_notes.event', $event);
+            })
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('advice_notes.advice_note_id', 'like', '%' . $search . '%')
@@ -64,7 +69,7 @@ class InvoiceDiscountRequestController extends Controller
                 ->count(),
         ];
 
-        $discountRequests = $baseQuery
+        $filtered = $baseQuery
             ->when($status === 'APPROVED', function ($query) {
                 $query->whereNotNull('advice_notes.finally_assessed_by')
                     ->where('advice_notes.finally_assessed_by', '!=', '');
@@ -74,7 +79,19 @@ class InvoiceDiscountRequestController extends Controller
                     $query->whereNull('advice_notes.finally_assessed_by')
                         ->orWhere('advice_notes.finally_assessed_by', '');
                 });
-            })
+            });
+
+        // Use the same fallback for older invoices in both the summary and the list.
+        $requested = 'CASE WHEN advice_notes.discountAmount > 0 THEN advice_notes.discountAmount
+            ELSE CEIL(advice_notes.total_amount * advice_notes.discount) / 100 END';
+        $totals = (clone $filtered)->toBase()
+            ->groupBy('advice_notes.currency')
+            ->orderBy('advice_notes.currency')
+            ->selectRaw("advice_notes.currency, SUM(advice_notes.total_amount) AS invoice_total,
+                SUM($requested) AS requested_total")
+            ->get();
+
+        $discountRequests = $filtered
             ->orderByDesc('discount_request_dates.request_date')
             ->orderByDesc('advice_notes.advice_note_created_at')
             ->paginate(config('global.DATA_LIMIT'), [
@@ -82,7 +99,7 @@ class InvoiceDiscountRequestController extends Controller
                 'advice_notes.sp_invoice_no',
                 'companies.companyName',
                 'advice_notes.discount',
-                'advice_notes.discountAmount',
+                DB::raw("$requested AS requested_amount"),
                 'advice_notes.total_amount',
                 'advice_notes.currency',
                 'advice_notes.finally_assessed_by',
@@ -91,10 +108,11 @@ class InvoiceDiscountRequestController extends Controller
                 'discount_request_dates.request_date',
             ])
             ->appends([
+                'event' => $event,
                 'q' => $search,
                 'status' => $status,
             ]);
 
-        return view('advice_note.DiscountRequests', compact('discountRequests', 'search', 'status', 'counts'));
+        return view('advice_note.DiscountRequests', compact('discountRequests', 'search', 'status', 'counts', 'events', 'event', 'totals'));
     }
 }

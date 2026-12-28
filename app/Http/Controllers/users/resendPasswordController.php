@@ -29,7 +29,7 @@ class resendPasswordController extends Controller
      */
     public function edit(Request $request,$id)
     {
-        if($request->user()->cannot('Resend Password',User::class))
+        if($request->user()->cannot('resend-password',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -72,7 +72,7 @@ class resendPasswordController extends Controller
     }
 
     public function update(Request $request,$id){
-        if($request->user()->cannot('Resert Password',User::class))
+        if($request->user()->cannot('resert-password',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

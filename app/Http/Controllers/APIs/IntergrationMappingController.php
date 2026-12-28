@@ -22,7 +22,7 @@ class IntergrationMappingController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Intergration Mapping'))
+        if($request->user()->cannot('view-intergration-mapping'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -37,7 +37,7 @@ class IntergrationMappingController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Intergration Mapping'))
+        if($request->user()->cannot('create-intergration-mapping'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

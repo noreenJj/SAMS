@@ -20,7 +20,7 @@ class templateController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('Download Company Upload Template'))
+        if($request->user()->cannot('download-company-upload-template'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

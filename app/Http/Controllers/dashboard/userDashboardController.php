@@ -212,7 +212,7 @@ class userDashboardController extends Controller
     public function ePermitDashboard(Request $request)
     {
         try {
-            if ($request->user()->cannot('View ePermitDashboard')) {
+            if ($request->user()->cannot('view-epermitdashboard')) {
                 return back()->with('fail', config('Messages.401'));
             }
             session(['moduleNo' => 2]);

@@ -28,66 +28,66 @@ class AuthServiceProvider extends ServiceProvider
         // ============================================================
         // SAC REPORTS GATES — Staff only (account_type = 1)
         // ============================================================
-        Gate::define('View SAC Reports Menu', function ($user) {
+        Gate::define('view-sac-reports-menu', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Participating Countries Report', function ($user) {
+        Gate::define('view-participating-countries-report', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Regions Councils Report', function ($user) {
+        Gate::define('view-regions-councils-report', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Year on Year Report', function ($user) {
+        Gate::define('view-year-on-year-report', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Main Sub Exhibitors Report', function ($user) {
+        Gate::define('view-main-sub-exhibitors-report', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Registered Spaces Report', function ($user) {
+        Gate::define('view-registered-spaces-report', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Applicants by Group Report', function ($user) {
+        Gate::define('view-applicants-by-group-report', function ($user) {
             return $user->account_type == 1;
         });
 
         // ============================================================
         // OFF FAIR GATES — Staff only
         // ============================================================
-        Gate::define('View Off Fair', function ($user) {
+        Gate::define('view-off-fair', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Off Fair Space Categories', function ($user) {
+        Gate::define('view-off-fair-space-categories', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Space Category Cost', function ($user) {
+        Gate::define('view-space-category-cost', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Off Fair Spaces', function ($user) {
+        Gate::define('view-off-fair-spaces', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View All Off-Fair Utilities', function ($user) {
+        Gate::define('view-all-off-fair-utilities', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Off Fair Activities', function ($user) {
+        Gate::define('view-off-fair-activities', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Off Fair Space Booking', function ($user) {
+        Gate::define('view-off-fair-space-booking', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Off Fair Customers', function ($user) {
+        Gate::define('view-off-fair-customers', function ($user) {
             return $user->account_type == 1;
         });
-        Gate::define('View Off Fair Booking Schedules', function ($user) {
+        Gate::define('view-off-fair-booking-schedules', function ($user) {
             return $user->account_type == 1;
         });
 
         // ============================================================
         // B2B NETWORKING GATES — Exhibitor only (account_type = 2)
         // ============================================================
-        Gate::define('View B2B Networking Menu', function ($user) {
+        Gate::define('view-b2b-networking-menu', function ($user) {
             return $user->account_type == 2;
         });
-        Gate::define('Access Exhibitor B2B', function ($user) {
+        Gate::define('access-exhibitor-b2b', function ($user) {
             return $user->account_type == 2;
         });
 
@@ -107,8 +107,8 @@ class AuthServiceProvider extends ServiceProvider
             //    (hizi hazipaswi kupita kwa staff/admin)
             // ────────────────────────────────────────────────────────
             $exhibitorOnlyGates = [
-                'View B2B Networking Menu',
-                'Access Exhibitor B2B',
+                'view-b2b-networking-menu',
+                'access-exhibitor-b2b',
             ];
             if (in_array($ability, $exhibitorOnlyGates, true)) {
                 return null;
@@ -126,6 +126,7 @@ class AuthServiceProvider extends ServiceProvider
             if ($user->hasAnyRole($readOnlyRoles)) {
                 // Block destructive/write operations
                 $writePatterns = [
+                    '/^(delete|create|update|approve|reject|cancel|transfer|reset|suspend|block|unblock)-/i',
                     '/\bDelete\b/i',
                     '/\bCreate\b/i',
                     '/\bUpdate\b/i',

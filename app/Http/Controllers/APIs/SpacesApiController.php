@@ -17,7 +17,7 @@ class SpacesApiController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->user()->cannot('View All Companies'))
+        if($request->user()->cannot('view-company'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

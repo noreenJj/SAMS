@@ -69,7 +69,7 @@
                                                     <i class="icon-menu4"></i>
                                                 </a>
                                                 <ul class="dropdown-menu dropdown-menu-right">
-                                                    @can('Update Company User')
+                                                    @can('update-company-user')
                                                         <li>
                                                             <a href="{{ route('company_users.edit', ['company_user' => $item->user_uuid]) }}"
                                                                 class=" text-primary"><b><i class=" icon-pencil7"></i>
@@ -77,7 +77,7 @@
                                                                     User</b></a>
                                                         </li>
                                                     @endcan
-                                                    @can('Sunspend User Account')
+                                                    @can('sunspend-user-account')
                                                         <li>
                                                             <a data-toggle="modal"
                                                                 data-target="#SunspendAccount{{ $item->user_uuid }}">

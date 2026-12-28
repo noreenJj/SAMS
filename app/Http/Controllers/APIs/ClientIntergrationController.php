@@ -15,7 +15,7 @@ class ClientIntergrationController extends Controller
     
     public function ExhibitorList(Request $request)
     {
-        // if($request->user()->cannot('VIEW ARTICLES'))
+        // if($request->user()->cannot('view-articles'))
         // {
         //     return response()->json([
         //         'status'=>0,

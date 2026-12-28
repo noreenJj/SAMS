@@ -24,7 +24,7 @@ class customerpackagesController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('Manage BookedPackages'))
+        if($request->user()->cannot('manage-bookedpackages'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -46,7 +46,7 @@ class customerpackagesController extends Controller
      */
     public function create(Request $request)
     {
-        if($request->user()->cannot('Create Customer Packages'))
+        if($request->user()->cannot('create-customer-packages'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -63,7 +63,7 @@ class customerpackagesController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Customer Packages'))
+        if($request->user()->cannot('create-customer-packages'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -102,7 +102,7 @@ class customerpackagesController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Customer Packages'))
+        if($request->user()->cannot('update-customer-packages'))
         {
             return back()->with('fail',config('Messages.401'));
         }
@@ -142,7 +142,7 @@ class customerpackagesController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Customer Packages'))
+        if($request->user()->cannot('delete-customer-packages'))
         {
             return back()->with('fail',config('Messages.401'));
         }

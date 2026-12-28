@@ -28,7 +28,7 @@ class sacPolicyController extends Controller
      */
     public function create(Request $request)
     {
-        if($request->user()->cannot('Create Policy',User::class))
+        if($request->user()->cannot('create-policy',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -44,7 +44,7 @@ class sacPolicyController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Policy',User::class))
+        if($request->user()->cannot('create-policy',User::class))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

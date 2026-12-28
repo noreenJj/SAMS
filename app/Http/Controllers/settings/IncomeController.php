@@ -22,7 +22,7 @@ class IncomeController extends Controller
     }
     public function index(Request $request)
     {
-        if($request->user()->cannot('View Income'))
+        if($request->user()->cannot('view-income'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -58,7 +58,7 @@ class IncomeController extends Controller
      */
     public function store(Request $request)
     {
-        if($request->user()->cannot('Create Income'))
+        if($request->user()->cannot('create-income'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -98,7 +98,7 @@ class IncomeController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if($request->user()->cannot('Update Income'))
+        if($request->user()->cannot('update-income'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }
@@ -120,7 +120,7 @@ class IncomeController extends Controller
      */
     public function destroy(Request $request,$id)
     {
-        if($request->user()->cannot('Delete Income'))
+        if($request->user()->cannot('delete-income'))
         {
             return back()->with('fail','You do not have permission to perform this Action');
         }

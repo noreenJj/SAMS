@@ -31,7 +31,7 @@ class StickerAllocationController extends Controller
      */
     public function store(Request $request)
     {
-        if ($request->user()->cannot('Allocate Stickers')) {
+        if ($request->user()->cannot('allocate-stickers')) {
             return back()->with('fail', 'You do not have permission to perform this Action');
         }
         $request->validate([

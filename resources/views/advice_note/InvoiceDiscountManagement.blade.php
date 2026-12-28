@@ -122,10 +122,14 @@
                         </div>
                     </div>
 
-                    @if ($attachmentUrl)
+                    @if ($attachmentUrl && !$comments->contains('discount_attachment', $item->discount_attachment))
                         <div class="alert alert-info alert-styled-left">
                             A supporting document is attached:
-                            <a href="{{ $attachmentUrl }}" target="_blank" class="text-bold">{{ $attachmentName }}</a>
+                            @if (strtolower(pathinfo($attachmentName, PATHINFO_EXTENSION)) === 'pdf')
+                                @include('advice_note.partials.discount-pdf', ['path' => $item->discount_attachment])
+                            @else
+                                <a href="{{ $attachmentUrl }}" target="_blank" rel="noopener">{{ $attachmentName }}</a>
+                            @endif
                         </div>
                     @endif
 
@@ -161,8 +165,8 @@
                                     <div class="col-md-8 form-group">
                                         <label>Supporting document <span class="text-muted">(optional)</span></label>
                                         <input type="file" name="discount_attachment" class="form-control discount-file-input"
-                                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-                                        <span class="help-block">PDF, Word, or image. Maximum size 1 MB.</span>
+                                            accept=".pdf,application/pdf">
+                                        <span class="help-block">PDF only. Maximum size 1 MB.</span>
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -195,6 +199,9 @@
                                                 <span>{{ date('d M Y, h:i A', strtotime($com->commentDate)) }}</span>
                                             </div>
                                             <div>{{ $com->comment }}</div>
+                                            @if ($com->discount_attachment)
+                                                @include('advice_note.partials.discount-pdf', ['path' => $com->discount_attachment])
+                                            @endif
                                         </div>
                                     </li>
                                 @empty
@@ -220,8 +227,8 @@
                                         <div class="form-group">
                                             <label>Supporting document <span class="text-muted">(optional)</span></label>
                                             <input type="file" name="discount_attachment" class="form-control discount-file-input"
-                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-                                            <span class="help-block">PDF, Word, or image. Maximum size 1 MB.</span>
+                                                accept=".pdf,application/pdf">
+                                            <span class="help-block">PDF only. Maximum size 1 MB.</span>
                                         </div>
                                         <div class="text-right">
                                             <button type="submit" class="btn btn-default">Add comment</button>
@@ -244,8 +251,8 @@
                                             <div class="col-md-8 form-group">
                                                 <label>Supporting document <span class="text-muted">(optional)</span></label>
                                                 <input type="file" name="discount_attachment" class="form-control discount-file-input"
-                                                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-                                                <span class="help-block">PDF, Word, or image. Maximum size 1 MB.</span>
+                                                    accept=".pdf,application/pdf">
+                                                <span class="help-block">PDF only. Maximum size 1 MB.</span>
                                             </div>
                                         </div>
                                         <div class="form-group">
@@ -269,6 +276,14 @@
                 </div>
             </div>
         </div>
+        <dialog id="discountPdf" aria-labelledby="discountPdfTitle" style="width:min(960px,95vw);border:0;border-radius:8px">
+            <form method="dialog">
+                <button type="submit" class="close" aria-label="Close preview">&times;</button>
+                <h5 id="discountPdfTitle">Supporting document</h5>
+            </form>
+            <iframe title="Supporting document PDF" style="width:100%;height:70vh;border:0"></iframe>
+            <a target="_blank" rel="noopener">Open PDF in a new tab</a>
+        </dialog>
     </x-app-layout>
 @endif
 
@@ -349,16 +364,33 @@
 
 <script>
     (function () {
+        var preview = document.getElementById('discountPdf');
+        if (preview && preview.showModal) {
+            var frame = preview.querySelector('iframe');
+            document.querySelectorAll('.discount-pdf').forEach(function (link) {
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    frame.src = link.href;
+                    preview.querySelector('a').href = link.href;
+                    preview.showModal();
+                });
+            });
+            preview.addEventListener('close', function () {
+                frame.removeAttribute('src');
+            });
+        }
+
         var maxBytes = 1024 * 1024;
         Array.prototype.forEach.call(document.querySelectorAll('.discount-file-input'), function (input) {
             input.addEventListener('change', function () {
                 var file = input.files && input.files[0];
-                if (file && file.size > maxBytes) {
+                if (file && (file.size > maxBytes || !/\.pdf$/i.test(file.name))) {
+                    var message = 'Please choose a PDF no larger than 1 MB.';
                     input.value = '';
                     if (window.samsToast) {
-                        window.samsToast('error', 'Please upload a supporting document smaller than 1 MB.');
+                        window.samsToast('error', message);
                     } else {
-                        alert('Please upload a supporting document smaller than 1 MB.');
+                        alert(message);
                     }
                 }
             });

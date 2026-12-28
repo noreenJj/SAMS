@@ -595,17 +595,7 @@
 
                     <div class="pavilion-map-viewport" id="pavilionMapViewport" tabindex="0" aria-label="Pavilion floor map">
                         <div class="pavilion-map-stage" id="pavilionMapStage">
-                            @if (strtoupper($item->pavilionName)=='KARUME HALL')
-                                @include('space.FloorPlans.KarumeHall')
-                            @elseif (strtoupper($item->pavilionName)=='MANYARA PAVILION' || strtoupper($item->pavilionName)=='MIKUMI PAVILION')
-                                @include('space.FloorPlans.40StandPavilions')
-                            @elseif (strtoupper($item->pavilionName)=='KILIMANJARO HALL')
-                                @include('space.FloorPlans.KilimanjaroHall')
-                            @elseif (strtoupper($item->pavilionName)=='KIJIJI CHA WIZARA YA UTAMADUNI SANAA NA MICHEZO')
-                                @include('space.FloorPlans.117Booth')
-                            @else
-                                @include('space.FloorPlans.FourTierFloorMap')
-                            @endif
+                            @include('space.FloorPlans.pavilion-map', ['pavilionName' => $item->pavilionName])
                         </div>
                     </div>
 

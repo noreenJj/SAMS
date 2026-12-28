@@ -1,383 +1,658 @@
-@extends('layouts.app')
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="View available exhibition spaces and open the pavilion floor map to review booth availability.">
+    <title>{{ $category->category_name ?? 'Exhibition Space' }} | {{ env('APP_NAME', 'SAMS') }}</title>
+    @include('FrontEnd.Public_Pages.Layouts.CssDesigns')
+    <style>
+        .booking-page {
+            --sams-blue: rgb(0, 143, 245);
+            --sams-blue-dark: rgb(16, 140, 230);
+            --sams-text: #1f2933;
+            --sams-muted: #5f6b76;
+            --sams-line: #d9e2ec;
+            --sams-soft: #f4f8fb;
+            --sams-available: #1b7a3a;
+            --sams-partial: #b26a00;
+            --sams-booked: #546e7a;
+            background: var(--sams-soft);
+            padding: 20px 0 36px;
+            color: var(--sams-text);
+        }
 
-@section('title', 'Available Spaces — ' . ($category->category_name ?? 'Category'))
+        .booking-wrap {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
 
-@section('content')
-<style>
-    .back-nav { margin-bottom: 18px; }
-    .back-nav a {
-        color: #1e3c72; text-decoration: none; font-weight: 600;
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 10px 18px; background: #f0f9ff; border-radius: 10px;
-        transition: all 0.3s ease;
-    }
-    .back-nav a:hover {
-        background: #e0f2fe; color: #1e3c72;
-        transform: translateX(-4px); text-decoration: none;
-    }
-    .cat-hero {
-        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7db9e8 100%);
-        color: #fff; padding: 45px 40px; border-radius: 16px;
-        margin-bottom: 35px; position: relative; overflow: hidden;
-        box-shadow: 0 10px 30px rgba(30, 60, 114, 0.25);
-    }
-    .cat-hero::before {
-        content: ''; position: absolute; top: -50%; right: -20%;
-        width: 450px; height: 450px;
-        background: rgba(255, 255, 255, 0.06); border-radius: 50%;
-    }
-    .cat-hero::after {
-        content: ''; position: absolute; bottom: -50%; left: -15%;
-        width: 350px; height: 350px;
-        background: rgba(255, 255, 255, 0.06); border-radius: 50%;
-    }
-    .cat-hero-content { position: relative; z-index: 1; }
-    .cat-hero h1 {
-        font-size: 2rem; font-weight: 700; margin-bottom: 12px;
-    }
-    .cat-hero p {
-        font-size: 1rem; opacity: 0.95; margin-bottom: 18px; max-width: 750px;
-    }
-    .hero-badges { display: flex; gap: 10px; flex-wrap: wrap; }
-    .price-tag, .stat-pill {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 10px 20px; border-radius: 50px; font-weight: 600;
-    }
-    .price-tag {
-        background: rgba(255, 215, 0, 0.25);
-        border: 1px solid rgba(255, 215, 0, 0.6);
-        color: #ffd700;
-    }
-    .stat-pill {
-        background: rgba(255, 255, 255, 0.15);
-        color: #fff;
-    }
-    .section-title {
-        text-align: center; margin: 25px 0 30px;
-    }
-    .section-title h2 {
-        font-size: 1.6rem; font-weight: 700; color: #1e3c72;
-        position: relative; display: inline-block; padding-bottom: 12px;
-    }
-    .section-title h2::after {
-        content: ''; position: absolute; bottom: 0; left: 50%;
-        transform: translateX(-50%); width: 70px; height: 4px;
-        background: linear-gradient(90deg, #1e3c72, #7db9e8);
-        border-radius: 2px;
-    }
-    .pavilion-card {
-        background: #fff; border: 1px solid #e2e8f0;
-        border-radius: 14px; padding: 0; overflow: hidden;
-        transition: all 0.3s ease; height: 100%;
-        display: flex; flex-direction: column;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-    .pavilion-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 35px rgba(30, 60, 114, 0.15);
-        border-color: #7db9e8;
-    }
-    .pavilion-head {
-        padding: 22px 20px 18px;
-        background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
-        border-bottom: 1px solid #e2e8f0;
-    }
-    .pavilion-icon {
-        width: 48px; height: 48px;
-        background: linear-gradient(135deg, #1e3c72, #2a5298);
-        border-radius: 12px; display: flex;
-        align-items: center; justify-content: center;
-        color: #fff; font-size: 20px; margin-bottom: 12px;
-        box-shadow: 0 4px 12px rgba(30, 60, 114, 0.25);
-    }
-    .pavilion-name {
-        font-size: 1.15rem; font-weight: 700;
-        color: #1e293b; margin: 0 0 8px; line-height: 1.35;
-    }
-    .pavilion-meta {
-        font-size: 0.85rem; color: #64748b;
-        display: flex; gap: 12px; flex-wrap: wrap;
-    }
-    .pavilion-meta span {
-        display: inline-flex; align-items: center; gap: 5px;
-    }
-    .pavilion-body {
-        padding: 18px 20px 20px;
-        flex-grow: 1; display: flex; flex-direction: column;
-    }
-    .pavilion-desc {
-        font-size: 0.88rem; color: #64748b;
-        line-height: 1.55; margin: 0 0 16px;
-        flex-grow: 1;
-    }
-    .pavilion-price {
-        font-size: 1.4rem; font-weight: 700;
-        color: #1e3c72; margin-bottom: 4px;
-    }
-    .pavilion-price-unit {
-        font-size: 0.8rem; color: #64748b;
-        font-weight: 500;
-    }
-    .booths-section {
-        margin-top: 14px; padding-top: 14px;
-        border-top: 1px dashed #cbd5e1;
-    }
-    .booths-title {
-        font-size: 0.82rem; font-weight: 600;
-        color: #475569; text-transform: uppercase;
-        letter-spacing: 0.5px; margin-bottom: 10px;
-    }
-    .booth-chip {
-        display: inline-flex; align-items: center;
-        gap: 6px; padding: 6px 12px;
-        background: #f1f5f9; border-radius: 8px;
-        font-size: 0.85rem; font-weight: 600;
-        color: #1e293b; margin: 3px 4px 3px 0;
-        border: 1px solid #e2e8f0;
-        transition: all 0.2s ease;
-        text-decoration: none;
-    }
-    .booth-chip:hover {
-        background: #dbeafe; border-color: #7db9e8;
-        color: #1e3c72; text-decoration: none;
-        transform: translateY(-2px);
-    }
-    .booth-chip.booked {
-        background: #fee2e2; border-color: #fca5a5;
-        color: #991b1b; cursor: not-allowed;
-    }
-    .booth-chip .booth-size {
-        font-size: 0.72rem; color: #64748b;
-        font-weight: 500;
-    }
-    .booked-badge {
-        display: inline-block; padding: 6px 14px;
-        border-radius: 50px; font-size: 0.78rem;
-        font-weight: 600; background: #fee2e2;
-        color: #991b1b; margin-bottom: 12px;
-    }
-    .available-badge {
-        display: inline-block; padding: 6px 14px;
-        border-radius: 50px; font-size: 0.78rem;
-        font-weight: 600; background: #d1fae5;
-        color: #065f46; margin-bottom: 12px;
-    }
-    .btn-book-pavilion {
-        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-        color: #fff; border: none; padding: 12px 20px;
-        border-radius: 10px; font-weight: 600; font-size: 0.92rem;
-        transition: all 0.3s ease; display: flex;
-        align-items: center; justify-content: center;
-        gap: 8px; text-decoration: none; width: 100%;
-        margin-top: 16px;
-    }
-    .btn-book-pavilion:hover {
-        background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
-        color: #fff;
-        box-shadow: 0 6px 20px rgba(30, 60, 114, 0.35);
-        text-decoration: none;
-    }
-    .btn-book-pavilion.disabled {
-        background: #cbd5e1; color: #64748b;
-        cursor: not-allowed; pointer-events: none;
-    }
-    .empty-state {
-        text-align: center; padding: 70px 20px;
-        background: #f8fafc; border-radius: 14px;
-        border: 2px dashed #cbd5e1;
-    }
-    .empty-state i {
-        font-size: 64px; color: #94a3b8; margin-bottom: 18px;
-    }
-    .empty-state h4 { color: #475569; margin-bottom: 8px; }
-    .empty-state p { color: #94a3b8; }
-    .booth-list-full {
-        margin-top: 12px;
-    }
-</style>
+        .booking-crumb {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: var(--sams-muted);
+        }
 
-<div class="content-wrapper">
-    <div class="content">
+        .booking-crumb a {
+            color: var(--sams-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
 
-        {{-- BACK NAV --}}
-        <div class="back-nav">
-            <a href="{{ route('exhibition_space_booking.index') }}">
-                <i class="fas fa-arrow-left"></i>
-                Browse &amp; Book Booth
-            </a>
-        </div>
+        .booking-intro {
+            background: #fff;
+            border: 1px solid var(--sams-line);
+            border-top: 4px solid var(--sams-blue);
+            padding: 20px 22px;
+            margin-bottom: 14px;
+        }
 
-        {{-- CATEGORY HERO --}}
-        <div class="cat-hero">
-            <div class="cat-hero-content">
-                <h1>
-                    <i class="fas fa-building" style="opacity: 0.85;"></i>
-                    {{ $category->category_name ?? 'Category' }}
-                </h1>
-                <p>{{ $category->category_descriptions ?? 'Choose your preferred space from the available options below.' }}</p>
-                <div class="hero-badges">
-                    <span class="price-tag">
-                        <i class="fas fa-tag"></i>
-                        {{ number_format($category->cost_one_msq ?? 0, 2) }}
-                        {{ $category->type_of_currency ?? 'TZS' }} / M&sup2;
-                    </span>
-                    <span class="stat-pill">
-                        <i class="fas fa-th"></i>
-                        {{ count($spaces ?? []) }} Pavilion{{ count($spaces ?? []) != 1 ? 's' : '' }}
-                    </span>
-                    <span class="stat-pill">
-                        <i class="fas fa-cube"></i>
-                        {{ count($booths ?? []) }} Booth{{ count($booths ?? []) != 1 ? 's' : '' }} Available
-                    </span>
+        .booking-intro .eyebrow {
+            margin: 0 0 6px;
+            color: var(--sams-blue);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .booking-intro h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+            line-height: 1.25;
+            font-weight: 700;
+            color: var(--sams-text);
+        }
+
+        .booking-intro p {
+            margin: 0;
+            max-width: 760px;
+            color: var(--sams-muted);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .booking-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .booking-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border: 1px solid var(--sams-line);
+            background: var(--sams-soft);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sams-text);
+        }
+
+        .booking-steps {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .booking-step {
+            background: #fff;
+            border: 1px solid var(--sams-line);
+            border-left: 4px solid var(--sams-line);
+            padding: 12px 14px;
+        }
+
+        .booking-step.is-current {
+            border-left-color: var(--sams-blue);
+        }
+
+        .booking-step.is-done {
+            border-left-color: #90caf9;
+        }
+
+        .booking-step .step-no {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--sams-blue);
+            margin-bottom: 4px;
+        }
+
+        .booking-step strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .booking-step span {
+            display: block;
+            margin-top: 2px;
+            font-size: 13px;
+            color: var(--sams-muted);
+            line-height: 1.4;
+        }
+
+        .category-switcher,
+        .booking-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            background: #fff;
+            border: 1px solid var(--sams-line);
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .category-switcher .switcher-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--sams-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .category-chip,
+        .booking-filter {
+            border: 1px solid var(--sams-line);
+            background: #fff;
+            color: var(--sams-text);
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .category-chip:hover,
+        .category-chip:focus,
+        .booking-filter.is-active,
+        .booking-filter:hover,
+        .booking-filter:focus {
+            border-color: var(--sams-blue);
+            color: var(--sams-blue);
+            background: #e8f4fe;
+            text-decoration: none;
+            outline: none;
+        }
+
+        .booking-toolbar {
+            justify-content: space-between;
+        }
+
+        .booking-search {
+            position: relative;
+            flex: 1 1 240px;
+            max-width: 420px;
+        }
+
+        .booking-search i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--sams-muted);
+        }
+
+        .booking-search input {
+            width: 100%;
+            height: 40px;
+            padding: 6px 12px 6px 32px;
+            border: 1px solid var(--sams-line);
+            font-size: 14px;
+        }
+
+        .booking-search input:focus {
+            outline: none;
+            border-color: var(--sams-blue);
+            box-shadow: 0 0 0 3px rgba(0, 143, 245, 0.15);
+        }
+
+        .booking-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .booking-count {
+            font-size: 13px;
+            color: var(--sams-muted);
+            font-weight: 600;
+        }
+
+        .space-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .space-card {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border: 1px solid var(--sams-line);
+            border-top: 3px solid var(--sams-available);
+            padding: 16px;
+            min-height: 100%;
+            color: var(--sams-text);
+            text-decoration: none;
+        }
+
+        .space-card:hover,
+        .space-card:focus {
+            border-color: var(--sams-blue);
+            color: var(--sams-text);
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(0, 143, 245, 0.14);
+        }
+
+        .space-card.is-partial {
+            border-top-color: #f0ad4e;
+        }
+
+        .space-card.is-booked {
+            border-top-color: var(--sams-booked);
+            background: #f8fafb;
+        }
+
+        .space-status {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .space-status.is-available {
+            background: #e8f6ee;
+            color: var(--sams-available);
+        }
+
+        .space-status.is-partial {
+            background: #fff6e8;
+            color: var(--sams-partial);
+        }
+
+        .space-status.is-booked {
+            background: #eceff1;
+            color: var(--sams-booked);
+        }
+
+        .space-name {
+            margin: 10px 0 8px;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .space-desc {
+            margin: 0 0 14px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--sams-muted);
+            flex-grow: 1;
+        }
+
+        .space-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .space-stat {
+            background: var(--sams-soft);
+            padding: 8px 10px;
+        }
+
+        .space-stat .label {
+            display: block;
+            font-size: 11px;
+            color: var(--sams-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-weight: 700;
+        }
+
+        .space-stat .value {
+            display: block;
+            margin-top: 2px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .space-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 42px;
+            background: var(--sams-blue);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .space-card:hover .space-action,
+        .space-card:focus .space-action {
+            background: var(--sams-blue-dark);
+            color: #fff;
+        }
+
+        .space-card.is-booked .space-action {
+            background: #eceff1;
+            color: var(--sams-booked);
+        }
+
+        .empty-state,
+        .no-results {
+            background: #fff;
+            border: 1px solid var(--sams-line);
+            padding: 28px 20px;
+            text-align: center;
+            color: var(--sams-muted);
+        }
+
+        .empty-state h2,
+        .no-results h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            color: var(--sams-text);
+        }
+
+        .no-results { display: none; }
+
+        .booking-notice {
+            display: none;
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            background: #e8f4fe;
+            border: 1px solid #b6dcfa;
+            color: var(--sams-text);
+            font-size: 14px;
+        }
+
+        @media (max-width: 767px) {
+            .booking-intro h1 { font-size: 24px; }
+            .booking-steps { grid-template-columns: 1fr; }
+            .booking-search { max-width: none; }
+        }
+    </style>
+</head>
+<body>
+    @include('FrontEnd.Public_Pages.Layouts.PageLoader')
+    @include('FrontEnd.Public_Pages.Layouts.NewsButton')
+
+    <header class="header">
+        @include('FrontEnd.Public_Pages.Layouts.TopHeader')
+        @include('FrontEnd.Public_Pages.Layouts.Header')
+    </header>
+
+    @php
+        $categoryName = $category->category_name ?? 'Exhibition space';
+        $spaceCards = [];
+        $availableCount = 0;
+        $partialCount = 0;
+        $bookedCount = 0;
+
+        foreach ($spaces as $data) {
+            $bookedBoothCount = 0;
+            foreach ($bookedBooths as $booth) {
+                if ($booth->pavilionID == $data->pavilionID) {
+                    $bookedBoothCount++;
+                }
+            }
+
+            $bookedPavilionCount = 0;
+            foreach ($bookedPavilions as $status) {
+                if ($status->pavilionID == $data->pavilionID) {
+                    $bookedPavilionCount++;
+                }
+            }
+
+            $isFullyBooked = false;
+            $statusKey = 'available';
+            $statusLabel = 'Available';
+            $occupancyLabel = 'Available';
+
+            if ($data->numberOfPartitions > 0) {
+                $percentBooked = ($bookedBoothCount / $data->numberOfPartitions) * 100;
+                if ($data->numberOfPartitions == $bookedBoothCount) {
+                    $isFullyBooked = true;
+                    $statusKey = 'booked';
+                    $statusLabel = 'Booked';
+                    $occupancyLabel = 'Booked';
+                } elseif ($bookedBoothCount > 0) {
+                    $statusKey = 'partial';
+                    $statusLabel = 'Partially booked';
+                    $occupancyLabel = number_format($percentBooked, 2) . '% booked';
+                }
+            } elseif ($bookedPavilionCount > 0) {
+                $isFullyBooked = true;
+                $statusKey = 'booked';
+                $statusLabel = 'Booked';
+                $occupancyLabel = 'Booked';
+            }
+
+            if ($statusKey === 'available') {
+                $availableCount++;
+            } elseif ($statusKey === 'partial') {
+                $partialCount++;
+            } else {
+                $bookedCount++;
+            }
+
+            $spaceCards[] = [
+                'data' => $data,
+                'bookedBoothCount' => $bookedBoothCount,
+                'isFullyBooked' => $isFullyBooked,
+                'statusKey' => $statusKey,
+                'statusLabel' => $statusLabel,
+                'occupancyLabel' => $occupancyLabel,
+                'searchText' => strtolower(trim($data->pavilionName . ' ' . ($data->pavilionDescription ?? '') . ' ' . $statusLabel)),
+            ];
+        }
+    @endphp
+
+    <main class="booking-page">
+        <div class="booking-wrap">
+            <nav class="booking-crumb" aria-label="Breadcrumb">
+                <a href="{{ route('index') }}">Home</a>
+                <span>/</span>
+                <a href="{{ route('exhibition_space_booking.index') }}">Exhibition Space</a>
+                <span>/</span>
+                <span>{{ $categoryName }}</span>
+            </nav>
+
+            <section class="booking-intro">
+                <p class="eyebrow">Online booking</p>
+                <h1>{{ $categoryName }}</h1>
+                <p>{{ $category->category_descriptions ?: 'Open a pavilion to view the same floor map used after login, then sign in to book available booths.' }}</p>
+                <div class="booking-meta">
+                    @if (!empty($event->event_name))
+                        <span>{{ $event->event_name }}</span>
+                    @endif
+                    @if (!empty($category->cost_one_msq))
+                        <span>{{ number_format((float) $category->cost_one_msq, 2) }} {{ $category->type_of_currency }} / m²</span>
+                    @endif
+                    <span>{{ count($spaceCards) }} {{ \Illuminate\Support\Str::plural('space', count($spaceCards)) }}</span>
+                </div>
+            </section>
+
+            <div class="booking-steps">
+                <div class="booking-step is-done">
+                    <span class="step-no">Step 1</span>
+                    <strong>Choose a category</strong>
+                    <span>The space category is selected.</span>
+                </div>
+                <div class="booking-step is-current">
+                    <span class="step-no">Step 2</span>
+                    <strong>Open the floor map</strong>
+                    <span>Review pavilion booths on the floor map.</span>
+                </div>
+                <div class="booking-step">
+                    <span class="step-no">Step 3</span>
+                    <strong>Sign in to book</strong>
+                    <span>Log in to select booths and confirm the booking.</span>
                 </div>
             </div>
-        </div>
 
-        {{-- SECTION TITLE --}}
-        @if(isset($spaces) && count($spaces) > 0)
-            <div class="section-title">
-                <h2>Available Pavilions &amp; Spaces</h2>
-            </div>
+            @if (!empty($pavilionCategories) && $pavilionCategories->count())
+                <div class="category-switcher">
+                    <span class="switcher-label">Other categories</span>
+                    @foreach ($pavilionCategories as $otherCategory)
+                        <a href="{{ route('exhibition_space_booking.show', ['exhibition_space_booking' => $otherCategory->category_id]) }}"
+                           class="category-chip">
+                            {{ $otherCategory->category_name }}
+                        </a>
+                    @endforeach
+                </div>
+            @endif
 
-            {{-- PAVILIONS GRID --}}
-            <div class="row">
-                @php
-                    $bookedPavilionIds = collect($bookedPavilions ?? [])->pluck('pavilionID')->toArray();
-                    $boothsByPavilion = collect($booths ?? [])->groupBy('pavilionID');
-                    $bookedBoothIds = collect($bookedBooths ?? [])->pluck('pavilionID')->toArray();
+            <div class="booking-notice" id="bookedSpaceNotice" role="status"></div>
 
-                    // Route sahihi ya customer booking
-                    $bookRouteName = \Illuminate\Support\Facades\Route::has('customer_spaces.create')
-                        ? 'customer_spaces.create'
-                        : null;
-                @endphp
-
-                @foreach($spaces as $pavilion)
-                    @php
-                        $pavilionBooked = in_array($pavilion->pavilionID, $bookedPavilionIds);
-                        $pavilionBooths = $boothsByPavilion->get($pavilion->pavilionID, collect());
-                    @endphp
-                    <div class="col-lg-4 col-md-6 mb-4">
-                        <div class="pavilion-card">
-                            <div class="pavilion-head">
-                                <div class="pavilion-icon">
-                                    <i class="fas fa-building"></i>
-                                </div>
-                                <h3 class="pavilion-name">{{ $pavilion->pavilionName ?? 'Pavilion' }}</h3>
-                                <div class="pavilion-meta">
-                                    @if($pavilion->pavilion_size)
-                                        <span><i class="fas fa-ruler-combined"></i> {{ $pavilion->pavilion_size }} M&sup2;</span>
-                                    @endif
-                                    @if($pavilion->TotalBooths)
-                                        <span><i class="fas fa-cubes"></i> {{ $pavilion->TotalBooths }} Booth{{ $pavilion->TotalBooths != 1 ? 's' : '' }}</span>
-                                    @endif
-                                    @if($pavilion->spaceStreet)
-                                        <span><i class="fas fa-map-marker-alt"></i> {{ $pavilion->spaceStreet }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="pavilion-body">
-                                @if($pavilion->pavilionDescription)
-                                    <p class="pavilion-desc">
-                                        {{ \Illuminate\Support\Str::limit($pavilion->pavilionDescription, 120) }}
-                                    </p>
-                                @endif
-
-                                <div class="pavilion-price">
-                                    {{ number_format($pavilion->pavilionRate ?? $category->cost_one_msq ?? 0, 2) }}
-                                    <span class="pavilion-price-unit">{{ $category->type_of_currency ?? 'TZS' }}</span>
-                                </div>
-
-                                @if($pavilionBooths->count() > 0)
-                                    {{-- Individual Booths --}}
-                                    <div class="booths-section">
-                                        <div class="booths-title">
-                                            <i class="fas fa-th"></i> Available Booths ({{ $pavilionBooths->count() }})
-                                        </div>
-                                        <div class="booth-list-full">
-                                            @foreach($pavilionBooths as $booth)
-                                                @php
-                                                    $boothBooked = in_array($booth->pavilionID, $bookedBoothIds);
-                                                    $canBook = !$boothBooked && !$pavilionBooked;
-                                                @endphp
-                                                @if($bookRouteName && $canBook)
-                                                    <a href="{{ route($bookRouteName, ['boothID' => $booth->boothID ?? null, 'pavilionID' => $pavilion->pavilionID]) }}"
-                                                       class="booth-chip" title="Book Booth {{ $booth->boothNo }}">
-                                                        <i class="fas fa-cube"></i>
-                                                        {{ $booth->boothNo }}
-                                                        @if($booth->boothSize)
-                                                            <span class="booth-size">{{ $booth->boothSize }}M&sup2;</span>
-                                                        @endif
-                                                    </a>
-                                                @else
-                                                    <span class="booth-chip {{ $boothBooked ? 'booked' : '' }}"
-                                                          title="{{ $boothBooked ? 'Already booked' : 'Booth' }}">
-                                                        <i class="fas fa-{{ $boothBooked ? 'lock' : 'cube' }}"></i>
-                                                        {{ $booth->boothNo }}
-                                                        @if($booth->boothSize)
-                                                            <span class="booth-size">{{ $booth->boothSize }}M&sup2;</span>
-                                                        @endif
-                                                    </span>
-                                                @endif
-                                            @endforeach
-                                        </div>
-                                    </div>
-
-                                    {{-- Whole Pavilion Book (kama allowedForBooking) --}}
-                                    @if($pavilion->allowedForBooking && $bookRouteName && !$pavilionBooked)
-                                        <a href="{{ route($bookRouteName, ['pavilionID' => $pavilion->pavilionID]) }}"
-                                           class="btn-book-pavilion">
-                                            <i class="fas fa-shopping-cart"></i>
-                                            Book Whole Pavilion
-                                        </a>
-                                    @endif
-                                @else
-                                    {{-- No individual booths — book whole pavilion --}}
-                                    @if($pavilionBooked)
-                                        <span class="booked-badge">
-                                            <i class="fas fa-lock"></i> Already Booked
-                                        </span>
-                                        <a href="#" class="btn-book-pavilion disabled">
-                                            <i class="fas fa-ban"></i>
-                                            Not Available
-                                        </a>
-                                    @else
-                                        <span class="available-badge">
-                                            <i class="fas fa-check-circle"></i> Available
-                                        </span>
-                                        @if($bookRouteName)
-                                            <a href="{{ route($bookRouteName, ['pavilionID' => $pavilion->pavilionID]) }}"
-                                               class="btn-book-pavilion">
-                                                <i class="fas fa-shopping-cart"></i>
-                                                Book This Pavilion
-                                            </a>
-                                        @else
-                                            <a href="{{ route('exhibition_space_booking.show', ['exhibition_space_booking' => $category->category_id]) }}"
-                                               class="btn-book-pavilion">
-                                                <i class="fas fa-info-circle"></i>
-                                                Contact Us to Book
-                                            </a>
-                                        @endif
-                                    @endif
-                                @endif
-                            </div>
-                        </div>
+            @if (count($spaceCards) === 0)
+                <div class="empty-state">
+                    <h2>No spaces registered</h2>
+                    <p>No spaces are registered under this category. Please explore other categories to find available exhibition spaces.</p>
+                </div>
+            @else
+                <div class="booking-toolbar">
+                    <div class="booking-search">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="search" id="bookingSpaceSearch" placeholder="Search spaces" autocomplete="off">
                     </div>
-                @endforeach
-            </div>
-        @else
-            <div class="empty-state">
-                <i class="fas fa-inbox"></i>
-                <h4>No Spaces Available</h4>
-                <p>Currently, all spaces in this category are reserved. Please check back later.</p>
-                <a href="{{ route('exhibition_space_booking.index') }}"
-                   style="display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 12px 24px; background: linear-gradient(135deg, #1e3c72, #2a5298); color: #fff; border-radius: 10px; text-decoration: none; font-weight: 600;">
-                    <i class="fas fa-arrow-left"></i>
-                    Back to Categories
-                </a>
-            </div>
-        @endif
 
-    </div>
-</div>
-@endsection
+                    <div class="booking-filters" id="bookingSpaceFilters">
+                        <button type="button" class="booking-filter is-active" data-status="all">All</button>
+                        <button type="button" class="booking-filter" data-status="available">Available ({{ $availableCount }})</button>
+                        <button type="button" class="booking-filter" data-status="partial">Partial ({{ $partialCount }})</button>
+                        <button type="button" class="booking-filter" data-status="booked">Booked ({{ $bookedCount }})</button>
+                    </div>
+
+                    <div class="booking-count" id="bookingSpaceCount">
+                        {{ count($spaceCards) }} {{ \Illuminate\Support\Str::plural('space', count($spaceCards)) }}
+                    </div>
+                </div>
+
+                <div class="space-grid" id="bookingSpaceGrid">
+                    @foreach ($spaceCards as $card)
+                        @php $data = $card['data']; @endphp
+                        <a href="{{ $card['isFullyBooked'] ? '#' : route('exhibition_space_booking.edit', ['exhibition_space_booking' => $data->pavilionID]) }}"
+                           class="space-card {{ $card['statusKey'] === 'partial' ? 'is-partial' : '' }} {{ $card['statusKey'] === 'booked' ? 'is-booked' : '' }} {{ $card['isFullyBooked'] ? 'js-booked-space' : '' }}"
+                           data-status="{{ $card['statusKey'] }}"
+                           data-search="{{ $card['searchText'] }}"
+                           @if ($card['isFullyBooked']) data-space-name="{{ $data->pavilionName }}" @endif>
+                            <span class="space-status is-{{ $card['statusKey'] }}">{{ $card['statusLabel'] }}</span>
+                            <h2 class="space-name">{{ $data->pavilionName }}</h2>
+                            <p class="space-desc">
+                                {{ $data->pavilionDescription ?: 'Open this space to review the floor map and booth availability.' }}
+                            </p>
+                            <div class="space-stats">
+                                <div class="space-stat">
+                                    <span class="label">Size</span>
+                                    <span class="value">{{ number_format((float) $data->pavilion_size, 2) }} m²</span>
+                                </div>
+                                <div class="space-stat">
+                                    <span class="label">{{ $data->numberOfPartitions > 0 ? 'Booths' : 'Booking' }}</span>
+                                    <span class="value">
+                                        @if ($data->numberOfPartitions > 0)
+                                            {{ $card['bookedBoothCount'] }}/{{ $data->numberOfPartitions }}
+                                        @else
+                                            {{ $card['occupancyLabel'] }}
+                                        @endif
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="space-action">
+                                {{ $card['isFullyBooked'] ? 'Already booked' : ($data->numberOfPartitions > 0 ? 'View floor map' : 'View space') }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+
+                <div class="no-results" id="bookingSpaceEmpty">
+                    <h2>No matching spaces</h2>
+                    <p>Try a different search term or status filter.</p>
+                </div>
+            @endif
+        </div>
+    </main>
+
+    @include('FrontEnd.Public_Pages.Layouts.Footer')
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var notice = document.getElementById('bookedSpaceNotice');
+            document.querySelectorAll('.js-booked-space').forEach(function (link) {
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    var spaceName = link.getAttribute('data-space-name') || 'This space';
+                    if (notice) {
+                        notice.style.display = 'block';
+                        notice.textContent = spaceName + ' is already booked.';
+                    }
+                });
+            });
+
+            var searchInput = document.getElementById('bookingSpaceSearch');
+            var grid = document.getElementById('bookingSpaceGrid');
+            var emptyState = document.getElementById('bookingSpaceEmpty');
+            var countLabel = document.getElementById('bookingSpaceCount');
+            var filterWrap = document.getElementById('bookingSpaceFilters');
+            if (!searchInput || !grid) {
+                return;
+            }
+
+            var cards = Array.prototype.slice.call(grid.querySelectorAll('.space-card'));
+            var activeStatus = 'all';
+
+            function applyFilters() {
+                var query = (searchInput.value || '').toLowerCase().trim();
+                var visible = 0;
+                cards.forEach(function (card) {
+                    var matchesStatus = activeStatus === 'all' || card.getAttribute('data-status') === activeStatus;
+                    var matchesSearch = !query || (card.getAttribute('data-search') || '').indexOf(query) !== -1;
+                    var show = matchesStatus && matchesSearch;
+                    card.style.display = show ? '' : 'none';
+                    if (show) {
+                        visible += 1;
+                    }
+                });
+                if (countLabel) {
+                    countLabel.textContent = visible + (visible === 1 ? ' space' : ' spaces');
+                }
+                if (emptyState) {
+                    emptyState.style.display = visible === 0 ? 'block' : 'none';
+                }
+            }
+
+            searchInput.addEventListener('input', applyFilters);
+            if (filterWrap) {
+                filterWrap.addEventListener('click', function (event) {
+                    var button = event.target.closest('.booking-filter');
+                    if (!button) {
+                        return;
+                    }
+                    activeStatus = button.getAttribute('data-status') || 'all';
+                    Array.prototype.forEach.call(filterWrap.querySelectorAll('.booking-filter'), function (item) {
+                        item.classList.toggle('is-active', item === button);
+                    });
+                    applyFilters();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

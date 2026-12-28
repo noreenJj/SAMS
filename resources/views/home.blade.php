@@ -190,21 +190,285 @@
         .hero-actions .btn-hero-outline {
             border-color: #fff;
         }
+        .swal2-container.sams-howto-wrap {
+            background: rgba(15, 35, 55, 0.48);
+        }
+        .swal2-container.sams-howto-backdrop-show {
+            animation: sams-howto-backdrop-in 0.28s ease-out both;
+        }
+        .swal2-container.sams-howto-backdrop-hide {
+            animation: sams-howto-backdrop-out 0.2s ease-in both;
+        }
+        .swal2-popup.sams-howto-show {
+            animation: sams-howto-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .swal2-popup.sams-howto-hide {
+            animation: sams-howto-out 0.22s ease-in both;
+        }
+        .swal2-popup.sams-howto-show .sams-howto-gif {
+            animation: sams-howto-gif-in 0.5s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .swal2-popup.sams-howto-show .sams-howto-steps li {
+            opacity: 0;
+            animation: sams-howto-step-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .swal2-popup.sams-howto-show .sams-howto-steps li:nth-child(1) { animation-delay: 0s; }
+        .swal2-popup.sams-howto-show .sams-howto-steps li:nth-child(2) { animation-delay: 1s; }
+        .swal2-popup.sams-howto-show .sams-howto-steps li:nth-child(3) { animation-delay: 2s; }
+        .swal2-popup.sams-howto-show .sams-howto-steps li:nth-child(4) { animation-delay: 3s; }
+        .swal2-popup.sams-howto-show .sams-howto-contact {
+            opacity: 0;
+            animation: sams-howto-step-in 0.4s 4s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .swal2-popup.sams-howto-show .swal2-actions {
+            animation: sams-howto-step-in 0.36s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes sams-howto-backdrop-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes sams-howto-backdrop-out {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        @keyframes sams-howto-in {
+            from {
+                opacity: 0;
+                transform: translateY(22px) scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes sams-howto-out {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(12px) scale(0.96);
+            }
+        }
+        @keyframes sams-howto-gif-in {
+            from {
+                opacity: 0;
+                transform: scale(0.6);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        @keyframes sams-howto-step-in {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .swal2-container.sams-howto-backdrop-show,
+            .swal2-container.sams-howto-backdrop-hide,
+            .swal2-popup.sams-howto-show,
+            .swal2-popup.sams-howto-hide,
+            .swal2-popup.sams-howto-show .sams-howto-gif,
+            .swal2-popup.sams-howto-show .sams-howto-steps li,
+            .swal2-popup.sams-howto-show .sams-howto-contact,
+            .swal2-popup.sams-howto-show .swal2-actions {
+                animation: none;
+                opacity: 1;
+            }
+        }
         .swal2-popup.sams-howto {
             font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
-            width: 32em;
+            width: 36em;
+            max-width: calc(100vw - 24px);
+            padding: 22px 22px 18px;
+            border: 2px solid var(--sams-blue);
+            border-radius: 18px;
+            box-shadow: 0 18px 40px rgba(15, 35, 55, 0.22);
+            overflow: hidden;
+        }
+        .swal2-popup.sams-howto .sams-howto-gif {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 52px;
+            height: 52px;
+        }
+        .swal2-popup.sams-howto .swal2-close {
+            top: 10px;
+            right: 10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            color: var(--sams-muted);
+            font-size: 1.4em;
+        }
+        .swal2-popup.sams-howto .swal2-close:hover,
+        .swal2-popup.sams-howto .swal2-close:focus {
+            background: var(--sams-soft);
+            color: var(--sams-blue);
+        }
+        .swal2-popup.sams-howto .swal2-title {
+            padding: 8px 40px 4px 64px;
+            text-align: left;
+            font-size: 1.22em;
+            line-height: 1.35;
+            color: var(--sams-text);
+        }
+        .swal2-popup.sams-howto .swal2-title strong {
+            color: #198754;
         }
         .swal2-popup.sams-howto .swal2-html-container {
+            margin: 12px 0 0;
+            padding: 0;
             text-align: left;
             color: var(--sams-muted);
         }
-        .swal2-popup.sams-howto ol {
+        .sams-open-copy {
             margin: 0;
-            padding-left: 18px;
+            padding: 14px 14px;
+            background: #fff5f5;
+            border: 1px solid #f3c1c1;
+            border-radius: 12px;
+            color: var(--sams-text);
+            font-size: 16px;
+            line-height: 1.5;
         }
-        .swal2-popup.sams-howto li { margin-bottom: 8px; }
+        .sams-open-copy strong {
+            color: #198754;
+        }
+        .sams-howto-heading {
+            margin: 14px 0 10px;
+            color: var(--sams-text);
+            font-size: 1.05em;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+        .sams-howto-steps {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+        .sams-howto-steps li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 0;
+            padding: 10px 12px;
+            background: var(--sams-soft);
+            border: 1px solid var(--sams-line);
+            border-radius: 12px;
+            color: var(--sams-text);
+            font-size: 14px;
+            line-height: 1.45;
+            opacity: 0;
+        }
+        .sams-howto-steps .step-no {
+            flex: 0 0 24px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--sams-blue);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sams-howto-contact {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: var(--sams-soft);
+            border: 1px solid var(--sams-line);
+            border-radius: 12px;
+            opacity: 0;
+        }
+        .sams-howto-contact p {
+            margin: 0 0 8px;
+            color: var(--sams-text);
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .sams-howto-contact a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            color: var(--sams-blue);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .sams-howto-contact a:hover,
+        .sams-howto-contact a:focus {
+            color: var(--sams-blue-dark);
+            text-decoration: underline;
+        }
+        .sams-howto-contact i {
+            width: 18px;
+            color: var(--sams-blue);
+            font-size: 15px;
+            text-align: center;
+        }
+        .swal2-popup.sams-howto .swal2-actions {
+            width: 100%;
+            margin: 16px 0 0;
+            padding-top: 14px;
+            border-top: 1px solid var(--sams-line);
+            gap: 8px;
+        }
+        .swal2-confirm.sams-howto-btn,
+        .swal2-cancel.sams-howto-close {
+            min-width: 108px;
+            min-height: 42px;
+            margin: 0;
+            border-radius: 999px !important;
+            font-weight: 700;
+            box-shadow: none !important;
+        }
         .swal2-confirm.sams-howto-btn {
             background: var(--sams-blue) !important;
+        }
+        .swal2-confirm.sams-howto-btn:hover,
+        .swal2-confirm.sams-howto-btn:focus {
+            background: var(--sams-blue-dark) !important;
+        }
+        .swal2-cancel.sams-howto-close {
+            background: #fff !important;
+            color: var(--sams-text) !important;
+            border: 1px solid var(--sams-line) !important;
+        }
+        .swal2-cancel.sams-howto-close:hover,
+        .swal2-cancel.sams-howto-close:focus {
+            border-color: var(--sams-blue) !important;
+            color: var(--sams-blue) !important;
+        }
+        @media (max-width: 575px) {
+            .swal2-popup.sams-howto {
+                padding: 18px 14px 14px;
+                border-radius: 16px;
+            }
+            .swal2-popup.sams-howto .swal2-title {
+                padding-left: 60px;
+                font-size: 1.12em;
+            }
+            .swal2-popup.sams-howto .swal2-actions {
+                flex-direction: column-reverse;
+            }
+            .swal2-confirm.sams-howto-btn,
+            .swal2-cancel.sams-howto-close {
+                width: 100%;
+            }
         }
 
         .section {
@@ -514,33 +778,81 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         var heroSliderApi = null;
+        var bookingOpenEventName = @json(optional($activeEvent)->event_name ?: 'the active exhibition');
+        var attentionGif = '{{ asset('images/booking-open-attention.gif') }}';
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function attachAttentionGif(popup) {
+            var gif = document.createElement('img');
+            gif.src = attentionGif;
+            gif.alt = '';
+            gif.className = 'sams-howto-gif';
+            popup.appendChild(gif);
+        }
+
+        function cleanupNotice(restartSlider) {
+            window.setTimeout(function () {
+                document.querySelectorAll('.swal2-container').forEach(function (el) {
+                    el.remove();
+                });
+                document.body.classList.remove('swal2-shown', 'swal2-height-auto');
+                document.documentElement.classList.remove('swal2-shown', 'swal2-height-auto');
+                if (restartSlider && heroSliderApi) {
+                    heroSliderApi.startAutoplay();
+                }
+            }, 240);
+        }
+
+        function noticeMotion() {
+            return {
+                showClass: {
+                    popup: 'sams-howto-show',
+                    backdrop: 'sams-howto-backdrop-show',
+                    icon: ''
+                },
+                hideClass: {
+                    popup: 'sams-howto-hide',
+                    backdrop: 'sams-howto-backdrop-hide',
+                    icon: ''
+                }
+            };
+        }
 
         function showHowToBook() {
             if (heroSliderApi) {
                 heroSliderApi.stopAutoplay();
             }
-            Swal.fire({
-                title: 'How to book exhibition space',
-                html: '<ol><li>Create or login to your SAMS account.</li><li>Register your company or institution with TanTrade.</li><li>Choose an available pavilion, booth, or open space.</li><li>Submit the booking and follow the invoice for payment.</li></ol>',
-                confirmButtonText: 'Close',
+            Swal.fire(Object.assign({
+                title: 'Space Booking for <strong>' + escapeHtml(bookingOpenEventName) + '</strong> is Open',
+                html: '<h3 class="sams-howto-heading">How to book exhibition space</h3><ol class="sams-howto-steps"><li><span class="step-no">1</span><span>Create or login to your SAMS account.</span></li><li><span class="step-no">2</span><span>Register your company or institution with TanTrade.</span></li><li><span class="step-no">3</span><span>Choose an available pavilion, booth, or open space.</span></li><li><span class="step-no">4</span><span>Submit the booking and follow the invoice for payment.</span></li></ol><div class="sams-howto-contact"><p>For more information</p><a href="mailto:dtp@tantrade.go.tz"><i class="bi bi-envelope" aria-hidden="true"></i><span>dtp@tantrade.go.tz</span></a><a href="tel:+255733002014"><i class="bi bi-telephone" aria-hidden="true"></i><span>+255 733 002 014</span></a></div>',
+                confirmButtonText: 'Book Now',
+                cancelButtonText: 'Close',
+                showCancelButton: true,
                 showCloseButton: true,
+                reverseButtons: true,
                 allowOutsideClick: true,
                 position: 'center',
-                showClass: { popup: '', backdrop: '', icon: '' },
-                hideClass: { popup: '', backdrop: '', icon: '' },
                 customClass: {
+                    container: 'sams-howto-wrap',
                     popup: 'sams-howto',
-                    confirmButton: 'sams-howto-btn'
+                    confirmButton: 'sams-howto-btn',
+                    cancelButton: 'sams-howto-close'
                 },
+                didOpen: attachAttentionGif,
                 didClose: function () {
-                    document.querySelectorAll('.swal2-container').forEach(function (el) {
-                        el.remove();
-                    });
-                    document.body.classList.remove('swal2-shown', 'swal2-height-auto');
-                    document.documentElement.classList.remove('swal2-shown', 'swal2-height-auto');
-                    if (heroSliderApi) {
-                        heroSliderApi.startAutoplay();
-                    }
+                    cleanupNotice(true);
+                }
+            }, noticeMotion())).then(function (result) {
+                if (result.isConfirmed) {
+                    window.location.href = '{{ route('exhibition_space_booking.index') }}';
                 }
             });
         }

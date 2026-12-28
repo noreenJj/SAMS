@@ -1,10 +1,7 @@
 <?php
 return [
-    // b2b/edit
     'public_institution'           => 'Public',
     'private_institution'          => 'Private',
-    'b2b_sectors_title'            => 'B2B Sectors (Choose sectors to connect)',
-    'b2b_sectors_desc'             => 'Choose 1-5 sectors this company expects to be matched with for B2B. The first will be primary.',
 
     // certificate/my-certificates
     'certificates_available_after' => 'Available after',

@@ -82,40 +82,17 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         // ============================================================
-        // B2B NETWORKING GATES — Exhibitor only (account_type = 2)
-        // ============================================================
-        Gate::define('view-b2b-networking-menu', function ($user) {
-            return $user->account_type == 2;
-        });
-        Gate::define('access-exhibitor-b2b', function ($user) {
-            return $user->account_type == 2;
-        });
-
-        // ============================================================
         // GATE::BEFORE — Global permission override
         // ============================================================
         // Order of checks:
-        // 1. Exhibitor-only gates → respect account_type (null = use own Gate)
-        // 2. Read-only roles → deny write operations only
-        // 3. Super Admin → allow everything
-        // 4. Regular staff (account_type=1) → allow everything
-        // 5. Others → fall through to Spatie permissions
+        // 1. Read-only roles → deny write operations only
+        // 2. Super Admin → allow everything
+        // 3. Regular staff (account_type=1) → allow everything
+        // 4. Others → fall through to Spatie permissions
         // ============================================================
         Gate::before(function ($user, $ability) {
             // ────────────────────────────────────────────────────────
-            // 1. EXHIBITOR-ONLY GATES — ACHA gate yenyewe iamue
-            //    (hizi hazipaswi kupita kwa staff/admin)
-            // ────────────────────────────────────────────────────────
-            $exhibitorOnlyGates = [
-                'view-b2b-networking-menu',
-                'access-exhibitor-b2b',
-            ];
-            if (in_array($ability, $exhibitorOnlyGates, true)) {
-                return null;
-            }
-
-            // ────────────────────────────────────────────────────────
-            // 2. READ-ONLY ROLES — Block write operations only
+            // 1. READ-ONLY ROLES — Block write operations only
             //    Hawa wanaweza kuona (read) lakini hawawezi kubadilisha
             // ────────────────────────────────────────────────────────
             $readOnlyRoles = [

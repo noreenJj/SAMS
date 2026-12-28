@@ -7,7 +7,6 @@ class SamsPermissionCatalog
     public static function all(): array
     {
         return [
-            'access-exhibitor-b2b',
             'account-settings',
             'advice-note-list',
             'allocate-associates-badges',
@@ -364,7 +363,6 @@ class SamsPermissionCatalog
             'view-all-spaces',
             'view-all-sponsorship-packages',
             'view-all-users-menu',
-            'view-analytics-submenu',
             'view-any-booked-service',
             'view-any-invoice',
             'view-any-off-fair-content',
@@ -386,7 +384,6 @@ class SamsPermissionCatalog
             'view-articles',
             'view-associate-companies',
             'view-audit',
-            'view-b2b-networking-menu',
             'view-badge-allocation',
             'view-badge-group',
             'view-badges',
@@ -469,7 +466,6 @@ class SamsPermissionCatalog
             'view-dashboard-exhibitors-graph',
             'view-dashboard-invoice-status-graph',
             'view-dashboard-occupancy-graph',
-            'view-dashboard-submenu',
             'view-default-settings',
             'view-default-settings-submenu',
             'view-discount-requests-submenu',
@@ -500,7 +496,6 @@ class SamsPermissionCatalog
             'view-facial-names',
             'view-facial-names-group',
             'view-feedback',
-            'view-find-partners-submenu',
             'view-gate-collection',
             'view-general-exhibitor-reports',
             'view-generated-advice-note',
@@ -538,15 +533,11 @@ class SamsPermissionCatalog
             'view-menu-menu',
             'view-my-application',
             'view-my-application-submenu',
-            'view-my-b2b-profile-submenu',
             'view-my-invoice',
             'view-my-invoice-menu',
-            'view-my-meetings-submenu',
             'view-my-profile',
             'view-my-profile-menu',
             'view-my-space',
-            'view-my-subscription-submenu',
-            'view-notifications-submenu',
             'view-off-fair',
             'view-off-fair-activities',
             'view-off-fair-activities-submenu',
@@ -664,7 +655,6 @@ class SamsPermissionCatalog
             'view-stickers',
             'view-stickers-menu',
             'view-street-management-submenu',
-            'view-subscription-plans-submenu',
             'view-system-settings-menu',
             'view-system-users',
             'view-textadvertisements-submenu',
@@ -713,7 +703,6 @@ class SamsPermissionCatalog
     public static function aliases(): array
     {
         return [
-            'Access Exhibitor B2B' => 'access-exhibitor-b2b',
             'Account Settings' => 'account-settings',
             'Advice Note List' => 'advice-note-list',
             'Allocate Stickers' => 'allocate-stickers',
@@ -1098,7 +1087,6 @@ class SamsPermissionCatalog
             'View ApplicationReviewMenu' => 'view-applicationreviewmenu',
             'VIEW ARTICLES' => 'view-articles',
             'View Associate companies' => 'view-associate-companies',
-            'View B2B Networking Menu' => 'view-b2b-networking-menu',
             'View Badge Group' => 'view-badge-group',
             'View Badges' => 'view-badges',
             'View Badges Groups' => 'view-badges-groups',
@@ -1312,7 +1300,6 @@ class SamsPermissionCatalog
     public static function menuGateMap(): array
     {
         return [
-            'Access Exhibitor B2B' => ['view-analytics-submenu', 'view-b2b-networking-menu', 'view-dashboard-submenu', 'view-find-partners-submenu', 'view-my-b2b-profile-submenu', 'view-my-meetings-submenu', 'view-my-subscription-submenu', 'view-notifications-submenu', 'view-subscription-plans-submenu'],
             'apply-discount' => ['view-advice-note-menu', 'view-discount-requests-submenu'],
             'Book Additional Services' => ['view-booking-menu', 'view-service-booking-submenu'],
             'Book Sponsorship Packages' => ['view-booking-menu', 'view-sponsorship-packages-booking-submenu'],
@@ -1359,7 +1346,6 @@ class SamsPermissionCatalog
             'View Applicants by Group Report' => ['view-applicants-by-group-submenu', 'view-reports-menu'],
             'View ApplicationMenu' => ['view-permit-applications-menu'],
             'View ApplicationReviewMenu' => ['view-application-review-menu'],
-            'View B2B Networking Menu' => ['view-b2b-networking-menu'],
             'View Badges Groups' => ['view-badges-groups-submenu', 'view-exhibition-badges-car-stickers-menu'],
             'View Badges Menu' => ['view-badges-backpage-submenu', 'view-print-badges-submenu', 'view-printings-menu'],
             'View Bank Account Menu' => ['view-bank-accounts-submenu', 'view-system-settings-menu'],

@@ -22,7 +22,6 @@ return [
     'feature_spaces'       => 'Space and booth management',
     'feature_certificates' => 'Participation certificates and awards',
     'feature_maps'         => 'Fairground map and navigation',
-    'feature_b2b'          => 'B2B Networking and meetings',
     // Register page
     'register_eyebrow'     => 'Get Started',
     'register_title'       => 'Create Your Account',

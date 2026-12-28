@@ -533,10 +533,6 @@
                 <div class="feature-icon"><i class="bi bi-check-lg"></i></div>
                 <span>Ramani ya uwanja na urambazaji</span>
             </div>
-            <div class="feature-item">
-                <div class="feature-icon"><i class="bi bi-check-lg"></i></div>
-                <span>B2B Networking na mikutano</span>
-            </div>
         </div>
     </div>
 

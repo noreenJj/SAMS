@@ -2,8 +2,6 @@
 return [
     'public_institution'           => 'Umma (Taasisi ya Umma)',
     'private_institution'          => 'Binafsi (Taasisi Binafsi)',
-    'b2b_sectors_title'            => 'Sekta za B2B (Chagua sekta unazotaka kuunganishwa)',
-    'b2b_sectors_desc'             => 'Chagua sekta 1-5 ambazo kampuni hii inatarajia kuunganishwa nazo kwa B2B matching. Ya kwanza itakuwa primary.',
     'certificates_available_after' => 'Zitapatikana baada ya',
     'days'                         => 'siku',
     'change_selected_to'           => 'Badilisha zilizochaguliwa kuwa',

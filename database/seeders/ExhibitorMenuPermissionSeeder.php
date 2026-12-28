@@ -32,20 +32,11 @@ class ExhibitorMenuPermissionSeeder extends Seeder
             'view-virtual-pavilions',
             'view-virtual-pavilions-submenu',
             'view-virtual-services',
-            'view-analytics-submenu',
-            'view-dashboard-submenu',
             'view-dashboard-exhibitor-invoice-status-graph',
             'view-dashboard-exhibitor-payments-tzs-graph',
             'view-dashboard-exhibitor-payments-usd-graph',
             'view-startapp-tradefair-module',
             'view-startapp-epermit-module',
-            'view-find-partners-submenu',
-            'view-my-b2b-profile-submenu',
-            'view-my-meetings-submenu',
-            'view-my-subscription-submenu',
-            'view-notifications-submenu',
-            'view-subscription-plans-submenu',
-            'access-exhibitor-b2b',
         ];
 
         foreach (['Exhibitor', 'Customer'] as $roleName) {

@@ -22,7 +22,6 @@ return [
     'feature_spaces'       => 'Usimamizi wa maeneo na mabanda',
     'feature_certificates' => 'Vyeti vya ushiriki na tuzo',
     'feature_maps'         => 'Ramani ya uwanja na urambazaji',
-    'feature_b2b'          => 'Mitandao ya B2B na mikutano',
     'register_eyebrow'     => 'Anza Sasa',
     'register_title'       => 'Unda Akaunti Yako',
     'register_subtitle'    => 'Jaza taarifa zako ili ujiunge na TanTrade',
